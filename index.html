@@ -212,7 +212,7 @@
     margin-bottom:10px;
     display:flex;flex-direction:column;gap:9px;
   }
-  .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:var(--surface);border:1px solid var(--border);padding:5px;border-radius:14px;box-shadow:var(--shadow)}
+  .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;background:var(--surface);border:1px solid var(--border);padding:5px;border-radius:14px;box-shadow:var(--shadow)}
   .tab-btn{
     border:0;background:transparent;color:var(--text-muted);
     font-family:inherit;font-size:13.5px;font-weight:700;
@@ -698,7 +698,8 @@
     header.hero{padding:16px 16px 15px;border-radius:18px}
     .stat-pill{font-size:11px;padding:5px 9px}
     .stat-pill strong{font-size:12px}
-    .tab-btn{font-size:12.5px;padding:10px 4px}
+    .tab-btn{font-size:11.5px;padding:9px 2px;white-space:normal;line-height:1.25;word-break:keep-all}
+    .tabs{gap:3px;padding:4px}
     .edit-btn{height:32px;padding:0 9px;font-size:11.5px}
     .theme-btn{width:32px;height:32px;font-size:14px}
     .names{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
@@ -709,6 +710,55 @@
     .edit-player{grid-template-columns:1fr 1fr auto 26px;gap:4px}
     .p-avg{font-size:11.5px;padding:7px 4px;max-width:72px}
   }
+  /* ---------- 🔐 로그인 · 권한 · 📸 사진첩 ---------- */
+  .auth-btn{background:rgba(255,255,255,.22)}
+  .auth-btn.signed-in{background:#fff;color:var(--accent);border-color:#fff;gap:6px;max-width:210px}
+  .auth-btn.signed-in>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .role-badge{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:999px;background:var(--accent-soft);color:var(--accent-text);border:1px solid rgba(15,76,129,.18);flex:0 0 auto}
+  .role-badge.admin{background:#fde68a;color:#78350f;border-color:#f2c94c}
+  .role-badge.captain{background:#c9f2e6;color:#0f5132;border-color:#8fd9c3}
+  .sheet-narrow{max-width:520px}
+  .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:var(--surface-2);padding:5px;border-radius:12px;margin-bottom:6px}
+  .auth-tab{border:0;background:transparent;color:var(--text-muted);font-family:inherit;font-size:13px;font-weight:800;padding:9px;border-radius:9px;cursor:pointer}
+  .auth-tab.active{background:var(--surface);color:var(--accent-text);box-shadow:var(--shadow)}
+  .auth-label{display:block;font-size:11.5px;font-weight:800;color:var(--text-muted);margin:11px 0 4px}
+  .auth-error{display:none;margin-top:11px;padding:9px 11px;border-radius:10px;background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.4);color:#b91c1c;font-size:12px;font-weight:700;line-height:1.55}
+  .auth-error.show{display:block}
+  html[data-theme="dark"] .auth-error{color:#fca5a5}
+  .auth-submit{width:100%;margin-top:14px}
+  .roles-list{display:flex;flex-direction:column;gap:8px}
+  .role-row{display:flex;flex-direction:column;gap:8px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--surface-2)}
+  .role-row .rr-name{font-size:13.5px;font-weight:800;display:flex;align-items:center;gap:6px}
+  .role-row .rr-sub{font-size:11px;color:var(--text-muted);margin-top:2px}
+  .role-row .rr-controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .rr-club{flex:1 1 90px;min-width:80px;font-size:12.5px;padding:8px 9px}
+  .rr-role{flex:0 0 auto;font-size:12.5px;padding:8px 6px}
+  .photo-upload{margin-bottom:12px}
+  .pu-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .pu-head>b{font-size:14px}
+  .pu-sub{font-size:11.5px;color:var(--text-muted);font-weight:700}
+  .pu-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  .pu-file{flex:1 1 100%;font-size:12px;color:var(--text-muted);border:1px dashed var(--border);border-radius:10px;padding:10px;background:var(--surface-2);cursor:pointer}
+  .pu-title{flex:1 1 100%}
+  .pu-cat{flex:0 0 auto}
+  .pu-submit{flex:0 0 auto}
+  .pu-status{font-size:12px;font-weight:700;color:var(--text-muted);line-height:1.5}
+  .pu-status.bad{color:#b91c1c}
+  html[data-theme="dark"] .pu-status.bad{color:#fca5a5}
+  .pu-login{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--text-muted)}
+  .photo-cats{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+  .cat-chip{border:1px solid var(--border);background:var(--surface);color:var(--text-muted);font-family:inherit;font-size:12px;font-weight:800;padding:7px 11px;border-radius:999px;cursor:pointer}
+  .cat-chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .photos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+  .photo-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .photo-thumb{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--surface-2);cursor:zoom-in}
+  .photo-body{padding:8px 10px 10px;display:flex;flex-direction:column;gap:5px}
+  .photo-title{font-size:12.5px;font-weight:800;line-height:1.35;word-break:break-word}
+  .photo-meta{font-size:10.5px;color:var(--text-muted);display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+  .photo-tag{background:var(--accent-soft);color:var(--accent-text);border-radius:999px;padding:1px 7px;font-weight:800}
+  .photo-del{align-self:flex-start;border:1px solid rgba(248,113,113,.45);background:rgba(248,113,113,.1);color:#b91c1c;font-family:inherit;font-size:11px;font-weight:800;padding:4px 9px;border-radius:8px;cursor:pointer}
+  html[data-theme="dark"] .photo-del{color:#fca5a5}
+  .photos-empty{text-align:center;padding:34px 16px;color:var(--text-muted);font-size:13px;background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius)}
 </style>
 <script>
   (function () {
@@ -734,6 +784,8 @@
         </button>
       </div>
       <div class="header-tools">
+        <button type="button" class="edit-btn auth-btn" id="authBtn" aria-label="로그인 또는 회원가입">🔐 로그인</button>
+        <button type="button" class="edit-btn" id="rolesBtn" hidden aria-label="회원 권한 관리">👥 권한 관리</button>
         <a class="edit-btn" id="sheetBtn" href="https://docs.google.com/spreadsheets/d/1Ava5XubqgZWRG3iUOigpzjADp250X-00e4yJlSs0mbg/edit" target="_blank" rel="noopener noreferrer" aria-label="구글 시트에서 명단 수정">✏️ 시트</a>
         <button type="button" class="edit-btn" id="openEditBtn" aria-label="웹페이지에서 명단 직접 편집">⚙️ 편집</button>
         <button type="button" id="themeBtn" class="theme-btn" aria-label="라이트/다크 모드 전환">🌙</button>
@@ -743,11 +795,12 @@
   </header>
 
   <div class="controls">
-    <div class="tabs" role="tablist" aria-label="명단 구분 · 경기요강">
+    <div class="tabs" role="tablist" aria-label="명단 구분 · 경기요강 · 사진첩">
       <button class="tab-btn active" data-tab="trio12" role="tab" aria-selected="true">3인조 1·2조</button>
       <button class="tab-btn" data-tab="trio3" role="tab" aria-selected="false">3인조 3조</button>
       <button class="tab-btn" data-tab="mixed" role="tab" aria-selected="false">혼성 에버별</button>
       <button class="tab-btn" data-tab="guide" role="tab" aria-selected="false">📋 경기요강</button>
+      <button class="tab-btn" data-tab="photos" role="tab" aria-selected="false">📸 사진첩</button>
     </div>
     <div class="search-box" id="searchBox">
       <span class="search-icon" aria-hidden="true">🔍</span>
@@ -874,6 +927,60 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 🔐 로그인 / 회원가입 -->
+<div class="modal" id="authModal" aria-hidden="true">
+  <div class="sheet sheet-narrow" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="sheet-head">
+      <div>
+        <div class="sheet-title" id="authTitle">로그인</div>
+        <div class="sheet-sub" id="authSubTitle">클럽장은 내 클럽 명단을, 관리자는 전체 명단을 바로 고칠 수 있어요.</div>
+      </div>
+      <button type="button" class="icon-btn" data-close="authModal" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="auth-tabs" role="tablist" aria-label="로그인 또는 회원가입">
+        <button type="button" class="auth-tab active" id="authTabSignin" role="tab" aria-selected="true">로그인</button>
+        <button type="button" class="auth-tab" id="authTabSignup" role="tab" aria-selected="false">회원가입</button>
+      </div>
+      <label class="auth-label" for="authEmail">이메일</label>
+      <input type="email" id="authEmail" class="te-input" placeholder="you@example.com" autocomplete="email" inputmode="email" spellcheck="false" />
+      <label class="auth-label" for="authPassword">비밀번호</label>
+      <input type="password" id="authPassword" class="te-input" placeholder="6자 이상" autocomplete="current-password" />
+      <div id="authSignupFields" hidden>
+        <label class="auth-label" for="authName">이름</label>
+        <input type="text" id="authName" class="te-input" placeholder="예: 홍길동" autocomplete="name" />
+        <label class="auth-label" for="authClub">소속 클럽</label>
+        <input type="text" id="authClub" class="te-input" list="clubOptions" placeholder="예: 임팩트" />
+        <datalist id="clubOptions"></datalist>
+      </div>
+      <div class="auth-error" id="authError"></div>
+      <button type="button" class="primary auth-submit" id="authSubmit">로그인</button>
+    </div>
+    <div class="sheet-foot">
+      <div class="save-hint" id="authHint">이메일 인증 없이 바로 가입돼요. 관리자가 <b>👥 권한 관리</b>에서 클럽장·관리자를 지정합니다.</div>
+    </div>
+  </div>
+</div>
+
+<!-- 👥 권한 관리 (관리자) -->
+<div class="modal" id="rolesModal" aria-hidden="true">
+  <div class="sheet sheet-narrow" role="dialog" aria-modal="true" aria-labelledby="rolesTitle">
+    <div class="sheet-head">
+      <div>
+        <div class="sheet-title" id="rolesTitle">👥 권한 관리</div>
+        <div class="sheet-sub">클럽장은 자기 클럽 명단만, 관리자는 전체 명단·사진까지 관리합니다.</div>
+      </div>
+      <button type="button" class="icon-btn" data-close="rolesModal" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="roles-list" id="rolesList"></div>
+    </div>
+    <div class="sheet-foot">
+      <button type="button" class="mini-btn" id="rolesReload">↻ 새로고침</button>
+    </div>
+  </div>
+</div>
 
 <!-- 🔍 경기요강 포스터 확대 보기 -->
 <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="경기요강 포스터 확대 보기">
@@ -1254,9 +1361,25 @@
       "웹페이지에서 저장한 명단을 보여주고 있습니다. 눌러서 최신 저장본을 다시 불러옵니다.");
   }
 
+  /* Supabase DB에 저장된 최신본을 보여줄 때 (구글 시트보다 우선) */
+  function markDbState() {
+    var latest = null;
+    (overrideRows || []).forEach(function (r) {
+      var t = r && r.updated_at ? new Date(r.updated_at) : null;
+      if (t && !isNaN(t.getTime()) && (!latest || t > latest)) latest = t;
+    });
+    setSync("web", "웹 저장본" + (latest ? " · " + clockText(latest) : ""),
+      "웹페이지(Supabase)에 저장된 최신 명단을 보여주고 있습니다. 눈을 때우고 다시 열면 자동으로 최신본으로 바뀝니다.");
+  }
+
+  function dbHasData() {
+    return !!(overrideRows && overrideRows.length);
+  }
+
   function applyData(trio, mixed) {
     if (trio && trio.length) TRIO = trio;
     if (mixed && mixed.length) MIXED = mixed;
+    applyOverrides();
     renderStats();
     render();
   }
@@ -1293,9 +1416,10 @@
       });
   }
 
-  /* 구글 시트 */
+  /* 구글 시트 읽기 */
   function refreshSheet() {
     if (syncState === "syncing") return;
+    if (dbHasData()) { markDbState(); return; }   /* 웹 저장본이 있으면 옛 시트로 되돌리지 않음 */
     setSync("syncing", "시트 확인 중…");
     Promise.all([
       settle(fetchTable(TAB_TRIO12), parseTrio12),
@@ -1343,18 +1467,22 @@
       } else {
         setSync("offline", "내장 명단 표시 중", "명단을 불러오지 못해 기본 명단을 보여주고 있습니다. 눌러서 다시 시도하세요.");
       }
+      applyOverrides();
     }).catch(function () {
       setSync("offline", "내장 명단 표시 중", "명단을 불러오지 못해 기본 명단을 보여주고 있습니다. 눌러서 다시 시도하세요.");
     });
   }
 
+  /* 항상 웹 저장본(data.json) → (DB 최신본이 없을 때만) 구글 시트 순서로 읽습니다. */
   function reloadAll() {
     if (syncState === "syncing") return;
     setSync("syncing", "명단 확인 중…");
-    loadWebData().then(function () {
-      if (DATA.preferSheet) refreshSheet(); else markWebState();
-    }).catch(function () {
-      if (DATA.preferSheet) refreshSheet(); else markWebState();
+    loadOverrides(true).then(function () {
+      return loadWebData().catch(function () {}).then(function () {
+        if (dbHasData()) markDbState();
+        else if (DATA.preferSheet) refreshSheet();
+        else markWebState();
+      });
     });
   }
 
@@ -1514,7 +1642,7 @@
 
     var right = el("div", "card-head-right");
     right.appendChild(el("span", "badge" + (badgeClass ? " " + badgeClass : ""), badgeText));
-    var editBtn = quickEditButton(item.club + " 바로 편집", onEdit);
+    var editBtn = quickEditButton(item.club + " 바로 편집", onEdit, item.club);
     if (editBtn) right.appendChild(editBtn);
     head.appendChild(right);
 
@@ -1523,9 +1651,9 @@
     return card;
   }
 
-  /* 이 폰에 저장 토큰이 있을 때만 카드에 바로편집(✏️) 버튼 */
-  function quickEditButton(label, onEdit) {
-    if (!onEdit || !getToken()) return null;
+  /* 로그인한 관리자·클럽장(내 클럽) 또는 GitHub 토큰이 있을 때만 카드에 바로편집(✏️) 버튼 */
+  function quickEditButton(label, onEdit, club) {
+    if (!onEdit || !canEditClub(club || "")) return null;
     var btn = el("button", "card-edit", "✏️");
     btn.type = "button";
     btn.title = "이 카드만 바로 편집";
@@ -1623,7 +1751,7 @@
       var right = el("div", "card-head-right");
       right.appendChild(el("span", "avg-count", players.length + "명"));
       var editBtn = quickEditButton((group.avg || "에버 미기재") + " 에버 그룹 바로 편집",
-        function () { openEditor({ tab: "mixed", index: gi }); });
+        function () { openEditor({ tab: "mixed", index: gi }); }, "");
       if (editBtn) right.appendChild(editBtn);
       head.appendChild(right);
 
@@ -1937,7 +2065,9 @@
   var lbZoomBtn = document.getElementById("lbZoom");
   var lbCloseBtn = document.getElementById("lbClose");
 
-  function openLightbox() {
+  function openLightbox(src, alt) {
+    lbImg.src = src || "assets/guide-2026q4.jpg";
+    lbImg.alt = alt || "2026년 4/4분기 상주연합정기대회 경기요강 포스터";
     lightbox.classList.remove("zoom");
     lbZoomBtn.textContent = "🔍 확대";
     lightbox.classList.add("open");
@@ -1971,14 +2101,16 @@
     if (currentTab === "trio12") contentEl.appendChild(renderTrio12(query));
     else if (currentTab === "trio3") contentEl.appendChild(renderTrio3(query));
     else if (currentTab === "mixed") contentEl.appendChild(renderMixed(query));
+    else if (currentTab === "photos") contentEl.appendChild(renderPhotos());
     else contentEl.appendChild(renderGuide());
     syncChrome();
   }
 
   function syncChrome() {
     var guide = currentTab === "guide";
-    searchBox.hidden = guide;
-    pageActions.hidden = guide;
+    var photos = currentTab === "photos";
+    searchBox.hidden = guide || photos;
+    pageActions.hidden = guide || photos;
   }
 
   document.querySelectorAll(".tab-btn").forEach(function (btn) {
@@ -2254,14 +2386,21 @@
 
   function editorChrome() {
     var isTrio = editTab === "trio";
+    var capClub = captainClub();
     document.querySelectorAll(".edit-tab").forEach(function (b) {
       b.classList.toggle("active", b.dataset.etab === editTab);
     });
-    document.getElementById("editAddClub").hidden = !isTrio;
-    document.getElementById("editAddPlayer").hidden = isTrio;
-    document.getElementById("editAddGroup").hidden = isTrio;
-    document.getElementById("titleEditor").hidden = !!editFocus;
-    document.getElementById("editQuickRow").hidden = !!editFocus;
+    document.getElementById("editAddClub").hidden = !isTrio || !!capClub;
+    document.getElementById("editAddPlayer").hidden = isTrio || !!capClub;
+    document.getElementById("editAddGroup").hidden = isTrio || !!capClub;
+    document.getElementById("titleEditor").hidden = !!editFocus || !!capClub;
+    document.getElementById("editQuickRow").hidden = !!editFocus || !!capClub;
+    var etabs = document.querySelector(".edit-tabs");
+    if (etabs) etabs.hidden = !!capClub;
+    var tbox = document.querySelector(".token-box");
+    if (tbox) tbox.hidden = !!capClub;
+    var pref = document.querySelector(".prefer-row");
+    if (pref) pref.hidden = !!capClub || !!profile;
     editFocusBar.hidden = !editFocus;
     if (editFocus) {
       editFocusText.textContent = focusLabel() + " 만 편집 중";
@@ -2269,9 +2408,12 @@
     }
     if (isTrio) mixedQuickAdd.hidden = true;
     document.getElementById("editTitle").textContent = editFocus ? focusLabel() + " 바로 편집" : "명단 직접 편집";
-    document.getElementById("editSubTitle").textContent = editFocus
-      ? "이 카드만 고치고 저장하면 전체 명단에 그대로 반영됩니다"
-      : "제목·연도/분기부터 명단까지 한 화면에서 고칩니다. 저장하면 모두의 화면에 반영됩니다 (약 1분)";
+    document.getElementById("editSubTitle").textContent = capClub
+      ? capClub + " 클럽 명단만 저장됩니다 · 저장하면 모든 사람 화면에 바로 반영"
+      : (editFocus
+        ? "이 카드만 고치고 저장하면 전체 명단에 그대로 반영됩니다"
+        : "제목·연도/분기부터 명단까지 한 화면에서 고칩니다. 저장하면 모두의 화면에 반영됩니다 (약 10초)");
+    saveBtn.textContent = saveLabel();
   }
 
   function fillQaAvg(selectIndex) {
@@ -2288,9 +2430,18 @@
 
   function openEditor(focus) {
     editFocus = null;
+    var capClub = captainClub();
     if (focus && typeof focus.index === "number") {
       var pool = focus.tab === "mixed" ? MIXED : TRIO;
-      if (pool[focus.index]) editFocus = { tab: focus.tab === "mixed" ? "mixed" : "trio", index: focus.index };
+      if (pool[focus.index]) {
+        if (capClub && (focus.tab === "mixed" || pool[focus.index].club !== capClub)) {
+          /* 클럽장은 자기 클럽 3인조 카드만 편집할 수 있음 */
+          editFocus = null;
+          toast("클럽장은 내 클럽 명단만 고칠 수 있어요");
+        } else {
+          editFocus = { tab: focus.tab === "mixed" ? "mixed" : "trio", index: focus.index };
+        }
+      }
     }
     draft = {
       title: DATA.title || DEFAULT_TITLE,
@@ -2303,6 +2454,7 @@
     editFilter = "";
     if (editSearchInput) editSearchInput.value = "";
     editTab = editFocus ? editFocus.tab : "trio";
+    if (capClub) applyCaptainDraft(capClub);
     saveErrorEl.classList.remove("show");
     saveErrorEl.textContent = "";
     preferSheetChk.checked = false;
@@ -2315,10 +2467,10 @@
       (editFocus
         ? "이 카드만 고쳐서 저장하면 전체 명단에 반영됩니다. "
         : "") +
-      (DATA.preferSheet
-        ? "지금은 <b>구글 시트가 우선</b>이에요. 저장하면 이 편집본이 명단의 기준이 됩니다 (제목·연도·분기는 항상 저장본 값이 유지돼요). "
-        : "지금은 <b>이 웹 편집본이 기준</b>이에요. ") +
-      "제목·연도·분기만 바꿀 때는 아래 <b>시트 연동 유지</b>를 체크해 두면 명단은 그대로 시트에서 오고 제목만 바뀌어요. " +
+      (profile
+        ? "저장하면 <b>Supabase DB에 바로 저장</b>되고, 모든 방문자 화면이 10초 안에 최신본으로 바뀽니다. 구글 시트가 이 값을 다시 덮어쓰지 않아요. "
+        : "저장하려면 상단 <b>🔐 로그인</b>이 필요합니다. ") +
+      "제목·연도·분기를 바꾸려면 관리자로 로그인하세요. " +
       "선수 칸을 비우면 그 조는 <b>미정</b>으로 표시됩니다. 조 옆 <b>불참</b> 버튼을 누르면 칸이 비워지고 <b>불참</b>으로 표시돼요.";
     openModal(editModal);
     if (editFocus) {
@@ -2799,6 +2951,7 @@
 
   /* 시트 → 편집기로 가져오기 */
   document.getElementById("sheetReload").addEventListener("click", function () {
+    if (!window.confirm("구글 시트 내용으로 현재 편집장을 덮어쓸까요?\n(웹에서 고친 내용이 시트에 없으면 이전 값으로 바뀔 수 있어요)")) return;
     var btn = this;
     btn.disabled = true;
     btn.textContent = "불러오는 중…";
@@ -2905,19 +3058,21 @@
 
   function setSaving(on) {
     saveBtn.disabled = on;
-    saveBtn.textContent = on ? "저장 중…" : "💾 저장해서 전체 반영";
+    saveBtn.textContent = on ? "저장 중…" : saveLabel();
   }
 
   saveBtn.addEventListener("click", function () {
-    var token = getToken();
-    if (!token) {
-      tokenBody.hidden = false;
-      tokenToggle.setAttribute("aria-expanded", "true");
-      showSaveError("먼저 위의 ‘저장 설정’에서 GitHub 토큰을 넣어 주세요. (한 번만 넣으면 됩니다)");
-      return;
-    }
     var payload = buildPayload();
     if (!payload.trio.length) { showSaveError("저장할 3인조 명단이 비어 있어요."); return; }
+    if (profile && (profile.role === "admin" || profile.role === "captain")) {
+      saveRosterViaDb(payload);
+      return;
+    }
+    var token = getToken();
+    if (!token) {
+      showSaveError("로그인하면 바로 저장할 수 있어요. 오른쪽 위 🔐 로그인을 눌러 주세요. (관리자·클럽장만 명단을 저장할 수 있어요)");
+      return;
+    }
 
     saveErrorEl.classList.remove("show");
     setSaving(true);
@@ -2975,14 +3130,841 @@
   }
   document.getElementById("copyTemplateBtn").addEventListener("click", function () { copyTemplate("reqTemplate"); });
 
+  /* ================================================================
+     Supabase · 로그인 / 권한 / 사진첩
+     ================================================================ */
+  var SUPA_URL = "https://xcfeppwchecuoemxngkv.supabase.co";
+  var SUPA_KEY = "sb_publishable_rvyqDlExZgnxvEyNJm1X9w_AYrB2dpC";
+  var SESSION_KEY = "jinwoo-supa-session";
+  var PHOTO_BUCKET = "bowling-photos";
+  var PHOTO_CATEGORIES = ["경기요강", "단체·클럽", "점수표", "기타"];
+
+  var session = null;
+  var profile = null;
+  var photos = [];
+  var photosLoaded = false;
+  var photosLoading = false;
+  var photoCat = "전체";
+  var overrideRows = [];
+  var overrideSig = "";
+  var authMode = "signin";
+  var pollTimer = null;
+
+  function supaUrl(path) { return SUPA_URL + path; }
+
+  function readStoredSession() {
+    try {
+      var raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      if (!s || !s.access_token) return null;
+      return s;
+    } catch (e) { return null; }
+  }
+  function storeSession(s) {
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function forgetSession() {
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
+
+  function jwtSub(token) {
+    try {
+      var base = String(token).split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      while (base.length % 4) base += "=";
+      var payload = JSON.parse(decodeURIComponent(escape(atob(base))));
+      return payload.sub || "";
+    } catch (e) { return ""; }
+  }
+
+  function currentUserId() {
+    if (!session) return "";
+    if (session.user_id) return session.user_id;
+    if (session.user && session.user.id) return session.user.id;
+    var sub = jwtSub(session.access_token || "");
+    if (sub) session.user_id = sub;
+    return sub;
+  }
+
+  function supaFetch(path, opts) {
+    opts = opts || {};
+    var headers = {};
+    var srcHeaders = opts.headers || {};
+    for (var k in srcHeaders) if (Object.prototype.hasOwnProperty.call(srcHeaders, k)) headers[k] = srcHeaders[k];
+    headers["apikey"] = SUPA_KEY;
+    headers["Accept"] = "application/json";
+    if (opts.auth !== false && session && session.access_token) headers["Authorization"] = "Bearer " + session.access_token;
+    return fetch(supaUrl(path), {
+      method: opts.method || "GET",
+      headers: headers,
+      body: opts.body,
+      cache: "no-store"
+    }).then(function (res) {
+      var ct = res.headers.get("content-type") || "";
+      var reading = ct.indexOf("json") !== -1 ? res.json() : res.text();
+      return reading.catch(function () { return null; }).then(function (body) {
+        if (res.ok) return body;
+        var msg = "";
+        if (body && typeof body === "object") msg = body.message || body.msg || body.error_description || body.error || "";
+        else if (typeof body === "string") msg = body.slice(0, 200);
+        var err = new Error(msg || ("HTTP " + res.status));
+        err.status = res.status;
+        err.body = body;
+        throw err;
+      });
+    });
+  }
+
+  /* ---------- 세션 · 로그인 ---------- */
+  function applyAuthPayload(auth) {
+    if (!auth || !auth.access_token) return null;
+    session = {
+      access_token: auth.access_token,
+      refresh_token: auth.refresh_token || "",
+      expires_at: Date.now() + ((Number(auth.expires_in) || 3600) * 1000) - 60000,
+      user: auth.user ? { id: auth.user.id, email: auth.user.email } : null,
+      user_id: auth.user ? auth.user.id : ""
+    };
+    if (!session.user_id) session.user_id = jwtSub(session.access_token);
+    storeSession(session);
+    return session;
+  }
+
+  function ensureFresh() {
+    if (!session) return Promise.resolve(null);
+    if (session.expires_at && Date.now() < session.expires_at) return Promise.resolve(session);
+    if (!session.refresh_token) return Promise.resolve(null);
+    return fetch(supaUrl("/auth/v1/token?grant_type=refresh_token"), {
+      method: "POST",
+      headers: { "apikey": SUPA_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: session.refresh_token })
+    }).then(function (res) {
+      if (!res.ok) throw new Error("세션 만료");
+      return res.json();
+    }).then(function (auth) { return applyAuthPayload(auth); })
+      .catch(function () { session = null; forgetSession(); return null; });
+  }
+
+  function authErrorText(body, status) {
+    var m = (body && (body.error_description || body.msg || body.message)) || "";
+    var code = (body && (body.error_code || body.code)) || "";
+    if (code === "invalid_credentials" || /invalid login credentials/i.test(m)) return "이메일 또는 비밀번호가 맞지 않아요.";
+    if (code === "email_not_confirmed" || /email not confirmed/i.test(m)) return "이메일 확인이 아직 안 됐어요. 메일함을 확인해 주세요.";
+    if (code === "user_already_exists" || /already registered/i.test(m)) return "이미 가입된 이메일이에요. 로그인해 주세요.";
+    if (code === "weak_password" || /password should be/i.test(m)) return "비밀번호가 너무 짧아요. 6자 이상으로 넣어 주세요.";
+    if (/rate limit|too many/i.test(m)) return "시도가 너무 많아요. 잠시 뒤 다시 해 주세요.";
+    return m || ("로그인에 실패했어요 (HTTP " + status + ")");
+  }
+
+  function signIn(email, password) {
+    return fetch(supaUrl("/auth/v1/token?grant_type=password"), {
+      method: "POST",
+      headers: { "apikey": SUPA_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, password: password })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (body) {
+        if (!res.ok) throw new Error(authErrorText(body, res.status));
+        return body;
+      });
+    }).then(function (auth) {
+      if (!applyAuthPayload(auth)) throw new Error("로그인 정보를 받지 못했어요.");
+      return loadProfile();
+    });
+  }
+
+  function signUp(email, password, displayName, clubName) {
+    return fetch(supaUrl("/auth/v1/signup"), {
+      method: "POST",
+      headers: { "apikey": SUPA_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, password: password, data: { display_name: displayName, club_name: clubName } })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (body) {
+        if (!res.ok) throw new Error(authErrorText(body, res.status));
+        return body;
+      });
+    }).then(function (body) {
+      if (!body || !body.access_token) return null;
+      applyAuthPayload(body);
+      return loadProfile();
+    });
+  }
+
+  function loadProfile() {
+    if (!session) { profile = null; return Promise.resolve(null); }
+    var uid = currentUserId();
+    if (!uid) { profile = null; return Promise.resolve(null); }
+    return supaFetch("/rest/v1/profiles?select=id,display_name,club_name,role&id=eq." + encodeURIComponent(uid))
+      .then(function (rows) {
+        profile = (rows && rows[0]) ? rows[0] : { id: uid, display_name: "", club_name: "", role: "member" };
+        return profile;
+      })
+      .catch(function () { profile = null; return null; });
+  }
+
+  function isAdmin() { return !!(profile && profile.role === "admin"); }
+  function captainClub() { return (profile && profile.role === "captain" && profile.club_name) ? profile.club_name : ""; }
+  function canEditClub(club) {
+    if (!profile) return !!getToken();
+    if (profile.role === "admin") return true;
+    if (profile.role === "captain") return !!profile.club_name && profile.club_name === club;
+    return false;
+  }
+  function roleLabel(role) {
+    if (role === "admin") return "관리자";
+    if (role === "captain") return "클럽장";
+    return "회원";
+  }
+
+  function renderAuthUI() {
+    var btn = document.getElementById("authBtn");
+    if (btn) {
+      btn.innerHTML = "";
+      if (profile) {
+        btn.classList.add("signed-in");
+        btn.title = "눌러서 로그아웃";
+        btn.appendChild(el("span", null, profile.display_name || "회원"));
+        btn.appendChild(el("span", "role-badge " + (profile.role || "member"), roleLabel(profile.role)));
+        btn.setAttribute("aria-label", (profile.display_name || "회원") + " 님 로그인됨 · 눌러서 로그아웃");
+      } else {
+        btn.classList.remove("signed-in");
+        btn.textContent = "🔐 로그인";
+        btn.title = "이메일로 로그인 / 회원가입";
+        btn.setAttribute("aria-label", "로그인 또는 회원가입");
+      }
+    }
+    var editBtn = document.getElementById("openEditBtn");
+    if (editBtn) editBtn.hidden = !(isAdmin() || !!captainClub() || !!getToken());
+    var rolesBtn = document.getElementById("rolesBtn");
+    if (rolesBtn) rolesBtn.hidden = !isAdmin();
+  }
+
+  function fillClubOptions() {
+    var dl = document.getElementById("clubOptions");
+    if (!dl) return;
+    dl.innerHTML = "";
+    TRIO.forEach(function (c) {
+      if (!c.club) return;
+      var o = document.createElement("option");
+      o.value = c.club;
+      dl.appendChild(o);
+    });
+  }
+
+  function syncAuthTabs() {
+    var signup = authMode === "signup";
+    document.getElementById("authTabSignin").classList.toggle("active", !signup);
+    document.getElementById("authTabSignup").classList.toggle("active", signup);
+    document.getElementById("authSignupFields").hidden = !signup;
+    document.getElementById("authTitle").textContent = signup ? "회원가입" : "로그인";
+    document.getElementById("authSubmit").textContent = signup ? "가입하고 바로 시작" : "로그인";
+    document.getElementById("authPassword").setAttribute("autocomplete", signup ? "new-password" : "current-password");
+    document.getElementById("authHint").innerHTML = signup
+      ? "가입하면 <b>일반 회원</b>으로 시작해요. 사진은 누구나 올릴 수 있고, 명단 수정은 관리자가 <b>👥 권한 관리</b>에서 클럽장·관리자로 올린 뒤에 됩니다."
+      : "처음이시면 <b>회원가입</b> 탭에서 이메일·비밀번호·이름을 넣어 주세요. 이메일 인증 없이 바로 로그인됩니다.";
+  }
+
+  function openAuth(mode) {
+    authMode = mode === "signup" ? "signup" : "signin";
+    fillClubOptions();
+    syncAuthTabs();
+    var errEl = document.getElementById("authError");
+    errEl.textContent = "";
+    errEl.classList.remove("show");
+    openModal(document.getElementById("authModal"));
+    setTimeout(function () {
+      var e = document.getElementById("authEmail");
+      if (e) e.focus();
+    }, 80);
+  }
+
+  function authFail(msg) {
+    var errEl = document.getElementById("authError");
+    errEl.textContent = msg;
+    errEl.classList.add("show");
+  }
+
+  function setAuthBusy(on) {
+    var b = document.getElementById("authSubmit");
+    if (!b) return;
+    b.disabled = on;
+    b.textContent = on ? "처리 중…" : (authMode === "signup" ? "가입하고 바로 시작" : "로그인");
+  }
+
+  function submitAuth() {
+    var emailInput = document.getElementById("authEmail");
+    var pwInput = document.getElementById("authPassword");
+    var email = (emailInput.value || "").trim();
+    var pw = pwInput.value || "";
+    var name = (document.getElementById("authName").value || "").trim();
+    var club = (document.getElementById("authClub").value || "").trim();
+    if (!email || email.indexOf("@") < 1) { authFail("이메일을 정확히 넣어 주세요."); emailInput.focus(); return; }
+    if (pw.length < 6) { authFail("비밀번호는 6자 이상으로 넣어 주세요."); pwInput.focus(); return; }
+    if (authMode === "signup" && !name) { authFail("이름을 넣어 주세요."); document.getElementById("authName").focus(); return; }
+    setAuthBusy(true);
+    var job = authMode === "signup" ? signUp(email, pw, name, club) : signIn(email, pw);
+    job.then(function () {
+      setAuthBusy(false);
+      if (!profile) {
+        authFail("가입은 접수됐지만 이메일 확인이 필요해요. 메일함을 확인해 주세요.");
+        return;
+      }
+      pwInput.value = "";
+      closeModal(document.getElementById("authModal"));
+      renderAuthUI();
+      render();
+      loadOverrides(true);
+      toast((profile.display_name || "회원") + " 님 환영해요 · " + roleLabel(profile.role), 3600);
+    }).catch(function (err) {
+      setAuthBusy(false);
+      authFail(err && err.message ? err.message : "로그인하지 못했어요.");
+    });
+  }
+
+  function signOut() {
+    var tok = session ? session.access_token : "";
+    session = null;
+    profile = null;
+    forgetSession();
+    renderAuthUI();
+    render();
+    toast("로그아웃했어요");
+    if (tok) {
+      fetch(supaUrl("/auth/v1/logout"), {
+        method: "POST",
+        headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + tok }
+      }).catch(function () {});
+    }
+  }
+
+  /* ---------- 명단 즉시 저장본(roster_data) ---------- */
+  function applyOverrides() {
+    if (!overrideRows || !overrideRows.length) return false;
+    var touched = false;
+    overrideRows.forEach(function (r) {
+      if (!r || !r.id) return;
+      if (r.id === "meta") {
+        var m = r.data || {};
+        if (m.title) DATA.title = m.title;
+        if (m.subtitle) DATA.subtitle = m.subtitle;
+        if (m.year) DATA.year = Number(m.year) || DATA.year;
+        if (m.quarter) DATA.quarter = Number(m.quarter) || DATA.quarter;
+        DATA.dbUpdatedAt = m.updatedAt || r.updated_at || null;
+        applyHeader();
+        touched = true;
+      } else if (r.id === "mixed") {
+        if (r.data && Array.isArray(r.data.groups) && r.data.groups.length) { MIXED = r.data.groups; touched = true; }
+      } else if (r.id.indexOf("club:") === 0) {
+        var name = r.id.slice(5);
+        var d = r.data || {};
+        var fresh = {
+          club: name,
+          g1: d.g1 || { label: "미정" },
+          g2: d.g2 || { label: "미정" },
+          g3: d.g3 || { label: "미정" }
+        };
+        var hit = false;
+        for (var i = 0; i < TRIO.length; i++) {
+          if (TRIO[i].club === name) { TRIO[i] = fresh; hit = true; break; }
+        }
+        if (!hit) TRIO.push(fresh);
+        touched = true;
+      }
+    });
+    return touched;
+  }
+
+  function loadOverrides(silent) {
+    return supaFetch("/rest/v1/roster_data?select=id,data,updated_at,author_name", { auth: false })
+      .then(function (rows) {
+        var list = rows || [];
+        var sig = list.map(function (r) { return r.id + ":" + (r.updated_at || ""); }).sort().join("|");
+        if (sig === overrideSig) return list;
+        overrideSig = sig;
+        overrideRows = list;
+        if (applyOverrides()) { renderStats(); render(); }
+        return list;
+      })
+      .catch(function (err) {
+        if (!silent) toast("명단 저장소에 연결하지 못했어요: " + (err && err.message ? err.message : ""), 3600);
+        return [];
+      });
+  }
+
+  function saveLabel() {
+    return captainClub() ? "💾 우리 클럽 명단 저장" : "💾 저장해서 전체 반영";
+  }
+
+  function saveErrText(err) {
+    if (!err) return "저장하지 못했어요.";
+    if (err.status === 401) return "로그인이 만료됐어요. 다시 로그인해 주세요.";
+    if (err.status === 403) {
+      if (err.body && (err.body.code === "42501" || /row-level security/i.test(err.message || ""))) {
+        return captainClub()
+          ? "권한이 없어요. 클럽장은 '" + captainClub() + "' 명단만 저장할 수 있어요."
+          : "권한이 없어요. 관리자에게 권한을 받아 주세요.";
+      }
+      return "권한이 없어요 (" + (err.message || "") + ")";
+    }
+    return "저장하지 못했어요: " + (err.message || "");
+  }
+
+  function saveRosterToDb(payload) {
+    var uid = currentUserId();
+    var author = (profile && profile.display_name) || "";
+    var rows = [];
+    payload.trio.forEach(function (c) {
+      rows.push({
+        id: "club:" + c.club,
+        data: { club: c.club, g1: c.g1, g2: c.g2, g3: c.g3 },
+        updated_by: uid || null,
+        author_name: author
+      });
+    });
+    if (isAdmin()) {
+      rows.push({ id: "mixed", data: { groups: payload.mixed }, updated_by: uid || null, author_name: author });
+      rows.push({
+        id: "meta",
+        data: { title: payload.title, subtitle: payload.subtitle, year: payload.year, quarter: payload.quarter, updatedAt: new Date().toISOString() },
+        updated_by: uid || null,
+        author_name: author
+      });
+    }
+    if (!rows.length) return Promise.reject(new Error("저장할 내용이 없어요"));
+    return supaFetch("/rest/v1/roster_data", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Prefer": "resolution=merge-duplicates,return=minimal"
+      },
+      body: JSON.stringify(rows)
+    });
+  }
+
+  function saveRosterViaDb(payload) {
+    saveErrorEl.classList.remove("show");
+    setSaving(true);
+    ensureFresh().then(function (s) {
+      if (!s) throw new Error("로그인이 만료됐어요. 다시 로그인해 주세요.");
+      return saveRosterToDb(payload);
+    }).then(function () {
+      if (isAdmin()) {
+        DATA.title = payload.title;
+        DATA.subtitle = payload.subtitle;
+        DATA.year = payload.year;
+        DATA.quarter = payload.quarter;
+        TRIO = payload.trio;
+        if (payload.mixed.length) MIXED = payload.mixed;
+      } else {
+        payload.trio.forEach(function (c) {
+          for (var i = 0; i < TRIO.length; i++) { if (TRIO[i].club === c.club) { TRIO[i] = c; break; } }
+        });
+      }
+      setSaving(false);
+      applyHeader();
+      renderStats();
+      render();
+      closeModal(editModal);
+      toast(captainClub()
+        ? captainClub() + " 명단을 저장했어요. 모든 사람 화면에 10초 안에 반영돼요."
+        : "저장 완료! 모든 사람 화면에 10초 안에 반영돼요.", 4200);
+      loadOverrides(true);
+      markDbState();
+    }).catch(function (err) {
+      setSaving(false);
+      showSaveError(saveErrText(err));
+    });
+  }
+
+  /* ---------- 👥 권한 관리 (관리자) ---------- */
+  function openRoles() {
+    if (!isAdmin()) { toast("관리자만 열 수 있어요"); return; }
+    fillClubOptions();
+    openModal(document.getElementById("rolesModal"));
+    loadRoles();
+  }
+
+  function loadRoles() {
+    var list = document.getElementById("rolesList");
+    if (!list) return;
+    list.innerHTML = "";
+    list.appendChild(el("div", "pu-status", "불러오는 중…"));
+    ensureFresh().then(function (s) {
+      if (!s) throw new Error("로그인이 만료됐어요.");
+      return supaFetch("/rest/v1/profiles?select=id,display_name,club_name,role,created_at&order=created_at.asc");
+    }).then(function (rows) {
+      list.innerHTML = "";
+      if (!rows || !rows.length) { list.appendChild(el("div", "photos-empty", "아직 가입한 회원이 없어요.")); return; }
+      rows.forEach(function (p) { list.appendChild(roleRow(p)); });
+    }).catch(function (e) {
+      list.innerHTML = "";
+      list.appendChild(el("div", "auth-error show", "회원 목록을 불러오지 못했어요: " + (e && e.message ? e.message : "")));
+    });
+  }
+
+  function roleRow(p) {
+    var row = el("div", "role-row");
+    var left = el("div", "rr-left");
+    var nm = el("div", "rr-name", p.display_name || "(이름 없음)");
+    nm.appendChild(el("span", "role-badge " + (p.role || "member"), roleLabel(p.role)));
+    if (p.id === currentUserId()) nm.appendChild(el("span", "rr-sub", "나"));
+    left.appendChild(nm);
+    left.appendChild(el("div", "rr-sub", "가입 " + String(p.created_at || "").slice(0, 10)));
+    row.appendChild(left);
+
+    var ctr = el("div", "rr-controls");
+    var clubInput = document.createElement("input");
+    clubInput.type = "text";
+    clubInput.className = "te-input rr-club";
+    clubInput.value = p.club_name || "";
+    clubInput.placeholder = "소속 클럽";
+    clubInput.setAttribute("list", "clubOptions");
+    clubInput.setAttribute("aria-label", "소속 클럽");
+    ctr.appendChild(clubInput);
+
+    var sel = document.createElement("select");
+    sel.className = "te-select rr-role";
+    sel.setAttribute("aria-label", "역할");
+    [["member", "일반 회원"], ["captain", "클럽장"], ["admin", "관리자"]].forEach(function (pair) {
+      var o = document.createElement("option");
+      o.value = pair[0];
+      o.textContent = pair[1];
+      if ((p.role || "member") === pair[0]) o.selected = true;
+      sel.appendChild(o);
+    });
+    ctr.appendChild(sel);
+
+    var save = el("button", "mini-btn", "저장");
+    save.type = "button";
+    save.addEventListener("click", function () {
+      save.disabled = true;
+      updateMember(p, sel.value, clubInput.value.trim(), save);
+    });
+    ctr.appendChild(save);
+    row.appendChild(ctr);
+    return row;
+  }
+
+  function updateMember(p, role, club, btn) {
+    ensureFresh().then(function (s) {
+      if (!s) throw new Error("로그인이 만료됐어요.");
+      return supaFetch("/rest/v1/profiles?id=eq." + encodeURIComponent(p.id) + "&select=id,display_name,club_name,role", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", "Prefer": "return=representation" },
+        body: JSON.stringify({ role: role, club_name: club || null })
+      });
+    }).then(function (rows) {
+      if (btn) btn.disabled = false;
+      toast((p.display_name || "회원") + " 님을 " + roleLabel(role) + "로 바꿨어요.");
+      if (p.id === currentUserId() && rows && rows[0]) {
+        profile.role = rows[0].role;
+        profile.club_name = rows[0].club_name;
+        renderAuthUI();
+        render();
+      }
+      loadRoles();
+    }).catch(function (e) {
+      if (btn) btn.disabled = false;
+      var msg = e && e.message ? e.message : "";
+      if (/last admin/.test(msg)) msg = "마지막 관리자는 강등할 수 없어요.";
+      toast("변경하지 못했어요: " + msg, 3600);
+    });
+  }
+
+  /* ---------- 📸 사진첩 ---------- */
+  function loadPhotos() {
+    if (photosLoading) return Promise.resolve(photos);
+    photosLoading = true;
+    return supaFetch("/rest/v1/photos?select=id,title,category,club_name,image_url,storage_path,user_id,author_name,created_at&order=created_at.desc&limit=200", { auth: false })
+      .then(function (rows) {
+        photos = rows || [];
+        photosLoaded = true;
+        photosLoading = false;
+        if (currentTab === "photos") render();
+        return photos;
+      })
+      .catch(function () {
+        photosLoaded = true;
+        photosLoading = false;
+        if (currentTab === "photos" && !photos.length) toast("사진 목록을 불러오지 못했어요");
+        return photos;
+      });
+  }
+
+  function uploadPhoto(fileInput, titleInput, catSel, btn, status) {
+    var f = fileInput.files && fileInput.files[0];
+    status.classList.remove("bad");
+    if (!f) { status.textContent = "먼저 사진을 골라 주세요."; status.classList.add("bad"); return; }
+    if (!/^image\//.test(f.type || "")) { status.textContent = "이미지 파일만 올릴 수 있어요."; status.classList.add("bad"); return; }
+    if (f.size > 10 * 1024 * 1024) {
+      status.textContent = "10MB 이하 사진만 올릴 수 있어요. (지금 " + (Math.round(f.size / 1024 / 1024 * 10) / 10) + "MB)";
+      status.classList.add("bad");
+      return;
+    }
+    var uid = currentUserId();
+    if (!uid) { status.textContent = "로그인이 풀렸어요. 다시 로그인해 주세요."; status.classList.add("bad"); return; }
+    var ext = (String(f.name || "").match(/\.[a-zA-Z0-9]+$/) || [".jpg"])[0].toLowerCase();
+    if ([".jpg", ".jpeg", ".png", ".webp", ".gif", ".heic", ".heif"].indexOf(ext) === -1) ext = ".jpg";
+    var path = uid + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + ext;
+    var title = (titleInput.value || "").trim();
+    var cat = catSel.value || "기타";
+    btn.disabled = true;
+    status.textContent = "사진 올리는 중…";
+    ensureFresh().then(function (s) {
+      if (!s) throw new Error("로그인이 만료됐어요. 다시 로그인해 주세요.");
+      return fetch(supaUrl("/storage/v1/object/" + PHOTO_BUCKET + "/" + path), {
+        method: "POST",
+        headers: {
+          "apikey": SUPA_KEY,
+          "Authorization": "Bearer " + s.access_token,
+          "Content-Type": f.type || "image/jpeg",
+          "x-upsert": "false"
+        },
+        body: f
+      });
+    }).then(function (res) {
+      if (!res.ok) {
+        return res.text().then(function (t) {
+          throw new Error("사진 저장 실패 (" + res.status + ") " + String(t || "").slice(0, 140));
+        });
+      }
+      var publicUrl = supaUrl("/storage/v1/object/public/" + PHOTO_BUCKET + "/" + path);
+      return supaFetch("/rest/v1/photos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Prefer": "return=minimal" },
+        body: JSON.stringify([{
+          title: title || f.name || "사진",
+          category: cat,
+          club_name: (profile && profile.club_name) || "",
+          image_url: publicUrl,
+          storage_path: path,
+          user_id: uid,
+          author_name: (profile && profile.display_name) || ""
+        }])
+      }).then(function () { return publicUrl; });
+    }).then(function () {
+      btn.disabled = false;
+      status.textContent = "";
+      titleInput.value = "";
+      fileInput.value = "";
+      photosLoaded = false;
+      toast("사진을 올렸어요!");
+      loadPhotos();
+    }).catch(function (err) {
+      btn.disabled = false;
+      status.textContent = err && err.message ? err.message : "사진을 올리지 못했어요.";
+      status.classList.add("bad");
+    });
+  }
+
+  function removePhoto(p) {
+    if (!window.confirm("이 사진을 삭제할까요?\n" + (p.title || ""))) return;
+    ensureFresh().then(function (s) {
+      if (!s) throw new Error("로그인이 만료됐어요.");
+      return supaFetch("/rest/v1/photos?id=eq." + encodeURIComponent(p.id), {
+        method: "DELETE",
+        headers: { "Prefer": "return=minimal" }
+      });
+    }).then(function () {
+      if (p.storage_path) {
+        return fetch(supaUrl("/storage/v1/object/" + PHOTO_BUCKET + "/" + p.storage_path), {
+          method: "DELETE",
+          headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + (session ? session.access_token : "") }
+        }).catch(function () {});
+      }
+    }).then(function () {
+      toast("사진을 삭제했어요");
+      photosLoaded = false;
+      loadPhotos();
+    }).catch(function (err) {
+      toast("삭제하지 못했어요: " + (err && err.message ? err.message : ""), 3600);
+    });
+  }
+
+  function renderPhotos() {
+    if (!photosLoaded && !photosLoading) loadPhotos();
+    var wrap = el("div", "photos-tab");
+
+    var up = el("section", "card photo-upload");
+    var head = el("div", "pu-head");
+    head.appendChild(el("b", null, "📤 사진 올리기"));
+    head.appendChild(el("span", "pu-sub", profile
+      ? (profile.display_name || "회원") + " 님 · " + roleLabel(profile.role) + (profile.club_name ? " · " + profile.club_name : "")
+      : "로그인하면 누구나 올릴 수 있어요"));
+    up.appendChild(head);
+
+    if (!profile) {
+      var lr = el("div", "pu-login");
+      lr.appendChild(el("span", null, "경기요강·단체사진·점수표를 함께 모아 볼 수 있어요."));
+      var lb = el("button", "mini-btn", "🔐 로그인 / 회원가입");
+      lb.type = "button";
+      lb.addEventListener("click", function () { openAuth("signin"); });
+      lr.appendChild(lb);
+      up.appendChild(lr);
+    } else {
+      var fileRow = el("div", "pu-row");
+      var file = document.createElement("input");
+      file.type = "file";
+      file.accept = "image/*";
+      file.className = "pu-file";
+      file.setAttribute("aria-label", "올릴 사진 선택");
+      fileRow.appendChild(file);
+      up.appendChild(fileRow);
+
+      var row2 = el("div", "pu-row");
+      var title = document.createElement("input");
+      title.type = "text";
+      title.className = "te-input pu-title";
+      title.placeholder = "제목 (예: 4분기 개막전 단체사진)";
+      title.setAttribute("aria-label", "사진 제목");
+      row2.appendChild(title);
+
+      var catSel = document.createElement("select");
+      catSel.className = "te-select pu-cat";
+      catSel.setAttribute("aria-label", "사진 분류");
+      PHOTO_CATEGORIES.forEach(function (c) {
+        var o = document.createElement("option");
+        o.value = c;
+        o.textContent = c;
+        catSel.appendChild(o);
+      });
+      row2.appendChild(catSel);
+
+      var send = el("button", "primary pu-submit", "📤 사진 올리기");
+      send.type = "button";
+      row2.appendChild(send);
+      up.appendChild(row2);
+
+      var status = el("div", "pu-status", "");
+      up.appendChild(status);
+      send.addEventListener("click", function () { uploadPhoto(file, title, catSel, send, status); });
+      file.addEventListener("change", function () {
+        var f = file.files && file.files[0];
+        status.classList.remove("bad");
+        if (f && !title.value) title.value = f.name.replace(/\.[^.]+$/, "");
+        status.textContent = f ? (f.name + " · " + Math.round(f.size / 1024) + "KB") : "";
+      });
+    }
+    wrap.appendChild(up);
+
+    var chips = el("div", "photo-cats");
+    ["전체"].concat(PHOTO_CATEGORIES).forEach(function (c) {
+      var b = el("button", "cat-chip" + (photoCat === c ? " active" : ""), c);
+      b.type = "button";
+      b.addEventListener("click", function () { photoCat = c; render(); });
+      chips.appendChild(b);
+    });
+    wrap.appendChild(chips);
+
+    if (!photosLoaded) {
+      wrap.appendChild(el("div", "photos-empty", "사진을 불러오는 중…"));
+      return wrap;
+    }
+    var list = photos.filter(function (p) { return photoCat === "전체" || p.category === photoCat; });
+    if (!list.length) {
+      wrap.appendChild(el("div", "photos-empty", photoCat === "전체" ? "아직 올린 사진이 없어요. 첫 사진을 올려 보세요!" : photoCat + " 사진이 아직 없어요."));
+      return wrap;
+    }
+    var grid = el("div", "photos-grid");
+    list.forEach(function (p) {
+      var card = el("article", "photo-card");
+      var img = document.createElement("img");
+      img.className = "photo-thumb";
+      img.src = p.image_url;
+      img.alt = p.title || "사진";
+      img.loading = "lazy";
+      img.addEventListener("click", function () { openLightbox(p.image_url, p.title || "사진"); });
+      card.appendChild(img);
+      var body = el("div", "photo-body");
+      body.appendChild(el("div", "photo-title", p.title || "(제목 없음)"));
+      var meta = el("div", "photo-meta");
+      if (p.category) meta.appendChild(el("span", "photo-tag", p.category));
+      meta.appendChild(el("span", null, p.author_name || "회원"));
+      meta.appendChild(el("span", null, String(p.created_at || "").slice(0, 10)));
+      body.appendChild(meta);
+      if (profile && (p.user_id === currentUserId() || isAdmin())) {
+        var del = el("button", "photo-del", "🗑️ 삭제");
+        del.type = "button";
+        del.addEventListener("click", function () { removePhoto(p); });
+        body.appendChild(del);
+      }
+      card.appendChild(body);
+      grid.appendChild(card);
+    });
+    wrap.appendChild(grid);
+    return wrap;
+  }
+
+  /* ---------- 클럽장 편집 범위 ---------- */
+  function applyCaptainDraft(capClub) {
+    var mine = draft.trio.filter(function (c) { return c.club === capClub; });
+    if (!mine.length) mine = [{ club: capClub, g1: { label: "미정" }, g2: { label: "미정" }, g3: { label: "미정" } }];
+    draft.trio = mine;
+    draft.mixed = [];
+    editTab = "trio";
+    if (editFocus) editFocus = { tab: "trio", index: 0 };
+  }
+
+  /* ---------- 자동 새로고침 (다른 사람이 저장하면 10초 안에 반영) ---------- */
+  function startPolling() {
+    if (pollTimer) return;
+    pollTimer = setInterval(function () {
+      if (document.hidden) return;
+      loadOverrides(true);
+    }, 15000);
+  }
+
+  /* ---------- 이벤트 연결 ---------- */
+  (function wireAuth() {
+    var btn = document.getElementById("authBtn");
+    if (btn) btn.addEventListener("click", function () { if (profile) signOut(); else openAuth("signin"); });
+    var rolesBtn = document.getElementById("rolesBtn");
+    if (rolesBtn) rolesBtn.addEventListener("click", openRoles);
+    var rs = document.getElementById("rolesReload");
+    if (rs) rs.addEventListener("click", loadRoles);
+    var t1 = document.getElementById("authTabSignin");
+    var t2 = document.getElementById("authTabSignup");
+    if (t1) t1.addEventListener("click", function () { authMode = "signin"; syncAuthTabs(); });
+    if (t2) t2.addEventListener("click", function () { authMode = "signup"; syncAuthTabs(); });
+    var submit = document.getElementById("authSubmit");
+    if (submit) submit.addEventListener("click", submitAuth);
+    ["authEmail", "authPassword", "authName", "authClub"].forEach(function (id) {
+      var n = document.getElementById(id);
+      if (n) n.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); submitAuth(); } });
+    });
+    ["authModal", "rolesModal"].forEach(function (id) {
+      var m = document.getElementById(id);
+      if (m) m.addEventListener("click", function (e) { if (e.target === m) closeModal(m); });
+    });
+  })();
+
   /* ---------- 시작 ---------- */
   applyHeader();
   renderStats();
   render();
 
-  loadWebData().catch(function () {}).then(function () {
-    if (DATA.preferSheet) refreshSheet(); else markWebState();
+  /* 1) 로그인 복구 · 2) DB 최신본 확인 · 3) 기본 명단(data.json) · 4) DB가 없을 때만 구글 시트 */
+  session = readStoredSession();
+  renderAuthUI();
+
+  loadOverrides(true).then(function () {
+    return loadWebData().catch(function () {}).then(function () {
+      if (dbHasData()) markDbState();
+      else if (DATA.preferSheet) refreshSheet();
+      else markWebState();
+    });
   });
+
+  if (session) {
+    ensureFresh().then(function (s) {
+      if (!s) { renderAuthUI(); return null; }
+      return loadProfile().then(function () {
+        renderAuthUI();
+        render();
+      });
+    }).catch(function () {});
+  }
+
+  startPolling();
 
   /* 앱처럼 설치 (홈 화면에 추가) */
   if ("serviceWorker" in navigator) {
