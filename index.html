@@ -35,6 +35,12 @@
     --event-soft:#fef3c7;
     --tbd-bg:#f1f5f9;
     --tbd-text:#64748b;
+    --absent-bg:#eef1f5;
+    --absent-text:#8a93a3;
+    --absent-border:#cbd5e1;
+    --pending-bg:#fff8e1;
+    --pending-text:#9a6700;
+    --pending-border:#eccf89;
     --chip:#f3f6fa;
     --ok:#34d399;
     --warn:#fbbf24;
@@ -59,6 +65,12 @@
     --event-soft:rgba(251,191,36,.14);
     --tbd-bg:#232d3d;
     --tbd-text:#94a3b8;
+    --absent-bg:#1c2531;
+    --absent-text:#788393;
+    --absent-border:#3a4557;
+    --pending-bg:rgba(251,191,36,.10);
+    --pending-text:#f0c96a;
+    --pending-border:rgba(251,191,36,.42);
     --chip:#1e2836;
     --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 26px -20px rgba(0,0,0,.9);
     color-scheme:dark;
@@ -278,6 +290,26 @@
     border-color:color-mix(in srgb, var(--border) 70%, transparent);
   }
   .member-chip.tbd{background:var(--tbd-bg);color:var(--tbd-text);font-weight:600;border-color:transparent}
+  /* 상태 칩: 불참/미접수 = 흐린 회색, 미정 = 연한 앰버 점선 */
+  .status-chip{display:inline-flex;align-items:center;gap:5px}
+  .member-chip.status-chip.absent{
+    background:var(--absent-bg);color:var(--absent-text);font-weight:600;
+    border:1px dashed var(--absent-border);
+    text-decoration:line-through;
+    text-decoration-thickness:1px;
+    text-decoration-color:color-mix(in srgb, var(--absent-text) 50%, transparent);
+    opacity:.9;
+  }
+  .member-chip.status-chip.absent .chip-tag{
+    font-size:9.5px;font-weight:800;letter-spacing:.02em;opacity:.85;
+    padding-right:5px;border-right:1px solid color-mix(in srgb, var(--absent-text) 45%, transparent);
+    text-decoration:none;
+  }
+  .member-chip.status-chip.pending{
+    background:var(--pending-bg);color:var(--pending-text);font-weight:650;
+    border:1px dashed var(--pending-border);
+    opacity:1;
+  }
   .note-text{font-size:12px;color:var(--text-muted);margin-top:6px}
 
   .avg-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px 15px;box-shadow:var(--shadow);min-width:0}
@@ -465,7 +497,7 @@
     font-family:inherit;
   }
   .del-btn:hover{background:rgba(248,113,113,.14);color:#ef4444}
-  .edit-group{display:grid;grid-template-columns:32px 1fr;gap:7px;align-items:start;padding:7px 0}
+  .edit-group{display:grid;grid-template-columns:32px 1fr auto;gap:7px;align-items:start;padding:7px 0}
   .edit-group+.edit-group{border-top:1px dashed var(--border)}
   .g-label{font-size:11px;font-weight:800;color:var(--text-muted);text-align:center;background:var(--surface-2);border-radius:7px;padding:7px 0;margin-top:1px}
   .names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
@@ -477,10 +509,27 @@
   }
   .name-input:focus,.state-input:focus,.p-name:focus,.p-club:focus,.p-note:focus,.avg-input:focus{border-color:var(--accent-2);box-shadow:0 0 0 2px var(--accent-soft)}
   .state-input{margin-top:5px;font-size:12px}
+  .unfav-btn{
+    margin-top:1px;
+    border:1px dashed var(--absent-border);background:transparent;color:var(--text-muted);
+    font-family:inherit;font-size:11px;font-weight:800;line-height:1;
+    padding:7px 7px;border-radius:8px;cursor:pointer;white-space:nowrap;
+  }
+  .unfav-btn:hover{background:var(--absent-bg);color:var(--absent-text)}
+  .unfav-btn.active{background:var(--absent-bg);color:var(--absent-text);border-style:solid;opacity:.95}
+  .unfav-btn.active::after{content:" ✓"}
   .avg-input{width:74px;text-align:center;font-weight:800;font-size:14px}
   .avg-unit{font-size:11.5px;font-weight:800;color:var(--text-muted);margin-left:-2px}
-  .edit-player{display:grid;grid-template-columns:1.1fr 1fr 28px;gap:5px;margin-bottom:6px;align-items:center}
-  .edit-player .p-note{grid-column:1 / 4;font-size:12px}
+  .edit-player{display:grid;grid-template-columns:1.1fr 1fr auto 28px;gap:5px;margin-bottom:6px;align-items:center}
+  .edit-player .p-note{grid-column:1 / 5;font-size:12px}
+  .p-avg{
+    font-family:inherit;font-size:12px;font-weight:800;line-height:1;
+    padding:8px 6px;border-radius:8px;max-width:88px;
+    background:var(--surface-2);border:1px solid var(--border);color:var(--text);
+    cursor:pointer;outline:none;
+  }
+  .p-avg:focus{border-color:var(--accent-2);box-shadow:0 0 0 2px var(--accent-soft)}
+  .p-avg.needs{background:var(--pending-bg);border-color:var(--pending-border);color:var(--pending-text)}
   .mini-btn{
     border:1px solid var(--border);background:var(--surface-2);color:var(--text);
     font-family:inherit;font-size:12px;font-weight:800;
@@ -542,6 +591,11 @@
     .theme-btn{width:32px;height:32px;font-size:14px}
     .names{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
     .name-input{font-size:12.5px;padding:7px 6px}
+    .edit-group{grid-template-columns:28px 1fr auto;gap:5px}
+    .g-label{font-size:10.5px;padding:6px 0}
+    .unfav-btn{font-size:10.5px;padding:6px 5px}
+    .edit-player{grid-template-columns:1fr 1fr auto 26px;gap:4px}
+    .p-avg{font-size:11.5px;padding:7px 4px;max-width:72px}
   }
 </style>
 <script>
@@ -701,7 +755,7 @@
         <input type="checkbox" id="preferSheetChk" />
         <label for="preferSheetChk">저장 후에도 구글 시트 실시간 연동 유지 (체크하면 명단은 시트에서 계속 받고, 제목·연도·분기는 저장한 값이 유지됩니다)</label>
       </div>
-      <div class="save-hint" id="saveHint">선수 칸을 비우면 그 조는 <b>미정</b>으로 표시됩니다. 비고 칸은 선수가 있을 때 작은 메모로 보입니다.</div>
+      <div class="save-hint" id="saveHint">선수 칸을 비우면 그 조는 <b>미정</b>으로 표시됩니다. 조 옆 <b>불참</b> 버튼으로 불참 표시를 바로 넣을 수 있어요. 비고 칸은 선수가 있을 때 작은 메모로 보입니다.</div>
     </div>
   </div>
 </div>
@@ -913,9 +967,57 @@
     var t = (text || "").trim();
     if (!t) return { label: "미정" };
     if (/^(미정|미접수|미기재|미확인|보류|TBD|\?)/i.test(t)) return { label: t };
+
     var items = splitTopLevel(t, ",");
+    if (items.length < 2) {
+      var alt = splitTopLevel(t, "/");
+      if (alt.length > items.length) items = alt;
+    }
+    if (items.length < 2) {
+      var alt2 = splitTopLevel(t, "·");
+      if (alt2.length > items.length) items = alt2;
+    }
     if (!items.length) return { label: t };
+
+    /* 쉼표·슬래시 없이 공백만으로 이름이 붙은 칸이면 개별 선수로 나눔 */
+    if (items.length === 1) {
+      var spaced = spacedNames(items[0]);
+      if (spaced) items = spaced;
+    }
     return { members: items };
+  }
+
+  /* "이태림 이지아 이향용"처럼 구분자 없이 공백만으로 이름이 붙은 칸만 쪼갭니다.
+     괄호·쉼표·숫자·상태/메모 키워드가 섞이면("이승길 (2조 출전 희망)", "2조는 추후 재공지 예정")
+     그대로 한 덩어리로 둡니다. */
+  var NAME_STOP_RE = /(미정|미접수|미출전|미참|미기재|미확인|불참|불가|안나옴|노쇼|추후|희망|예정|보류|대기|취소|출전|명단|확정|접수|이벤트|에버|참석)/;
+  function spacedNames(text) {
+    var t = (text || "").trim();
+    if (!t) return null;
+    if (/[()（）]/.test(t)) return null;
+    if (/[,/·]/.test(t)) return null;
+    if (/[0-9]/.test(t)) return null;
+    var parts = t.split(/\s+/).filter(Boolean);
+    if (parts.length < 2 || parts.length > 4) return null;
+    for (var i = 0; i < parts.length; i++) {
+      if (!/^[가-힣]{2,4}$/.test(parts[i])) return null;
+      if (NAME_STOP_RE.test(parts[i])) return null;
+      if (/^[일이삼사오육칠팔구십]조$/.test(parts[i])) return null;
+    }
+    return parts;
+  }
+
+  /* 상태 텍스트 구분: 불참/미접수 = absent, 미정/대기 = pending */
+  function isAbsentText(text) {
+    return /(불참|미출전|미참|미접수|안\s*나옴|노쇼|불가|취소)/.test(String(text || ""));
+  }
+  function isPendingText(text) {
+    return /(미정|보류|추후|대기|예정|미확인|미기재|TBD|\?)/i.test(String(text || ""));
+  }
+  function statusKind(text) {
+    if (isAbsentText(text)) return "absent";
+    if (isPendingText(text)) return "pending";
+    return "";
   }
 
   function parseTrio12(rows) {
@@ -1254,9 +1356,19 @@
     var wrap = el("div", "members-wrap");
 
     if (group && group.members && group.members.length) {
-      group.members.forEach(function (name) { wrap.appendChild(el("span", "member-chip", name)); });
+      group.members.forEach(function (name) {
+        var spaced = spacedNames(name);
+        if (spaced) spaced.forEach(function (n) { wrap.appendChild(el("span", "member-chip", n)); });
+        else wrap.appendChild(el("span", "member-chip", name));
+      });
     } else {
-      wrap.appendChild(el("span", "member-chip tbd", (group && group.label) || "미정"));
+      var label = (group && group.label) || "미정";
+      var kind = statusKind(label);
+      var chip = el("span", "member-chip tbd" + (kind ? " status-chip " + kind : ""), label);
+      if (kind === "absent" && String(label).indexOf("불참") === -1) {
+        chip.insertBefore(el("span", "chip-tag", "불참"), chip.firstChild);
+      }
+      wrap.appendChild(chip);
     }
     body.appendChild(wrap);
 
@@ -1336,8 +1448,9 @@
     list.forEach(function (rec) {
       var item = rec.item;
       var has = item.g3.members && item.g3.members.length;
+      var g3Absent = !has && statusKind(item.g3.label) === "absent";
       grid.appendChild(clubCard(item, [groupRow(item.g3, "3조")],
-        has ? "3조 확정" : "미정", has ? "event" : "tbd",
+        has ? "3조 확정" : (g3Absent ? "불참" : "미정"), has ? "event" : "tbd",
         function () { openEditor({ tab: "trio", index: rec.idx }); }));
     });
     return grid;
@@ -1565,7 +1678,14 @@
 
   function normalizeGroup(g) {
     g = g || {};
-    var members = (g.members || []).map(function (s) { return String(s).trim(); }).filter(Boolean);
+    var members = [];
+    (g.members || []).forEach(function (s) {
+      var raw = String(s).trim();
+      if (!raw) return;
+      var spaced = spacedNames(raw);
+      if (spaced) spaced.forEach(function (n) { members.push(n); });
+      else members.push(raw);
+    });
     if (members.length) {
       var out = { members: members.slice(0, 12) };
       var note = (g.note || "").trim();
@@ -1750,7 +1870,7 @@
         ? "지금은 <b>구글 시트가 우선</b>이에요. 저장하면 이 편집본이 명단의 기준이 됩니다 (제목·연도·분기는 항상 저장본 값이 유지돼요). "
         : "지금은 <b>이 웹 편집본이 기준</b>이에요. ") +
       "제목·연도·분기만 바꿀 때는 아래 <b>시트 연동 유지</b>를 체크해 두면 명단은 그대로 시트에서 오고 제목만 바뀌어요. " +
-      "선수 칸을 비우면 그 조는 <b>미정</b>으로 표시됩니다.";
+      "선수 칸을 비우면 그 조는 <b>미정</b>으로 표시됩니다. 조 옆 <b>불참</b> 버튼을 누르면 칸이 비워지고 <b>불참</b>으로 표시돼요.";
     openModal(editModal);
     if (editFocus) {
       setTimeout(function () {
@@ -1909,7 +2029,16 @@
         var right = el("div");
         var names = el("div", "names");
         var inputs = [];
-        var members = (g.members || []).slice(0, 3);
+        /* 공백으로만 붙은 이름("이태림 이지아 이향용")도 칸을 나눠 보여줌 */
+        var members = [];
+        (g.members || []).forEach(function (s) {
+          var raw = String(s).trim();
+          if (!raw) return;
+          var sp = spacedNames(raw);
+          if (sp) sp.forEach(function (n) { members.push(n); });
+          else members.push(raw);
+        });
+        members = members.slice(0, 3);
         for (var k = 0; k < 3; k++) {
           var inp = document.createElement("input");
           inp.className = "name-input";
@@ -1928,24 +2057,57 @@
         state.setAttribute("aria-label", (club.club || "클럽") + " " + label + " 비고");
         state.addEventListener("input", sync);
 
+        /* 불참 토글: 누르면 선수 3칸을 비우고 비고를 ‘불참’으로, 다시 누르면 ‘미정’으로 복원 */
+        var absentBtn = el("button", "unfav-btn", "불참");
+        absentBtn.type = "button";
+        absentBtn.title = (club.club || "클럽") + " " + label + "를 불참으로 표시";
+        absentBtn.setAttribute("aria-label", (club.club || "클럽") + " " + label + " 불참 표시");
+        absentBtn.setAttribute("aria-pressed", "false");
+
+        function paintAbsent() {
+          var noNames = !inputs.some(function (i) { return i.value.trim(); });
+          var on = noNames && isAbsentText(state.value);
+          absentBtn.classList.toggle("active", on);
+          absentBtn.setAttribute("aria-pressed", on ? "true" : "false");
+        }
+
         function sync() {
-          var vals = inputs.map(function (i) { return i.value.trim(); }).filter(Boolean);
+          var vals = [];
+          inputs.forEach(function (i) {
+            String(i.value || "").split(/[,\/·]/).forEach(function (part) {
+              var raw = part.trim();
+              if (!raw) return;
+              var sp = spacedNames(raw);
+              if (sp) sp.forEach(function (n) { vals.push(n); });
+              else vals.push(raw);
+            });
+          });
           var st = state.value.trim();
           if (vals.length) {
             g.members = vals;
             delete g.label;
-            if (st && !/^(미정|미접수|미기재|보류|TBD)/i.test(st)) g.note = st;
+            if (st && !/^(미정|미접수|불참|미기재|보류|TBD)/i.test(st)) g.note = st;
             else delete g.note;
           } else {
             delete g.members;
             delete g.note;
             g.label = st || "미정";
           }
+          paintAbsent();
         }
+
+        absentBtn.addEventListener("click", function () {
+          var on = absentBtn.classList.contains("active");
+          inputs.forEach(function (i) { i.value = ""; });
+          state.value = on ? "미정" : "불참";
+          sync();
+        });
 
         right.appendChild(names);
         right.appendChild(state);
         row.appendChild(right);
+        row.appendChild(absentBtn);
+        paintAbsent();
         box.appendChild(row);
       });
 
@@ -1963,6 +2125,75 @@
       addClub.addEventListener("click", addClubAtEnd);
       editBody.appendChild(addClub);
     }
+  }
+
+  /* 에버 정렬: 높은 에버 먼저, 숫자가 아닌 ‘미기재’ 등은 맨 아래 */
+  function avgNum(avg) {
+    var t = String(avg == null ? "" : avg).trim().replace(/,/g, "");
+    var n = Number(t);
+    return (t && isFinite(n)) ? n : null;
+  }
+  function sortMixedDraft() {
+    draft.mixed.sort(function (a, b) {
+      var na = avgNum(a.avg), nb = avgNum(b.avg);
+      if (na === null && nb === null) return 0;
+      if (na === null) return 1;
+      if (nb === null) return -1;
+      return nb - na;
+    });
+  }
+  /* 지금 편집본에 있는 에버 목록(중복 제거) — 선수 행 드롭다운 선택지 */
+  function avgChoices(current) {
+    var seen = {}, out = [];
+    draft.mixed.forEach(function (g) {
+      var v = String(g.avg || "미기재").trim() || "미기재";
+      if (seen[v]) return;
+      seen[v] = true;
+      out.push(v);
+    });
+    var cur = String(current || "미기재").trim() || "미기재";
+    if (!seen[cur]) out.push(cur);
+    out.sort(function (a, b) {
+      var na = avgNum(a), nb = avgNum(b);
+      if (na === null && nb === null) return 0;
+      if (na === null) return 1;
+      if (nb === null) return -1;
+      return nb - na;
+    });
+    return out;
+  }
+  /* 선수를 다른 에버 줄로 이동 — 없는 에버는 새로 만들고, 빈 그룹은 정리 */
+  function movePlayerToAvg(group, player, targetAvg) {
+    var target = String(targetAvg || "").trim() || "미기재";
+    var from = group.players.indexOf(player);
+    if (from >= 0) group.players.splice(from, 1);
+
+    var dest = null;
+    draft.mixed.forEach(function (g) {
+      if (g === group) return;
+      if ((String(g.avg || "미기재").trim() || "미기재") === target) dest = g;
+    });
+    if (!dest) {
+      dest = { avg: target, players: [] };
+      draft.mixed.push(dest);
+    }
+    dest.players.push(player);
+
+    var emptyIdx = draft.mixed.indexOf(group);
+    if (emptyIdx >= 0 && (!group.players || !group.players.length)) draft.mixed.splice(emptyIdx, 1);
+
+    sortMixedDraft();
+    var ni = draft.mixed.indexOf(dest);
+    if (editFocus) editFocus = { tab: "mixed", index: ni };
+    renderEditor();
+    fillQaAvg(ni);
+    if (ni >= 0) {
+      setTimeout(function () {
+        var box = editBody.querySelector('.edit-avg[data-gi="' + ni + '"]');
+        if (box) box.scrollIntoView({ block: "center" });
+      }, 30);
+    }
+    toast((player.name ? player.name + " 님을 " : "선수를 ") + "에버 " + target + " 줄로 옮겼어요. ‘저장’을 누르면 반영됩니다.", 3400);
   }
 
   function renderMixedEditor() {
@@ -2022,6 +2253,34 @@
         clubInp.setAttribute("aria-label", "선수 클럽");
         clubInp.addEventListener("input", function () { p.club = clubInp.value; });
         row.appendChild(clubInp);
+
+        var avgSel = document.createElement("select");
+        var curAvg = String(group.avg || "미기재").trim() || "미기재";
+        avgSel.className = "p-avg" + (curAvg === "미기재" ? " needs" : "");
+        avgSel.setAttribute("aria-label", "이 선수 에버 옮기기");
+        avgSel.title = "에버를 바꾸면 그 에버 줄로 옮겨집니다";
+        avgChoices(curAvg).forEach(function (v) {
+          var o = document.createElement("option");
+          o.value = v;
+          o.textContent = v;
+          if (v === curAvg) o.selected = true;
+          avgSel.appendChild(o);
+        });
+        var newOpt = document.createElement("option");
+        newOpt.value = "__new";
+        newOpt.textContent = "새 에버 직접 입력";
+        avgSel.appendChild(newOpt);
+        avgSel.addEventListener("change", function () {
+          var v = avgSel.value;
+          if (v === "__new") {
+            var typed = window.prompt("옮길 에버를 입력하세요. (예: 155, 미기재)", "");
+            if (typed === null || !typed.trim()) { avgSel.value = curAvg; return; }
+            v = typed.trim();
+          }
+          if (v === curAvg) { avgSel.value = curAvg; return; }
+          movePlayerToAvg(group, p, v);
+        });
+        row.appendChild(avgSel);
 
         var del = el("button", "del-btn", "×");
         del.type = "button";
