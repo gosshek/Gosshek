@@ -3,7 +3,7 @@
   "subtitle": "2026.12.12 기준 · 3인조 / 혼성 에버별",
   "year": 2026,
   "quarter": 4,
-  "updatedAt": "2026-12-12T06:29:08.474Z",
+  "updatedAt": "2026-12-12T06:29:32.690Z",
   "preferSheet": false,
   "source": "web-editor",
   "trio": [
@@ -240,10 +240,6 @@
           "name": "이승길",
           "club": "피닉스",
           "note": "2조 출전 희망"
-        },
-        {
-          "name": "김보성",
-          "club": "조이"
         }
       ]
     },
@@ -430,6 +426,10 @@
         },
         {
           "name": "허영호",
+          "club": "조이"
+        },
+        {
+          "name": "김보성",
           "club": "조이"
         }
       ]
