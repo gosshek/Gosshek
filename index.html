@@ -3446,6 +3446,9 @@
   /* ---------- 명단 즉시 저장본(roster_data) ---------- */
   function applyOverrides() {
     if (!overrideRows || !overrideRows.length) return false;
+    /* DB 행을 기준으로 명단을 매번 새로 구성합니다.
+       (DB에서 행이 지워지면 화면에서도 같이 사라지고, 조별 팀 수·접수마감도 정확히 다시 계산됩니다) */
+    var list = clone(BASE_TRIO);
     var touched = false;
     overrideRows.forEach(function (r) {
       if (!r || !r.id) return;
@@ -3470,13 +3473,14 @@
           g3: d.g3 || { label: "미정" }
         };
         var hit = false;
-        for (var i = 0; i < TRIO.length; i++) {
-          if (TRIO[i].club === name) { TRIO[i] = fresh; hit = true; break; }
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].club === name) { list[i] = fresh; hit = true; break; }
         }
-        if (!hit) TRIO.push(fresh);
+        if (!hit) list.push(fresh);
         touched = true;
       }
     });
+    if (list.length) TRIO = list;
     return touched;
   }
 
