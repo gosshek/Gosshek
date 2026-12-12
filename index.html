@@ -1170,7 +1170,7 @@
   /* Supabase DB에 저장된 최신본을 보여줄 때 (실시간 연결 중이면 ● 실시간 연결됨) */
   function markDbState() {
     var latest = latestDbTime();
-    var stamp = latest ? " · " + clockText(latest) : "";
+    var stamp = latest ? " · 수정 " + clockText(latest) : "";
     if (rtState === "on") {
       setSync("live", "실시간 연결됨" + stamp,
         "다른 사람이 저장하면 1초 안에 자동으로 반영됩니다. 눌러서 최신 저장본을 다시 불러옵니다.");
