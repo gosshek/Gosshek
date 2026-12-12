@@ -212,7 +212,7 @@
     margin-bottom:10px;
     display:flex;flex-direction:column;gap:9px;
   }
-  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:var(--surface);border:1px solid var(--border);padding:5px;border-radius:14px;box-shadow:var(--shadow)}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:var(--surface);border:1px solid var(--border);padding:5px;border-radius:14px;box-shadow:var(--shadow)}
   .tab-btn{
     border:0;background:transparent;color:var(--text-muted);
     font-family:inherit;font-size:13.5px;font-weight:700;
@@ -580,7 +580,117 @@
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
+  /* ---------- 📋 경기요강 ---------- */
+  .guide-wrap{display:flex;flex-direction:column;gap:12px}
+  .g-card{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:15px 16px 16px;box-shadow:var(--shadow);min-width:0;
+  }
+  .g-title{display:flex;align-items:center;gap:7px;font-size:14.5px;font-weight:800;letter-spacing:-.01em;margin:0 0 11px}
+  .g-title .ico{font-size:15px;line-height:1}
+
+  .poster-card{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:9px 9px 2px;box-shadow:var(--shadow);min-width:0;
+  }
+  .poster-btn{
+    display:block;width:100%;padding:0;border:0;background:transparent;
+    border-radius:12px;overflow:hidden;cursor:zoom-in;line-height:0;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .poster-btn:active{transform:translateY(1px)}
+  .poster-img{display:block;width:100%;height:auto;border-radius:12px;background:#fff;border:1px solid var(--border)}
+  .poster-hint{display:flex;align-items:center;justify-content:center;gap:5px;padding:9px 4px 8px;font-size:11.5px;font-weight:700;color:var(--text-muted)}
+
+  .g-hero{
+    display:flex;align-items:center;gap:11px;
+    padding:12px 13px;border-radius:13px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    color:#fff;margin-bottom:12px;
+  }
+  html[data-theme="dark"] .g-hero{background:linear-gradient(135deg,#12314f,#1c5c93)}
+  .g-hero .g-ball{font-size:22px;line-height:1}
+  .g-hero-main{min-width:0}
+  .g-hero-name{font-size:15.5px;font-weight:800;letter-spacing:-.01em;line-height:1.3}
+  .g-hero-sub{font-size:11.5px;font-weight:700;color:rgba(255,255,255,.8);margin-top:3px;letter-spacing:.01em}
+
+  .g-row{display:grid;grid-template-columns:66px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px dashed var(--border)}
+  .g-row:first-of-type{border-top:0;padding-top:0}
+  .g-key{font-size:11.5px;font-weight:800;color:var(--accent-text);line-height:1.65;letter-spacing:-.02em}
+  .g-val{font-size:13.5px;font-weight:650;line-height:1.55;min-width:0;word-break:break-word}
+  .g-val small{display:block;font-size:11.5px;font-weight:600;color:var(--text-muted);margin-top:3px;line-height:1.55}
+  .g-val .em{font-weight:800}
+  .g-val .tel{color:var(--accent-text);text-decoration:none;font-weight:800;white-space:nowrap}
+  .g-val .tel:hover{text-decoration:underline}
+
+  .acct{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .acct-txt{min-width:0}
+  .acct-name{font-size:11.5px;font-weight:700;color:var(--text-muted);line-height:1.45}
+  .acct-num{font-size:15.5px;font-weight:800;letter-spacing:.02em;font-variant-numeric:tabular-nums;margin-top:1px;word-break:break-all}
+  .copy-btn{
+    flex:0 0 auto;border:1px solid var(--border);background:var(--surface-2);color:var(--text);
+    font-family:inherit;font-size:11.5px;font-weight:800;line-height:1;
+    padding:9px 11px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;
+    transition:background .15s,color .15s,border-color .15s;
+  }
+  .copy-btn:hover{background:var(--accent-soft);color:var(--accent-text)}
+  .copy-btn:active{transform:translateY(1px)}
+  .copy-btn.done{background:var(--accent);border-color:transparent;color:#fff}
+
+  .g-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .g-list li{position:relative;padding-left:15px;font-size:13px;font-weight:600;line-height:1.55}
+  .g-list li::before{content:"";position:absolute;left:2px;top:7.5px;width:5px;height:5px;border-radius:50%;background:var(--accent-2)}
+  .g-list li.warn::before{background:var(--bad)}
+  .g-list li b{font-weight:800}
+  .g-list li small{display:block;font-size:11.5px;font-weight:600;color:var(--text-muted);margin-top:2px;line-height:1.55}
+  .g-list li.dim{color:var(--text-muted);font-size:12px;font-weight:600;padding-left:14px}
+  .g-list li.dim::before{background:transparent;content:"※";left:0;top:0;width:auto;height:auto;font-size:11px;line-height:1.7}
+
+  .g-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .g-table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:100%}
+  .g-table th,.g-table td{border:1px solid var(--border);padding:7px 8px;text-align:left;vertical-align:middle}
+  .g-table th{background:var(--surface-2);font-size:11px;font-weight:800;color:var(--text-muted);letter-spacing:-.01em;white-space:nowrap}
+  .g-table td{font-weight:650}
+  .g-table td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:800}
+  .g-table td.mid{text-align:center;white-space:nowrap}
+  .g-table td.time{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+  .g-table tr.brk td{background:var(--event-soft);color:var(--event);font-weight:800;text-align:center;font-size:12px;letter-spacing:.01em}
+  .g-note{font-size:11.5px;color:var(--text-muted);line-height:1.65;margin:10px 0 0}
+  .g-note b{color:var(--text);font-weight:800}
+
+  /* 전체화면 확대 보기 */
+  body.lb-open{overflow:hidden}
+  .lightbox{
+    position:fixed;inset:0;z-index:190;display:none;
+    background:rgba(6,10,16,.95);overflow:auto;-webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;
+  }
+  .lightbox.open{display:block}
+  .lb-stage{
+    min-height:100%;display:flex;align-items:center;justify-content:center;
+    padding:calc(58px + env(safe-area-inset-top)) 10px calc(16px + env(safe-area-inset-bottom));
+  }
+  .lb-img{
+    display:block;max-width:100%;max-height:calc(100vh - 90px);width:auto;height:auto;
+    border-radius:8px;background:#fff;cursor:zoom-in;box-shadow:0 18px 50px rgba(0,0,0,.55);
+  }
+  .lightbox.zoom .lb-stage{display:block;padding:calc(58px + env(safe-area-inset-top)) 10px calc(20px + env(safe-area-inset-bottom))}
+  .lightbox.zoom .lb-img{max-width:none;max-height:none;width:auto;cursor:zoom-out;margin:0 auto}
+  .lb-bar{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;left:10px;display:flex;gap:8px;justify-content:flex-end;z-index:2;pointer-events:none}
+  .lb-btn{
+    pointer-events:auto;border:1px solid rgba(255,255,255,.32);background:rgba(26,34,46,.78);color:#fff;
+    font-family:inherit;font-size:12.5px;font-weight:800;height:38px;padding:0 13px;border-radius:11px;
+    cursor:pointer;display:inline-flex;align-items:center;gap:5px;
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  }
+  .lb-btn:hover{background:rgba(52,64,82,.9)}
+  .lb-btn:active{transform:translateY(1px)}
+
   @media(max-width:520px){
+    .tabs{grid-template-columns:repeat(2,1fr)}
+    .g-row{grid-template-columns:58px minmax(0,1fr);gap:9px}
+    .g-val{font-size:13px}
+    .acct-num{font-size:14.5px}
     h1{font-size:20.5px}
     .wrap{padding:calc(16px + env(safe-area-inset-top)) 12px calc(36px + env(safe-area-inset-bottom))}
     header.hero{padding:16px 16px 15px;border-radius:18px}
@@ -631,12 +741,13 @@
   </header>
 
   <div class="controls">
-    <div class="tabs" role="tablist" aria-label="명단 구분">
+    <div class="tabs" role="tablist" aria-label="명단 구분 · 경기요강">
       <button class="tab-btn active" data-tab="trio12" role="tab" aria-selected="true">3인조 1·2조</button>
       <button class="tab-btn" data-tab="trio3" role="tab" aria-selected="false">3인조 3조</button>
       <button class="tab-btn" data-tab="mixed" role="tab" aria-selected="false">혼성 에버별</button>
+      <button class="tab-btn" data-tab="guide" role="tab" aria-selected="false">📋 경기요강</button>
     </div>
-    <div class="search-box">
+    <div class="search-box" id="searchBox">
       <span class="search-icon" aria-hidden="true">🔍</span>
       <input type="search" id="searchInput" class="search-input" placeholder="클럽명 또는 선수 이름 검색" aria-label="클럽명 또는 선수 이름 검색" />
       <button type="button" id="clearSearch" class="clear-btn" aria-label="검색 지우기">✕</button>
@@ -645,7 +756,7 @@
 
   <main id="content"></main>
 
-  <div class="page-actions">
+  <div class="page-actions" id="pageActions">
     <button type="button" class="ghost-btn" id="openAddBtn" aria-label="명단 추가 신청서를 새 창으로 열기">➕ 명단 추가</button>
     <button type="button" class="ghost-btn" id="copyTemplateBtn" aria-label="명단 추가 양식 복사">📋 양식 복사</button>
   </div>
@@ -761,6 +872,17 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 🔍 경기요강 포스터 확대 보기 -->
+<div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="경기요강 포스터 확대 보기">
+  <div class="lb-bar">
+    <button type="button" class="lb-btn" id="lbZoom">🔍 확대</button>
+    <button type="button" class="lb-btn" id="lbClose" aria-label="확대 보기 닫기">✕ 닫기</button>
+  </div>
+  <div class="lb-stage" id="lbStage">
+    <img class="lb-img" id="lbImg" src="assets/guide-2026q4.jpg" alt="2026년 4/4분기 상주연합정기대회 경기요강 포스터" />
+  </div>
+</div>
 
 <script>
 (function () {
@@ -1262,6 +1384,8 @@
   var footerEl = document.getElementById("footer");
   var searchInput = document.getElementById("searchInput");
   var clearBtn = document.getElementById("clearSearch");
+  var searchBox = document.getElementById("searchBox");
+  var pageActions = document.getElementById("pageActions");
   var currentTab = "trio12";
   var query = "";
 
@@ -1525,11 +1649,334 @@
     return el("div", "empty", "검색 결과가 없습니다.");
   }
 
+  /* ---------- 📋 경기요강 ---------- */
+  var GUIDE_ACCOUNT = "9002-1991-9557-0";
+  var GUIDE_PHONE = "0556416604";
+
+  function gCell(tag, cls, text, span) {
+    var c = document.createElement(tag);
+    if (cls) c.className = cls;
+    if (text !== undefined && text !== null) c.textContent = text;
+    if (span) {
+      if (span.row) c.rowSpan = span.row;
+      if (span.col) c.colSpan = span.col;
+    }
+    return c;
+  }
+
+  function gSection(icon, title, body) {
+    var card = el("section", "g-card");
+    var head = el("h2", "g-title");
+    head.appendChild(el("span", "ico", icon));
+    head.appendChild(el("span", null, title));
+    card.appendChild(head);
+    card.appendChild(body);
+    return card;
+  }
+
+  function gRow(key, value) {
+    var row = el("div", "g-row");
+    row.appendChild(el("div", "g-key", key));
+    var v = el("div", "g-val");
+    if (typeof value === "string") v.textContent = value;
+    else v.appendChild(value);
+    row.appendChild(v);
+    return row;
+  }
+
+  function gLi(title, sub, cls) {
+    var li = el("li", cls || null);
+    if (cls === "dim") li.textContent = title;
+    else {
+      li.appendChild(el("b", null, title));
+      if (sub) li.appendChild(el("small", null, sub));
+    }
+    return li;
+  }
+
+  function copyText(text, onDone) {
+    function fallback() {
+      try {
+        var t = document.createElement("textarea");
+        t.value = text;
+        t.setAttribute("readonly", "");
+        t.style.position = "fixed";
+        t.style.top = "-1000px";
+        t.style.opacity = "0";
+        document.body.appendChild(t);
+        t.select();
+        t.setSelectionRange(0, text.length);
+        var ok = document.execCommand("copy");
+        document.body.removeChild(t);
+        if (ok) onDone(); else toast("복사가 안 되면 계좌번호를 길게 눌러 복사해 주세요");
+      } catch (e) {
+        toast("복사가 안 되면 계좌번호를 길게 눌러 복사해 주세요");
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(onDone, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function accountBlock() {
+    var box = el("div", "acct");
+    var txt = el("div", "acct-txt");
+    txt.appendChild(el("div", "acct-name", "새마을(진우상주연합 손인철)"));
+    txt.appendChild(el("div", "acct-num", GUIDE_ACCOUNT));
+    box.appendChild(txt);
+
+    var btn = el("button", "copy-btn", "📋 복사");
+    btn.type = "button";
+    btn.setAttribute("aria-label", "입금 계좌번호 복사");
+    btn.addEventListener("click", function () {
+      copyText(GUIDE_ACCOUNT, function () {
+        btn.classList.add("done");
+        btn.textContent = "✓ 복사됨";
+        toast("계좌번호 " + GUIDE_ACCOUNT + " 복사했어요", 2200);
+        setTimeout(function () {
+          btn.classList.remove("done");
+          btn.textContent = "📋 복사";
+        }, 2200);
+      });
+    });
+    box.appendChild(btn);
+    return box;
+  }
+
+  function guideTimeTable() {
+    var wrap = el("div", "g-table-wrap");
+    var table = el("table", "g-table");
+    var thead = el("thead");
+    var hr = el("tr");
+    ["경기", "시간", "조", "참가비"].forEach(function (t) { hr.appendChild(gCell("th", null, t)); });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    var tb = el("tbody");
+
+    var r1 = el("tr");
+    r1.appendChild(gCell("td", null, "클럽 3인조", { row: 3 }));
+    r1.appendChild(gCell("td", "time", "9:30 ~ 10:30"));
+    r1.appendChild(gCell("td", null, "3인조 1조"));
+    r1.appendChild(gCell("td", "num", "30,000원", { row: 3 }));
+    tb.appendChild(r1);
+
+    var r2 = el("tr");
+    r2.appendChild(gCell("td", "time", "10:30 ~ 11:30"));
+    r2.appendChild(gCell("td", null, "3인조 2조"));
+    tb.appendChild(r2);
+
+    var r3 = el("tr");
+    r3.appendChild(gCell("td", "time", "11:30 ~ 12:30"));
+    r3.appendChild(gCell("td", null, "3인조 3조"));
+    tb.appendChild(r3);
+
+    var rb = el("tr", "brk");
+    rb.appendChild(gCell("td", null, "⏱ 정비시간 12:30 ~ 13:30", { col: 4 }));
+    tb.appendChild(rb);
+
+    var r4 = el("tr");
+    r4.appendChild(gCell("td", null, "혼성 2인조(스카치)"));
+    r4.appendChild(gCell("td", "time", "13:30 ~ 14:30"));
+    r4.appendChild(gCell("td", null, "2인조 1조"));
+    r4.appendChild(gCell("td", "num", "10,000원"));
+    tb.appendChild(r4);
+
+    var r5 = el("tr");
+    r5.appendChild(gCell("td", null, "혼성 게임(나인핀)", { row: 2 }));
+    r5.appendChild(gCell("td", "time", "14:30 ~ 15:30"));
+    r5.appendChild(gCell("td", null, "혼성 1조"));
+    r5.appendChild(gCell("td", "num", "10,000원", { row: 2 }));
+    tb.appendChild(r5);
+
+    var r6 = el("tr");
+    r6.appendChild(gCell("td", "time", "15:30 ~ 16:30"));
+    r6.appendChild(gCell("td", null, "혼성 2조"));
+    tb.appendChild(r6);
+
+    table.appendChild(tb);
+    wrap.appendChild(table);
+    return wrap;
+  }
+
+  function guidePrizeTable() {
+    var wrap = el("div", "g-table-wrap");
+    var table = el("table", "g-table");
+    var thead = el("thead");
+    var hr = el("tr");
+    ["종목", "순위", "시상"].forEach(function (t) { hr.appendChild(gCell("th", null, t)); });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    var tb = el("tbody");
+
+    var prizes = [["1위", "300,000원"], ["2위", "200,000원"], ["3위", "100,000원"], ["4위", "50,000원"], ["5위", "50,000원"]];
+    prizes.forEach(function (p, i) {
+      var tr = el("tr");
+      if (i === 0) tr.appendChild(gCell("td", null, "클럽 3인조", { row: prizes.length }));
+      tr.appendChild(gCell("td", "mid", p[0]));
+      tr.appendChild(gCell("td", "num", p[1]));
+      tb.appendChild(tr);
+    });
+
+    var rk = el("tr");
+    rk.appendChild(gCell("td", null, "3인조 3조 · 혼성 스카치"));
+    rk.appendChild(gCell("td", "mid", "1~5위"));
+    rk.appendChild(gCell("td", null, "단합·참가팀수에 따라 순위별 차등 시상"));
+    tb.appendChild(rk);
+
+    table.appendChild(tb);
+    wrap.appendChild(table);
+    wrap.appendChild(el("p", "g-note", "🎁 상품: 생활용품(1~12위) 팀 전원 차등 시상"));
+    return wrap;
+  }
+
+  function renderGuide() {
+    var wrap = el("div", "guide-wrap");
+
+    /* 1. 요강 포스터 */
+    var posterCard = el("div", "poster-card");
+    var pBtn = el("button", "poster-btn");
+    pBtn.type = "button";
+    pBtn.setAttribute("aria-label", "경기요강 포스터 전체화면으로 크게 보기");
+    var pImg = document.createElement("img");
+    pImg.className = "poster-img";
+    pImg.src = "assets/guide-2026q4.jpg";
+    pImg.alt = "2026년 4/4분기 상주연합정기대회 경기요강 포스터";
+    pImg.width = 905;
+    pImg.height = 1280;
+    pBtn.appendChild(pImg);
+    pBtn.addEventListener("click", function () { openLightbox(); });
+    posterCard.appendChild(pBtn);
+    posterCard.appendChild(el("div", "poster-hint", "👆 포스터를 누르면 전체화면으로 크게 볼 수 있어요"));
+    wrap.appendChild(posterCard);
+
+    /* 2. 대회 정보 요약 */
+    var info = el("div");
+    var hero = el("div", "g-hero");
+    hero.appendChild(el("span", "g-ball", "🎳"));
+    var hm = el("div", "g-hero-main");
+    hm.appendChild(el("div", "g-hero-name", "2026년 4/4분기 상주연합정기대회"));
+    hm.appendChild(el("div", "g-hero-sub", "진우볼링센터 · 대회일 12월 20일(일)"));
+    hero.appendChild(hm);
+    info.appendChild(hero);
+
+    info.appendChild(gRow("대회일시", "2026년 12월 20일(일) 9시 30분"));
+
+    var place = el("div");
+    place.appendChild(document.createTextNode("진우볼링장 "));
+    var tel = el("a", "tel", "(641-6604)");
+    tel.href = "tel:" + GUIDE_PHONE;
+    tel.setAttribute("aria-label", "진우볼링장으로 전화 걸기");
+    place.appendChild(tel);
+    info.appendChild(gRow("대회장소", place));
+
+    info.appendChild(gRow("참가자격", "진우상주클럽 볼링동호인"));
+
+    var period = el("div", "em", "12월 01일 ~ 12월 14일");
+    period.appendChild(el("small", null, "3인조, 혼성 2인조, 혼성(클럽AV) 접수기입 필수"));
+    info.appendChild(gRow("접수기간", period));
+
+    var how = el("div");
+    var l1 = el("div");
+    l1.appendChild(document.createTextNode("3인조·혼성 밴드접수"));
+    l1.appendChild(el("span", "em", " / 2인조 카운터 현장접수"));
+    how.appendChild(l1);
+    how.appendChild(el("small", null, "3인조 클럽명기제 통장입금, 2인조(스카치)·혼성 게임 진행 현장에서 받겠습니다."));
+    info.appendChild(gRow("접수방법", how));
+
+    info.appendChild(gRow("입금계좌", accountBlock()));
+    info.appendChild(gRow("추가접수", "12월 15일 ~ 12월 19일까지"));
+
+    wrap.appendChild(gSection("📋", "대회 정보", info));
+
+    /* 3. 경기 요강 */
+    var play = el("ul", "g-list");
+    play.appendChild(gLi("3인조 2게임 합산", "각 클럽 1·2조 중복 불가 (선수 2명 이상 교체 시 별개 조로 인정)"));
+    play.appendChild(gLi("3인조 3조", "여성 2명 · 남성 1명, 에버 200 이하 — 부득이 200점 이상일 경우 -30점 적용"));
+    play.appendChild(gLi("혼성 2인조(스카치)", "1조 2게임 합산 · 36팀 선착순 접수"));
+    play.appendChild(gLi("혼성 게임(나인핀)", "1조 · 2조 운영"));
+    play.appendChild(gLi("원활한 경기 진행으로 시간이 많이 남을 시 이벤트 게임을 진행합니다.", null, "dim"));
+    wrap.appendChild(gSection("🎳", "경기 요강", play));
+
+    /* 4. 시간표 */
+    wrap.appendChild(gSection("⏰", "경기 시간표", guideTimeTable()));
+
+    /* 5. 대회 규정 */
+    var rules = el("ul", "g-list");
+    rules.appendChild(gLi("여성 게임당 핸디 +15", "동점 처리 시 NO핸디 > 하이"));
+    rules.appendChild(gLi("시니어 핸디", "66년생부터 +1점씩 가산, 신분증 제시 바람"));
+    rules.appendChild(gLi("중복 핸디 최고 22점", "300점을 넘을 수 없음"));
+    rules.appendChild(gLi("우레탄 볼 사용금지", null, "warn"));
+    rules.appendChild(gLi("복장 규정은 클럽 3인조에 한해 유니폼 착용", "미착용 시 -10점"));
+    rules.appendChild(gLi("시상팀 마이너스 핸디", "1등 -30, 2등 -20, 3등 -10 (핸디 중복 적용)"));
+    wrap.appendChild(gSection("✅", "대회 규정", rules));
+
+    /* 6. 시상 내역 */
+    wrap.appendChild(gSection("🏆", "시상 내역", guidePrizeTable()));
+
+    /* 7. 안내 */
+    var notice = el("ul", "g-list");
+    notice.appendChild(gLi("경기 진행에 따라 시간 변경은 발생될 수 있으며, 시니어 핸디는 경기 전에 설명하니 참고 바랍니다.", null, "dim"));
+    notice.appendChild(gLi("기타점검사항: 외부 음료(테이크아웃잔) 반입금지 · 개인 텀블러는 가능", null, "warn"));
+    notice.appendChild(gLi("입금계좌: 새마을(진우상주연합 손인철) " + GUIDE_ACCOUNT, null, "dim"));
+    var host = el("p", "g-note", "주최 · 진우볼링장 상주클럽 연합회 회장 오재석");
+    var noticeCard = gSection("ℹ️", "안내", notice);
+    noticeCard.appendChild(host);
+    wrap.appendChild(noticeCard);
+
+    return wrap;
+  }
+
+  /* ---------- 포스터 확대 보기 ---------- */
+  var lightbox = document.getElementById("lightbox");
+  var lbStage = document.getElementById("lbStage");
+  var lbImg = document.getElementById("lbImg");
+  var lbZoomBtn = document.getElementById("lbZoom");
+  var lbCloseBtn = document.getElementById("lbClose");
+
+  function openLightbox() {
+    lightbox.classList.remove("zoom");
+    lbZoomBtn.textContent = "🔍 확대";
+    lightbox.classList.add("open");
+    lightbox.setAttribute("aria-hidden", "false");
+    document.body.classList.add("lb-open");
+    lightbox.scrollTop = 0;
+  }
+  function closeLightbox() {
+    lightbox.classList.remove("open");
+    lightbox.classList.remove("zoom");
+    lightbox.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("lb-open");
+  }
+  function toggleLightboxZoom() {
+    var on = lightbox.classList.toggle("zoom");
+    lbZoomBtn.textContent = on ? "↩︎ 원래 크기" : "🔍 확대";
+    if (!on) lightbox.scrollTop = 0;
+  }
+  lbZoomBtn.addEventListener("click", toggleLightboxZoom);
+  lbCloseBtn.addEventListener("click", closeLightbox);
+  lbImg.addEventListener("click", toggleLightboxZoom);
+  lightbox.addEventListener("click", function (e) {
+    if (e.target === lightbox || e.target === lbStage) closeLightbox();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && lightbox.classList.contains("open")) closeLightbox();
+  });
+
   function render() {
     contentEl.innerHTML = "";
     if (currentTab === "trio12") contentEl.appendChild(renderTrio12(query));
     else if (currentTab === "trio3") contentEl.appendChild(renderTrio3(query));
-    else contentEl.appendChild(renderMixed(query));
+    else if (currentTab === "mixed") contentEl.appendChild(renderMixed(query));
+    else contentEl.appendChild(renderGuide());
+    syncChrome();
+  }
+
+  function syncChrome() {
+    var guide = currentTab === "guide";
+    searchBox.hidden = guide;
+    pageActions.hidden = guide;
   }
 
   document.querySelectorAll(".tab-btn").forEach(function (btn) {
