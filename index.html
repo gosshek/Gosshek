@@ -766,6 +766,12 @@
   .photo-tag{background:var(--accent-soft);color:var(--accent-text);border-radius:999px;padding:1px 7px;font-weight:800}
   .photo-del{align-self:flex-start;border:1px solid rgba(248,113,113,.45);background:rgba(248,113,113,.1);color:#b91c1c;font-family:inherit;font-size:11px;font-weight:800;padding:4px 9px;border-radius:8px;cursor:pointer}
   html[data-theme="dark"] .photo-del{color:#fca5a5}
+  .mixed-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+  .mixed-seg{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);padding:4px;border-radius:12px;box-shadow:var(--shadow)}
+  .mixed-seg-btn{border:0;background:transparent;color:var(--text-muted);font-family:inherit;font-size:12.5px;font-weight:800;padding:7px 12px;border-radius:9px;cursor:pointer}
+  .mixed-seg-btn.active{background:var(--accent);color:#fff}
+  .mixed-clubs{display:flex;gap:6px;flex-wrap:wrap}
+  .mixed-club-card .player-club{background:var(--accent-soft);color:var(--accent-text);border-radius:999px;padding:1px 7px;font-weight:800}
   .photos-empty{text-align:center;padding:34px 16px;color:var(--text-muted);font-size:13px;background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius)}
 </style>
 <script>
@@ -1428,7 +1434,110 @@
     return dup;
   }
 
+  function clubOrderIndex(name) {
+    for (var i = 0; i < TRIO.length; i++) {
+      if (TRIO[i].club === name) return i;
+    }
+    return -1;
+  }
+
+  function mixedByClub() {
+    var map = {}, order = [];
+    MIXED.forEach(function (g) {
+      (g.players || []).forEach(function (p) {
+        var club = String(p.club || "").trim() || "클럽 미기재";
+        if (!map[club]) { map[club] = []; order.push(club); }
+        map[club].push({ name: p.name, club: club, avg: g.avg || "", note: p.note || "" });
+      });
+    });
+    order.sort(function (a, b) {
+      var ia = clubOrderIndex(a), ib = clubOrderIndex(b);
+      if (ia < 0 && ib < 0) return a.localeCompare(b, "ko");
+      if (ia < 0) return 1;
+      if (ib < 0) return -1;
+      return ia - ib;
+    });
+    return { map: map, order: order };
+  }
+
+  function mixedViewBar() {
+    var bar = el("div", "mixed-bar");
+    var seg = el("div", "mixed-seg");
+    [["avg", "📊 에버별"], ["club", "🎳 클럽별"]].forEach(function (pair) {
+      var b = el("button", "mixed-seg-btn" + (mixedView === pair[0] ? " active" : ""), pair[1]);
+      b.type = "button";
+      b.setAttribute("aria-pressed", mixedView === pair[0] ? "true" : "false");
+      b.addEventListener("click", function () { mixedView = pair[0]; render(); });
+      seg.appendChild(b);
+    });
+    bar.appendChild(seg);
+
+    if (mixedView === "club") {
+      var data = mixedByClub();
+      var chips = el("div", "mixed-clubs");
+      var all = el("button", "cat-chip" + (mixedClub === "" ? " active" : ""), "전체 " + totalMixed() + "명");
+      all.type = "button";
+      all.addEventListener("click", function () { mixedClub = ""; render(); });
+      chips.appendChild(all);
+      data.order.forEach(function (club) {
+        var n = data.map[club].length;
+        var b = el("button", "cat-chip" + (mixedClub === club ? " active" : ""), club + " " + n);
+        b.type = "button";
+        b.addEventListener("click", function () { mixedClub = (mixedClub === club ? "" : club); render(); });
+        chips.appendChild(b);
+      });
+      bar.appendChild(chips);
+    }
+    return bar;
+  }
+
+  function renderMixedClubGrid(q) {
+    var data = mixedByClub();
+    var wrap = el("div", "grid");
+    var shown = 0;
+    var dupNames = mixedDupNames();
+    data.order.forEach(function (club) {
+      if (mixedClub && club !== mixedClub) return;
+      var players = data.map[club].filter(function (p) {
+        return matches(p.name + " " + p.club + " " + p.avg + " " + p.note, q);
+      });
+      if (!players.length) return;
+      shown += players.length;
+
+      var card = el("section", "card mixed-club-card");
+      var head = el("div", "card-head");
+      head.appendChild(el("div", "club-name", club));
+      var right = el("div", "card-head-right");
+      right.appendChild(el("span", "badge", players.length + "명"));
+      head.appendChild(right);
+      card.appendChild(head);
+
+      var list = el("div", "avg-players");
+      players.forEach(function (p) {
+        var pill = el("span", "player-pill");
+        if (dupNames[(p.name || "").trim()]) {
+          pill.classList.add("dup");
+          pill.title = "다른 에버에도 같은 이름이 있는 선수예요";
+        }
+        pill.appendChild(el("span", null, p.name));
+        pill.appendChild(el("span", "player-club", "(" + (p.avg || "미기재") + ")"));
+        list.appendChild(pill);
+      });
+      card.appendChild(list);
+      wrap.appendChild(card);
+    });
+    if (!shown) return el("div", "empty", mixedClub ? mixedClub + " 선수가 혼성 명단에 없어요." : "검색 결과가 없습니다.");
+    return wrap;
+  }
+
   function renderMixed(q) {
+    var wrap = el("div", "mixed-wrap");
+    wrap.appendChild(mixedViewBar());
+    if (mixedView === "club") {
+      wrap.appendChild(renderMixedClubGrid(q));
+      return wrap;
+    }
+
     var grid = el("div", "grid");
     var shown = 0;
     var dupNames = mixedDupNames();
@@ -1475,8 +1584,9 @@
       card.appendChild(list);
       grid.appendChild(card);
     });
-    if (!shown) return emptyState();
-    return grid;
+    if (!shown) wrap.appendChild(emptyState());
+    else wrap.appendChild(grid);
+    return wrap;
   }
 
   function emptyState() {
@@ -2687,6 +2797,8 @@
   var photoCat = "전체";
   var overrideRows = [];
   var overrideSig = "";
+  var mixedView = "avg";
+  var mixedClub = "";
   var authMode = "signin";
   var authPanel = "club";
   var pollTimer = null;
