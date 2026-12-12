@@ -728,6 +728,8 @@
   .auth-error.show{display:block}
   html[data-theme="dark"] .auth-error{color:#fca5a5}
   .auth-submit{width:100%;margin-top:14px}
+  .auth-tabs-2{margin-top:2px;margin-bottom:2px}
+  .auth-note{font-size:11px;color:var(--text-muted);line-height:1.6;margin-top:10px}
   .roles-list{display:flex;flex-direction:column;gap:8px}
   .role-row{display:flex;flex-direction:column;gap:8px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--surface-2)}
   .role-row .rr-name{font-size:13.5px;font-weight:800;display:flex;align-items:center;gap:6px}
@@ -896,32 +898,47 @@
   <div class="sheet sheet-narrow" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <div class="sheet-head">
       <div>
-        <div class="sheet-title" id="authTitle">로그인</div>
-        <div class="sheet-sub" id="authSubTitle">클럽장은 내 클럽 명단을, 관리자는 전체 명단을 바로 고칠 수 있어요.</div>
+        <div class="sheet-title" id="authTitle">클럽 로그인</div>
+        <div class="sheet-sub" id="authSubTitle">클럽명과 비밀번호만 입력하면 됩니다.</div>
       </div>
       <button type="button" class="icon-btn" data-close="authModal" aria-label="닫기">✕</button>
     </div>
     <div class="sheet-body">
-      <div class="auth-tabs" role="tablist" aria-label="로그인 또는 회원가입">
-        <button type="button" class="auth-tab active" id="authTabSignin" role="tab" aria-selected="true">로그인</button>
-        <button type="button" class="auth-tab" id="authTabSignup" role="tab" aria-selected="false">회원가입</button>
+      <div class="auth-tabs" role="tablist" aria-label="로그인 방식">
+        <button type="button" class="auth-tab active" id="authTabClub" role="tab" aria-selected="true">🎳 클럽</button>
+        <button type="button" class="auth-tab" id="authTabAdmin" role="tab" aria-selected="false">🔑 관리자(이메일)</button>
       </div>
-      <label class="auth-label" for="authEmail">이메일</label>
-      <input type="email" id="authEmail" class="te-input" placeholder="you@example.com" autocomplete="email" inputmode="email" spellcheck="false" />
-      <label class="auth-label" for="authPassword">비밀번호</label>
-      <input type="password" id="authPassword" class="te-input" placeholder="6자 이상" autocomplete="current-password" />
-      <div id="authSignupFields" hidden>
-        <label class="auth-label" for="authName">이름</label>
-        <input type="text" id="authName" class="te-input" placeholder="예: 홍길동" autocomplete="name" />
-        <label class="auth-label" for="authClub">소속 클럽</label>
-        <input type="text" id="authClub" class="te-input" list="clubOptions" placeholder="예: 임팩트" />
-        <datalist id="clubOptions"></datalist>
+
+      <div id="authClubPanel">
+        <div class="auth-tabs auth-tabs-2" role="tablist" aria-label="가입 또는 로그인">
+          <button type="button" class="auth-tab active" id="authModeSignin" role="tab" aria-selected="true">로그인</button>
+          <button type="button" class="auth-tab" id="authModeSignup" role="tab" aria-selected="false">처음 가입</button>
+        </div>
+        <label class="auth-label" for="authClubSel">클럽</label>
+        <select id="authClubSel" class="te-select" aria-label="클럽 선택"></select>
+        <div id="authNameRow" hidden>
+          <label class="auth-label" for="authName">이름</label>
+          <input type="text" id="authName" class="te-input" placeholder="예: 홍길동" autocomplete="name" />
+        </div>
+        <label class="auth-label" for="authPassword">비밀번호</label>
+        <input type="password" id="authPassword" class="te-input" placeholder="6자 이상" autocomplete="current-password" />
+        <div class="auth-error" id="authError"></div>
+        <button type="button" class="primary auth-submit" id="authClubSubmit">로그인</button>
+        <div class="auth-note" id="authClubNote"></div>
       </div>
-      <div class="auth-error" id="authError"></div>
-      <button type="button" class="primary auth-submit" id="authSubmit">로그인</button>
+
+      <div id="authAdminPanel" hidden>
+        <label class="auth-label" for="authEmail">이메일</label>
+        <input type="email" id="authEmail" class="te-input" placeholder="you@example.com" autocomplete="email" inputmode="email" spellcheck="false" />
+        <label class="auth-label" for="authPassword2">비밀번호</label>
+        <input type="password" id="authPassword2" class="te-input" placeholder="6자 이상" autocomplete="current-password" />
+        <div class="auth-error" id="authError2"></div>
+        <button type="button" class="primary auth-submit" id="authAdminSubmit">이메일로 로그인</button>
+        <div class="auth-note">관리자 계정은 이메일과 비밀번호로 로그인합니다.</div>
+      </div>
     </div>
     <div class="sheet-foot">
-      <div class="save-hint" id="authHint">이메일 인증 없이 바로 가입돼요. 관리자가 <b>👥 권한 관리</b>에서 클럽장·관리자를 지정합니다.</div>
+      <div class="save-hint" id="authHint">클럽 비밀번호를 잊으면 관리자에게 알려 주세요.</div>
     </div>
   </div>
 </div>
@@ -938,6 +955,7 @@
     </div>
     <div class="sheet-body">
       <div class="roles-list" id="rolesList"></div>
+      <datalist id="clubOptions"></datalist>
     </div>
     <div class="sheet-foot">
       <button type="button" class="mini-btn" id="rolesReload">↻ 새로고침</button>
@@ -2650,6 +2668,7 @@
   var overrideRows = [];
   var overrideSig = "";
   var authMode = "signin";
+  var authPanel = "club";
   var pollTimer = null;
 
   function supaUrl(path) { return SUPA_URL + path; }
@@ -2858,85 +2877,167 @@
     if (rolesBtn) rolesBtn.hidden = !isAdmin();
   }
 
+  /* 클럽 계정: 이메일 없이 클럽명+비밀번호로 로그인 (내부적으로는 클럽별 고정 이메일 사용) */
+  var CLUB_SLUGS = {
+    "온누리": "onnuri", "유니크": "unique", "예스": "yes", "핀플로우": "pinflow",
+    "나포리": "napori", "브루클린": "brooklyn", "조이": "joy", "허리케인": "hurricane",
+    "임팩트": "impact", "피닉스": "phoenix", "볼매": "bolmae"
+  };
+
+  function clubAccountEmail(club) {
+    var slug = CLUB_SLUGS[club];
+    if (!slug) {
+      var h = 0;
+      var t = String(club || "");
+      for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 99991;
+      slug = "club" + h;
+    }
+    return "club-" + slug + "@jinwoo.local";
+  }
+
   function fillClubOptions() {
     var dl = document.getElementById("clubOptions");
-    if (!dl) return;
-    dl.innerHTML = "";
+    if (dl) {
+      dl.innerHTML = "";
+      TRIO.forEach(function (c) {
+        if (!c.club) return;
+        var o = document.createElement("option");
+        o.value = c.club;
+        dl.appendChild(o);
+      });
+    }
+    var sel = document.getElementById("authClubSel");
+    if (!sel) return;
+    var keep = sel.value;
+    sel.innerHTML = "";
     TRIO.forEach(function (c) {
       if (!c.club) return;
       var o = document.createElement("option");
       o.value = c.club;
-      dl.appendChild(o);
+      o.textContent = c.club;
+      sel.appendChild(o);
     });
+    if (keep) {
+      for (var i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].value === keep) sel.value = keep;
+      }
+    }
   }
 
-  function syncAuthTabs() {
+  function syncAuthUI() {
+    var admin = authPanel === "admin";
     var signup = authMode === "signup";
-    document.getElementById("authTabSignin").classList.toggle("active", !signup);
-    document.getElementById("authTabSignup").classList.toggle("active", signup);
-    document.getElementById("authSignupFields").hidden = !signup;
-    document.getElementById("authTitle").textContent = signup ? "회원가입" : "로그인";
-    document.getElementById("authSubmit").textContent = signup ? "가입하고 바로 시작" : "로그인";
+    document.getElementById("authTabClub").classList.toggle("active", !admin);
+    document.getElementById("authTabAdmin").classList.toggle("active", admin);
+    document.getElementById("authTabClub").setAttribute("aria-selected", admin ? "false" : "true");
+    document.getElementById("authTabAdmin").setAttribute("aria-selected", admin ? "true" : "false");
+    document.getElementById("authClubPanel").hidden = admin;
+    document.getElementById("authAdminPanel").hidden = !admin;
+    document.getElementById("authModeSignin").classList.toggle("active", !signup);
+    document.getElementById("authModeSignup").classList.toggle("active", signup);
+    document.getElementById("authNameRow").hidden = !signup;
+    document.getElementById("authClubSubmit").textContent = signup ? "이 클럽으로 가입" : "로그인";
+    document.getElementById("authTitle").textContent = admin ? "관리자 로그인" : (signup ? "클럽 계정 만들기" : "클럽 로그인");
+    document.getElementById("authSubTitle").textContent = admin
+      ? "이메일과 비밀번호로 로그인합니다."
+      : "클럽명과 비밀번호만 입력하면 됩니다.";
     document.getElementById("authPassword").setAttribute("autocomplete", signup ? "new-password" : "current-password");
-    document.getElementById("authHint").innerHTML = signup
-      ? "가입하면 <b>일반 회원</b>으로 시작해요. 사진은 누구나 올릴 수 있고, 명단 수정은 관리자가 <b>👥 권한 관리</b>에서 클럽장·관리자로 올린 뒤에 됩니다."
-      : "처음이시면 <b>회원가입</b> 탭에서 이메일·비밀번호·이름을 넣어 주세요. 이메일 인증 없이 바로 로그인됩니다.";
+    document.getElementById("authClubNote").innerHTML = signup
+      ? "가입하면 <b>회원</b>으로 시작해요. 관리자가 <b>👥 권한</b>에서 <b>클럽장</b>으로 승인하면 그 클럽 명단을 바로 고칠 수 있습니다."
+      : "이 클럽 계정이 아직 없으면 <b>처음 가입</b>을 눌러 만드세요.";
+    document.getElementById("authHint").innerHTML = admin
+      ? "관리자 이메일 계정으로 로그인합니다."
+      : "클럽 비밀번호는 클럽장끼리 공유하세요. 잊으면 관리자에게 알려 주세요.";
+    var err2 = document.getElementById("authError2");
+    err2.textContent = "";
+    err2.classList.remove("show");
   }
 
-  function openAuth(mode) {
-    authMode = mode === "signup" ? "signup" : "signin";
+  function openAuth(panel) {
+    authPanel = panel === "admin" ? "admin" : "club";
+    authMode = "signin";
     fillClubOptions();
-    syncAuthTabs();
+    syncAuthUI();
     var errEl = document.getElementById("authError");
     errEl.textContent = "";
     errEl.classList.remove("show");
     openModal(document.getElementById("authModal"));
     setTimeout(function () {
-      var e = document.getElementById("authEmail");
-      if (e) e.focus();
+      var target = authPanel === "admin" ? document.getElementById("authEmail") : document.getElementById("authClubSel");
+      if (target && target.focus) target.focus();
     }, 80);
   }
 
-  function authFail(msg) {
-    var errEl = document.getElementById("authError");
+  function authFail(msg, admin) {
+    var errEl = document.getElementById(admin ? "authError2" : "authError");
+    if (!errEl) return;
     errEl.textContent = msg;
     errEl.classList.add("show");
   }
 
-  function setAuthBusy(on) {
-    var b = document.getElementById("authSubmit");
+  function setAuthBusy(on, admin, signup) {
+    var b = document.getElementById(admin ? "authAdminSubmit" : "authClubSubmit");
     if (!b) return;
     b.disabled = on;
-    b.textContent = on ? "처리 중…" : (authMode === "signup" ? "가입하고 바로 시작" : "로그인");
+    b.textContent = on ? "처리 중…" : (admin ? "이메일로 로그인" : (signup ? "이 클럽으로 가입" : "로그인"));
   }
 
-  function submitAuth() {
+  function afterAuthOK() {
+    var pw1 = document.getElementById("authPassword");
+    var pw2 = document.getElementById("authPassword2");
+    if (pw1) pw1.value = "";
+    if (pw2) pw2.value = "";
+    closeModal(document.getElementById("authModal"));
+    renderAuthUI();
+    render();
+    loadOverrides(true);
+    var msg = (profile.display_name || "회원") + " 님 환영해요 · " + roleLabel(profile.role);
+    if (profile.role === "member") msg += " · 관리자 승인 후 명단 수정이 열립니다";
+    toast(msg, 4200);
+  }
+
+  function submitClubAuth() {
+    var clubSel = document.getElementById("authClubSel");
+    var club = clubSel ? clubSel.value : "";
+    var pw = document.getElementById("authPassword").value || "";
+    var nameInput = document.getElementById("authName");
+    var name = (nameInput.value || "").trim();
+    var signup = authMode === "signup";
+    if (!club) { authFail("클럽을 선택해 주세요."); return; }
+    if (pw.length < 6) { authFail("비밀번호는 6자 이상으로 넣어 주세요."); return; }
+    if (signup && !name) { authFail("이름을 넣어 주세요."); nameInput.focus(); return; }
+    var email = clubAccountEmail(club);
+    setAuthBusy(true, false, signup);
+    var job = signup ? signUp(email, pw, name, club) : signIn(email, pw);
+    job.then(function () {
+      setAuthBusy(false, false, signup);
+      if (!profile) { authFail("가입이 접수됐어요. 이메일 확인 후 로그인해 주세요."); return; }
+      afterAuthOK();
+    }).catch(function (err) {
+      setAuthBusy(false, false, signup);
+      var msg = err && err.message ? err.message : "로그인하지 못했어요.";
+      if (signup && /가입된 이메일/.test(msg)) {
+        msg = club + " 클럽 계정이 이미 있어요. 비밀번호로 로그인하거나, 비밀번호를 잊으셨으면 관리자에게 알려 주세요.";
+      }
+      authFail(msg);
+    });
+  }
+
+  function submitAdminAuth() {
     var emailInput = document.getElementById("authEmail");
-    var pwInput = document.getElementById("authPassword");
+    var pwInput = document.getElementById("authPassword2");
     var email = (emailInput.value || "").trim();
     var pw = pwInput.value || "";
-    var name = (document.getElementById("authName").value || "").trim();
-    var club = (document.getElementById("authClub").value || "").trim();
-    if (!email || email.indexOf("@") < 1) { authFail("이메일을 정확히 넣어 주세요."); emailInput.focus(); return; }
-    if (pw.length < 6) { authFail("비밀번호는 6자 이상으로 넣어 주세요."); pwInput.focus(); return; }
-    if (authMode === "signup" && !name) { authFail("이름을 넣어 주세요."); document.getElementById("authName").focus(); return; }
-    setAuthBusy(true);
-    var job = authMode === "signup" ? signUp(email, pw, name, club) : signIn(email, pw);
-    job.then(function () {
-      setAuthBusy(false);
-      if (!profile) {
-        authFail("가입은 접수됐지만 이메일 확인이 필요해요. 메일함을 확인해 주세요.");
-        return;
-      }
-      pwInput.value = "";
-      closeModal(document.getElementById("authModal"));
-      renderAuthUI();
-      render();
-      loadOverrides(true);
-      toast((profile.display_name || "회원") + " 님 환영해요 · " + roleLabel(profile.role), 3600);
+    if (!email || email.indexOf("@") < 1) { authFail("이메일을 정확히 넣어 주세요.", true); emailInput.focus(); return; }
+    if (pw.length < 6) { authFail("비밀번호는 6자 이상으로 넣어 주세요.", true); pwInput.focus(); return; }
+    setAuthBusy(true, true, false);
+    signIn(email, pw).then(function () {
+      setAuthBusy(false, true, false);
+      if (!profile) { authFail("로그인하지 못했어요.", true); return; }
+      afterAuthOK();
     }).catch(function (err) {
-      setAuthBusy(false);
-      authFail(err && err.message ? err.message : "로그인하지 못했어요.");
+      setAuthBusy(false, true, false);
+      authFail(err && err.message ? err.message : "로그인하지 못했어요.", true);
     });
   }
 
@@ -3316,7 +3417,7 @@
       lr.appendChild(el("span", null, "경기요강·단체사진·점수표를 함께 모아 볼 수 있어요."));
       var lb = el("button", "mini-btn", "🔐 로그인 / 회원가입");
       lb.type = "button";
-      lb.addEventListener("click", function () { openAuth("signin"); });
+      lb.addEventListener("click", function () { openAuth("club"); });
       lr.appendChild(lb);
       up.appendChild(lr);
     } else {
@@ -3435,20 +3536,30 @@
   /* ---------- 이벤트 연결 ---------- */
   (function wireAuth() {
     var btn = document.getElementById("authBtn");
-    if (btn) btn.addEventListener("click", function () { if (profile) signOut(); else openAuth("signin"); });
+    if (btn) btn.addEventListener("click", function () { if (profile) signOut(); else openAuth("club"); });
     var rolesBtn = document.getElementById("rolesBtn");
     if (rolesBtn) rolesBtn.addEventListener("click", openRoles);
     var rs = document.getElementById("rolesReload");
     if (rs) rs.addEventListener("click", loadRoles);
-    var t1 = document.getElementById("authTabSignin");
-    var t2 = document.getElementById("authTabSignup");
-    if (t1) t1.addEventListener("click", function () { authMode = "signin"; syncAuthTabs(); });
-    if (t2) t2.addEventListener("click", function () { authMode = "signup"; syncAuthTabs(); });
-    var submit = document.getElementById("authSubmit");
-    if (submit) submit.addEventListener("click", submitAuth);
-    ["authEmail", "authPassword", "authName", "authClub"].forEach(function (id) {
+    var tc = document.getElementById("authTabClub");
+    var ta = document.getElementById("authTabAdmin");
+    if (tc) tc.addEventListener("click", function () { authPanel = "club"; syncAuthUI(); });
+    if (ta) ta.addEventListener("click", function () { authPanel = "admin"; syncAuthUI(); });
+    var m1 = document.getElementById("authModeSignin");
+    var m2 = document.getElementById("authModeSignup");
+    if (m1) m1.addEventListener("click", function () { authMode = "signin"; syncAuthUI(); });
+    if (m2) m2.addEventListener("click", function () { authMode = "signup"; syncAuthUI(); });
+    var cs = document.getElementById("authClubSubmit");
+    if (cs) cs.addEventListener("click", submitClubAuth);
+    var as = document.getElementById("authAdminSubmit");
+    if (as) as.addEventListener("click", submitAdminAuth);
+    ["authPassword", "authName"].forEach(function (id) {
       var n = document.getElementById(id);
-      if (n) n.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); submitAuth(); } });
+      if (n) n.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); submitClubAuth(); } });
+    });
+    ["authEmail", "authPassword2"].forEach(function (id) {
+      var n = document.getElementById(id);
+      if (n) n.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); submitAdminAuth(); } });
     });
     ["authModal", "rolesModal"].forEach(function (id) {
       var m = document.getElementById(id);
