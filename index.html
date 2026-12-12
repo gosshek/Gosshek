@@ -354,7 +354,7 @@
 
   /* ---------- 모달 ---------- */
   .modal{
-    position:fixed;inset:0;z-index:120;display:none;
+    position:fixed;left:0;right:0;top:var(--app-top,0);height:var(--app-vh,100dvh);z-index:120;display:none;
     background:rgba(8,12,18,.55);
     -webkit-backdrop-filter:blur(3px);
     backdrop-filter:blur(3px);
@@ -791,6 +791,130 @@
   .mixed-clubs{display:flex;gap:6px;flex-wrap:wrap}
   .mixed-club-card .player-club{background:var(--accent-soft);color:var(--accent-text);border-radius:999px;padding:1px 7px;font-weight:800}
   .photos-empty{text-align:center;padding:34px 16px;color:var(--text-muted);font-size:13px;background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius)}
+
+  /* ============================================================
+     📱 모바일 최적화 (폭 360~640 / 가상 키보드 올라온 높이 420)
+     ============================================================ */
+  @media (max-width:640px){
+    /* 헤더 */
+    .wrap{padding:calc(12px + env(safe-area-inset-top)) 10px calc(28px + env(safe-area-inset-bottom))}
+    header.hero{padding:13px 13px 12px;border-radius:16px}
+    h1{font-size:16px!important;line-height:1.3}
+    .sub,#pageSub{font-size:10.5px!important;line-height:1.4}
+    .sync{font-size:10.5px;padding:5px 9px}
+    .header-tools{gap:6px}
+    .edit-btn{height:34px;padding:0 10px;font-size:12px}
+    .theme-btn{width:34px;height:34px;font-size:15px}
+    .stats{gap:5px;margin-top:9px}
+    .stat-pill{font-size:10.5px;padding:4px 8px}
+    .stat-pill strong{font-size:11.5px}
+
+    /* 탭 · 검색 */
+    .tabs{padding:4px;gap:3px}
+    .tab-btn{font-size:10.5px;padding:9px 2px;min-height:38px}
+    .search-input{font-size:16px;padding:11px 12px}
+
+    /* 조별 정원 바: 한 줄에 다 들어가게 */
+    .cap-bar{gap:6px;margin-bottom:10px}
+    .cap-pill{font-size:12px;padding:7px 10px;gap:4px;flex:1 1 auto;justify-content:center}
+    .cap-pill b{font-size:12px}
+    .cap-pill .cap-num{font-size:12.5px}
+    .cap-pill .cap-cap,.cap-pill .cap-left{font-size:10.5px}
+
+    /* 카드 */
+    .card{padding:12px 13px}
+    .member-chip{font-size:12.5px;padding:4px 8px}
+
+    /* ---------- 모달: 거의 전체 화면 ---------- */
+    .modal.open{align-items:flex-end;padding:6px 6px 0}
+    .sheet{width:100%;max-width:none;max-height:calc(var(--app-vh,100dvh) - 6px);border-radius:16px 16px 0 0}
+    .sheet-head{padding:9px 12px 7px;gap:8px}
+    .sheet-title{font-size:15px;line-height:1.25}
+    .sheet-sub{font-size:10.5px;margin-top:1px;line-height:1.35}
+    .icon-btn{width:36px;height:36px;font-size:16px;border-radius:11px}
+    .sheet-body{padding:8px 10px 12px;overscroll-behavior:contain;scroll-padding-top:8px}
+    .sheet-foot{padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:0}
+    .sheet-foot .primary{width:100%;min-height:46px;font-size:15px;border-radius:12px}
+    .live-banner{margin:0 10px 4px;font-size:11px;padding:7px 10px}
+
+    /* iOS 자동 확대 방지: 모달 안 입력칸은 16px 이상 */
+    .sheet input,.sheet select,.sheet textarea{font-size:16px!important}
+    .name-input,.state-input,.p-name,.p-club,.p-note,.avg-input,.club-input,
+    .edit-search,.qa-input,.te-input,.te-select{padding:8px 8px}
+    .state-input{font-size:16px!important;padding:7px 8px}
+
+    /* 편집 툴바: 모바일에선 붙박이 해제(스크롤되게) */
+    .edit-toolbar{position:static;z-index:auto;padding:0 0 6px;margin-bottom:2px}
+    .edit-tabs{margin-bottom:6px;gap:5px}
+    .edit-tab{font-size:13px;padding:10px 4px;min-height:42px}
+    .edit-focusbar{margin-bottom:6px;padding:7px 9px;font-size:11.5px;gap:6px}
+    .edit-focusbar .mini-btn{min-height:36px}
+    .mini-btn{min-height:38px;padding:8px 10px}
+    .edit-quick{gap:5px}
+    .edit-search{flex:1 1 100%}
+    .quick-add{gap:5px}
+    .qa-input{flex:1 1 40%}
+
+    /* 편집 카드 */
+    .title-editor{padding:10px;margin-bottom:8px}
+    .te-head{font-size:11.5px;margin-bottom:6px}
+    .edit-club,.edit-avg{padding:9px;margin-bottom:8px;border-radius:12px}
+    .club-input{font-size:16px!important;padding:8px;font-weight:800}
+    .edit-group{grid-template-columns:30px minmax(0,1fr) 44px;gap:5px;padding:6px 0}
+    .g-label{font-size:10px;padding:8px 0}
+    .names{gap:4px}
+    .unfav-btn{font-size:10px;padding:8px 3px;min-height:40px}
+    .name-input{font-size:16px!important;padding:8px 5px;text-align:center}
+    .edit-player{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:5px}
+    .edit-player .p-note{grid-column:1 / 3}
+    .p-avg{max-width:none;font-size:16px!important}
+    .save-error{font-size:11.5px;padding:8px 10px;margin-bottom:8px}
+    .cap-note{font-size:10.5px;padding:4px 7px}
+
+    /* 카드 바로 편집(✏️): 탭·검색·제목 편집기 숨김 */
+    .sheet.focus-mode .edit-tabs,
+    .sheet.focus-mode .edit-quick,
+    .sheet.focus-mode .title-editor,
+    .sheet.focus-mode #mixedQuickAdd{display:none!important}
+    .sheet.focus-mode .edit-focusbar{margin-top:2px}
+
+    /* 로그인 · 권한 모달 */
+    .sheet-narrow{max-width:none}
+    .auth-tabs{position:static}
+    .auth-tab{font-size:13px;padding:10px;min-height:42px}
+    .auth-label{font-size:11px;margin:9px 0 4px}
+    .auth-submit{min-height:46px;margin-top:10px}
+    .auth-note{font-size:10.5px;margin-top:8px;line-height:1.5}
+    .role-row{padding:9px 10px;gap:7px}
+    .role-row .rr-controls{gap:5px}
+    .rr-club,.rr-role{flex:1 1 100%;min-height:42px}
+    .role-row .rr-controls .mini-btn{flex:0 0 auto;min-height:42px}
+
+    /* 사진첩 */
+    .pu-row{gap:6px}
+    .pu-file{padding:9px;font-size:12px}
+    .pu-title,.pu-cat,.pu-submit{flex:1 1 100%}
+    .pu-submit{min-height:44px}
+    .photo-cats{gap:5px}
+    .cat-chip{font-size:11.5px;padding:8px 10px;min-height:36px}
+    .photos-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+    .photo-del{min-height:34px}
+  }
+  @media (max-width:400px){
+    .tab-btn{font-size:9.8px}
+    .cap-pill{font-size:11.5px;padding:6px 8px}
+    .name-input{font-size:16px!important}
+    .edit-group{grid-template-columns:28px minmax(0,1fr) 40px}
+  }
+  /* 가상 키보드가 올라와 세로가 짧아졌을 때: 헤더/푸터 더 컴팩트 */
+  @media (max-height:520px){
+    .sheet-head{padding:7px 11px 6px}
+    .sheet-title{font-size:14px}
+    .sheet-sub{display:none}
+    .sheet-foot{padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
+    .sheet-foot .primary{min-height:42px}
+    .edit-toolbar{position:static}
+  }
 </style>
 <script>
   (function () {
@@ -916,7 +1040,7 @@
 
     <div class="sheet-foot">
       <button type="button" class="primary" id="saveBtn">💾 저장해서 전체 반영</button>
-      <div class="save-hint" id="saveHint">선수 칸을 비우면 그 조는 <b>미정</b>으로 표시됩니다. 조 옆 <b>불참</b> 버튼으로 불참 표시를 바로 넣을 수 있어요. 비고 칸은 선수가 있을 때 작은 메모로 보입니다.</div>
+      <div class="save-hint" id="saveHint" hidden></div>
     </div>
   </div>
 </div>
@@ -2256,7 +2380,9 @@
     document.getElementById("titleEditor").hidden = !!editFocus || !!capClub;
     document.getElementById("editQuickRow").hidden = !!editFocus || !!capClub;
     var etabs = document.querySelector(".edit-tabs");
-    if (etabs) etabs.hidden = !!capClub;
+    if (etabs) etabs.hidden = !!capClub || !!editFocus;
+    var sheetEl = document.querySelector("#editModal .sheet");
+    if (sheetEl) sheetEl.classList.toggle("focus-mode", !!editFocus);
     editFocusBar.hidden = !editFocus;
     if (editFocus) {
       editFocusText.textContent = focusLabel() + " 만 편집 중";
@@ -3944,6 +4070,24 @@
       var m = document.getElementById(id);
       if (m) m.addEventListener("click", function (e) { if (e.target === m) closeModal(m); });
     });
+  })();
+
+  /* ---------- 모바일 가상 키보드: 보이는 높이만큼 모달을 줄입니다 ---------- */
+  (function trackViewport() {
+    var vv = window.visualViewport;
+    function sync() {
+      var h = vv ? vv.height : window.innerHeight;
+      var top = vv ? vv.offsetTop : 0;
+      document.documentElement.style.setProperty("--app-vh", Math.round(h) + "px");
+      document.documentElement.style.setProperty("--app-top", Math.round(top) + "px");
+    }
+    if (vv) {
+      vv.addEventListener("resize", sync);
+      vv.addEventListener("scroll", sync);
+    }
+    window.addEventListener("resize", sync);
+    window.addEventListener("orientationchange", function () { setTimeout(sync, 250); });
+    sync();
   })();
 
   /* ---------- 시작 ---------- */
