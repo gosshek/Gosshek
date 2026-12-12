@@ -213,8 +213,8 @@
     display:flex;flex-direction:column;gap:9px;
   }
   /* 상단 탭: 글자를 큼직하게(모바일 14.5~15px · 데스크톱 15.5~16px, 굵게).
-     360px 처럼 좁으면 3+2 두 줄로 접혀 글자가 잘리지 않습니다. */
-  .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;background:var(--surface);border:1px solid var(--border);padding:6px;border-radius:14px;box-shadow:var(--shadow)}
+     탭 6개 — 좁으면 3+3 두 줄로 접혀 글자가 잘리지 않습니다. */
+  .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;background:var(--surface);border:1px solid var(--border);padding:6px;border-radius:14px;box-shadow:var(--shadow)}
   .tab-btn{
     border:0;background:transparent;color:var(--text-muted);
     font-family:inherit;font-size:15.5px;font-weight:800;letter-spacing:-.01em;
@@ -270,7 +270,16 @@
   }
   .card-edit:hover{background:var(--accent-soft);color:var(--accent-text)}
   .card-edit:active{transform:translateY(1px)}
-  .club-name{font-size:17px;font-weight:800;letter-spacing:-.01em}
+  .card-head-left{display:flex;align-items:center;gap:8px;min-width:0}
+  /* 클럽 카드 앞 순번 배지 (1, 2, 3 …) */
+  .club-no{
+    flex:0 0 auto;min-width:24px;height:24px;padding:0 6px;
+    display:inline-flex;align-items:center;justify-content:center;
+    border-radius:8px;background:var(--accent-soft);color:var(--accent-text);
+    border:1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+    font-size:12.5px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1;
+  }
+  .club-name{font-size:17px;font-weight:800;letter-spacing:-.01em;min-width:0;overflow-wrap:anywhere}
   .badge{font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent-text);white-space:nowrap}
   .badge.event{background:var(--event-soft);color:var(--event)}
   .badge.tbd{background:var(--tbd-bg);color:var(--tbd-text)}
@@ -424,6 +433,7 @@
     flex:1;border:1px solid var(--border);background:var(--surface-2);
     color:var(--text-muted);font-family:inherit;font-size:13px;font-weight:800;
     padding:9px 6px;border-radius:10px;cursor:pointer;
+    white-space:normal;line-height:1.25;word-break:keep-all;
   }
   .edit-tab.active{background:var(--accent-soft);color:var(--accent-text);border-color:transparent}
 
@@ -813,6 +823,51 @@
   html[data-theme="dark"] .cap-pill.closed .cap-cap{color:#fca5a5}
   .cap-note{font-size:11px;font-weight:800;color:#b91c1c;background:#fef2f2;border:1px dashed #fca5a5;border-radius:8px;padding:4px 8px;margin-bottom:5px}
   html[data-theme="dark"] .cap-note{background:#3b1418;border-color:#7f1d1d;color:#fca5a5}
+
+  /* ---------- 🎯 2인조 스카치 (선착순 36팀) ---------- */
+  .scotch-bar{align-items:center}
+  .scotch-chip{
+    display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+    font-size:11.5px;font-weight:800;padding:7px 11px;border-radius:11px;
+    background:var(--surface);border:1px solid var(--border);color:var(--text-muted);
+    box-shadow:var(--shadow);letter-spacing:-.01em;
+  }
+  .scotch-chip.deadline{background:var(--event-soft);border-color:color-mix(in srgb, var(--event) 32%, transparent);color:var(--event)}
+  .scotch-chip.memo{background:var(--accent-soft);border-color:transparent;color:var(--accent-text)}
+  .scotch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  @media(min-width:700px){.scotch-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}
+  @media(min-width:1000px){.scotch-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .scotch-card{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px}
+  .scotch-num{
+    flex:0 0 auto;width:27px;height:27px;border-radius:9px;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--accent-soft);color:var(--accent-text);
+    border:1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+    font-size:12px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1;
+  }
+  .scotch-players{min-width:0;display:flex;flex-direction:column;gap:2px}
+  .scotch-p{font-size:14px;font-weight:750;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere}
+  .scotch-club{font-size:9.5px;font-weight:800;color:var(--text-muted);background:var(--surface-2);border-radius:5px;padding:0 4px;margin-left:4px;vertical-align:middle}
+  .scotch-p.tbd{
+    align-self:flex-start;font-size:11.5px;font-weight:800;line-height:1.5;padding:0 7px;
+    color:var(--pending-text);background:var(--pending-bg);
+    border:1px dashed var(--pending-border);border-radius:7px;
+  }
+  .scotch-card.open{border-style:dashed;background:color-mix(in srgb, var(--surface) 55%, transparent);box-shadow:none}
+  .scotch-card.open .scotch-num{background:var(--surface-2);color:var(--text-muted);border-color:transparent}
+  .scotch-open-text{font-size:12px;font-weight:800;letter-spacing:-.01em;padding:1px 8px;border-radius:8px;background:#ecfdf5;border:1px dashed #6ee7b7;color:#0f766e}
+  html[data-theme="dark"] .scotch-open-text{background:#062e26;border-color:#0f766e;color:#6ee7b7}
+  /* 편집창 */
+  .scotch-edit-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px;margin-bottom:8px;border:1px dashed var(--border);border-radius:12px;background:var(--surface-2)}
+  .scotch-edit-head .te-label{margin:0}
+  .scotch-edit-count{flex:1 1 100%;font-size:12px;font-weight:800;color:var(--text-muted)}
+  .scotch-edit-count b{color:var(--accent-text);font-size:13px;font-variant-numeric:tabular-nums}
+  .scotch-edit-row{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--border)}
+  .scotch-edit-row:last-child{border-bottom:0}
+  .scotch-edit-no{font-size:12px;font-weight:900;color:var(--text-muted);text-align:center;font-variant-numeric:tabular-nums}
+  .scotch-edit-row.filled .scotch-edit-no{color:var(--accent-text);background:var(--accent-soft);border-radius:6px}
+  .scotch-edit-field{flex:1 1 140px;min-width:0}
+  .scotch-edit-hint{flex:1 1 100%;font-size:11px;color:var(--text-muted);line-height:1.45}
   .g-label.closed{background:#fee2e2;color:#b91c1c}
   html[data-theme="dark"] .g-label.closed{background:#3b1418;color:#fca5a5}
   .live-banner{margin:0 16px 4px;padding:9px 12px;border-radius:10px;background:var(--event-soft);border:1px solid rgba(180,83,9,.35);color:var(--event);font-size:12px;font-weight:800;line-height:1.45}
@@ -838,10 +893,9 @@
     .stat-pill{font-size:10.5px;padding:4px 8px}
     .stat-pill strong{font-size:11.5px}
 
-    /* 탭 · 검색 — 좁은 화면에서는 3+2 두 줄로 접어 글자를 키움 (둘째 줄 두 개는 반씩) */
+    /* 탭 · 검색 — 좁은 화면에서는 3+3 두 줄로 접어 글자를 키움 */
     .tabs{grid-template-columns:repeat(6,minmax(0,1fr));padding:5px;gap:5px}
     .tab-btn{grid-column:span 2;font-size:14.5px;padding:11px 4px;min-height:44px}
-    .tab-btn:nth-child(4),.tab-btn:nth-child(5){grid-column:span 3}
     .search-input{font-size:16px;padding:11px 12px}
 
     /* 조별 정원 바: 한 줄에 다 들어가게 */
@@ -993,6 +1047,7 @@
       <button class="tab-btn active" data-tab="trio12" role="tab" aria-selected="true">3인조 1·2조</button>
       <button class="tab-btn" data-tab="trio3" role="tab" aria-selected="false">3인조 3조</button>
       <button class="tab-btn" data-tab="mixed" role="tab" aria-selected="false">혼성 에버별</button>
+      <button class="tab-btn" data-tab="scotch" role="tab" aria-selected="false">2인조 스카치</button>
       <button class="tab-btn" data-tab="guide" role="tab" aria-selected="false">📋 경기요강</button>
       <button class="tab-btn" data-tab="photos" role="tab" aria-selected="false">📸 사진첩</button>
     </div>
@@ -1049,6 +1104,7 @@
         <div class="edit-tabs">
           <button type="button" class="edit-tab active" data-etab="trio">3인조 (1·2·3조)</button>
           <button type="button" class="edit-tab" data-etab="mixed">혼성 에버별</button>
+          <button type="button" class="edit-tab" data-etab="scotch" id="editTabScotch" hidden>2인조 스카치</button>
         </div>
 
         <div class="edit-focusbar" id="editFocusBar" hidden>
@@ -1227,10 +1283,57 @@
     ]}
   ];
 
+  /* ---------- 2인조 스카치 (4/4분기 상주 대회 · 선착순 36팀) ----------
+     수기 명단(2026-12-12 사진) 판독본. DB(roster_data id='scotch')에 저장본이 있으면 그 값이 우선입니다. */
+  var BASE_SCOTCH = {
+    capacity: 36,
+    deadline: "12/14까지",
+    memo: "여구함: 김보성(조이)",
+    teams: [
+      { no: 1,  p1: "김성미", p2: "한동섭" },
+      { no: 2,  p1: "이수민", p2: "서석동" },
+      { no: 3,  p1: "윤유민", p2: "오승혁" },
+      { no: 4,  p1: "김연진", p2: "이윤식" },
+      { no: 5,  p1: "허미해", p2: "윤진학" },
+      { no: 6,  p1: "김민경", p2: "박재욱", c1: "유니크" },
+      { no: 7,  p1: "장문숙", p2: "유설훈" },
+      { no: 8,  p1: "김민경", p2: "이재석", c1: "임팩트" },
+      { no: 9,  p1: "정나루", p2: "이형용" },
+      { no: 10, p1: "천삼영", p2: "장지영" },
+      { no: 11, p1: "김나경", p2: "서강원" },
+      { no: 12, p1: "김경희", p2: "유창우" },
+      { no: 13, p1: "양상화", p2: "이영민" },
+      { no: 14, p1: "양제일", p2: "장영애" },
+      { no: 15, p1: "정석근", p2: "정서완" },
+      { no: 16, p1: "여종득", p2: "김애연" },
+      { no: 17, p1: "박서준", p2: "임소희" },
+      { no: 18, p1: "하성임", p2: "박정욱" },
+      { no: 19, p1: "안상헌", p2: "이명훈" },
+      { no: 20, p1: "전미성", p2: "박용도" },
+      { no: 21, p1: "정무금", p2: "김정태" },
+      { no: 22, p1: "백정숙", p2: "" },
+      { no: 23, p1: "김경람", p2: "" },
+      { no: 24, p1: "송하연", p2: "" },
+      { no: 25, p1: "정은영", p2: "" },
+      { no: 26, p1: "백숙희", p2: "서찬흥" },
+      { no: 27, p1: "백형선", p2: "허영호" },
+      { no: 28, p1: "박석주", p2: "김정희" },
+      { no: 29, p1: "송진미", p2: "차태성" },
+      { no: 30, p1: "유수희", p2: "" },
+      { no: 31, p1: "김화정", p2: "" },
+      { no: 32, p1: "최임경", p2: "김정훈" },
+      { no: 33, p1: "", p2: "" },
+      { no: 34, p1: "", p2: "" },
+      { no: 35, p1: "", p2: "" },
+      { no: 36, p1: "", p2: "" }
+    ]
+  };
+
   function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
 
   var TRIO = clone(BASE_TRIO);
   var MIXED = clone(BASE_MIXED);
+  var SCOTCH = clone(BASE_SCOTCH);
   /* data.json(웹 저장본) 상태 — 제목·연도·분기는 시트 연동과 무관하게 이 값이 기준입니다. */
   var DATA = {
     updatedAt: null,
@@ -1431,11 +1534,13 @@
       return (c.g1 && c.g1.members && c.g1.members.length) || (c.g2 && c.g2.members && c.g2.members.length);
     }).length;
     var confirmed3 = TRIO.filter(function (c) { return c.g3 && c.g3.members && c.g3.members.length; }).length;
+    var sCap = scotchCap(), sNow = scotchCount();
     var pills = [
       ["참여 클럽", TRIO.length + "개"],
       ["1·2조 확정", confirmed12 + "개"],
       ["3조 확정", confirmed3 + "개"],
-      ["혼성(나인핀)", totalMixed() + "명"]
+      ["혼성(나인핀)", totalMixed() + "명"],
+      ["2인조 스카치", (sNow >= sCap ? "🔴 " : "") + sNow + "/" + sCap + "팀"]
     ];
     statsEl.innerHTML = "";
     pills.forEach(function (pair) {
@@ -1535,10 +1640,13 @@
     return !q || text.toLowerCase().indexOf(q.toLowerCase()) !== -1;
   }
 
-  function clubCard(item, rows, badgeText, badgeClass, onEdit) {
+  function clubCard(item, rows, badgeText, badgeClass, onEdit, no) {
     var card = el("section", "card");
     var head = el("div", "card-head");
-    head.appendChild(el("div", "club-name", item.club));
+    var left = el("div", "card-head-left");
+    if (no) left.appendChild(el("span", "club-no", String(no)));
+    left.appendChild(el("div", "club-name", item.club));
+    head.appendChild(left);
 
     var right = el("div", "card-head-right");
     right.appendChild(el("span", "badge" + (badgeClass ? " " + badgeClass : ""), badgeText));
@@ -1622,6 +1730,107 @@
     return bar;
   }
 
+  /* ---------- 🎯 2인조 스카치 (선착순 36팀) ---------- */
+  function scotchCap() { var c = Number(SCOTCH.capacity); return c > 0 ? c : 36; }
+  function scotchTeamFilled(t) {
+    return !!(String((t && t.p1) || "").trim() || String((t && t.p2) || "").trim());
+  }
+  function scotchList() {
+    var list = ((SCOTCH && SCOTCH.teams) || []).map(function (t, i) {
+      if (!t) return null;
+      var no = Number(t.no) || (i + 1);
+      var o = { no: no, p1: String(t.p1 || "").trim(), p2: String(t.p2 || "").trim() };
+      if (t.c1) o.c1 = String(t.c1).trim();
+      if (t.c2) o.c2 = String(t.c2).trim();
+      return o;
+    }).filter(Boolean);
+    list.sort(function (a, b) { return a.no - b.no; });
+    return list;
+  }
+  function scotchCount() { return scotchList().filter(scotchTeamFilled).length; }
+
+  /* DB에 저장된 scotch 값을 1~capacity 번호 순서로 정리합니다. */
+  function normalizeScotch(src) {
+    if (!src || typeof src !== "object") return clone(BASE_SCOTCH);
+    var capacity = Number(src.capacity) > 0 ? Number(src.capacity) : 36;
+    var out = {
+      capacity: capacity,
+      deadline: String(src.deadline || "").trim(),
+      memo: String(src.memo || "").trim(),
+      teams: []
+    };
+    var byNo = {};
+    var arr = Array.isArray(src.teams) ? src.teams : [];
+    arr.forEach(function (t, i) {
+      if (!t) return;
+      var no = Number(t.no) || (i + 1);
+      var team = { no: no, p1: String(t.p1 || "").trim(), p2: String(t.p2 || "").trim() };
+      if (t.c1) team.c1 = String(t.c1).trim();
+      if (t.c2) team.c2 = String(t.c2).trim();
+      byNo[no] = team;
+    });
+    var limit = Math.max(capacity, 36);
+    for (var n = 1; n <= limit; n++) out.teams.push(byNo[n] || { no: n, p1: "", p2: "" });
+    Object.keys(byNo).map(Number).filter(function (n) { return n > limit; }).sort(function (a, b) { return a - b; })
+      .forEach(function (n) { out.teams.push(byNo[n]); });
+    return out;
+  }
+
+  function scotchBar() {
+    var bar = el("div", "cap-bar scotch-bar");
+    bar.setAttribute("aria-label", "2인조 스카치 접수 현황");
+    var cap = scotchCap(), n = scotchCount();
+    var pill = el("span", "cap-pill" + (n >= cap ? " closed" : ""));
+    if (n >= cap) {
+      pill.appendChild(el("span", null, "🔴 접수마감 "));
+      pill.appendChild(el("span", "cap-cap", "(" + n + "/" + cap + ")"));
+    } else {
+      pill.appendChild(el("b", null, "2인조 스카치"));
+      pill.appendChild(el("span", "cap-num", n + "/" + cap + "팀"));
+      pill.appendChild(el("span", "cap-left", "· " + Math.max(0, cap - n) + "자리 남음"));
+    }
+    bar.appendChild(pill);
+    if (SCOTCH.deadline) bar.appendChild(el("span", "scotch-chip deadline", "🕒 마감 " + SCOTCH.deadline));
+    if (SCOTCH.memo) bar.appendChild(el("span", "scotch-chip memo", "🙋 " + SCOTCH.memo));
+    return bar;
+  }
+
+  function scotchNameLine(name, club) {
+    var line = el("div", "scotch-p");
+    line.appendChild(document.createTextNode(name || ""));
+    if (club) line.appendChild(el("span", "scotch-club", club));
+    return line;
+  }
+
+  function scotchCard(t) {
+    var filled = scotchTeamFilled(t);
+    var card = el("section", "card scotch-card" + (filled ? "" : " open"));
+    card.appendChild(el("span", "scotch-num", String(t.no)));
+    var body = el("div", "scotch-players");
+    if (!filled) {
+      body.appendChild(el("span", "scotch-open-text", "접수 가능"));
+    } else {
+      body.appendChild(scotchNameLine(t.p1, t.c1));
+      if (t.p2) body.appendChild(scotchNameLine(t.p2, t.c2));
+      else body.appendChild(el("span", "scotch-p tbd", "미정"));
+    }
+    card.appendChild(body);
+    return card;
+  }
+
+  function renderScotch(q) {
+    var wrap = el("div", "scotch-wrap");
+    wrap.appendChild(scotchBar());
+    var list = scotchList().filter(function (t) {
+      return matches([String(t.no), t.p1, t.p2, t.c1 || "", t.c2 || ""].join(" "), q);
+    });
+    if (!list.length) { wrap.appendChild(emptyState()); return wrap; }
+    var grid = el("div", "scotch-grid");
+    list.forEach(function (t) { grid.appendChild(scotchCard(t)); });
+    wrap.appendChild(grid);
+    return wrap;
+  }
+
   function renderTrio12(q) {
     var wrap = el("div", "trio-wrap");
     wrap.appendChild(capacityBar([["g1", "1조"], ["g2", "2조"]]));
@@ -1640,7 +1849,7 @@
       grid.appendChild(clubCard(item,
         [groupRow(item.g1, "1조"), groupRow(item.g2, "2조")],
         any ? "명단 확정" : "명단 미정", any ? "" : "tbd",
-        function () { openEditor({ tab: "trio", index: rec.idx }); }));
+        function () { openEditor({ tab: "trio", index: rec.idx }); }, rec.idx + 1));
     });
     wrap.appendChild(grid);
     return wrap;
@@ -1662,7 +1871,7 @@
       var g3Absent = !has && statusKind(item.g3.label) === "absent";
       grid.appendChild(clubCard(item, [groupRow(item.g3, "3조")],
         has ? "3조 확정" : (g3Absent ? "불참" : "미정"), has ? "event" : "tbd",
-        function () { openEditor({ tab: "trio", index: rec.idx }); }));
+        function () { openEditor({ tab: "trio", index: rec.idx }); }, rec.idx + 1));
     });
     wrap.appendChild(grid);
     return wrap;
@@ -2164,6 +2373,7 @@
     if (currentTab === "trio12") contentEl.appendChild(renderTrio12(query));
     else if (currentTab === "trio3") contentEl.appendChild(renderTrio3(query));
     else if (currentTab === "mixed") contentEl.appendChild(renderMixed(query));
+    else if (currentTab === "scotch") contentEl.appendChild(renderScotch(query));
     else if (currentTab === "photos") contentEl.appendChild(renderPhotos());
     else contentEl.appendChild(renderGuide());
     syncChrome();
@@ -2452,14 +2662,17 @@
 
   function editorChrome() {
     var isTrio = editTab === "trio";
+    var isScotch = editTab === "scotch";
     var capClub = captainClub();
+    var scotchTabBtn = document.getElementById("editTabScotch");
+    if (scotchTabBtn) scotchTabBtn.hidden = !isStaff();
     document.querySelectorAll(".edit-tab").forEach(function (b) {
       b.classList.toggle("active", b.dataset.etab === editTab);
     });
     document.getElementById("editAddClub").hidden = !isTrio;
     document.getElementById("editAddClub").textContent = capClub ? "＋ 클럽/팀 추가" : "＋ 클럽 추가";
-    document.getElementById("editAddPlayer").hidden = isTrio || !!capClub;
-    document.getElementById("editAddGroup").hidden = isTrio || !!capClub;
+    document.getElementById("editAddPlayer").hidden = isTrio || isScotch || !!capClub;
+    document.getElementById("editAddGroup").hidden = isTrio || isScotch || !!capClub;
     document.getElementById("titleEditor").hidden = !!editFocus || !!capClub;
     document.getElementById("editQuickRow").hidden = !!editFocus || !!capClub;
     var etabs = document.querySelector(".edit-tabs");
@@ -2472,12 +2685,15 @@
       mixedQuickAdd.hidden = true;
     }
     if (isTrio) mixedQuickAdd.hidden = true;
-    document.getElementById("editTitle").textContent = editFocus ? focusLabel() + " 바로 편집" : "명단 직접 편집";
+    if (isScotch) mixedQuickAdd.hidden = true;
+    document.getElementById("editTitle").textContent = editFocus ? focusLabel() + " 바로 편집" : (isScotch ? "2인조 스카치 편집" : "명단 직접 편집");
     document.getElementById("editSubTitle").textContent = capClub
       ? capClub + " 클럽 명단만 저장됩니다 · 저장하면 모든 사람 화면에 바로 반영"
       : (editFocus
         ? "이 카드만 고치고 저장하면 전체 명단에 그대로 반영됩니다"
-        : "제목·연도/분기부터 명단까지 한 화면에서 고칩니다. 저장하면 모든 화면에 실시간으로(1초 안에) 반영됩니다");
+        : (isScotch
+          ? "1~36번 팀·여구함 메모를 고쳐 저장하면 모든 사람 화면에 1초 안에 반영됩니다"
+          : "제목·연도/분기부터 명단까지 한 화면에서 고칩니다. 저장하면 모든 화면에 실시간으로(1초 안에) 반영됩니다"));
     saveBtn.textContent = saveLabel();
   }
 
@@ -2514,11 +2730,12 @@
       year: DATA.year || 2026,
       quarter: DATA.quarter || 4,
       trio: clone(TRIO),
-      mixed: clone(MIXED)
+      mixed: clone(MIXED),
+      scotch: clone(SCOTCH)
     };
     editFilter = "";
     if (editSearchInput) editSearchInput.value = "";
-    editTab = editFocus ? editFocus.tab : "trio";
+    editTab = editFocus ? editFocus.tab : ((currentTab === "scotch" && isStaff()) ? "scotch" : "trio");
     /* 보고 있는 탭에 맞춰 입력칸 범위를 정합니다: 1·2조 탭 → 1·2조만 / 3조 탭 → 3조만 */
     editScope = currentTab === "trio3" ? "g3" : (currentTab === "trio12" ? "g12" : "all");
     if (capClub) applyCaptainDraft(capClub, (focus && typeof focus.index === "number" && TRIO[focus.index]) ? TRIO[focus.index].club : "");
@@ -2551,6 +2768,10 @@
 
   document.querySelectorAll(".edit-tab").forEach(function (btn) {
     btn.addEventListener("click", function () {
+      if (btn.dataset.etab === "scotch" && !isStaff()) {
+        toast("2인조 스카치는 관리자·상주임원만 고칠 수 있어요");
+        return;
+      }
       if (editFocus) { editFocus = null; mixedQuickAdd.hidden = true; }
       editTab = btn.dataset.etab;
       editorChrome();
@@ -2576,6 +2797,7 @@
   function renderEditor() {
     editBody.innerHTML = "";
     if (editTab === "trio") renderTrioEditor();
+    else if (editTab === "scotch") renderScotchEditor();
     else renderMixedEditor();
   }
 
@@ -2938,6 +3160,71 @@
     toast((player.name ? player.name + " 님을 " : "선수를 ") + "에버 " + target + " 줄로 옮겼어요. ‘저장’을 누르면 반영됩니다.", 3400);
   }
 
+  /* 편집창: 2인조 스카치 1~36번 (관리자·상주임원) */
+  function renderScotchEditor() {
+    if (!draft.scotch) draft.scotch = clone(BASE_SCOTCH);
+    var sc = draft.scotch;
+    if (!Array.isArray(sc.teams) || !sc.teams.length) sc.teams = normalizeScotch(sc).teams;
+
+    var head = el("div", "scotch-edit-head");
+    var countEl = el("div", "scotch-edit-count");
+    head.appendChild(countEl);
+
+    function editField(labelText, value, placeholder, onInput) {
+      var wrap = el("div", "scotch-edit-field");
+      wrap.appendChild(el("label", "te-label", labelText));
+      var inp = document.createElement("input");
+      inp.type = "text";
+      inp.className = "te-input";
+      inp.value = value || "";
+      inp.placeholder = placeholder || "";
+      inp.setAttribute("aria-label", labelText);
+      inp.addEventListener("input", function () { onInput(inp.value); });
+      wrap.appendChild(inp);
+      return wrap;
+    }
+
+    head.appendChild(editField("마감 안내", sc.deadline || "", "예: 12/14까지", function (v) { sc.deadline = v; }));
+    head.appendChild(editField("여구함 메모", sc.memo || "", "예: 여구함: 김보성(조이)", function (v) { sc.memo = v; }));
+    head.appendChild(el("div", "scotch-edit-hint", "비운 칸은 화면에서 ‘미정’(선수 2) · ‘접수 가능’(팀 전체)으로 보입니다. 저장을 누르면 모든 사람 화면에 1초 안에 반영됩니다."));
+
+    function updateCount() {
+      var cap = Number(sc.capacity) > 0 ? Number(sc.capacity) : 36;
+      var n = (sc.teams || []).filter(scotchTeamFilled).length;
+      countEl.innerHTML = "";
+      countEl.appendChild(el("span", null, "등록 "));
+      countEl.appendChild(el("b", null, String(n)));
+      countEl.appendChild(el("span", null, " / " + cap + "팀 · " + (n >= cap ? "🔴 접수마감" : Math.max(0, cap - n) + "자리 남음")));
+    }
+    updateCount();
+
+    var list = el("div", "scotch-edit-list");
+    (sc.teams || []).forEach(function (t, i) {
+      if (!t) return;
+      if (!t.no) t.no = i + 1;
+      var row = el("div", "scotch-edit-row" + (scotchTeamFilled(t) ? " filled" : ""));
+      row.appendChild(el("span", "scotch-edit-no", String(t.no)));
+      [["p1", "선수 1"], ["p2", "선수 2"]].forEach(function (pair) {
+        var key = pair[0];
+        var inp = document.createElement("input");
+        inp.className = "name-input";
+        inp.type = "text";
+        inp.placeholder = pair[1];
+        inp.value = t[key] || "";
+        inp.setAttribute("aria-label", "2인조 스카치 " + t.no + "번 " + pair[1]);
+        inp.addEventListener("input", function () {
+          t[key] = inp.value;
+          row.classList.toggle("filled", scotchTeamFilled(t));
+          updateCount();
+        });
+        row.appendChild(inp);
+      });
+      list.appendChild(row);
+    });
+    editBody.appendChild(head);
+    editBody.appendChild(list);
+  }
+
   function renderMixedEditor() {
     var shown = 0;
     draft.mixed.forEach(function (group, gi) {
@@ -3111,7 +3398,18 @@
       updatedAt: new Date().toISOString(),
       source: "web-editor",
       trio: trio,
-      mixed: mixed
+      mixed: mixed,
+      scotch: {
+        capacity: Number(draft.scotch && draft.scotch.capacity) > 0 ? Number(draft.scotch.capacity) : 36,
+        deadline: String((draft.scotch && draft.scotch.deadline) || "").trim(),
+        memo: String((draft.scotch && draft.scotch.memo) || "").trim(),
+        teams: (((draft.scotch && draft.scotch.teams) || [])).map(function (t, i) {
+          var o = { no: Number(t && t.no) || (i + 1), p1: String((t && t.p1) || "").trim(), p2: String((t && t.p2) || "").trim() };
+          if (t && t.c1) o.c1 = String(t.c1).trim();
+          if (t && t.c2) o.c2 = String(t.c2).trim();
+          return o;
+        })
+      }
     };
   }
 
@@ -3584,6 +3882,8 @@
     });
     var list = clone(BASE_TRIO).filter(function (c) { return !dead[c.club]; });
     var touched = false;
+    /* 2인조 스카치: DB에 저장본이 없으면 index.html 기본 명단을 그대로 보여줍니다 */
+    SCOTCH = clone(BASE_SCOTCH);
     overrideRows.forEach(function (r) {
       if (!r || !r.id) return;
       if (r.id === "meta") {
@@ -3597,6 +3897,8 @@
         touched = true;
       } else if (r.id === "mixed") {
         if (r.data && Array.isArray(r.data.groups) && r.data.groups.length) { MIXED = r.data.groups; touched = true; }
+      } else if (r.id === "scotch") {
+        if (r.data && Array.isArray(r.data.teams) && r.data.teams.length) { SCOTCH = normalizeScotch(r.data); touched = true; }
       } else if (r.id.indexOf("club:") === 0) {
         var name = r.id.slice(5);
         var d = r.data || {};
@@ -3667,6 +3969,9 @@
     });
     if (isStaff()) {
       rows.push({ id: "mixed", data: { groups: payload.mixed }, updated_by: uid || null, author_name: author });
+      if (payload.scotch) {
+        rows.push({ id: "scotch", data: payload.scotch, updated_by: uid || null, author_name: author });
+      }
       rows.push({
         id: "meta",
         data: { title: payload.title, subtitle: payload.subtitle, year: payload.year, quarter: payload.quarter, updatedAt: new Date().toISOString() },
@@ -3745,6 +4050,7 @@
         DATA.quarter = payload.quarter;
         TRIO = payload.trio;
         if (payload.mixed.length) MIXED = payload.mixed;
+        if (payload.scotch) SCOTCH = normalizeScotch(payload.scotch);
       } else {
         payload.trio.forEach(function (c) {
           for (var i = 0; i < TRIO.length; i++) { if (TRIO[i].club === c.club) { TRIO[i] = c; break; } }
