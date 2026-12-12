@@ -1,8 +1,7 @@
 {
-  "updatedAt": "2026-12-12T05:45:00Z",
+  "updatedAt": "2026-12-12T05:49:51.329Z",
   "preferSheet": true,
-  "source": "google-sheet",
-  "memo": "웹페이지의 ⚙️ 직접 편집에서 저장하면 이 파일이 갱신됩니다. preferSheet가 true이면 구글 시트 내용이 우선입니다.",
+  "source": "web-editor",
   "trio": [
     {
       "club": "온누리",
@@ -200,43 +199,35 @@
       "players": [
         {
           "name": "이상규",
-          "club": "유니크",
-          "note": ""
+          "club": "유니크"
         },
         {
           "name": "이영주",
-          "club": "유니크",
-          "note": ""
+          "club": "유니크"
         },
         {
           "name": "박재홍",
-          "club": "유니크",
-          "note": ""
+          "club": "유니크"
         },
         {
           "name": "서세운",
-          "club": "유니크",
-          "note": ""
+          "club": "유니크"
         },
         {
           "name": "황성재",
-          "club": "유니크",
-          "note": ""
+          "club": "유니크"
         },
         {
           "name": "양재일",
-          "club": "허리케인",
-          "note": ""
+          "club": "허리케인"
         },
         {
           "name": "정석근",
-          "club": "허리케인",
-          "note": ""
+          "club": "허리케인"
         },
         {
           "name": "이재석",
-          "club": "임팩트",
-          "note": ""
+          "club": "임팩트"
         },
         {
           "name": "이승길",
@@ -250,78 +241,63 @@
       "players": [
         {
           "name": "유종규",
-          "club": "유니크",
-          "note": ""
+          "club": "유니크"
         },
         {
           "name": "김태훈",
-          "club": "브루클린",
-          "note": ""
+          "club": "브루클린"
         },
         {
           "name": "성호영",
-          "club": "브루클린",
-          "note": ""
+          "club": "브루클린"
         },
         {
           "name": "허태송",
-          "club": "브루클린",
-          "note": ""
+          "club": "브루클린"
         },
         {
           "name": "이철",
-          "club": "브루클린",
-          "note": ""
+          "club": "브루클린"
         },
         {
           "name": "김선우",
-          "club": "브루클린",
-          "note": ""
+          "club": "브루클린"
         },
         {
           "name": "박광일",
-          "club": "브루클린",
-          "note": ""
+          "club": "브루클린"
         },
         {
           "name": "강명석",
-          "club": "조이",
-          "note": ""
+          "club": "조이"
         },
         {
           "name": "여종득",
-          "club": "허리케인",
-          "note": ""
+          "club": "허리케인"
         },
         {
           "name": "박서준",
-          "club": "피닉스",
-          "note": ""
+          "club": "피닉스"
         },
         {
           "name": "박용도",
-          "club": "볼매",
-          "note": ""
+          "club": "볼매"
         },
         {
           "name": "이명훈",
-          "club": "볼매",
-          "note": ""
+          "club": "볼매"
         },
         {
           "name": "정병문",
-          "club": "볼매",
-          "note": ""
+          "club": "볼매"
         },
         {
           "name": "조영천",
-          "club": "볼매",
-          "note": ""
+          "club": "볼매"
         },
         {
           "name": "손경민",
-          "club": "볼매",
-          "note": ""
+          "club": "볼매"
         }
       ]
     },
@@ -330,23 +306,19 @@
       "players": [
         {
           "name": "강왕정",
-          "club": "브루클린",
-          "note": ""
+          "club": "브루클린"
         },
         {
           "name": "김정희",
-          "club": "조이",
-          "note": ""
+          "club": "조이"
         },
         {
           "name": "임소희",
-          "club": "피닉스",
-          "note": ""
+          "club": "피닉스"
         },
         {
           "name": "백숙희",
-          "club": "피닉스",
-          "note": ""
+          "club": "피닉스"
         }
       ]
     },
@@ -355,33 +327,27 @@
       "players": [
         {
           "name": "김경량",
-          "club": "유니크",
-          "note": ""
+          "club": "유니크"
         },
         {
           "name": "백형선",
-          "club": "조이",
-          "note": ""
+          "club": "조이"
         },
         {
           "name": "장영애",
-          "club": "허리케인",
-          "note": ""
+          "club": "허리케인"
         },
         {
           "name": "김민경",
-          "club": "임팩트",
-          "note": ""
+          "club": "임팩트"
         },
         {
           "name": "정나루",
-          "club": "임팩트",
-          "note": ""
+          "club": "임팩트"
         },
         {
           "name": "이수민",
-          "club": "피닉스",
-          "note": ""
+          "club": "피닉스"
         }
       ]
     },
@@ -390,33 +356,27 @@
       "players": [
         {
           "name": "백정숙",
-          "club": "유니크",
-          "note": ""
+          "club": "유니크"
         },
         {
           "name": "정은영",
-          "club": "유니크",
-          "note": ""
+          "club": "유니크"
         },
         {
           "name": "김애연",
-          "club": "허리케인",
-          "note": ""
+          "club": "허리케인"
         },
         {
           "name": "장문숙",
-          "club": "임팩트",
-          "note": ""
+          "club": "임팩트"
         },
         {
           "name": "정명희",
-          "club": "피닉스",
-          "note": ""
+          "club": "피닉스"
         },
         {
           "name": "안상현",
-          "club": "볼매",
-          "note": ""
+          "club": "볼매"
         }
       ]
     },
@@ -425,23 +385,19 @@
       "players": [
         {
           "name": "송하연",
-          "club": "유니크",
-          "note": ""
+          "club": "유니크"
         },
         {
           "name": "유수희",
-          "club": "브루클린",
-          "note": ""
+          "club": "브루클린"
         },
         {
           "name": "정서완",
-          "club": "허리케인",
-          "note": ""
+          "club": "허리케인"
         },
         {
           "name": "전미성",
-          "club": "볼매",
-          "note": ""
+          "club": "볼매"
         }
       ]
     },
@@ -450,8 +406,7 @@
       "players": [
         {
           "name": "김화정",
-          "club": "브루클린",
-          "note": ""
+          "club": "브루클린"
         }
       ]
     },
@@ -460,18 +415,15 @@
       "players": [
         {
           "name": "김보성",
-          "club": "조이",
-          "note": ""
+          "club": "조이"
         },
         {
           "name": "박석주",
-          "club": "조이",
-          "note": ""
+          "club": "조이"
         },
         {
           "name": "허영호",
-          "club": "조이",
-          "note": ""
+          "club": "조이"
         }
       ]
     }
