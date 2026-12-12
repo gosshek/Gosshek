@@ -4423,7 +4423,8 @@
     var state = roleDefaults(curRole);
     if (curRole !== "admin" && curRole !== "officer") {
       var st = permsOf(p);
-      if (curRole === "captain") state.trio = st.trio !== false;
+      /* 클럽장은 3인조 기본 허용(false로 끈 경우만 꺼짐), 일반 회원은 명시적으로 true일 때만 켜짐 */
+      state.trio = curRole === "captain" ? st.trio !== false : st.trio === true;
       state.mixed = st.mixed === true;
       state.scotch = st.scotch === true;
     }
