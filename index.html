@@ -64,6 +64,7 @@
     color-scheme:dark;
   }
   *{box-sizing:border-box}
+  [hidden]{display:none !important}
   html,body{margin:0;padding:0}
   body{
     background:
@@ -245,6 +246,15 @@
     min-width:0;
   }
   .card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;margin-bottom:4px;border-bottom:1px solid var(--border)}
+  .card-head-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .card-edit{
+    border:1px solid var(--border);background:var(--surface-2);color:var(--text);
+    height:27px;min-width:27px;padding:0 7px;border-radius:8px;
+    font-size:12px;font-family:inherit;line-height:1;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .card-edit:hover{background:var(--accent-soft);color:var(--accent-text)}
+  .card-edit:active{transform:translateY(1px)}
   .club-name{font-size:17px;font-weight:800;letter-spacing:-.01em}
   .badge{font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent-text);white-space:nowrap}
   .badge.event{background:var(--event-soft);color:var(--event)}
@@ -360,13 +370,76 @@
   .token-row input:focus{border-color:var(--accent-2);box-shadow:0 0 0 3px var(--accent-soft)}
   .saved-token{font-size:11.5px;color:var(--text-muted);line-height:1.6}
 
-  .edit-tabs{display:flex;gap:6px;margin-bottom:10px}
+  .edit-tabs{display:flex;gap:6px;margin-bottom:8px}
   .edit-tab{
     flex:1;border:1px solid var(--border);background:var(--surface-2);
     color:var(--text-muted);font-family:inherit;font-size:13px;font-weight:800;
     padding:9px 6px;border-radius:10px;cursor:pointer;
   }
   .edit-tab.active{background:var(--accent-soft);color:var(--accent-text);border-color:transparent}
+
+  /* 제목 · 연도/분기 */
+  .title-editor{
+    border:1px solid var(--border);border-radius:13px;background:var(--surface-2);
+    padding:11px 12px 12px;margin-bottom:10px;
+  }
+  .te-head{font-size:12.5px;font-weight:800;margin-bottom:9px;letter-spacing:-.01em}
+  .te-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .te-label{display:block;font-size:11px;font-weight:800;color:var(--text-muted);margin:8px 0 4px}
+  .te-label-inline{margin:0}
+  .te-select{
+    font-family:inherit;font-size:13px;font-weight:800;color:var(--text);
+    background:var(--surface);border:1px solid var(--border);border-radius:9px;
+    padding:8px 9px;outline:none;min-width:0;
+  }
+  .te-select:focus{border-color:var(--accent-2);box-shadow:0 0 0 2px var(--accent-soft)}
+  .te-quarters{display:flex;gap:4px;flex:1 1 auto;min-width:0}
+  .te-q{
+    flex:1 1 0;min-width:0;
+    border:1px solid var(--border);background:var(--surface);color:var(--text-muted);
+    font-family:inherit;font-size:12px;font-weight:800;
+    padding:8px 2px;border-radius:9px;cursor:pointer;white-space:nowrap;
+  }
+  .te-q.active{
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    color:#fff;border-color:transparent;
+  }
+  .te-input{
+    width:100%;min-width:0;
+    font-family:inherit;font-size:13.5px;color:var(--text);
+    background:var(--surface);border:1px solid var(--border);border-radius:9px;
+    padding:9px 10px;outline:none;
+  }
+  .te-input:focus{border-color:var(--accent-2);box-shadow:0 0 0 2px var(--accent-soft)}
+  .te-date{width:auto;flex:1 1 130px}
+  .te-preview{font-size:11.5px;color:var(--text-muted);line-height:1.5;margin-top:9px;word-break:break-all}
+  .te-preview b{display:block;font-size:12.5px;color:var(--text);font-weight:800}
+
+  .edit-toolbar{position:sticky;top:0;z-index:6;background:var(--surface);padding:2px 0 8px;margin-bottom:4px}
+  .edit-quick{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+  .edit-search{
+    flex:1 1 150px;min-width:0;
+    font-family:inherit;font-size:13px;color:var(--text);
+    background:var(--surface-2);border:1px solid var(--border);border-radius:9px;
+    padding:9px 10px;outline:none;-webkit-appearance:none;
+  }
+  .edit-search:focus{border-color:var(--accent-2);box-shadow:0 0 0 2px var(--accent-soft)}
+  .edit-focusbar{
+    display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+    margin-bottom:8px;padding:8px 10px;border-radius:10px;
+    background:var(--accent-soft);color:var(--accent-text);
+    font-size:12px;font-weight:800;line-height:1.45;
+  }
+  .edit-focus-text{flex:1 1 120px;min-width:0}
+  .quick-add{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:6px}
+  .qa-input{
+    flex:1 1 90px;min-width:0;
+    font-family:inherit;font-size:13px;color:var(--text);
+    background:var(--surface-2);border:1px solid var(--border);border-radius:9px;
+    padding:9px 10px;outline:none;
+  }
+  .qa-input:focus{border-color:var(--accent-2);box-shadow:0 0 0 2px var(--accent-soft)}
+  .edit-hit{box-shadow:0 0 0 2px var(--accent-2)}
 
   .edit-club,.edit-avg{border:1px solid var(--border);border-radius:13px;padding:10px 11px;margin-bottom:9px;background:var(--surface)}
   .edit-club-head,.edit-avg-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}
@@ -476,8 +549,8 @@
   <header class="hero">
     <div class="title-row">
       <div>
-        <h1><span class="ball">🎳</span>진우볼링 상주클럽 명단</h1>
-        <div class="sub">2026.12.12 기준 · 3인조 / 혼성 에버별</div>
+        <h1><span class="ball">🎳</span><span id="pageTitle">2026년 4분기 진우볼링 상주클럽 명단</span></h1>
+        <div class="sub" id="pageSub">2026.12.12 기준 · 3인조 / 혼성 에버별</div>
         <button type="button" class="sync" id="syncBtn" data-state="syncing" title="최신 명단을 다시 불러옵니다">
           <span class="dot" aria-hidden="true"></span>
           <span id="syncText" aria-live="polite">명단 확인 중…</span>
@@ -509,8 +582,14 @@
   <main id="content"></main>
 
   <div class="page-actions">
-    <button type="button" class="ghost-btn" id="openAddBtn">➕ 명단 추가</button>
+    <button type="button" class="ghost-btn" id="openAddBtn" aria-label="명단 추가 신청서를 새 창으로 열기">➕ 명단 추가</button>
+    <button type="button" class="ghost-btn" id="copyTemplateBtn" aria-label="명단 추가 양식 복사">📋 양식 복사</button>
   </div>
+  <pre class="req-template" id="reqTemplate" hidden>클럽명:
+조: (1조 / 2조 / 3조 / 혼성)
+선수 이름:
+비고:
+요청자:</pre>
 
   <footer id="footer"></footer>
 </div>
@@ -521,12 +600,62 @@
     <div class="sheet-head">
       <div>
         <div class="sheet-title" id="editTitle">명단 직접 편집</div>
-        <div class="sheet-sub">고친 내용을 저장하면 모두의 화면에 반영됩니다 (약 1분)</div>
+        <div class="sheet-sub" id="editSubTitle">고친 내용을 저장하면 모두의 화면에 반영됩니다 (약 1분)</div>
       </div>
       <button type="button" class="icon-btn" data-close="editModal" aria-label="닫기">✕</button>
     </div>
 
     <div class="sheet-body">
+      <!-- 제목 · 연도/분기 -->
+      <div class="title-editor" id="titleEditor">
+        <div class="te-head">🏷️ 제목 · 연도/분기</div>
+        <div class="te-row">
+          <select id="teYear" class="te-select" aria-label="연도"></select>
+          <div class="te-quarters" id="teQuarters" role="group" aria-label="분기">
+            <button type="button" class="te-q" data-q="1">1분기</button>
+            <button type="button" class="te-q" data-q="2">2분기</button>
+            <button type="button" class="te-q" data-q="3">3분기</button>
+            <button type="button" class="te-q" data-q="4">4분기</button>
+          </div>
+        </div>
+        <label class="te-label" for="teTitle">제목</label>
+        <input type="text" id="teTitle" class="te-input" placeholder="2026년 4분기 진우볼링 상주클럽 명단" />
+        <label class="te-label" for="teSub">부제</label>
+        <input type="text" id="teSub" class="te-input" placeholder="2026.12.12 기준 · 3인조 / 혼성 에버별" />
+        <div class="te-row">
+          <label class="te-label te-label-inline" for="teDate">기준일</label>
+          <input type="date" id="teDate" class="te-input te-date" />
+          <button type="button" class="mini-btn" id="teToday">오늘 날짜 넣기</button>
+        </div>
+        <div class="te-preview" aria-live="polite"><span id="tePreviewTitle"></span><span id="tePreviewSub"></span></div>
+      </div>
+
+      <div class="edit-toolbar">
+        <div class="edit-tabs">
+          <button type="button" class="edit-tab active" data-etab="trio">3인조 (1·2·3조)</button>
+          <button type="button" class="edit-tab" data-etab="mixed">혼성 에버별</button>
+        </div>
+
+        <div class="edit-focusbar" id="editFocusBar" hidden>
+          <span class="edit-focus-text" id="editFocusText"></span>
+          <button type="button" class="mini-btn" id="editFocusExit">↩︎ 전체 명단 보기</button>
+        </div>
+
+        <div class="edit-quick" id="editQuickRow">
+          <input type="search" id="editSearch" class="edit-search" placeholder="클럽명 · 선수 이름으로 바로 찾기" aria-label="편집할 클럽 검색" />
+          <button type="button" class="mini-btn" id="editAddClub">＋ 클럽 추가</button>
+          <button type="button" class="mini-btn" id="editAddPlayer">＋ 선수 추가</button>
+          <button type="button" class="mini-btn" id="editAddGroup">＋ 에버 그룹 추가</button>
+        </div>
+
+        <div class="quick-add" id="mixedQuickAdd" hidden>
+          <select id="qaAvg" class="te-select" aria-label="넣을 에버 그룹"></select>
+          <input type="text" id="qaName" class="qa-input" placeholder="이름" aria-label="선수 이름" />
+          <input type="text" id="qaClub" class="qa-input" placeholder="클럽" aria-label="선수 클럽" />
+          <button type="button" class="mini-btn" id="qaAdd">＋ 넣기</button>
+        </div>
+      </div>
+
       <div class="token-box">
         <button type="button" class="token-toggle" id="tokenToggle" aria-expanded="false">
           <span>🔑 저장 설정 (GitHub 토큰)</span>
@@ -552,11 +681,6 @@
 
       <div class="save-error" id="saveError"></div>
 
-      <div class="edit-tabs">
-        <button type="button" class="edit-tab active" data-etab="trio">3인조 (1·2·3조)</button>
-        <button type="button" class="edit-tab" data-etab="mixed">혼성 에버별</button>
-      </div>
-
       <div id="editBody"></div>
     </div>
 
@@ -568,37 +692,6 @@
         <label for="preferSheetChk">저장 후에도 구글 시트 실시간 연동 유지 (기본: 끔 — 이 편집본이 기준이 됩니다)</label>
       </div>
       <div class="save-hint" id="saveHint">선수 칸을 비우면 그 조는 <b>미정</b>으로 표시됩니다. 비고 칸은 선수가 있을 때 작은 메모로 보입니다.</div>
-    </div>
-  </div>
-</div>
-
-<!-- ➕ 명단 추가 -->
-<div class="modal" id="reqModal" aria-hidden="true">
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="reqTitle">
-    <div class="sheet-head">
-      <div>
-        <div class="sheet-title" id="reqTitle">명단 추가 요청</div>
-        <div class="sheet-sub">새 선수·조 편성은 클럽장이 확인한 뒤 반영합니다</div>
-      </div>
-      <button type="button" class="icon-btn" data-close="reqModal" aria-label="닫기">✕</button>
-    </div>
-    <div class="sheet-body">
-      <a class="primary req-cta" id="reqFormLink" href="#" target="_blank" rel="noopener noreferrer">📝 명단 추가 신청서 작성하기</a>
-      <p class="req-p">
-        추가하고 싶은 선수나 조 편성이 있으면 위 <b>신청서</b>를 작성해 주세요.
-        로그인 없이 누구나 쓸 수 있고, 클럽장이 확인한 뒤 명단에 반영합니다.
-      </p>
-      <p class="req-p req-sub">밴드·카톡으로 알려 주실 때는 아래 양식을 복사해서 보내 주세요.</p>
-      <pre class="req-template" id="reqTemplate">클럽명:
-조: (1조 / 2조 / 3조 / 혼성)
-선수 이름:
-비고:
-요청자:</pre>
-      <div class="req-actions">
-        <button type="button" class="mini-btn" id="copyTemplate">📋 양식 복사</button>
-        <a class="mini-btn" id="reqSheetLink" href="https://docs.google.com/spreadsheets/d/1Ava5XubqgZWRG3iUOigpzjADp250X-00e4yJlSs0mbg/edit" target="_blank" rel="noopener noreferrer">📊 명단 시트 보기</a>
-      </div>
-      <p class="req-note">요청은 자동으로 반영되지 않습니다. 확인되지 않은 명단이 올라가지 않도록 클럽장이 직접 정리해요.</p>
     </div>
   </div>
 </div>
@@ -620,6 +713,9 @@
   var GITHUB_BRANCH = "main";
   var DATA_URL = "data.json";
   var TOKEN_KEY = "jinwoo-roster-gh-token";
+  var DEFAULT_TITLE = "2026년 4분기 진우볼링 상주클럽 명단";
+  var DEFAULT_SUBTITLE = "2026.12.12 기준 · 3인조 / 혼성 에버별";
+  var DEFAULT_DATE = "2026-12-12";
   /* 명단 추가 신청서(구글 폼) 주소 — 방문자 누구나 로그인 없이 작성 */
   var REQUEST_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdJiFjFkCG8rlL65velcdbBooS4_vKMyrRBUFdD-WJd0hNssg/viewform";
 
@@ -678,8 +774,15 @@
 
   var TRIO = clone(BASE_TRIO);
   var MIXED = clone(BASE_MIXED);
-  /* data.json(웹 저장본) 상태 */
-  var DATA = { updatedAt: null, preferSheet: true };
+  /* data.json(웹 저장본) 상태 — 제목·연도·분기는 시트 연동과 무관하게 이 값이 기준입니다. */
+  var DATA = {
+    updatedAt: null,
+    preferSheet: true,
+    title: DEFAULT_TITLE,
+    subtitle: DEFAULT_SUBTITLE,
+    year: 2026,
+    quarter: 4
+  };
 
   /* ---------- 공구 함수 ---------- */
   function el(tag, cls, text) {
@@ -942,8 +1045,13 @@
         if (!json || !Array.isArray(json.trio) || !json.trio.length) throw new Error("형식 오류");
         DATA = {
           updatedAt: json.updatedAt || null,
-          preferSheet: json.preferSheet !== false
+          preferSheet: json.preferSheet !== false,
+          title: (json.title || "").trim() || DEFAULT_TITLE,
+          subtitle: (json.subtitle || "").trim() || DEFAULT_SUBTITLE,
+          year: Number(json.year) || yearFromTitle(json.title) || 2026,
+          quarter: Number(json.quarter) || quarterFromTitle(json.title) || 4
         };
+        applyHeader();
         applyData(json.trio, Array.isArray(json.mixed) ? json.mixed : null);
         return DATA;
       });
@@ -1068,8 +1176,64 @@
     });
   }
 
+  /* ---------- 제목 · 부제 ---------- */
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function yearFromTitle(text) {
+    var m = String(text || "").match(/(\d{4})\s*년/);
+    return m ? Number(m[1]) : 0;
+  }
+  function quarterFromTitle(text) {
+    var m = String(text || "").match(/(\d)\s*분기/);
+    return m ? Number(m[1]) : 0;
+  }
+  function quarterText(year, quarter) { return year + "년 " + quarter + "분기"; }
+  function withYearQuarter(text, year, quarter) {
+    var yq = quarterText(year, quarter);
+    var t = String(text || "");
+    if (/\d{4}\s*년\s*\d\s*분기/.test(t)) return t.replace(/\d{4}\s*년\s*\d\s*분기/, yq);
+    if (/\d\s*분기/.test(t)) {
+      return t.replace(/\d\s*분기/, quarter + "분기").replace(/^\s*\d{4}\s*년/, year + "년");
+    }
+    return (yq + " " + t).trim();
+  }
+  function subtitleDate(sub) {
+    var m = String(sub || "").match(/(\d{4})[.\-\/]\s*(\d{1,2})[.\-\/]\s*(\d{1,2})/);
+    if (!m) return "";
+    return m[1] + "-" + pad2(Number(m[2])) + "-" + pad2(Number(m[3]));
+  }
+  function subtitleWithDate(sub, dash) {
+    var p = String(dash || "").split("-");
+    if (p.length !== 3) return sub || "";
+    var dot = p[0] + "." + pad2(Number(p[1])) + "." + pad2(Number(p[2]));
+    var s = String(sub || "");
+    if (/(\d{4})[.\-\/]\s*(\d{1,2})[.\-\/]\s*(\d{1,2})/.test(s)) return s.replace(/(\d{4})[.\-\/]\s*(\d{1,2})[.\-\/]\s*(\d{1,2})/, dot);
+    if (s.indexOf("기준") !== -1) return s.replace(/^[\s\S]*?기준/, dot + " 기준");
+    return (dot + " 기준 · " + s).replace(/\s+$/, "");
+  }
+  function todayDash() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+
+  function applyHeader() {
+    var title = (DATA.title || "").trim() || DEFAULT_TITLE;
+    var sub = (DATA.subtitle || "").trim() || DEFAULT_SUBTITLE;
+    var h1 = document.getElementById("pageTitle");
+    var subEl = document.getElementById("pageSub");
+    if (h1) h1.textContent = title;
+    if (subEl) subEl.textContent = sub;
+    document.title = title;
+    renderFooter();
+  }
+
   function renderFooter() {
-    footerEl.textContent = "진우볼링센터 상주클럽 · 2026.12.12 기준 · 클럽별 회신에 따라 명단은 수정될 수 있습니다.";
+    var dash = subtitleDate(DATA.subtitle);
+    var dateText = "2026.12.12";
+    if (dash) {
+      var p = dash.split("-");
+      dateText = p[0] + "." + p[1] + "." + p[2];
+    }
+    footerEl.textContent = "진우볼링센터 상주클럽 · " + dateText + " 기준 · 클럽별 회신에 따라 명단은 수정될 수 있습니다.";
   }
 
   function groupRow(group, labelText) {
@@ -1095,45 +1259,76 @@
     return !q || text.toLowerCase().indexOf(q.toLowerCase()) !== -1;
   }
 
-  function clubCard(item, rows, badgeText, badgeClass) {
+  function clubCard(item, rows, badgeText, badgeClass, onEdit) {
     var card = el("section", "card");
     var head = el("div", "card-head");
     head.appendChild(el("div", "club-name", item.club));
-    head.appendChild(el("span", "badge" + (badgeClass ? " " + badgeClass : ""), badgeText));
+
+    var right = el("div", "card-head-right");
+    right.appendChild(el("span", "badge" + (badgeClass ? " " + badgeClass : ""), badgeText));
+    var editBtn = quickEditButton(item.club + " 바로 편집", onEdit);
+    if (editBtn) right.appendChild(editBtn);
+    head.appendChild(right);
+
     card.appendChild(head);
     rows.forEach(function (r) { card.appendChild(r); });
     return card;
   }
 
+  /* 이 폰에 저장 토큰이 있을 때만 카드에 바로편집(✏️) 버튼 */
+  function quickEditButton(label, onEdit) {
+    if (!onEdit || !getToken()) return null;
+    var btn = el("button", "card-edit", "✏️");
+    btn.type = "button";
+    btn.title = "이 카드만 바로 편집";
+    btn.setAttribute("aria-label", label);
+    btn.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      onEdit();
+    });
+    return btn;
+  }
+
+  function refreshQuickEditButtons() {
+    render();
+  }
+
   function renderTrio12(q) {
     var grid = el("div", "grid");
-    var list = TRIO.filter(function (item) {
+    var list = [];
+    TRIO.forEach(function (item, idx) {
       var pool = [item.club,
         (item.g1.members || []).join(" "), item.g1.label || "",
         (item.g2.members || []).join(" "), item.g2.label || "", item.g2.note || ""].join(" ");
-      return matches(pool, q);
+      if (matches(pool, q)) list.push({ item: item, idx: idx });
     });
     if (!list.length) return emptyState();
-    list.forEach(function (item) {
+    list.forEach(function (rec) {
+      var item = rec.item;
       var any = (item.g1.members && item.g1.members.length) || (item.g2.members && item.g2.members.length);
       grid.appendChild(clubCard(item,
         [groupRow(item.g1, "1조"), groupRow(item.g2, "2조")],
-        any ? "명단 확정" : "명단 미정", any ? "" : "tbd"));
+        any ? "명단 확정" : "명단 미정", any ? "" : "tbd",
+        function () { openEditor({ tab: "trio", index: rec.idx }); }));
     });
     return grid;
   }
 
   function renderTrio3(q) {
     var grid = el("div", "grid three-col");
-    var list = TRIO.filter(function (item) {
+    var list = [];
+    TRIO.forEach(function (item, idx) {
       var pool = [item.club, (item.g3.members || []).join(" "), item.g3.label || "", item.g3.note || ""].join(" ");
-      return matches(pool, q);
+      if (matches(pool, q)) list.push({ item: item, idx: idx });
     });
     if (!list.length) return emptyState();
-    list.forEach(function (item) {
+    list.forEach(function (rec) {
+      var item = rec.item;
       var has = item.g3.members && item.g3.members.length;
       grid.appendChild(clubCard(item, [groupRow(item.g3, "3조")],
-        has ? "3조 확정" : "미정", has ? "event" : "tbd"));
+        has ? "3조 확정" : "미정", has ? "event" : "tbd",
+        function () { openEditor({ tab: "trio", index: rec.idx }); }));
     });
     return grid;
   }
@@ -1141,7 +1336,7 @@
   function renderMixed(q) {
     var grid = el("div", "grid");
     var shown = 0;
-    MIXED.forEach(function (group) {
+    MIXED.forEach(function (group, gi) {
       var players = group.players.filter(function (p) {
         return matches(p.name + " " + p.club + " " + (p.note || "") + " " + group.avg, q);
       });
@@ -1160,7 +1355,14 @@
       }
 
       head.appendChild(score);
-      head.appendChild(el("span", "avg-count", players.length + "명"));
+
+      var right = el("div", "card-head-right");
+      right.appendChild(el("span", "avg-count", players.length + "명"));
+      var editBtn = quickEditButton((group.avg || "에버 미기재") + " 에버 그룹 바로 편집",
+        function () { openEditor({ tab: "mixed", index: gi }); });
+      if (editBtn) right.appendChild(editBtn);
+      head.appendChild(right);
+
       card.appendChild(head);
 
       var list = el("div", "avg-players");
@@ -1220,7 +1422,6 @@
 
   /* ---------- 모달 ---------- */
   var editModal = document.getElementById("editModal");
-  var reqModal = document.getElementById("reqModal");
   var openModalEl = null;
 
   function openModal(node) {
@@ -1233,12 +1434,17 @@
     node.classList.remove("open");
     node.setAttribute("aria-hidden", "true");
     if (openModalEl === node) openModalEl = null;
+    if (node === editModal) {
+      editFocus = null;
+      var qa = document.getElementById("mixedQuickAdd");
+      if (qa) qa.hidden = true;
+    }
     if (!document.querySelector(".modal.open")) document.body.style.overflow = "";
   }
   document.querySelectorAll("[data-close]").forEach(function (btn) {
     btn.addEventListener("click", function () { closeModal(document.getElementById(btn.dataset.close)); });
   });
-  [editModal, reqModal].forEach(function (m) {
+  [editModal].forEach(function (m) {
     m.addEventListener("click", function (e) { if (e.target === m) closeModal(m); });
   });
   document.addEventListener("keydown", function (e) {
@@ -1280,11 +1486,13 @@
     setToken(v);
     tokenInput.value = "";
     updateTokenUI();
-    toast("토큰을 이 폰에 저장했어요");
+    render();  /* 메인 카드에 ✏️ 바로 뜨게 */
+    toast("토큰을 이 폰에 저장했어요. 카드에 ✏️가 생겼어요");
   });
   document.getElementById("tokenChange").addEventListener("click", function () {
     clearToken();
     updateTokenUI();
+    render();
     tokenInput.focus();
   });
 
@@ -1295,6 +1503,36 @@
   var preferSheetChk = document.getElementById("preferSheetChk");
   var draft = null;
   var editTab = "trio";
+  var editFocus = null;   /* { tab: "trio"|"mixed", index: n } — 카드에서 바로 편집할 때 */
+  var editFilter = "";
+
+  var teYear = document.getElementById("teYear");
+  var teQuarters = document.getElementById("teQuarters");
+  var teTitle = document.getElementById("teTitle");
+  var teSub = document.getElementById("teSub");
+  var teDate = document.getElementById("teDate");
+  var tePreviewTitle = document.getElementById("tePreviewTitle");
+  var tePreviewSub = document.getElementById("tePreviewSub");
+  var editSearchInput = document.getElementById("editSearch");
+  var editFocusBar = document.getElementById("editFocusBar");
+  var editFocusText = document.getElementById("editFocusText");
+  var mixedQuickAdd = document.getElementById("mixedQuickAdd");
+  var qaAvg = document.getElementById("qaAvg");
+  var qaName = document.getElementById("qaName");
+  var qaClub = document.getElementById("qaClub");
+
+  /* 연도 선택지: 2025 ~ 2030 (올해 기준으로 앞뒤 여유) */
+  (function buildYearOptions() {
+    var now = new Date().getFullYear();
+    var start = Math.min(2025, now - 1);
+    var end = Math.max(2030, now + 2);
+    for (var y = start; y <= end; y++) {
+      var opt = document.createElement("option");
+      opt.value = String(y);
+      opt.textContent = y + "년";
+      teYear.appendChild(opt);
+    }
+  })();
 
   function normalizeGroup(g) {
     g = g || {};
@@ -1308,35 +1546,202 @@
     return { label: (g.label || "미정") };
   }
 
-  function openEditor() {
-    draft = { trio: clone(TRIO), mixed: clone(MIXED) };
-    editTab = "trio";
+  /* ---------- 제목 · 연도/분기 ---------- */
+  function titleUI() {
+    teYear.value = String(draft.year || 2026);
+    teTitle.value = draft.title || "";
+    teSub.value = draft.subtitle || "";
+    teDate.value = subtitleDate(draft.subtitle) || DEFAULT_DATE;
+    document.querySelectorAll(".te-q").forEach(function (b) {
+      b.classList.toggle("active", Number(b.dataset.q) === Number(draft.quarter));
+    });
+    previewOnly();
+  }
+
+  function previewOnly() {
+    tePreviewTitle.textContent = (draft.title || "").trim() || DEFAULT_TITLE;
+    tePreviewSub.textContent = (draft.subtitle || "").trim();
+  }
+
+  function setYearQuarter(y, q, rewriteTitle) {
+    if (y) draft.year = Number(y);
+    if (q) draft.quarter = Number(q);
+    if (rewriteTitle) draft.title = withYearQuarter(draft.title, draft.year, draft.quarter);
+    titleUI();
+  }
+
+  teYear.addEventListener("change", function () {
+    setYearQuarter(Number(teYear.value), draft.quarter, true);
+  });
+
+  teQuarters.addEventListener("click", function (e) {
+    var btn = e.target.closest(".te-q");
+    if (!btn) return;
+    setYearQuarter(draft.year, Number(btn.dataset.q), true);
+  });
+
+  teTitle.addEventListener("input", function () {
+    draft.title = teTitle.value;
+    var y = yearFromTitle(draft.title);
+    var q = quarterFromTitle(draft.title);
+    if (y) draft.year = y;
+    if (q) draft.quarter = q;
+    if (y) teYear.value = String(y);
+    document.querySelectorAll(".te-q").forEach(function (b) {
+      if (q) b.classList.toggle("active", Number(b.dataset.q) === q);
+    });
+    previewOnly();
+  });
+
+  teSub.addEventListener("input", function () {
+    draft.subtitle = teSub.value;
+    var d = subtitleDate(draft.subtitle);
+    if (d) teDate.value = d;
+    previewOnly();
+  });
+
+  function applyDate(dash) {
+    if (!dash) return;
+    draft.subtitle = subtitleWithDate(draft.subtitle, dash);
+    teSub.value = draft.subtitle;
+    teDate.value = dash;
+    previewOnly();
+  }
+  teDate.addEventListener("change", function () { applyDate(teDate.value); });
+  document.getElementById("teToday").addEventListener("click", function () {
+    applyDate(todayDash());
+    toast("기준일을 오늘로 넣었어요");
+  });
+
+  /* ---------- 편집 화면 구성 ---------- */
+  function clubPool(club) {
+    var parts = [club.club || ""];
+    ["g1", "g2", "g3"].forEach(function (k) {
+      var g = club[k] || {};
+      parts = parts.concat(g.members || []);
+      parts.push(g.label || "", g.note || "");
+    });
+    return parts.join(" ");
+  }
+
+  function groupPool(g) {
+    var parts = [g.avg || ""];
+    (g.players || []).forEach(function (p) {
+      parts.push(p.name || "", p.club || "", p.note || "");
+    });
+    return parts.join(" ");
+  }
+
+  function focusLabel() {
+    if (!editFocus) return "";
+    if (editFocus.tab === "trio") {
+      var c = draft.trio[editFocus.index];
+      return (c && c.club ? c.club : "클럽") + " · 1·2·3조";
+    }
+    var g = draft.mixed[editFocus.index];
+    return "에버 " + ((g && g.avg) || "미기재") + " 그룹";
+  }
+
+  function editorChrome() {
+    var isTrio = editTab === "trio";
+    document.querySelectorAll(".edit-tab").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.etab === editTab);
+    });
+    document.getElementById("editAddClub").hidden = !isTrio;
+    document.getElementById("editAddPlayer").hidden = isTrio;
+    document.getElementById("editAddGroup").hidden = isTrio;
+    document.getElementById("titleEditor").hidden = !!editFocus;
+    document.getElementById("editQuickRow").hidden = !!editFocus;
+    editFocusBar.hidden = !editFocus;
+    if (editFocus) {
+      editFocusText.textContent = focusLabel() + " 만 편집 중";
+      mixedQuickAdd.hidden = true;
+    }
+    if (isTrio) mixedQuickAdd.hidden = true;
+    document.getElementById("editTitle").textContent = editFocus ? focusLabel() + " 바로 편집" : "명단 직접 편집";
+    document.getElementById("editSubTitle").textContent = editFocus
+      ? "이 카드만 고치고 저장하면 전체 명단에 그대로 반영됩니다"
+      : "제목·연도/분기부터 명단까지 한 화면에서 고칩니다. 저장하면 모두의 화면에 반영됩니다 (약 1분)";
+  }
+
+  function fillQaAvg(selectIndex) {
+    qaAvg.innerHTML = "";
+    draft.mixed.forEach(function (g, i) {
+      var opt = document.createElement("option");
+      opt.value = String(i);
+      opt.textContent = "에버 " + (g.avg || "미기재");
+      qaAvg.appendChild(opt);
+    });
+    if (typeof selectIndex === "number" && draft.mixed[selectIndex]) qaAvg.value = String(selectIndex);
+    else if (draft.mixed.length) qaAvg.value = String(draft.mixed.length - 1);
+  }
+
+  function openEditor(focus) {
+    editFocus = null;
+    if (focus && typeof focus.index === "number") {
+      var pool = focus.tab === "mixed" ? MIXED : TRIO;
+      if (pool[focus.index]) editFocus = { tab: focus.tab === "mixed" ? "mixed" : "trio", index: focus.index };
+    }
+    draft = {
+      title: DATA.title || DEFAULT_TITLE,
+      subtitle: DATA.subtitle || DEFAULT_SUBTITLE,
+      year: DATA.year || 2026,
+      quarter: DATA.quarter || 4,
+      trio: clone(TRIO),
+      mixed: clone(MIXED)
+    };
+    editFilter = "";
+    if (editSearchInput) editSearchInput.value = "";
+    editTab = editFocus ? editFocus.tab : "trio";
     saveErrorEl.classList.remove("show");
     saveErrorEl.textContent = "";
     preferSheetChk.checked = false;
-    document.querySelectorAll(".edit-tab").forEach(function (b) {
-      b.classList.toggle("active", b.dataset.etab === "trio");
-    });
+    mixedQuickAdd.hidden = true;
+    titleUI();
+    editorChrome();
     renderEditor();
     updateTokenUI();
     document.getElementById("saveHint").innerHTML =
+      (editFocus
+        ? "이 카드만 고쳐서 저장하면 전체 명단에 반영됩니다. "
+        : "") +
       (DATA.preferSheet
-        ? "지금은 <b>구글 시트가 우선</b>이에요. 저장하면 이 편집본이 기준이 됩니다. "
+        ? "지금은 <b>구글 시트가 우선</b>이에요. 저장하면 이 편집본이 명단의 기준이 됩니다 (제목·연도·분기는 항상 저장본 값이 유지돼요). "
         : "지금은 <b>이 웹 편집본이 기준</b>이에요. ") +
       "선수 칸을 비우면 그 조는 <b>미정</b>으로 표시됩니다.";
     openModal(editModal);
+    if (editFocus) {
+      setTimeout(function () {
+        var box = editBody.querySelector(".edit-hit");
+        if (box) box.scrollIntoView({ block: "center" });
+      }, 40);
+    }
   }
 
-  document.getElementById("openEditBtn").addEventListener("click", openEditor);
+  document.getElementById("openEditBtn").addEventListener("click", function () { openEditor(null); });
 
   document.querySelectorAll(".edit-tab").forEach(function (btn) {
     btn.addEventListener("click", function () {
+      if (editFocus) { editFocus = null; mixedQuickAdd.hidden = true; }
       editTab = btn.dataset.etab;
-      document.querySelectorAll(".edit-tab").forEach(function (b) {
-        b.classList.toggle("active", b === btn);
-      });
+      editorChrome();
       renderEditor();
     });
+  });
+
+  editSearchInput.addEventListener("input", function () {
+    editFilter = (editSearchInput.value || "").trim();
+    renderEditor();
+  });
+
+  editFocusBar && document.getElementById("editFocusExit").addEventListener("click", function () {
+    editFocus = null;
+    editorChrome();
+    renderEditor();
+    var target = editTab === "mixed"
+      ? editBody.querySelector(".edit-avg")
+      : editBody.querySelector(".edit-club");
+    if (target) target.scrollIntoView({ block: "center" });
   });
 
   function renderEditor() {
@@ -1345,9 +1750,90 @@
     else renderMixedEditor();
   }
 
+  function scrollToBox(selector, focusSelector) {
+    var box = editBody.querySelector(selector);
+    if (!box) return;
+    box.scrollIntoView({ block: "center" });
+    if (focusSelector) {
+      var inputs = box.querySelectorAll(focusSelector);
+      var last = inputs[inputs.length - 1];
+      if (last) { last.focus(); if (last.select) last.select(); }
+    }
+  }
+
+  function addClubAtEnd() {
+    draft.trio.push({ club: "새 클럽", g1: { label: "미정" }, g2: { label: "미정" }, g3: { label: "미정" } });
+    editFilter = "";
+    if (editSearchInput) editSearchInput.value = "";
+    renderEditor();
+    var n = draft.trio.length - 1;
+    setTimeout(function () {
+      scrollToBox('.edit-club[data-ci="' + n + '"]', ".club-input");
+    }, 30);
+  }
+
+  document.getElementById("editAddClub").addEventListener("click", function () {
+    if (editFocus) { editFocus = null; }
+    editTab = "trio";
+    editorChrome();
+    addClubAtEnd();
+  });
+
+  document.getElementById("editAddPlayer").addEventListener("click", function () {
+    if (editFocus) { editFocus = null; }
+    editTab = "mixed";
+    editorChrome();
+    if (!draft.mixed.length) draft.mixed.push({ avg: "", players: [] });
+    renderEditor();
+    fillQaAvg();
+    mixedQuickAdd.hidden = false;
+    qaName.focus();
+  });
+
+  document.getElementById("editAddGroup").addEventListener("click", function () {
+    if (editFocus) { editFocus = null; }
+    editTab = "mixed";
+    editorChrome();
+    draft.mixed.push({ avg: "", players: [] });
+    editFilter = "";
+    if (editSearchInput) editSearchInput.value = "";
+    renderEditor();
+    fillQaAvg();
+    mixedQuickAdd.hidden = true;
+    var n = draft.mixed.length - 1;
+    setTimeout(function () {
+      scrollToBox('.edit-avg[data-gi="' + n + '"]', ".avg-input");
+    }, 30);
+  });
+
+  document.getElementById("qaAdd").addEventListener("click", function () {
+    var name = "";
+    if (qaName && qaName.value) name = qaName.value.trim();
+    if (!name) { qaName.focus(); toast("이름을 먼저 넣어 주세요"); return; }
+    var gi = Number(qaAvg.value);
+    if (!draft.mixed[gi]) return;
+    var club = (qaClub && qaClub.value ? qaClub.value : "").trim();
+    var player = { name: name };
+    if (club) player.club = club;
+    draft.mixed[gi].players.push(player);
+    qaName.value = "";
+    if (qaClub) qaClub.value = "";
+    renderEditor();
+    fillQaAvg(gi);
+    toast("에버 " + (draft.mixed[gi].avg || "미기재") + " 그룹에 넣었어요. 저장을 누르면 반영됩니다.");
+    qaName.focus();
+  });
+
   function renderTrioEditor() {
+    var shown = 0;
     draft.trio.forEach(function (club, ci) {
+      if (editFocus && (editFocus.tab !== "trio" || editFocus.index !== ci)) return;
+      if (!matches(clubPool(club), editFilter)) return;
+      shown++;
+
       var box = el("div", "edit-club");
+      box.setAttribute("data-ci", String(ci));
+      if (editFocus) box.classList.add("edit-hit");
 
       var head = el("div", "edit-club-head");
       var nameInput = document.createElement("input");
@@ -1364,6 +1850,7 @@
       delClub.setAttribute("aria-label", "이 클럽 삭제");
       delClub.addEventListener("click", function () {
         draft.trio.splice(ci, 1);
+        if (editFocus) { editFocus = null; editorChrome(); }
         renderEditor();
       });
       head.appendChild(delClub);
@@ -1423,19 +1910,29 @@
       editBody.appendChild(box);
     });
 
-    var addClub = el("button", "mini-btn wide", "＋ 클럽 추가");
-    addClub.type = "button";
-    addClub.addEventListener("click", function () {
-      draft.trio.push({ club: "새 클럽", g1: { label: "미정" }, g2: { label: "미정" }, g3: { label: "미정" } });
-      renderEditor();
-      editBody.scrollTop = editBody.scrollHeight;
-    });
-    editBody.appendChild(addClub);
+    if (!shown) {
+      editBody.appendChild(el("div", "empty",
+        editFilter ? "‘" + editFilter + "’와 맞는 클럽이 없어요." : "클럽이 없어요. 아래 ‘＋ 클럽 추가’로 넣어 주세요."));
+    }
+
+    if (!editFocus) {
+      var addClub = el("button", "mini-btn wide", "＋ 클럽 추가");
+      addClub.type = "button";
+      addClub.addEventListener("click", addClubAtEnd);
+      editBody.appendChild(addClub);
+    }
   }
 
   function renderMixedEditor() {
+    var shown = 0;
     draft.mixed.forEach(function (group, gi) {
+      if (editFocus && (editFocus.tab !== "mixed" || editFocus.index !== gi)) return;
+      if (!matches(groupPool(group), editFilter)) return;
+      shown++;
+
       var box = el("div", "edit-avg");
+      box.setAttribute("data-gi", String(gi));
+      if (editFocus) box.classList.add("edit-hit");
 
       var head = el("div", "edit-avg-head");
       var avgInput = document.createElement("input");
@@ -1443,7 +1940,10 @@
       avgInput.value = group.avg || "";
       avgInput.placeholder = "에버";
       avgInput.setAttribute("aria-label", "에버");
-      avgInput.addEventListener("input", function () { group.avg = avgInput.value.trim() || "미기재"; });
+      avgInput.addEventListener("input", function () {
+        group.avg = avgInput.value.trim() || "미기재";
+        fillQaAvg(gi);
+      });
       head.appendChild(avgInput);
       head.appendChild(el("span", "avg-unit", "에버 · " + (group.players || []).length + "명"));
 
@@ -1454,7 +1954,9 @@
       delGroup.style.marginLeft = "auto";
       delGroup.addEventListener("click", function () {
         draft.mixed.splice(gi, 1);
+        if (editFocus) { editFocus = null; editorChrome(); }
         renderEditor();
+        fillQaAvg();
       });
       head.appendChild(delGroup);
       box.appendChild(head);
@@ -1505,21 +2007,38 @@
       addPlayer.addEventListener("click", function () {
         group.players.push({ name: "", club: "", note: "" });
         renderEditor();
-        editBody.scrollTop = editBody.scrollHeight;
+        setTimeout(function () {
+          var box = editBody.querySelector('.edit-avg[data-gi="' + gi + '"]');
+          if (box) box.scrollIntoView({ block: "center" });
+          var names = editBody.querySelectorAll('.edit-avg[data-gi="' + gi + '"] .p-name');
+          var last = names[names.length - 1];
+          if (last) last.focus();
+        }, 30);
       });
       box.appendChild(addPlayer);
 
       editBody.appendChild(box);
     });
 
-    var addGroup = el("button", "mini-btn wide", "＋ 에버 그룹 추가");
-    addGroup.type = "button";
-    addGroup.addEventListener("click", function () {
-      draft.mixed.push({ avg: "", players: [] });
-      renderEditor();
-      editBody.scrollTop = editBody.scrollHeight;
-    });
-    editBody.appendChild(addGroup);
+    if (!shown) {
+      editBody.appendChild(el("div", "empty",
+        editFilter ? "‘" + editFilter + "’와 맞는 에버 그룹·선수가 없어요." : "에버 그룹이 없어요. 위 ‘＋ 에버 그룹 추가’로 넣어 주세요."));
+    }
+
+    if (!editFocus) {
+      var addGroup = el("button", "mini-btn wide", "＋ 에버 그룹 추가");
+      addGroup.type = "button";
+      addGroup.addEventListener("click", function () {
+        draft.mixed.push({ avg: "", players: [] });
+        editFilter = "";
+        if (editSearchInput) editSearchInput.value = "";
+        renderEditor();
+        fillQaAvg();
+        var n = draft.mixed.length - 1;
+        setTimeout(function () { scrollToBox('.edit-avg[data-gi="' + n + '"]', ".avg-input"); }, 30);
+      });
+      editBody.appendChild(addGroup);
+    }
   }
 
   /* 시트 → 편집기로 가져오기 */
@@ -1610,6 +2129,10 @@
     }).filter(function (g) { return g.players.length; });
 
     return {
+      title: (draft.title || "").trim() || DEFAULT_TITLE,
+      subtitle: (draft.subtitle || "").trim() || DEFAULT_SUBTITLE,
+      year: draft.year || yearFromTitle(draft.title) || 2026,
+      quarter: draft.quarter || quarterFromTitle(draft.title) || 4,
       updatedAt: new Date().toISOString(),
       preferSheet: !!preferSheetChk.checked,
       source: "web-editor",
@@ -1643,16 +2166,24 @@
     saveErrorEl.classList.remove("show");
     setSaving(true);
     putDataJson(payload, token).then(function () {
-      DATA = { updatedAt: payload.updatedAt, preferSheet: payload.preferSheet };
+      DATA = {
+        updatedAt: payload.updatedAt,
+        preferSheet: payload.preferSheet,
+        title: payload.title,
+        subtitle: payload.subtitle,
+        year: payload.year,
+        quarter: payload.quarter
+      };
       TRIO = payload.trio;
       MIXED = payload.mixed.length ? payload.mixed : MIXED;
+      applyHeader();
       renderStats();
       render();
       setSaving(false);
       if (DATA.preferSheet) refreshSheet(); else markWebState();
       closeModal(editModal);
       toast(payload.preferSheet
-        ? "저장했어요. 구글 시트 연동이 켜져 있어 다음 방문 때 시트 내용이 우선될 수 있어요."
+        ? "저장했어요. 명단은 구글 시트에서, 제목·연도·분기는 저장한 그대로 유지돼요."
         : "저장 완료! 약 1분 뒤 모든 사람 화면에 반영돼요.", 4200);
     }).catch(function (err) {
       setSaving(false);
@@ -1668,31 +2199,29 @@
     });
   });
 
-  /* ---------- ➕ 명단 추가 ---------- */
-  var reqFormLink = document.getElementById("reqFormLink");
-  if (REQUEST_FORM_URL) {
-    reqFormLink.href = REQUEST_FORM_URL;
-    reqFormLink.target = "_blank";
-    reqFormLink.rel = "noopener noreferrer";
-  } else {
-    reqFormLink.hidden = true;
+  /* ---------- ➕ 명단 추가 (구글 폼 바로 열기) ---------- */
+  function openRequestForm() {
+    if (!REQUEST_FORM_URL) { toast("신청서 주소가 설정되지 않았어요"); return; }
+    window.open(REQUEST_FORM_URL, "_blank", "noopener,noreferrer");
   }
-  document.getElementById("openAddBtn").addEventListener("click", function () {
-    openModal(reqModal);
-  });
-  document.getElementById("copyTemplate").addEventListener("click", function () {
-    var text = document.getElementById("reqTemplate").textContent;
+  document.getElementById("openAddBtn").addEventListener("click", openRequestForm);
+
+  function copyTemplate(targetId) {
+    var node = document.getElementById(targetId || "reqTemplate");
+    if (!node) return;
+    var text = node.textContent;
     var done = function () { toast("양식을 복사했어요. 밴드·카톡에 붙여넣어 보내 주세요."); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done).catch(function () { toast("복사가 안 되면 양식을 길게 눌러 직접 복사해 주세요."); });
     } else {
       toast("양식을 길게 눌러 직접 복사해 주세요.");
     }
-  });
+  }
+  document.getElementById("copyTemplateBtn").addEventListener("click", function () { copyTemplate("reqTemplate"); });
 
   /* ---------- 시작 ---------- */
+  applyHeader();
   renderStats();
-  renderFooter();
   render();
 
   loadWebData().catch(function () {}).then(function () {
