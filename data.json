@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-12T05:50:12.369Z",
-  "preferSheet": false,
+  "updatedAt": "2026-12-12T05:53:27.358Z",
+  "preferSheet": true,
   "source": "web-editor",
   "trio": [
     {
@@ -134,11 +134,7 @@
     {
       "club": "임팩트",
       "g1": {
-        "members": [
-          "이재석",
-          "유설훈",
-          "이형용"
-        ]
+        "label": "미정"
       },
       "g2": {
         "label": "미정"
@@ -185,8 +181,7 @@
           "손경민",
           "박정태",
           "이명훈"
-        ],
-        "note": "2조는 추후 재공지 예정"
+        ]
       },
       "g3": {
         "members": [
