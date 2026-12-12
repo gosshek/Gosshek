@@ -1497,9 +1497,6 @@
       var label = (group && group.label) || "미정";
       var kind = statusKind(label);
       var chip = el("span", "member-chip tbd" + (kind ? " status-chip " + kind : ""), label);
-      if (kind === "absent" && String(label).indexOf("불참") === -1) {
-        chip.insertBefore(el("span", "chip-tag", "불참"), chip.firstChild);
-      }
       wrap.appendChild(chip);
     }
     body.appendChild(wrap);
