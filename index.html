@@ -834,6 +834,13 @@
   }
   .scotch-chip.deadline{background:var(--event-soft);border-color:color-mix(in srgb, var(--event) 32%, transparent);color:var(--event)}
   .scotch-chip.memo{background:var(--accent-soft);border-color:transparent;color:var(--accent-text)}
+  .scotch-edit-btn{
+    margin-left:auto;font:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.01em;
+    color:var(--accent-text);background:var(--accent-soft);border:1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+    border-radius:999px;padding:6px 12px;min-height:32px;cursor:pointer;white-space:nowrap;
+  }
+  .scotch-edit-btn:hover{filter:brightness(.97)}
+  .scotch-edit-btn:active{transform:translateY(1px)}
   .scotch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   @media(min-width:700px){.scotch-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}
   @media(min-width:1000px){.scotch-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -1102,8 +1109,8 @@
 
       <div class="edit-toolbar">
         <div class="edit-tabs">
-          <button type="button" class="edit-tab active" data-etab="trio">3인조 (1·2·3조)</button>
-          <button type="button" class="edit-tab" data-etab="mixed">혼성 에버별</button>
+          <button type="button" class="edit-tab active" data-etab="trio" id="editTabTrio">3인조 (1·2·3조)</button>
+          <button type="button" class="edit-tab" data-etab="mixed" id="editTabMixed">혼성 에버별</button>
           <button type="button" class="edit-tab" data-etab="scotch" id="editTabScotch" hidden>2인조 스카치</button>
         </div>
 
@@ -1300,7 +1307,7 @@
       { no: 8,  p1: "김민경", p2: "이재석", c1: "임팩트" },
       { no: 9,  p1: "정나루", p2: "이형용" },
       { no: 10, p1: "천삼영", p2: "장지영" },
-      { no: 11, p1: "김나경", p2: "서강원" },
+      { no: 11, p1: "김나경", p2: "서강운" },
       { no: 12, p1: "김경희", p2: "유창우" },
       { no: 13, p1: "양상화", p2: "이영민" },
       { no: 14, p1: "양제일", p2: "장영애" },
@@ -1310,7 +1317,7 @@
       { no: 18, p1: "하성임", p2: "박정욱" },
       { no: 19, p1: "안상헌", p2: "이명훈" },
       { no: 20, p1: "전미성", p2: "박용도" },
-      { no: 21, p1: "정무금", p2: "김정태" },
+      { no: 21, p1: "정옥금", p2: "김정태" },
       { no: 22, p1: "백정숙", p2: "" },
       { no: 23, p1: "김경람", p2: "" },
       { no: 24, p1: "송하연", p2: "" },
@@ -1792,6 +1799,19 @@
     bar.appendChild(pill);
     if (SCOTCH.deadline) bar.appendChild(el("span", "scotch-chip deadline", "🕒 마감 " + SCOTCH.deadline));
     if (SCOTCH.memo) bar.appendChild(el("span", "scotch-chip memo", "🙋 " + SCOTCH.memo));
+    /* 관리자·상주임원·클럽장에게는 스카치 탭에서 바로 편집창을 여는 버튼 */
+    if (canEditScotch()) {
+      var editBtn = el("button", "scotch-edit-btn", "✏️ 스카치 명단 편집");
+      editBtn.type = "button";
+      editBtn.title = "1~36번 팀·여구함 메모를 바로 고칩니다";
+      editBtn.setAttribute("aria-label", "2인조 스카치 명단 편집");
+      editBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        openEditor(null);
+      });
+      bar.appendChild(editBtn);
+    }
     return bar;
   }
 
@@ -2665,7 +2685,9 @@
     var isScotch = editTab === "scotch";
     var capClub = captainClub();
     var scotchTabBtn = document.getElementById("editTabScotch");
-    if (scotchTabBtn) scotchTabBtn.hidden = !isStaff();
+    if (scotchTabBtn) scotchTabBtn.hidden = !canEditScotch();
+    var mixedTabBtn = document.getElementById("editTabMixed");
+    if (mixedTabBtn) mixedTabBtn.hidden = !!capClub; /* 클럽장은 혼성 에버별을 고칠 수 없음 */
     document.querySelectorAll(".edit-tab").forEach(function (b) {
       b.classList.toggle("active", b.dataset.etab === editTab);
     });
@@ -2677,7 +2699,7 @@
     document.getElementById("titleEditor").hidden = !!editFocus || !!capClub;
     document.getElementById("editQuickRow").hidden = !!editFocus || !!capClub;
     var etabs = document.querySelector(".edit-tabs");
-    if (etabs) etabs.hidden = !!capClub || !!editFocus;
+    if (etabs) etabs.hidden = !!editFocus;
     var sheetEl = document.querySelector("#editModal .sheet");
     if (sheetEl) sheetEl.classList.toggle("focus-mode", !!editFocus);
     editFocusBar.hidden = !editFocus;
@@ -2688,12 +2710,12 @@
     if (isTrio) mixedQuickAdd.hidden = true;
     if (isScotch) mixedQuickAdd.hidden = true;
     document.getElementById("editTitle").textContent = editFocus ? focusLabel() + " 바로 편집" : (isScotch ? "2인조 스카치 편집" : "명단 직접 편집");
-    document.getElementById("editSubTitle").textContent = capClub
-      ? capClub + " 클럽 명단만 저장됩니다 · 저장하면 모든 사람 화면에 바로 반영"
-      : (editFocus
-        ? "이 카드만 고치고 저장하면 전체 명단에 그대로 반영됩니다"
-        : (isScotch
-          ? "1~36번 팀·여구함 메모를 고쳐 저장하면 모든 사람 화면에 1초 안에 반영됩니다"
+    document.getElementById("editSubTitle").textContent = isScotch
+      ? "1~36번 팀·여구함 메모를 고쳐 저장하면 모든 사람 화면에 1초 안에 반영됩니다"
+      : (capClub
+        ? capClub + " 클럽 명단만 저장됩니다 · 저장하면 모든 사람 화면에 바로 반영"
+        : (editFocus
+          ? "이 카드만 고치고 저장하면 전체 명단에 그대로 반영됩니다"
           : "제목·연도/분기부터 명단까지 한 화면에서 고칩니다. 저장하면 모든 화면에 실시간으로(1초 안에) 반영됩니다"));
     saveBtn.textContent = saveLabel();
   }
@@ -2736,7 +2758,7 @@
     };
     editFilter = "";
     if (editSearchInput) editSearchInput.value = "";
-    editTab = editFocus ? editFocus.tab : ((currentTab === "scotch" && isStaff()) ? "scotch" : "trio");
+    editTab = editFocus ? editFocus.tab : ((currentTab === "scotch" && canEditScotch()) ? "scotch" : "trio");
     /* 보고 있는 탭에 맞춰 입력칸 범위를 정합니다: 1·2조 탭 → 1·2조만 / 3조 탭 → 3조만 */
     editScope = currentTab === "trio3" ? "g3" : (currentTab === "trio12" ? "g12" : "all");
     if (capClub) applyCaptainDraft(capClub, (focus && typeof focus.index === "number" && TRIO[focus.index]) ? TRIO[focus.index].club : "");
@@ -2769,7 +2791,7 @@
 
   document.querySelectorAll(".edit-tab").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      if (btn.dataset.etab === "scotch" && !isStaff()) {
+      if (btn.dataset.etab === "scotch" && !canEditScotch()) {
         toast("2인조 스카치는 관리자·상주임원만 고칠 수 있어요");
         return;
       }
@@ -3632,6 +3654,8 @@
 
   function isAdmin() { return !!(profile && profile.role === "admin"); }
   function isStaff() { return !!(profile && (profile.role === "admin" || profile.role === "officer")); }
+  /* 2인조 스카치 명단: 관리자·상주임원 + 클럽장도 편집 가능 */
+  function canEditScotch() { return isStaff() || !!captainClub(); }
   function captainClub() { return (profile && profile.role === "captain" && profile.club_name) ? profile.club_name : ""; }
   function canEditClub(club) {
     if (!profile) return false;
@@ -3940,6 +3964,7 @@
   }
 
   function saveLabel() {
+    if (editTab === "scotch") return "💾 저장해서 전체 반영";
     return captainClub() ? "💾 우리 클럽 명단 저장" : "💾 저장해서 전체 반영";
   }
 
@@ -3948,6 +3973,9 @@
     if (err.status === 401) return "로그인이 만료됐어요. 다시 로그인해 주세요.";
     if (err.status === 403) {
       if (err.body && (err.body.code === "42501" || /row-level security/i.test(err.message || ""))) {
+        if (captainClub() && editTab === "scotch") {
+          return "권한이 없어요. 2인조 스카치 명단을 저장할 권한이 계정에 없어요 — 관리자에게 문의해 주세요.";
+        }
         return captainClub()
           ? "권한이 없어요. 클럽장은 '" + captainClub() + "' 명단만 저장할 수 있어요."
           : "권한이 없어요. 관리자에게 권한을 받아 주세요.";
@@ -3961,14 +3989,18 @@
     var uid = currentUserId();
     var author = (profile && profile.display_name) || "";
     var rows = [];
-    payload.trio.forEach(function (c) {
-      rows.push({
-        id: "club:" + c.club,
-        data: { club: c.club, g1: c.g1, g2: c.g2, g3: c.g3 },
-        updated_by: uid || null,
-        author_name: author
+    /* 클럽장이 2인조 스카치 탭에서 저장할 때는 scotch 행만 보냅니다 (자기 클럽 명단은 건드리지 않음) */
+    var scotchOnly = !isStaff() && !!captainClub() && editTab === "scotch";
+    if (!scotchOnly) {
+      payload.trio.forEach(function (c) {
+        rows.push({
+          id: "club:" + c.club,
+          data: { club: c.club, g1: c.g1, g2: c.g2, g3: c.g3 },
+          updated_by: uid || null,
+          author_name: author
+        });
       });
-    });
+    }
     if (isStaff()) {
       rows.push({ id: "mixed", data: { groups: payload.mixed }, updated_by: uid || null, author_name: author });
       if (payload.scotch) {
@@ -3980,6 +4012,9 @@
         updated_by: uid || null,
         author_name: author
       });
+    } else if (captainClub() && editTab === "scotch" && payload.scotch) {
+      /* 클럽장도 2인조 스카치 명단(id='scotch')은 저장할 수 있습니다 */
+      rows.push({ id: "scotch", data: payload.scotch, updated_by: uid || null, author_name: author });
     }
     if (!rows.length) return Promise.reject(new Error("저장할 내용이 없어요"));
     return supaFetch("/rest/v1/roster_data", {
@@ -4034,6 +4069,7 @@
 
   function saveRosterViaDb(payload) {
     saveErrorEl.classList.remove("show");
+    var scotchSave = editTab === "scotch";
     setSaving(true);
     ensureFresh().then(function (s) {
       if (!s) throw new Error("로그인이 만료됐어요. 다시 로그인해 주세요.");
@@ -4054,6 +4090,7 @@
         if (payload.mixed.length) MIXED = payload.mixed;
         if (payload.scotch) SCOTCH = normalizeScotch(payload.scotch);
       } else {
+        if (scotchSave && payload.scotch) SCOTCH = normalizeScotch(payload.scotch);
         payload.trio.forEach(function (c) {
           for (var i = 0; i < TRIO.length; i++) { if (TRIO[i].club === c.club) { TRIO[i] = c; break; } }
         });
@@ -4063,7 +4100,7 @@
       renderStats();
       render();
       closeModal(editModal);
-      toast((captainClub()
+      toast((captainClub() && !scotchSave
         ? captainClub() + " 명단을 저장했어요. 모든 사람 화면에 1초 안에 반영돼요."
         : "저장 완료! 모든 사람 화면에 1초 안에 반영돼요.") +
         (removedN ? " 지운 클럽 " + removedN + "개도 DB에서 삭제했어요." : ""), 4200);
@@ -4404,7 +4441,8 @@
     if (!mine.length) mine = [{ club: capClub, g1: { label: "미정" }, g2: { label: "미정" }, g3: { label: "미정" } }];
     draft.trio = mine;
     draft.mixed = [];
-    editTab = "trio";
+    /* 클럽장이 2인조 스카치 탭에서 편집 중일 때는 그 탭을 그대로 둡니다 */
+    if (editTab !== "scotch") editTab = "trio";
     if (editFocus) {
       var at = 0;
       for (var i = 0; i < draft.trio.length; i++) {
