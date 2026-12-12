@@ -212,13 +212,15 @@
     margin-bottom:10px;
     display:flex;flex-direction:column;gap:9px;
   }
-  .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;background:var(--surface);border:1px solid var(--border);padding:5px;border-radius:14px;box-shadow:var(--shadow)}
+  /* 상단 탭: 글자를 큼직하게(모바일 14.5~15px · 데스크톱 15.5~16px, 굵게).
+     360px 처럼 좁으면 3+2 두 줄로 접혀 글자가 잘리지 않습니다. */
+  .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;background:var(--surface);border:1px solid var(--border);padding:6px;border-radius:14px;box-shadow:var(--shadow)}
   .tab-btn{
     border:0;background:transparent;color:var(--text-muted);
-    font-family:inherit;font-size:13.5px;font-weight:700;
-    padding:11px 6px;border-radius:10px;cursor:pointer;
+    font-family:inherit;font-size:15.5px;font-weight:800;letter-spacing:-.01em;
+    padding:12px 6px;border-radius:10px;cursor:pointer;
     transition:background .15s,color .15s,box-shadow .15s;
-    white-space:nowrap;
+    white-space:nowrap;text-align:center;line-height:1.2;
   }
   .tab-btn:hover{color:var(--text);background:var(--surface-2)}
   .tab-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 6px 16px -10px rgba(15,76,129,.9)}
@@ -248,6 +250,7 @@
   .grid{display:grid;grid-template-columns:1fr;gap:12px}
   @media(min-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media(min-width:1000px){.grid.three-col{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(min-width:1000px){.tab-btn{font-size:16px;padding:13px 8px}}
 
   .card{
     background:var(--surface);
@@ -487,6 +490,20 @@
   }
   .qa-input:focus{border-color:var(--accent-2);box-shadow:0 0 0 2px var(--accent-soft)}
   .edit-hit{box-shadow:0 0 0 2px var(--accent-2)}
+  /* 입력 범위 칩 (1·2조 / 3조 / 전체) */
+  .scope-bar{
+    display:flex;align-items:center;gap:5px;flex-wrap:wrap;
+    margin-bottom:9px;padding:7px 9px;border-radius:11px;
+    background:var(--surface-2);border:1px dashed var(--border);
+  }
+  .scope-label{font-size:11px;font-weight:800;color:var(--text-muted);margin-right:1px}
+  .scope-chip{
+    font-family:inherit;font-size:12.5px;font-weight:800;line-height:1;
+    color:var(--text);background:var(--surface);border:1px solid var(--border);
+    border-radius:999px;padding:7px 12px;cursor:pointer;
+  }
+  .scope-chip.active{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-color:transparent}
+  .scope-hint{flex:1 1 100%;font-size:11px;color:var(--text-muted);line-height:1.4}
 
   .edit-club,.edit-avg{border:1px solid var(--border);border-radius:13px;padding:10px 11px;margin-bottom:9px;background:var(--surface)}
   .edit-club-head,.edit-avg-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}
@@ -496,6 +513,7 @@
     background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:7px 9px;outline:none;
   }
   .club-input:focus{border-color:var(--accent-2)}
+  .club-input.readonly{background:transparent;border-style:dashed;color:var(--text-muted);cursor:default}
   .del-btn{
     border:0;background:transparent;color:var(--text-muted);
     width:30px;height:30px;border-radius:9px;font-size:14px;cursor:pointer;flex:0 0 auto;
@@ -700,7 +718,6 @@
   .lb-btn:active{transform:translateY(1px)}
 
   @media(max-width:520px){
-    .tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
     .title-row{gap:8px}
     .header-tools{width:100%;justify-content:flex-start}
     .auth-btn.signed-in{max-width:none}
@@ -714,8 +731,7 @@
     header.hero{padding:16px 16px 15px;border-radius:18px}
     .stat-pill{font-size:11px;padding:5px 9px}
     .stat-pill strong{font-size:12px}
-    .tab-btn{font-size:10.5px;padding:8px 1px;white-space:normal;line-height:1.2;word-break:keep-all;letter-spacing:-.02em}
-    .tabs{gap:3px;padding:4px}
+
     .edit-btn{height:32px;padding:0 9px;font-size:11.5px}
     .theme-btn{width:32px;height:32px;font-size:14px}
     .names{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
@@ -822,9 +838,9 @@
     .stat-pill{font-size:10.5px;padding:4px 8px}
     .stat-pill strong{font-size:11.5px}
 
-    /* 탭 · 검색 */
-    .tabs{padding:4px;gap:3px}
-    .tab-btn{font-size:10.5px;padding:9px 2px;min-height:38px}
+    /* 탭 · 검색 — 좁은 화면에서는 3+2 두 줄로 접어 글자를 키움 */
+    .tabs{grid-template-columns:repeat(3,minmax(0,1fr));padding:5px;gap:5px}
+    .tab-btn{font-size:14.5px;padding:11px 4px;min-height:44px}
     .search-input{font-size:16px;padding:11px 12px}
 
     /* 조별 정원 바: 한 줄에 다 들어가게 */
@@ -862,6 +878,9 @@
     .edit-tab{font-size:13px;padding:10px 4px;min-height:42px}
     .edit-focusbar{margin-bottom:6px;padding:7px 9px;font-size:11.5px;gap:6px}
     .edit-focusbar .mini-btn{min-height:36px}
+    .scope-bar{padding:6px 8px;gap:4px}
+    .scope-chip{font-size:13px;padding:8px 12px;min-height:36px}
+    .scope-hint{font-size:11px}
     .mini-btn{min-height:38px;padding:8px 10px}
     .edit-quick{gap:5px}
     .edit-search{flex:1 1 100%}
@@ -913,8 +932,13 @@
     .photos-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
     .photo-del{min-height:34px}
   }
-  @media (max-width:400px){
-    .tab-btn{font-size:9.8px}
+  @media (min-width:641px) and (max-width:820px){
+    .tab-btn{font-size:14.5px;padding:12px 4px}
+    .tabs{gap:4px;padding:5px}
+  }
+  @media (max-width:380px){
+    .tab-btn{font-size:14px;padding:10px 3px}
+    .tabs{gap:4px;padding:4px}
     .cap-pill{font-size:11.5px;padding:6px 8px}
     .name-input{font-size:16px!important}
     .edit-group{grid-template-columns:28px minmax(0,1fr) 40px}
@@ -2225,6 +2249,10 @@
   var draft = null;
   var editTab = "trio";
   var editFocus = null;   /* { tab: "trio"|"mixed", index: n } — 카드에서 바로 편집할 때 */
+  /* 입력 범위: "g12"(1·2조만) | "g3"(3조만) | "all"(1·2·3조)
+     상단 탭(3인조 1·2조 / 3인조 3조)에 맞춰 자동으로 정해지고, 편집창에서 바꿀 수도 있습니다. */
+  var editScope = "all";
+  var draftClubNames = [];   /* 편집창을 열 때 명단에 있던 클럽 이름 (지움 판단 기준) */
   var editFilter = "";
 
   var teYear = document.getElementById("teYear");
@@ -2372,11 +2400,50 @@
     return parts.join(" ");
   }
 
+  function trioGroupPairs() {
+    if (editScope === "g12") return [["g1", "1조"], ["g2", "2조"]];
+    if (editScope === "g3") return [["g3", "3조"]];
+    return [["g1", "1조"], ["g2", "2조"], ["g3", "3조"]];
+  }
+
+  function scopeText() {
+    if (editScope === "g12") return "1·2조";
+    if (editScope === "g3") return "3조";
+    return "1·2·3조";
+  }
+
+  /* 편집창 맨 위의 입력 범위 칩 — 탭에 맞게 자동으로 잡히고, 필요하면 여기서 바꿉니다. */
+  function scopeBar() {
+    var bar = el("div", "scope-bar");
+    bar.appendChild(el("span", "scope-label", "입력 범위"));
+    [["g12", "1·2조"], ["g3", "3조"], ["all", "전체"]].forEach(function (p) {
+      var b = el("button", "scope-chip" + (editScope === p[0] ? " active" : ""), p[1]);
+      b.type = "button";
+      b.setAttribute("aria-pressed", editScope === p[0] ? "true" : "false");
+      b.addEventListener("click", function () {
+        editScope = p[0];
+        if (editFocus) editFocusBarTextRefresh();
+        renderEditor();
+      });
+      bar.appendChild(b);
+    });
+    bar.appendChild(el("span", "scope-hint", editScope === "g12"
+      ? "1·2조 입력칸만 보여요 · 저장해도 3조 데이터는 그대로 남아요"
+      : (editScope === "g3"
+        ? "3조 입력칸만 보여요 · 저장해도 1·2조 데이터는 그대로 남아요"
+        : "1·2·3조 입력칸을 모두 보여요")));
+    return bar;
+  }
+
+  function editFocusBarTextRefresh() {
+    if (editFocus && editFocusText) editFocusText.textContent = focusLabel() + " 만 편집 중";
+  }
+
   function focusLabel() {
     if (!editFocus) return "";
     if (editFocus.tab === "trio") {
       var c = draft.trio[editFocus.index];
-      return (c && c.club ? c.club : "클럽") + " · 1·2·3조";
+      return (c && c.club ? c.club : "클럽") + " · " + scopeText();
     }
     var g = draft.mixed[editFocus.index];
     return "에버 " + ((g && g.avg) || "미기재") + " 그룹";
@@ -2451,7 +2518,10 @@
     editFilter = "";
     if (editSearchInput) editSearchInput.value = "";
     editTab = editFocus ? editFocus.tab : "trio";
+    /* 보고 있는 탭에 맞춰 입력칸 범위를 정합니다: 1·2조 탭 → 1·2조만 / 3조 탭 → 3조만 */
+    editScope = currentTab === "trio3" ? "g3" : (currentTab === "trio12" ? "g12" : "all");
     if (capClub) applyCaptainDraft(capClub, (focus && typeof focus.index === "number" && TRIO[focus.index]) ? TRIO[focus.index].club : "");
+    draftClubNames = draft.trio.map(function (c) { return c.club; });
     saveErrorEl.classList.remove("show");
     saveErrorEl.textContent = "";
     mixedQuickAdd.hidden = true;
@@ -2534,7 +2604,12 @@
       if (teamName.indexOf(cap) !== 0) teamName = cap + " " + teamName;
       draft.trio.push({ club: teamName, g1: { label: "미정" }, g2: { label: "미정" }, g3: { label: "미정" } });
     } else {
-      draft.trio.push({ club: "새 클럽", g1: { label: "미정" }, g2: { label: "미정" }, g3: { label: "미정" } });
+      /* 이미 있는 이름과 겹치면 ‘새 클럽 2’, ‘새 클럽 3’ … 으로 붙입니다 (같은 이름은 DB 행이 겹쳐 저장 오류가 납니다) */
+      var usedAll = {};
+      draft.trio.forEach(function (x) { usedAll[String(x.club || "").trim()] = true; });
+      var newName = "새 클럽", nn = 2;
+      while (usedAll[newName]) { newName = "새 클럽 " + nn; nn++; }
+      draft.trio.push({ club: newName, g1: { label: "미정" }, g2: { label: "미정" }, g3: { label: "미정" } });
     }
     editFilter = "";
     if (editSearchInput) editSearchInput.value = "";
@@ -2599,6 +2674,7 @@
 
   function renderTrioEditor() {
     var shown = 0;
+    editBody.appendChild(scopeBar());
     draft.trio.forEach(function (club, ci) {
       if (editFocus && (editFocus.tab !== "trio" || editFocus.index !== ci)) return;
       if (!matches(clubPool(club), editFilter)) return;
@@ -2614,6 +2690,12 @@
       nameInput.value = club.club || "";
       nameInput.placeholder = "클럽명";
       nameInput.setAttribute("aria-label", "클럽명");
+      /* 클럽장은 자기 클럽 이름을 바꾸면 예전 행이 DB에 남아 중복되므로 이름을 고정합니다 */
+      if (captainClub()) {
+        nameInput.readOnly = true;
+        nameInput.title = "클럽명은 관리자가 바꿀 수 있어요";
+        nameInput.classList.add("readonly");
+      }
       nameInput.addEventListener("input", function () { club.club = nameInput.value; });
       head.appendChild(nameInput);
 
@@ -2623,14 +2705,16 @@
       delClub.setAttribute("aria-label", "이 클럽 삭제");
       delClub.hidden = !!captainClub();   /* 클럽장은 자기 클럽을 지울 수 없음 */
       delClub.addEventListener("click", function () {
+        if (!window.confirm("‘" + (club.club || "이 클럽") + "’을(를) 명단에서 지울까요?\n‘저장’을 누르면 모든 사람 화면에서도 사라집니다.")) return;
         draft.trio.splice(ci, 1);
         if (editFocus) { editFocus = null; editorChrome(); }
         renderEditor();
+        toast("‘" + (club.club || "클럽") + "’을(를) 뺐어요. ‘저장’을 누르면 모든 화면에 반영됩니다.", 3200);
       });
       head.appendChild(delClub);
       box.appendChild(head);
 
-      [["g1", "1조"], ["g2", "2조"], ["g3", "3조"]].forEach(function (pair) {
+      trioGroupPairs().forEach(function (pair) {
         var key = pair[0], label = pair[1];
         if (!club[key]) club[key] = { label: "미정" };
         var g = club[key];
@@ -3044,7 +3128,16 @@
   saveBtn.addEventListener("click", function () {
     var payload = buildPayload();
     if (!payload.trio.length) { showSaveError("저장할 3인조 명단이 비어 있어요."); return; }
-    if (profile && (profile.role === "admin" || profile.role === "captain")) {
+    var seen = {}, dup = [];
+    payload.trio.forEach(function (c) {
+      if (seen[c.club]) { if (dup.indexOf(c.club) === -1) dup.push(c.club); }
+      seen[c.club] = true;
+    });
+    if (dup.length) {
+      showSaveError("같은 이름의 클럽이 두 번 있어요: " + dup.join(", ") + " — 이름을 다르게 바꿔 주세요.");
+      return;
+    }
+    if (isStaff() || captainClub()) {
       saveRosterViaDb(payload);
       return;
     }
@@ -3482,8 +3575,13 @@
   function applyOverrides() {
     if (!overrideRows || !overrideRows.length) return false;
     /* DB 행을 기준으로 명단을 매번 새로 구성합니다.
-       (DB에서 행이 지워지면 화면에서도 같이 사라지고, 조별 팀 수·접수마감도 정확히 다시 계산됩니다) */
-    var list = clone(BASE_TRIO);
+       (DB에서 행이 지워지면 화면에서도 같이 사라지고, 조별 팀 수·접수마감도 정확히 다시 계산됩니다)
+       기본 클럽을 지울 때는 del:<클럽> 표시를 남기므로, BASE_TRIO 에서 다시 살아나지 않습니다. */
+    var dead = {};
+    overrideRows.forEach(function (r) {
+      if (r && typeof r.id === "string" && r.id.indexOf("del:") === 0) dead[r.id.slice(4)] = true;
+    });
+    var list = clone(BASE_TRIO).filter(function (c) { return !dead[c.club]; });
     var touched = false;
     overrideRows.forEach(function (r) {
       if (!r || !r.id) return;
@@ -3586,13 +3684,59 @@
     });
   }
 
+  /* 저장할 때: 명단에서 빠진 클럽을 DB에서도 실제로 지웁니다.
+     - 예전에는 저장이 UPSERT(추가·수정)만 해서, 지운 클럽의 club: 행이 DB에 남아 새로고침하면 되살아났습니다.
+     - 기본 클럽(BASE_TRIO)은 행을 지워도 화면이 다시 만들어 내므로 del:<클럽> 표시를 남겨 ‘지움’을 기억합니다.
+     - 클럽 삭제는 임원(관리자·상주임원)만 가능합니다(DB 정책). */
+  function syncRosterRemovals(payload) {
+    if (!isStaff()) return Promise.resolve({ removed: 0, dead: [] });
+    var keep = {};
+    payload.trio.forEach(function (c) { keep["club:" + c.club] = true; });
+    /* 편집창을 열 때 보였던 클럽 중에서 빠진 것만 지웁니다.
+       (편집 중에 다른 사람이 새로 올린 팀을 내 저장이 지워 버리지 않도록) */
+    var removedNames = (draftClubNames || []).filter(function (n) { return !keep["club:" + n]; });
+    /* 기본 클럽은 행을 지워도 화면이 다시 만들므로 del:<클럽> 표시로 ‘지움’을 기억합니다 */
+    var deadNames = BASE_TRIO
+      .map(function (c) { return c.club; })
+      .filter(function (n) { return !keep["club:" + n]; });
+    var removedCount = removedNames.length;
+    return removedNames.reduce(function (p, name) {
+      return p.then(function () {
+        return supaFetch("/rest/v1/roster_data?id=eq." + encodeURIComponent("club:" + name), { method: "DELETE" });
+      });
+    }, Promise.resolve())
+      .then(function () {
+        /* 삭제 표시는 매번 지금 상태로 다시 씁니다 (지금 빠져 있는 기본 클럽만 남김) */
+        return supaFetch("/rest/v1/roster_data?id=like.del:*", { method: "DELETE" });
+      })
+      .then(function () {
+        if (!deadNames.length) return { removed: removedCount, dead: deadNames };
+        var uid = currentUserId();
+        var author = (profile && profile.display_name) || "";
+        var rows = deadNames.map(function (name) {
+          return { id: "del:" + name, data: { club: name }, updated_by: uid || null, author_name: author };
+        });
+        return supaFetch("/rest/v1/roster_data", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify(rows)
+        }).then(function () { return { removed: removedCount, dead: deadNames }; });
+      });
+  }
+
   function saveRosterViaDb(payload) {
     saveErrorEl.classList.remove("show");
     setSaving(true);
     ensureFresh().then(function (s) {
       if (!s) throw new Error("로그인이 만료됐어요. 다시 로그인해 주세요.");
-      return saveRosterToDb(payload);
-    }).then(function () {
+      return saveRosterToDb(payload).then(function () {
+        return syncRosterRemovals(payload).catch(function (err) {
+          if (err) err.savedRoster = true;
+          throw err;
+        });
+      });
+    }).then(function (res) {
+      var removedN = (res && res.removed) || 0;
       if (isStaff()) {
         DATA.title = payload.title;
         DATA.subtitle = payload.subtitle;
@@ -3610,12 +3754,18 @@
       renderStats();
       render();
       closeModal(editModal);
-      toast(captainClub()
+      toast((captainClub()
         ? captainClub() + " 명단을 저장했어요. 모든 사람 화면에 1초 안에 반영돼요."
-        : "저장 완료! 모든 사람 화면에 1초 안에 반영돼요.", 4200);
+        : "저장 완료! 모든 사람 화면에 1초 안에 반영돼요.") +
+        (removedN ? " 지운 클럽 " + removedN + "개도 DB에서 삭제했어요." : ""), 4200);
       loadOverrides(true).then(markDbState);
     }).catch(function (err) {
       setSaving(false);
+      if (err && err.savedRoster) {
+        showSaveError("명단은 저장됐지만, 지운 클럽을 DB에서 정리하지 못했어요: " + (err.message || "알 수 없는 오류") + " — 잠시 뒤 ‘저장’을 한 번 더 눌러 주세요.");
+        loadOverrides(true).then(markDbState);
+        return;
+      }
       showSaveError(saveErrText(err));
     });
   }
