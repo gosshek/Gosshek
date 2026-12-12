@@ -39,13 +39,13 @@
         if (!btn) return "no-btn";
         var modal = d.getElementById("editModal");
         btn.hidden = false;
+        if (modal && !modal.classList.contains("open")) btn.click();
         var sheet = d.querySelector("#editModal .sheet");
         if (mode === "focus" && sheet && !sheet.classList.contains("focus-mode")) {
           sheet.classList.add("focus-mode");
           var t = d.getElementById("editTitle");
           if (t) t.textContent = "임팩트 바로 편집";
         }
-        if (modal && !modal.classList.contains("open")) btn.click();
         return "ok open=" + (modal ? modal.classList.contains("open") : "?");
       } catch (e) { return "err:" + e.message; }
     }
