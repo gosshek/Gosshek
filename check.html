@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>모바일 확인용 (임시)</title>
+<style>
+  body{margin:0;background:#1f2933;display:flex;gap:12px;padding:12px;align-items:flex-start;font-family:sans-serif;color:#fff}
+  .box{display:flex;flex-direction:column;gap:4px}
+  .cap{font-size:12px;opacity:.7}
+  iframe{border:0;background:#fff;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="box"><div class="cap" id="cap1">390</div><iframe id="f1" src="https://gosshek.github.io/Gosshek/?v=see1"></iframe></div>
+<div class="box"><div class="cap" id="cap2">360</div><iframe id="f2" src="https://gosshek.github.io/Gosshek/?v=see2"></iframe></div>
+<script>
+var p = new URLSearchParams(location.search);
+function set(id, w, h){
+  var f = document.getElementById(id);
+  f.width = w; f.height = h; f.style.width = w + 'px'; f.style.height = h + 'px';
+  document.getElementById('cap' + (id === 'f1' ? '1' : '2')).textContent = w + ' × ' + h;
+}
+set('f1', +p.get('w') || 390, +p.get('h') || 844);
+set('f2', +p.get('w2') || 360, +p.get('h2') || 740);
+</script>
+</body>
+</html>
