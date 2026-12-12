@@ -5,48 +5,57 @@
 <meta name="robots" content="noindex, nofollow">
 <title>모바일 레이아웃 확인 (임시)</title>
 <style>
-  body{margin:0;background:#1b222c;color:#e5edf7;font-family:system-ui,sans-serif;display:flex;gap:14px;padding:14px;align-items:flex-start}
+  body{margin:0;background:#1b222c;color:#e5edf7;font-family:system-ui,sans-serif;display:flex;gap:14px;padding:14px;align-items:flex-start;flex-wrap:wrap}
   figure{margin:0}
   figcaption{font-size:13px;font-weight:700;margin-bottom:6px}
   iframe{border:1px solid #4a5768;background:#fff;display:block;border-radius:4px}
+  #dbg{font-size:11px;color:#9fb4cc;max-width:520px;white-space:pre-wrap}
 </style>
 </head>
 <body>
   <figure>
     <figcaption>390 × 420 · 전체 편집</figcaption>
-    <iframe id="f1" data-mode="edit" src="./?v=m2" width="390" height="420" title="390x420 편집"></iframe>
+    <iframe id="f1" data-mode="edit" src="./?v=m3" width="390" height="420" title="390x420 편집"></iframe>
   </figure>
   <figure>
     <figcaption>390 × 844 · 전체 편집</figcaption>
-    <iframe id="f2" data-mode="edit" src="./?v=m2" width="390" height="844" title="390x844 편집"></iframe>
+    <iframe id="f2" data-mode="edit" src="./?v=m3" width="390" height="844" title="390x844 편집"></iframe>
   </figure>
   <figure>
     <figcaption>360 × 420 · 카드 바로편집(포커스)</figcaption>
-    <iframe id="f3" data-mode="focus" src="./?v=m2" width="360" height="420" title="360x420 포커스"></iframe>
+    <iframe id="f3" data-mode="focus" src="./?v=m3" width="360" height="420" title="360x420 포커스"></iframe>
   </figure>
+  <pre id="dbg"></pre>
   <script>
     /* 검증용 하네스: 로그인 없이 편집 버튼을 보이게 하고 모달을 연 뒤,
        'focus' 모드는 카드 바로편집 상태(focus-mode 클래스)로 맞춤. DB 저장은 하지 않음. */
+    var dbg = document.getElementById("dbg");
     function prep(frame) {
       var mode = frame.getAttribute("data-mode");
-      var d;
-      try { d = frame.contentDocument; } catch (e) { return; }
-      if (!d || !d.getElementById("openEditBtn")) return;
-      var btn = d.getElementById("openEditBtn");
-      btn.hidden = false;
-      btn.click();
-      var sheet = d.querySelector("#editModal .sheet");
-      if (mode === "focus") {
-        if (sheet) sheet.classList.add("focus-mode");
-        var t = d.getElementById("editTitle");
-        if (t) t.textContent = "임팩트 바로 편집";
-      }
-      window.__prepDone = (window.__prepDone || 0) + 1;
+      try {
+        var d = frame.contentDocument;
+        if (!d) return "no-doc";
+        var btn = d.getElementById("openEditBtn");
+        if (!btn) return "no-btn";
+        var modal = d.getElementById("editModal");
+        btn.hidden = false;
+        var sheet = d.querySelector("#editModal .sheet");
+        if (mode === "focus" && sheet && !sheet.classList.contains("focus-mode")) {
+          sheet.classList.add("focus-mode");
+          var t = d.getElementById("editTitle");
+          if (t) t.textContent = "임팩트 바로 편집";
+        }
+        if (modal && !modal.classList.contains("open")) btn.click();
+        return "ok open=" + (modal ? modal.classList.contains("open") : "?");
+      } catch (e) { return "err:" + e.message; }
     }
-    document.querySelectorAll("iframe").forEach(function (f) {
-      if (f.contentDocument && f.contentDocument.readyState === "complete") prep(f);
-      else f.addEventListener("load", function () { prep(f); });
-    });
+    setInterval(function () {
+      var lines = [];
+      ["f1", "f2", "f3"].forEach(function (id) {
+        lines.push(id + " " + prep(document.getElementById(id)));
+      });
+      dbg.textContent = lines.join("\n");
+    }, 1000);
   </script>
 </body>
 </html>
