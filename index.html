@@ -1624,7 +1624,7 @@
 
   teSub.addEventListener("input", function () {
     draft.subtitle = teSub.value;
-    var d = subtitleDate(draft.subtitle);
+    var d = validDash(subtitleDate(draft.subtitle));
     if (d) teDate.value = d;
     previewOnly();
   });
@@ -1636,7 +1636,19 @@
     teDate.value = dash;
     previewOnly();
   }
-  teDate.addEventListener("change", function () { applyDate(teDate.value); });
+  /* 날짜를 직접 칠 때 중간값(202611-0...)으로 부제가 밀리지 않도록 완성된 값만 반영 */
+  function validDash(value) {
+    var v = String(value || "");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return "";
+    var y = Number(v.slice(0, 4)), m = Number(v.slice(5, 7)), d = Number(v.slice(8, 10));
+    if (y < 1990 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return "";
+    return v;
+  }
+  teDate.addEventListener("change", function () {
+    var v = validDash(teDate.value);
+    if (v) applyDate(v);
+    else teDate.value = subtitleDate(draft.subtitle) || DEFAULT_DATE;
+  });
   document.getElementById("teToday").addEventListener("click", function () {
     applyDate(todayDash());
     toast("기준일을 오늘로 넣었어요");
