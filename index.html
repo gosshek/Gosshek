@@ -114,11 +114,13 @@
     background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.28), rgba(255,255,255,0) 62%);
     pointer-events:none;
   }
-  .title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
-  h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:9px}
+  /* 제목·부제·상태·요약 칩을 헤더 가운데로 (버튼은 그 아래 한 줄, 겹침 없음) */
+  .title-row{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;position:relative;z-index:1}
+  .title-row>div:first-child{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;max-width:100%}
+  h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px;text-align:center}
   h1 .ball{font-size:24px;line-height:1}
   .sub{margin-top:7px;font-size:12.5px;color:rgba(255,255,255,.82);font-weight:600;letter-spacing:.01em}
-  .header-tools{display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+  .header-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
   .theme-btn{
     border:1px solid rgba(255,255,255,.34);
     background:rgba(255,255,255,.14);
@@ -191,7 +193,7 @@
   @keyframes syncPulse{0%,100%{opacity:1}50%{opacity:.25}}
   @keyframes spin{to{transform:rotate(360deg)}}
 
-  .stats{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;position:relative;z-index:1}
+  .stats{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:14px;position:relative;z-index:1}
   .stat-pill{
     font-size:12px;font-weight:700;
     padding:6px 11px;border-radius:999px;
@@ -216,23 +218,24 @@
      탭 6개 — 좁으면 3+3 두 줄로 접혀 글자가 잘리지 않습니다. */
   .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;background:var(--surface);border:1px solid var(--border);padding:6px;border-radius:14px;box-shadow:var(--shadow)}
   .tab-btn{
-    border:0;background:transparent;color:var(--text-muted);
+    border:1px solid var(--border);background:transparent;color:var(--text-muted);
     font-family:inherit;font-size:15.5px;font-weight:800;letter-spacing:-.01em;
     padding:12px 6px;border-radius:10px;cursor:pointer;
-    transition:background .15s,color .15s,box-shadow .15s;
+    transition:background .15s,color .15s,box-shadow .15s,border-color .15s;
     white-space:nowrap;text-align:center;line-height:1.2;
   }
-  .tab-btn:hover{color:var(--text);background:var(--surface-2)}
-  .tab-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 6px 16px -10px rgba(15,76,129,.9)}
+  .tab-btn:hover{color:var(--text);background:var(--surface-2);border-color:color-mix(in srgb, var(--accent) 45%, var(--border))}
+  .tab-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-color:color-mix(in srgb, var(--accent) 70%, #ffffff);box-shadow:0 6px 16px -10px rgba(15,76,129,.9)}
   .search-box{position:relative;display:flex;align-items:center}
-  .search-icon{position:absolute;left:13px;font-size:14px;opacity:.5;pointer-events:none}
+  .search-icon{position:absolute;left:14px;font-size:15px;line-height:1;opacity:.55;pointer-events:none}
   .search-input{
     width:100%;
     border:1px solid var(--border);
     background:var(--surface);
     color:var(--text);
     font-family:inherit;font-size:14px;
-    padding:12px 40px 12px 36px;
+    /* 돋보기(14~29px)와 겹치지 않게 왼쪽 여백 40px 확보 — 모바일 규칙도 같은 값 유지 */
+    padding:12px 42px 12px 40px;
     border-radius:12px;outline:none;
     box-shadow:var(--shadow);
     -webkit-appearance:none;
@@ -729,7 +732,7 @@
 
   @media(max-width:520px){
     .title-row{gap:8px}
-    .header-tools{width:100%;justify-content:flex-start}
+    .header-tools{width:100%;justify-content:center}
     .auth-btn.signed-in{max-width:none}
     .g-row{grid-template-columns:58px minmax(0,1fr);gap:9px}
     .g-val{font-size:13px}
@@ -780,15 +783,21 @@
   .role-row .rr-controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
   .rr-club{flex:1 1 90px;min-width:80px;font-size:12.5px;padding:8px 9px}
   .rr-role{flex:0 0 auto;font-size:12.5px;padding:8px 6px}
-  .rr-perms{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%}
+  .rr-perms{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%;align-items:center}
+  .rr-perms-label{flex:1 1 100%;font-size:11px;font-weight:800;color:var(--text-muted);letter-spacing:-.01em;margin-top:2px}
   .perm-chip{
-    font:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.01em;
-    padding:5px 11px;min-height:30px;border-radius:999px;cursor:pointer;
-    border:1px solid var(--border);background:var(--surface);color:var(--text-muted);
+    font:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.01em;
+    padding:7px 13px;min-height:36px;border-radius:999px;cursor:pointer;
+    border:1px solid color-mix(in srgb, var(--text-muted) 45%, var(--border));
+    background:var(--surface);color:var(--text);
+    box-shadow:0 1px 2px rgba(0,0,0,.04);
   }
+  .perm-chip:hover{border-color:var(--accent-2)}
   .perm-chip.on{background:#dcfce7;border-color:#86efac;color:#15803d}
   html[data-theme="dark"] .perm-chip.on{background:#0b3b23;border-color:#166534;color:#86efac}
-  .perm-chip:disabled{opacity:.8;cursor:default}
+  .perm-chip:disabled{opacity:.9;cursor:default}
+  .perm-chip:disabled:hover{border-color:#86efac}
+  html[data-theme="dark"] .perm-chip:disabled:hover{border-color:#166534}
   .photo-upload{margin-bottom:12px}
   .pu-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
   .pu-head>b{font-size:14px}
@@ -842,7 +851,11 @@
     box-shadow:var(--shadow);letter-spacing:-.01em;
   }
   .scotch-chip.deadline{background:var(--event-soft);border-color:color-mix(in srgb, var(--event) 32%, transparent);color:var(--event)}
-  .scotch-chip.memo{background:var(--accent-soft);border-color:transparent;color:var(--accent-text)}
+  /* 🙋 여구함 칩: 한 눈에 보이게 글자를 키움 (모바일·PC 동일) */
+  .scotch-chip.memo{
+    background:var(--accent-soft);border-color:color-mix(in srgb, var(--accent) 30%, transparent);color:var(--accent-text);
+    font-size:14.5px;font-weight:800;padding:8px 13px;border-radius:12px;letter-spacing:-.01em;
+  }
   .scotch-edit-btn{
     margin-left:auto;font:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.01em;
     color:var(--accent-text);background:var(--accent-soft);border:1px solid color-mix(in srgb, var(--accent) 26%, transparent);
@@ -928,7 +941,7 @@
     /* 탭 · 검색 — 좁은 화면에서는 3+3 두 줄로 접어 글자를 키움 */
     .tabs{grid-template-columns:repeat(6,minmax(0,1fr));padding:5px;gap:5px}
     .tab-btn{grid-column:span 2;font-size:14.5px;padding:11px 4px;min-height:44px}
-    .search-input{font-size:16px;padding:11px 12px}
+    .search-input{font-size:16px;padding:11px 42px 11px 40px}
 
     /* 조별 정원 바: 한 줄에 다 들어가게 */
     .cap-bar{gap:6px;margin-bottom:10px}
@@ -1077,12 +1090,12 @@
   </header>
 
   <div class="controls">
-    <div class="tabs" role="tablist" aria-label="명단 구분 · 경기요강 · 사진첩">
-      <button class="tab-btn active" data-tab="trio12" role="tab" aria-selected="true">3인조 1·2조</button>
+    <div class="tabs" role="tablist" aria-label="경기요강 · 명단 구분 · 사진첩">
+      <button class="tab-btn active" data-tab="guide" role="tab" aria-selected="true">📋 경기요강</button>
+      <button class="tab-btn" data-tab="trio12" role="tab" aria-selected="false">3인조 1·2조</button>
       <button class="tab-btn" data-tab="trio3" role="tab" aria-selected="false">3인조 3조</button>
       <button class="tab-btn" data-tab="mixed" role="tab" aria-selected="false">혼성 에버별</button>
       <button class="tab-btn" data-tab="scotch" role="tab" aria-selected="false">2인조 스카치</button>
-      <button class="tab-btn" data-tab="guide" role="tab" aria-selected="false">📋 경기요강</button>
       <button class="tab-btn" data-tab="photos" role="tab" aria-selected="false">📸 사진첩</button>
     </div>
     <div class="search-box" id="searchBox">
@@ -1556,7 +1569,7 @@
   var searchInput = document.getElementById("searchInput");
   var clearBtn = document.getElementById("clearSearch");
   var searchBox = document.getElementById("searchBox");
-  var currentTab = "trio12";
+  var currentTab = "guide";
   var query = "";
 
   function totalMixed() {
@@ -4395,6 +4408,8 @@
     ctr.appendChild(sel);
 
     /* 메뉴별 편집 권한 칩: 3인조 · 혼성 · 스카치 */
+    var permLabel = el("div", "rr-perms-label", "메뉴별 편집 권한 — 눌러서 켜고 끄세요");
+    ctr.appendChild(permLabel);
     var permRow = el("div", "rr-perms");
     permRow.setAttribute("role", "group");
     permRow.setAttribute("aria-label", (p.display_name || "회원") + " 메뉴별 편집 권한");
@@ -4419,7 +4434,7 @@
       PERM_MENUS.forEach(function (m) {
         var key = m[0], label = m[1];
         var on = staffRole ? true : state[key] === true;
-        var chip = el("button", "perm-chip" + (on ? " on" : ""), (on ? "✓ " : "") + label);
+        var chip = el("button", "perm-chip" + (on ? " on" : ""), (on ? "✓ " : "◯ ") + label);
         chip.type = "button";
         chip.disabled = staffRole;
         chip.setAttribute("aria-pressed", on ? "true" : "false");
