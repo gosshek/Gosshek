@@ -5,8 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="robots" content="noindex, nofollow" />
 <meta name="theme-color" content="#0f4c81" />
-<meta name="description" content="진우볼링센터 상주클럽 3인조·혼성 에버별 명단 (2026.12.12 기준)" />
+<meta name="description" content="진우볼링센터 상주클럽 3인조·혼성 에버별 명단" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="진우볼링 명단" />
+<meta name="application-name" content="진우볼링 명단" />
+<meta name="format-detection" content="telephone=no" />
 <title>2026년 4분기 진우볼링 상주클럽 명단</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" type="image/svg+xml" href="icon.svg" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-180.png" />
 <style>
   :root{
     --bg:#f2f5f9;
@@ -26,6 +36,9 @@
     --tbd-bg:#f1f5f9;
     --tbd-text:#64748b;
     --chip:#f3f6fa;
+    --ok:#34d399;
+    --warn:#fbbf24;
+    --bad:#f87171;
     --shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px -18px rgba(15,23,42,.35);
     --radius:16px;
   }
@@ -62,8 +75,9 @@
     -webkit-font-smoothing:antialiased;
     line-height:1.45;
     min-height:100vh;
+    -webkit-tap-highlight-color:transparent;
   }
-  .wrap{max-width:1060px;margin:0 auto;padding:22px 16px calc(44px + env(safe-area-inset-bottom))}
+  .wrap{max-width:1060px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 16px calc(44px + env(safe-area-inset-bottom))}
 
   header.hero{
     position:relative;
@@ -87,11 +101,11 @@
     background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.28), rgba(255,255,255,0) 62%);
     pointer-events:none;
   }
-  .title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;position:relative;z-index:1}
+  .title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
   h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:9px}
   h1 .ball{font-size:24px;line-height:1}
   .sub{margin-top:7px;font-size:12.5px;color:rgba(255,255,255,.82);font-weight:600;letter-spacing:.01em}
-  .header-tools{display:flex;align-items:center;gap:8px}
+  .header-tools{display:flex;align-items:center;gap:7px;flex-shrink:0}
   .theme-btn{
     border:1px solid rgba(255,255,255,.34);
     background:rgba(255,255,255,.14);
@@ -101,10 +115,67 @@
     font-size:15px;
     cursor:pointer;
     display:inline-flex;align-items:center;justify-content:center;
+    -webkit-backdrop-filter:blur(4px);
     backdrop-filter:blur(4px);
     transition:background .15s;
+    text-decoration:none;
+    font-family:inherit;
+    padding:0;
   }
   .theme-btn:hover{background:rgba(255,255,255,.26)}
+  .edit-btn{
+    border:1px solid rgba(255,255,255,.34);
+    background:rgba(255,255,255,.14);
+    color:#fff;
+    height:36px;
+    padding:0 12px;
+    border-radius:11px;
+    font-size:12.5px;
+    font-weight:800;
+    letter-spacing:-.01em;
+    cursor:pointer;
+    display:inline-flex;align-items:center;gap:4px;
+    -webkit-backdrop-filter:blur(4px);
+    backdrop-filter:blur(4px);
+    transition:background .15s;
+    text-decoration:none;
+    white-space:nowrap;
+  }
+  .edit-btn:hover{background:rgba(255,255,255,.26)}
+  .edit-btn:active{transform:translateY(1px)}
+
+  .sync{
+    display:inline-flex;align-items:center;gap:6px;
+    margin-top:9px;
+    padding:3px 9px 3px 8px;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,.2);
+    background:rgba(255,255,255,.12);
+    color:rgba(255,255,255,.82);
+    font-family:inherit;
+    font-size:11px;font-weight:700;
+    letter-spacing:-.01em;
+    line-height:1.5;
+    cursor:pointer;
+    position:relative;z-index:1;
+    transition:background .15s;
+  }
+  .sync:hover{background:rgba(255,255,255,.2)}
+  .sync .dot{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--warn);
+    flex:0 0 auto;
+    transition:background .2s;
+  }
+  .sync .spin{font-size:11px;line-height:1;opacity:.75;margin-left:1px}
+  .sync[data-state="live"] .dot{background:var(--ok);box-shadow:0 0 0 3px rgba(52,211,153,.16)}
+  .sync[data-state="partial"] .dot{background:var(--warn)}
+  .sync[data-state="offline"] .dot{background:var(--bad);box-shadow:0 0 0 3px rgba(248,113,113,.14)}
+  .sync[data-state="syncing"] .dot{animation:syncPulse 1s ease-in-out infinite}
+  .sync[data-state="syncing"] .spin{display:inline-block;animation:spin .9s linear infinite}
+  @keyframes syncPulse{0%,100%{opacity:1}50%{opacity:.25}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
   .stats{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;position:relative;z-index:1}
   .stat-pill{
     font-size:12px;font-weight:700;
@@ -120,6 +191,7 @@
     position:sticky;top:0;z-index:20;
     background:var(--bg);
     background:color-mix(in srgb, var(--bg) 88%, transparent);
+    -webkit-backdrop-filter:saturate(140%) blur(10px);
     backdrop-filter:saturate(140%) blur(10px);
     padding:8px 0 10px;
     margin-bottom:10px;
@@ -215,11 +287,13 @@
   footer{margin-top:22px;text-align:center;font-size:11.5px;color:var(--text-muted);line-height:1.7}
   @media(max-width:520px){
     h1{font-size:20.5px}
-    .wrap{padding:16px 12px 36px}
+    .wrap{padding:calc(16px + env(safe-area-inset-top)) 12px calc(36px + env(safe-area-inset-bottom))}
     header.hero{padding:16px 16px 15px;border-radius:18px}
     .stat-pill{font-size:11px;padding:5px 9px}
     .stat-pill strong{font-size:12px}
     .tab-btn{font-size:12.5px;padding:10px 4px}
+    .edit-btn{height:34px;padding:0 10px;font-size:12px}
+    .theme-btn{width:34px;height:34px}
   }
 </style>
 <script>
@@ -239,8 +313,14 @@
       <div>
         <h1><span class="ball">🎳</span>진우볼링 상주클럽 명단</h1>
         <div class="sub">2026.12.12 기준 · 3인조 / 혼성 에버별</div>
+        <button type="button" class="sync" id="syncBtn" data-state="syncing" title="구글 시트에서 최신 명단을 다시 불러옵니다">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="syncText" aria-live="polite">명단 확인 중…</span>
+          <span class="spin" aria-hidden="true">↻</span>
+        </button>
       </div>
       <div class="header-tools">
+        <a class="edit-btn" id="editBtn" href="https://docs.google.com/spreadsheets/d/1Ava5XubqgZWRG3iUOigpzjADp250X-00e4yJlSs0mbg/edit" target="_blank" rel="noopener noreferrer" aria-label="구글 시트에서 명단 수정">✏️ 수정</a>
         <button type="button" id="themeBtn" class="theme-btn" aria-label="라이트/다크 모드 전환">🌙</button>
       </div>
     </div>
@@ -266,8 +346,17 @@
 </div>
 
 <script>
-  /* ---------- 명단 데이터 (2026.12.12) ---------- */
-  var TRIO = [
+(function () {
+  "use strict";
+
+  /* ---------- 구글 시트 ---------- */
+  var SHEET_ID = "1Ava5XubqgZWRG3iUOigpzjADp250X-00e4yJlSs0mbg";
+  var TAB_TRIO12 = "3인조 1·2조";
+  var TAB_TRIO3 = "3인조 3조(이벤트)";
+  var TAB_MIXED = "혼성 에버별";
+
+  /* ---------- 기본 명단 (시트 연결 전 즉시 표시) ---------- */
+  var BASE_TRIO = [
     { club: "온누리",  g1: { label: "미정 (a1조)" },       g2: { label: "미정 (B2조)" },        g3: { label: "미정" } },
     { club: "유니크",  g1: { label: "미정 (유니크A)" },    g2: { label: "미정 (유니크B)" },      g3: { label: "미정 (유니크C 이벤트)" } },
     { club: "예스",    g1: { label: "미정" },              g2: { label: "미정" },                g3: { label: "미정 (이벤트 1조)" } },
@@ -281,7 +370,7 @@
     { club: "볼매",    g1: { members: ["박용도", "정병문", "이명훈"] },  g2: { members: ["손경민", "박정태", "이명훈"], note: "2조는 추후 재공지 예정" }, g3: { members: ["박재영", "전미성", "안상현"] } }
   ];
 
-  var MIXED = [
+  var BASE_MIXED = [
     { avg: "200", players: [
       { name: "이상규", club: "유니크" }, { name: "이영주", club: "유니크" }, { name: "박재홍", club: "유니크" },
       { name: "서세운", club: "유니크" }, { name: "황성재", club: "유니크" }, { name: "양재일", club: "허리케인" },
@@ -316,6 +405,282 @@
       { name: "김보성", club: "조이" }, { name: "박석주", club: "조이" }, { name: "허영호", club: "조이" }
     ]}
   ];
+
+  function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+  var TRIO = clone(BASE_TRIO);
+  var MIXED = clone(BASE_MIXED);
+
+  /* ---------- 구글 시트 읽기 ---------- */
+  function gvizUrl(sheetName) {
+    return "https://docs.google.com/spreadsheets/d/" + SHEET_ID +
+      "/gviz/tq?tqx=out:json&headers=0&sheet=" + encodeURIComponent(sheetName);
+  }
+
+  function parseGvizText(text) {
+    var s = text.indexOf("{"), e = text.lastIndexOf("}");
+    if (s < 0 || e <= s) throw new Error("응답 형식 오류");
+    var data = JSON.parse(text.slice(s, e + 1));
+    if (!data || !data.table || !data.table.rows) throw new Error("표 데이터 없음");
+    return data.table;
+  }
+
+  function jsonpTable(url) {
+    return new Promise(function (resolve, reject) {
+      var script = document.createElement("script");
+      var g = window.google = window.google || {};
+      g.visualization = g.visualization || {};
+      g.visualization.Query = g.visualization.Query || {};
+      var prev = g.visualization.Query.setResponse;
+      var timer = setTimeout(function () { done(new Error("시간 초과")); }, 9000);
+      function done(err, table) {
+        clearTimeout(timer);
+        try { if (prev) g.visualization.Query.setResponse = prev; } catch (e) {}
+        if (script.parentNode) script.parentNode.removeChild(script);
+        if (err) reject(err); else resolve(table);
+      }
+      g.visualization.Query.setResponse = function (data) {
+        if (data && data.table && data.table.rows) done(null, data.table);
+        else done(new Error("빈 응답"));
+      };
+      script.onerror = function () { done(new Error("스크립트 로드 실패")); };
+      script.src = url;
+      document.head.appendChild(script);
+    });
+  }
+
+  function fetchTable(sheetName) {
+    var url = gvizUrl(sheetName);
+    if (!window.fetch) return jsonpTable(url);
+    return fetch(url, { cache: "no-store", credentials: "omit", mode: "cors", referrerPolicy: "no-referrer" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.text();
+      })
+      .then(parseGvizText)
+      .catch(function () { return jsonpTable(url); });
+  }
+
+  function tableRows(table) {
+    return (table.rows || []).map(function (r) {
+      return (r.c || []).map(function (c) {
+        if (!c || c.v === null || c.v === undefined) return "";
+        return String(c.v);
+      });
+    });
+  }
+
+  function findHeaderRow(rows, marker) {
+    for (var i = 0; i < rows.length; i++) {
+      for (var j = 0; j < rows[i].length; j++) {
+        if (rows[i][j].replace(/\s/g, "").indexOf(marker) !== -1) return i;
+      }
+    }
+    return -1;
+  }
+
+  function headerIndex(header, re) {
+    for (var i = 0; i < header.length; i++) {
+      if (re.test((header[i] || "").replace(/\s/g, ""))) return i;
+    }
+    return -1;
+  }
+
+  /* 괄호 안의 쉼표는 무시하고 자르기 */
+  function splitTopLevel(text, sep) {
+    var out = [], buf = "", depth = 0;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      if (ch === "(" || ch === "（") depth++;
+      else if (ch === ")" || ch === "）") { if (depth > 0) depth--; }
+      if (ch === sep && depth === 0) { out.push(buf); buf = ""; }
+      else buf += ch;
+    }
+    out.push(buf);
+    return out.map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+  }
+
+  function parseGroup(text) {
+    var t = (text || "").trim();
+    if (!t) return { label: "미정" };
+    if (/^(미정|미접수|미기재|미확인|보류|TBD|\?)/i.test(t)) return { label: t };
+    var items = splitTopLevel(t, ",");
+    if (!items.length) return { label: t };
+    return { members: items };
+  }
+
+  function parseTrio12(rows) {
+    var hi = findHeaderRow(rows, "클럽명");
+    if (hi < 0) throw new Error("헤더를 찾지 못했습니다");
+    var head = rows[hi] || [];
+    var iClub = headerIndex(head, /클럽/); if (iClub < 0) iClub = 0;
+    var i1 = headerIndex(head, /^1조/); if (i1 < 0) i1 = 1;
+    var i2 = headerIndex(head, /^2조/); if (i2 < 0) i2 = 2;
+    var iNote = headerIndex(head, /비고/); if (iNote < 0) iNote = 3;
+
+    var out = [];
+    for (var r = hi + 1; r < rows.length; r++) {
+      var row = rows[r] || [];
+      var club = (row[iClub] || "").trim();
+      if (!club || club.charAt(0) === "※") continue;
+      var g1 = parseGroup(row[i1]);
+      var g2 = parseGroup(row[i2]);
+      var note = (row[iNote] || "").trim();
+      if (note) {
+        if (g2.members) g2.note = note;
+        else g2.label = (g2.label || "미정") + " (" + note + ")";
+      }
+      out.push({ club: club, g1: g1, g2: g2, g3: { label: "미정" } });
+    }
+    return out;
+  }
+
+  function parseTrio3(rows) {
+    var hi = findHeaderRow(rows, "클럽명");
+    if (hi < 0) throw new Error("헤더를 찾지 못했습니다");
+    var head = rows[hi] || [];
+    var iClub = headerIndex(head, /클럽/); if (iClub < 0) iClub = 0;
+    var i3 = headerIndex(head, /^3조/); if (i3 < 0) i3 = 1;
+    var iNote = headerIndex(head, /비고/); if (iNote < 0) iNote = 2;
+
+    var out = [];
+    for (var r = hi + 1; r < rows.length; r++) {
+      var row = rows[r] || [];
+      var club = (row[iClub] || "").trim();
+      if (!club || club.charAt(0) === "※") continue;
+      var g3 = parseGroup(row[i3]);
+      var note = (row[iNote] || "").trim();
+      if (note) {
+        if (g3.members) g3.note = note;
+        else g3.label = (g3.label || "미정") + " (" + note + ")";
+      }
+      out.push({ club: club, g3: g3 });
+    }
+    return out;
+  }
+
+  function parsePlayer(item) {
+    var m = item.match(/^([^(（]+?)\s*[\(（]([^)）]*)[\)）]\s*$/);
+    if (!m) return { name: item, club: "" };
+    var inner = splitTopLevel(m[2], ",");
+    return {
+      name: m[1].trim(),
+      club: inner.length ? inner[0] : "",
+      note: inner.length > 1 ? inner.slice(1).join(" ") : ""
+    };
+  }
+
+  function normAvg(value) {
+    var t = (value || "").trim();
+    if (!t) return "미기재";
+    var n = Number(t.replace(/,/g, ""));
+    if (isFinite(n) && /^[0-9.]+$/.test(t.replace(/,/g, ""))) {
+      return String(Math.round(n * 10) / 10).replace(/\.0$/, "");
+    }
+    return t;
+  }
+
+  function parseMixed(rows) {
+    var hi = findHeaderRow(rows, "명단");
+    if (hi < 0) throw new Error("헤더를 찾지 못했습니다");
+    var head = rows[hi] || [];
+    var iRoster = headerIndex(head, /명단/); if (iRoster < 0) iRoster = head.length - 1;
+    var iAvg = headerIndex(head, /에버/); if (iAvg < 0) iAvg = 0;
+
+    var out = [];
+    for (var r = hi + 1; r < rows.length; r++) {
+      var row = rows[r] || [];
+      var roster = (row[iRoster] || "").trim();
+      var avg = (row[iAvg] || "").trim();
+      if (!roster) continue;
+      var players = splitTopLevel(roster, ",").map(parsePlayer).filter(function (p) { return p.name; });
+      if (!players.length) continue;
+      out.push({ avg: normAvg(avg), players: players });
+    }
+    return out;
+  }
+
+  /* ---------- 동기화 상태 ---------- */
+  var syncBtn = document.getElementById("syncBtn");
+  var syncText = document.getElementById("syncText");
+  var syncState = "idle";
+  var lastSyncAt = null;
+
+  function setSync(state, text, title) {
+    syncState = state;
+    syncBtn.setAttribute("data-state", state);
+    syncText.textContent = text;
+    syncBtn.title = title || "구글 시트에서 최신 명단을 다시 불러옵니다";
+  }
+
+  function clockText(d) {
+    var h = d.getHours(), m = d.getMinutes();
+    return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
+  }
+
+  function ok(res) { return { ok: true, value: res }; }
+  function fail(err) { return { ok: false, error: err }; }
+  function settle(promise, parse) {
+    return promise.then(function (table) {
+      try { return ok(parse(tableRows(table))); } catch (e) { return fail(e); }
+    }).catch(function (e) { return fail(e); });
+  }
+
+  function refresh() {
+    if (syncState === "syncing") return;
+    setSync("syncing", "명단 확인 중…");
+    Promise.all([
+      settle(fetchTable(TAB_TRIO12), parseTrio12),
+      settle(fetchTable(TAB_TRIO3), parseTrio3),
+      settle(fetchTable(TAB_MIXED), parseMixed)
+    ]).then(function (res) {
+      var trio12 = res[0], trio3 = res[1], mixed = res[2];
+      var updated = 0;
+
+      if (trio12.ok && trio12.value.length) {
+        /* 3조 탭을 못 받으면 기존 3조 표기를 그대로 유지 */
+        var g3map = {};
+        if (trio3.ok && trio3.value.length) {
+          trio3.value.forEach(function (c) { g3map[c.club] = c.g3; });
+        } else {
+          TRIO.forEach(function (c) { g3map[c.club] = c.g3 || { label: "미정" }; });
+        }
+        var merged = trio12.value.map(function (c) {
+          return { club: c.club, g1: c.g1, g2: c.g2, g3: g3map[c.club] || { label: "미정" } };
+        });
+        if (trio3.ok && trio3.value.length) {
+          trio3.value.forEach(function (c) {
+            var found = false;
+            for (var i = 0; i < merged.length; i++) { if (merged[i].club === c.club) { found = true; break; } }
+            if (!found) merged.push({ club: c.club, g1: { label: "미정" }, g2: { label: "미정" }, g3: c.g3 });
+          });
+        }
+        if (merged.length) { TRIO = merged; updated++; renderStats(); render(); }
+      } else if (trio3.ok && trio3.value.length) {
+        var patch = {};
+        trio3.value.forEach(function (c) { patch[c.club] = c.g3; });
+        TRIO.forEach(function (c) { if (patch[c.club]) c.g3 = patch[c.club]; });
+        updated++; renderStats(); render();
+      }
+
+      if (mixed.ok && mixed.value.length) {
+        MIXED = mixed.value; updated++; renderStats(); render();
+      }
+
+      lastSyncAt = new Date();
+      if (updated === 2 && trio3.ok) {
+        setSync("live", "실시간 연동됨 · " + clockText(lastSyncAt));
+      } else if (updated > 0) {
+        setSync("partial", "일부만 연동됨 · " + clockText(lastSyncAt), "일부 탭을 불러오지 못했습니다. 눌러서 다시 시도하세요.");
+      } else {
+        setSync("offline", "내장 명단 표시 중", "구글 시트에 연결하지 못해 기본 명단을 보여주고 있습니다. 눌러서 다시 시도하세요.");
+      }
+    }).catch(function () {
+      setSync("offline", "내장 명단 표시 중", "구글 시트에 연결하지 못해 기본 명단을 보여주고 있습니다. 눌러서 다시 시도하세요.");
+    });
+  }
+
+  syncBtn.addEventListener("click", function () { refresh(); });
 
   /* ---------- 테마 ---------- */
   var root = document.documentElement;
@@ -358,8 +723,10 @@
   }
 
   function renderStats() {
-    var confirmed12 = TRIO.filter(function (c) { return (c.g1.members && c.g1.members.length) || (c.g2.members && c.g2.members.length); }).length;
-    var confirmed3 = TRIO.filter(function (c) { return c.g3.members && c.g3.members.length; }).length;
+    var confirmed12 = TRIO.filter(function (c) {
+      return (c.g1 && c.g1.members && c.g1.members.length) || (c.g2 && c.g2.members && c.g2.members.length);
+    }).length;
+    var confirmed3 = TRIO.filter(function (c) { return c.g3 && c.g3.members && c.g3.members.length; }).length;
     var pills = [
       ["참여 클럽", TRIO.length + "개"],
       ["1·2조 확정", confirmed12 + "개"],
@@ -375,7 +742,7 @@
   }
 
   function renderFooter() {
-    footerEl.textContent = "진우볼링센터 상주클럽 · 2026.12.12 기준 · 클럽별 회신에 따라 명단은 수정될 수 있습니다.";
+    footerEl.textContent = "진우볼링센터 상주클럽 · 클럽별 회신에 따라 명단은 수정될 수 있습니다.";
   }
 
   function groupRow(group, labelText) {
@@ -385,14 +752,14 @@
     var body = el("div", "group-body");
     var wrap = el("div", "members-wrap");
 
-    if (group.members && group.members.length) {
+    if (group && group.members && group.members.length) {
       group.members.forEach(function (name) { wrap.appendChild(el("span", "member-chip", name)); });
     } else {
-      wrap.appendChild(el("span", "member-chip tbd", group.label || "미정"));
+      wrap.appendChild(el("span", "member-chip tbd", (group && group.label) || "미정"));
     }
     body.appendChild(wrap);
 
-    if (group.note) body.appendChild(el("div", "note-text", group.note));
+    if (group && group.note) body.appendChild(el("div", "note-text", group.note));
     row.appendChild(body);
     return row;
   }
@@ -449,7 +816,7 @@
     var shown = 0;
     MIXED.forEach(function (group) {
       var players = group.players.filter(function (p) {
-        return matches(p.name + " " + p.club + " " + group.avg, q);
+        return matches(p.name + " " + p.club + " " + (p.note || "") + " " + group.avg, q);
       });
       if (!players.length) return;
       shown += players.length;
@@ -458,7 +825,7 @@
       var head = el("div", "avg-head");
 
       var score = el("div", "avg-score");
-      if (group.avg === "미기재") {
+      if (group.avg === "미기재" || group.avg === "") {
         score.textContent = "에버 미기재";
       } else {
         score.textContent = group.avg;
@@ -473,7 +840,7 @@
       players.forEach(function (p) {
         var pill = el("span", "player-pill");
         pill.appendChild(el("span", null, p.note ? p.name + " (" + p.note + ")" : p.name));
-        pill.appendChild(el("span", "player-club", p.club));
+        if (p.club) pill.appendChild(el("span", "player-club", p.club));
         list.appendChild(pill);
       });
       card.appendChild(list);
@@ -520,9 +887,25 @@
     searchInput.focus();
   });
 
+  /* 화면에 다시 들어오면 2분 지난 명단은 조용히 새로 고침 */
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && (!lastSyncAt || new Date() - lastSyncAt > 120000)) refresh();
+  });
+
   renderStats();
   renderFooter();
   render();
+  refresh();
+
+  /* 앱처럼 설치 (홈 화면에 추가) */
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      try {
+        navigator.serviceWorker.register("sw.js").catch(function () {});
+      } catch (e) {}
+    });
+  }
+})();
 </script>
 </body>
 </html>

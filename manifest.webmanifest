@@ -1,0 +1,18 @@
+{
+  "name": "진우볼링 상주클럽 명단",
+  "short_name": "진우볼링 명단",
+  "description": "진우볼링센터 상주클럽 3인조·혼성 에버별 명단",
+  "lang": "ko",
+  "id": "/Gosshek/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f2f5f9",
+  "theme_color": "#0f4c81",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
