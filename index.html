@@ -2068,6 +2068,7 @@
   function openLightbox(src, alt) {
     lbImg.src = src || "assets/guide-2026q4.jpg";
     lbImg.alt = alt || "2026년 4/4분기 상주연합정기대회 경기요강 포스터";
+    lightbox.setAttribute("aria-label", (alt || "경기요강 포스터") + " 확대 보기");
     lightbox.classList.remove("zoom");
     lbZoomBtn.textContent = "🔍 확대";
     lightbox.classList.add("open");
@@ -2468,9 +2469,9 @@
         ? "이 카드만 고쳐서 저장하면 전체 명단에 반영됩니다. "
         : "") +
       (profile
-        ? "저장하면 <b>Supabase DB에 바로 저장</b>되고, 모든 방문자 화면이 10초 안에 최신본으로 바뀽니다. 구글 시트가 이 값을 다시 덮어쓰지 않아요. "
+        ? "저장하면 <b>Supabase DB에 바로 저장</b>되고, 모든 방문자 화면이 10초 안에 최신본으로 바뀝니다. 구글 시트가 이 값을 다시 덮어쓰지 않아요. "
         : "저장하려면 상단 <b>🔐 로그인</b>이 필요합니다. ") +
-      "제목·연도·분기를 바꾸려면 관리자로 로그인하세요. " +
+      (isAdmin() ? "" : "제목·연도·분기는 관리자만 바꿀 수 있어요. ") +
       "선수 칸을 비우면 그 조는 <b>미정</b>으로 표시됩니다. 조 옆 <b>불참</b> 버튼을 누르면 칸이 비워지고 <b>불참</b>으로 표시돼요.";
     openModal(editModal);
     if (editFocus) {
@@ -2611,6 +2612,7 @@
       delClub.type = "button";
       delClub.title = "이 클럽 삭제";
       delClub.setAttribute("aria-label", "이 클럽 삭제");
+      delClub.hidden = !!captainClub();   /* 클럽장은 자기 클럽을 지울 수 없음 */
       delClub.addEventListener("click", function () {
         draft.trio.splice(ci, 1);
         if (editFocus) { editFocus = null; editorChrome(); }
@@ -2951,7 +2953,7 @@
 
   /* 시트 → 편집기로 가져오기 */
   document.getElementById("sheetReload").addEventListener("click", function () {
-    if (!window.confirm("구글 시트 내용으로 현재 편집장을 덮어쓸까요?\n(웹에서 고친 내용이 시트에 없으면 이전 값으로 바뀔 수 있어요)")) return;
+    if (!window.confirm("구글 시트 내용으로 현재 편집창을 덮어쓸까요?\n(웹에서 고친 내용이 시트에 없으면 이전 값으로 바뀔 수 있어요)")) return;
     var btn = this;
     btn.disabled = true;
     btn.textContent = "불러오는 중…";
@@ -3314,6 +3316,13 @@
     if (role === "captain") return "클럽장";
     return "회원";
   }
+  function rolePhrase(role) {
+    var label = roleLabel(role);
+    var last = label.charAt(label.length - 1);
+    var code = last.charCodeAt(0);
+    var hasFinal = code >= 0xac00 && code <= 0xd7a3 && ((code - 0xac00) % 28) !== 0;
+    return label + (hasFinal ? "으로" : "로");
+  }
 
   function renderAuthUI() {
     var btn = document.getElementById("authBtn");
@@ -3567,8 +3576,7 @@
       toast(captainClub()
         ? captainClub() + " 명단을 저장했어요. 모든 사람 화면에 10초 안에 반영돼요."
         : "저장 완료! 모든 사람 화면에 10초 안에 반영돼요.", 4200);
-      loadOverrides(true);
-      markDbState();
+      loadOverrides(true).then(markDbState);
     }).catch(function (err) {
       setSaving(false);
       showSaveError(saveErrText(err));
@@ -3654,7 +3662,7 @@
       });
     }).then(function (rows) {
       if (btn) btn.disabled = false;
-      toast((p.display_name || "회원") + " 님을 " + roleLabel(role) + "로 바꿨어요.");
+      toast((p.display_name || "회원") + " 님을 " + rolePhrase(role) + " 바꿨어요.");
       if (p.id === currentUserId() && rows && rows[0]) {
         profile.role = rows[0].role;
         profile.club_name = rows[0].club_name;
