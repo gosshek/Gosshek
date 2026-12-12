@@ -699,7 +699,7 @@
       <button type="button" class="primary" id="saveBtn">💾 저장해서 전체 반영</button>
       <div class="prefer-row">
         <input type="checkbox" id="preferSheetChk" />
-        <label for="preferSheetChk">저장 후에도 구글 시트 실시간 연동 유지 (기본: 끔 — 이 편집본이 기준이 됩니다)</label>
+        <label for="preferSheetChk">저장 후에도 구글 시트 실시간 연동 유지 (체크하면 명단은 시트에서 계속 받고, 제목·연도·분기는 저장한 값이 유지됩니다)</label>
       </div>
       <div class="save-hint" id="saveHint">선수 칸을 비우면 그 조는 <b>미정</b>으로 표시됩니다. 비고 칸은 선수가 있을 때 작은 메모로 보입니다.</div>
     </div>
@@ -1737,6 +1737,7 @@
       (DATA.preferSheet
         ? "지금은 <b>구글 시트가 우선</b>이에요. 저장하면 이 편집본이 명단의 기준이 됩니다 (제목·연도·분기는 항상 저장본 값이 유지돼요). "
         : "지금은 <b>이 웹 편집본이 기준</b>이에요. ") +
+      "제목·연도·분기만 바꿀 때는 아래 <b>시트 연동 유지</b>를 체크해 두면 명단은 그대로 시트에서 오고 제목만 바뀌어요. " +
       "선수 칸을 비우면 그 조는 <b>미정</b>으로 표시됩니다.";
     openModal(editModal);
     if (editFocus) {
