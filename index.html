@@ -293,17 +293,22 @@
   /* 상태 칩: 불참/미접수 = 흐린 회색, 미정 = 연한 앰버 점선 */
   .status-chip{display:inline-flex;align-items:center;gap:5px}
   .member-chip.status-chip.absent{
-    background:var(--absent-bg);color:var(--absent-text);font-weight:600;
-    border:1px dashed var(--absent-border);
-    text-decoration:line-through;
-    text-decoration-thickness:1px;
-    text-decoration-color:color-mix(in srgb, var(--absent-text) 50%, transparent);
-    opacity:.9;
+    background:#fdecec;color:#b91c1c;font-weight:750;
+    border:1px solid #f5a3a3;
+    text-decoration-color:rgba(185,28,28,.55);
+    opacity:1;
+  }
+  html[data-theme="dark"] .member-chip.status-chip.absent{
+    background:#3b1618;color:#fca5a5;border-color:#7f2b2b;
+    text-decoration-color:rgba(252,165,165,.55);
   }
   .member-chip.status-chip.absent .chip-tag{
-    font-size:9.5px;font-weight:800;letter-spacing:.02em;opacity:.85;
-    padding-right:5px;border-right:1px solid color-mix(in srgb, var(--absent-text) 45%, transparent);
+    font-size:9.5px;font-weight:800;letter-spacing:.02em;opacity:.95;
+    padding-right:5px;border-right:1px solid rgba(185,28,28,.35);
     text-decoration:none;
+  }
+  html[data-theme="dark"] .member-chip.status-chip.absent .chip-tag{
+    border-right-color:rgba(252,165,165,.35);
   }
   .member-chip.status-chip.pending{
     background:var(--pending-bg);color:var(--pending-text);font-weight:650;
@@ -518,6 +523,14 @@
   .unfav-btn:hover{background:var(--absent-bg);color:var(--absent-text)}
   .unfav-btn.active{background:var(--absent-bg);color:var(--absent-text);border-style:solid;opacity:.95}
   .unfav-btn.active::after{content:" ✓"}
+  .state-btns{display:flex;flex-direction:column;gap:5px;align-items:stretch;margin-top:1px}
+  .unfav-btn.absent-on{background:#fdecec;color:#b91c1c;border-color:#f5a3a3;border-style:solid}
+  .unfav-btn.absent-on::after{content:" ✓"}
+  .tbd-btn{border-style:solid;border-color:var(--pending-border);background:var(--pending-bg);color:var(--pending-text)}
+  .tbd-btn::after{content:"";}
+  .tbd-btn.active{background:var(--pending-bg);color:var(--pending-text);border-color:var(--pending-border);font-weight:900}
+  .tbd-btn.active::after{content:" ✓"}
+  html[data-theme="dark"] .unfav-btn.absent-on{background:#3b1618;color:#fca5a5;border-color:#7f2b2b}
   .avg-input{width:74px;text-align:center;font-weight:800;font-size:14px}
   .avg-unit{font-size:11.5px;font-weight:800;color:var(--text-muted);margin-left:-2px}
   .edit-player{display:grid;grid-template-columns:1.1fr 1fr auto 28px;gap:5px;margin-bottom:6px;align-items:center}
@@ -1538,21 +1551,26 @@
   /* ---------- 조별 정원(12팀) · 자동 접수마감 ---------- */
   var TEAM_CAP = 12;
 
-  /* 실제 선수 이름이 들어간 조 = 접수된 팀 (미정·불참·미접수·빈칸은 제외) */
-  function realMemberCount(group) {
-    return (group && group.members ? group.members : []).filter(function (n) {
-      var t = String(n || "").trim();
-      return !!t && !isAbsentText(t) && !isPendingText(t);
-    }).length;
+  /* 조별 참가 팀 계산
+     - 참가: 선수 이름이 있거나, 비어 있어도 '미정'이면 참가로 셉니다 (클럽은 참가 신청한 상태)
+     - 제외: '불참·미접수·미출전·노쇼'처럼 참가하지 않는 상태만 뺍니다 */
+  function isTeamAttending(group) {
+    var members = (group && group.members) || [];
+    for (var i = 0; i < members.length; i++) {
+      var t = String(members[i] || "").trim();
+      if (t && !isAbsentText(t)) return true;
+    }
+    var label = String((group && group.label) || "").trim();
+    if (label && isAbsentText(label)) return false;
+    return true;
   }
-  function isTeamConfirmed(group) { return realMemberCount(group) > 0; }
 
   function teamCounts(list) {
     var c = { g1: 0, g2: 0, g3: 0 };
     (list || []).forEach(function (club) {
       if (!club) return;
       ["g1", "g2", "g3"].forEach(function (k) {
-        if (isTeamConfirmed(club[k])) c[k]++;
+        if (isTeamAttending(club[k])) c[k]++;
       });
     });
     return c;
@@ -2667,11 +2685,22 @@
         absentBtn.setAttribute("aria-label", (club.club || "클럽") + " " + label + " 불참 표시");
         absentBtn.setAttribute("aria-pressed", "false");
 
+        /* 미정 버튼: 누르면 선수 3칸을 비우고 '미정'(참가)으로 되돌립니다 */
+        var tbdBtn = el("button", "unfav-btn tbd-btn", "미정");
+        tbdBtn.type = "button";
+        tbdBtn.title = (club.club || "클럽") + " " + label + "를 미정(참가)으로 되돌리기";
+        tbdBtn.setAttribute("aria-label", (club.club || "클럽") + " " + label + " 미정 표시");
+        tbdBtn.setAttribute("aria-pressed", "false");
+
         function paintAbsent() {
           var noNames = !inputs.some(function (i) { return i.value.trim(); });
           var on = noNames && isAbsentText(state.value);
           absentBtn.classList.toggle("active", on);
+          absentBtn.classList.toggle("absent-on", on);
           absentBtn.setAttribute("aria-pressed", on ? "true" : "false");
+          var onTbd = noNames && !isAbsentText(state.value) && isPendingText(state.value);
+          tbdBtn.classList.toggle("active", onTbd);
+          tbdBtn.setAttribute("aria-pressed", onTbd ? "true" : "false");
         }
 
         /* 마감된 조(12/12)에는 접수마감 배지 — 이미 확정된 팀 수정은 그대로 가능 */
@@ -2718,10 +2747,19 @@
           sync();
         });
 
+        tbdBtn.addEventListener("click", function () {
+          inputs.forEach(function (i) { i.value = ""; });
+          state.value = "미정";
+          sync();
+        });
+
         right.appendChild(names);
         right.appendChild(state);
         row.appendChild(right);
-        row.appendChild(absentBtn);
+        var stateBtns = el("div", "state-btns");
+        stateBtns.appendChild(absentBtn);
+        stateBtns.appendChild(tbdBtn);
+        row.appendChild(stateBtns);
         paintAbsent();
         paintCap();
         box.appendChild(row);
