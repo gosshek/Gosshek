@@ -13,16 +13,40 @@
 </head>
 <body>
   <figure>
-    <figcaption>390 × 420 (가상 키보드 올라온 높이)</figcaption>
-    <iframe id="f1" src="./?v=m1" width="390" height="420" title="390x420"></iframe>
+    <figcaption>390 × 420 · 전체 편집</figcaption>
+    <iframe id="f1" data-mode="edit" src="./?v=m2" width="390" height="420" title="390x420 편집"></iframe>
   </figure>
   <figure>
-    <figcaption>390 × 844 일반 폰</figcaption>
-    <iframe id="f2" src="./?v=m1" width="390" height="844" title="390x844"></iframe>
+    <figcaption>390 × 844 · 전체 편집</figcaption>
+    <iframe id="f2" data-mode="edit" src="./?v=m2" width="390" height="844" title="390x844 편집"></iframe>
   </figure>
   <figure>
-    <figcaption>360 × 420</figcaption>
-    <iframe id="f3" src="./?v=m1" width="360" height="420" title="360x420"></iframe>
+    <figcaption>360 × 420 · 카드 바로편집(포커스)</figcaption>
+    <iframe id="f3" data-mode="focus" src="./?v=m2" width="360" height="420" title="360x420 포커스"></iframe>
   </figure>
+  <script>
+    /* 검증용 하네스: 로그인 없이 편집 버튼을 보이게 하고 모달을 연 뒤,
+       'focus' 모드는 카드 바로편집 상태(focus-mode 클래스)로 맞춤. DB 저장은 하지 않음. */
+    function prep(frame) {
+      var mode = frame.getAttribute("data-mode");
+      var d;
+      try { d = frame.contentDocument; } catch (e) { return; }
+      if (!d || !d.getElementById("openEditBtn")) return;
+      var btn = d.getElementById("openEditBtn");
+      btn.hidden = false;
+      btn.click();
+      var sheet = d.querySelector("#editModal .sheet");
+      if (mode === "focus") {
+        if (sheet) sheet.classList.add("focus-mode");
+        var t = d.getElementById("editTitle");
+        if (t) t.textContent = "임팩트 바로 편집";
+      }
+      window.__prepDone = (window.__prepDone || 0) + 1;
+    }
+    document.querySelectorAll("iframe").forEach(function (f) {
+      if (f.contentDocument && f.contentDocument.readyState === "complete") prep(f);
+      else f.addEventListener("load", function () { prep(f); });
+    });
+  </script>
 </body>
 </html>
