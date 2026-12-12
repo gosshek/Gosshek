@@ -780,6 +780,15 @@
   .role-row .rr-controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
   .rr-club{flex:1 1 90px;min-width:80px;font-size:12.5px;padding:8px 9px}
   .rr-role{flex:0 0 auto;font-size:12.5px;padding:8px 6px}
+  .rr-perms{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%}
+  .perm-chip{
+    font:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.01em;
+    padding:5px 11px;min-height:30px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--border);background:var(--surface);color:var(--text-muted);
+  }
+  .perm-chip.on{background:#dcfce7;border-color:#86efac;color:#15803d}
+  html[data-theme="dark"] .perm-chip.on{background:#0b3b23;border-color:#166534;color:#86efac}
+  .perm-chip:disabled{opacity:.8;cursor:default}
   .photo-upload{margin-bottom:12px}
   .pu-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
   .pu-head>b{font-size:14px}
@@ -2683,23 +2692,27 @@
   function editorChrome() {
     var isTrio = editTab === "trio";
     var isScotch = editTab === "scotch";
+    var isMixed = editTab === "mixed";
     var capClub = captainClub();
-    var scotchTabBtn = document.getElementById("editTabScotch");
-    if (scotchTabBtn) scotchTabBtn.hidden = !canEditScotch();
+    var allowed = allowedMenus();
+    var trioTabBtn = document.getElementById("editTabTrio");
+    if (trioTabBtn) trioTabBtn.hidden = !permAllows("trio");
     var mixedTabBtn = document.getElementById("editTabMixed");
-    if (mixedTabBtn) mixedTabBtn.hidden = !!capClub; /* 클럽장은 혼성 에버별을 고칠 수 없음 */
+    if (mixedTabBtn) mixedTabBtn.hidden = !permAllows("mixed");
+    var scotchTabBtn = document.getElementById("editTabScotch");
+    if (scotchTabBtn) scotchTabBtn.hidden = !permAllows("scotch");
     document.querySelectorAll(".edit-tab").forEach(function (b) {
       b.classList.toggle("active", b.dataset.etab === editTab);
     });
     document.getElementById("editAddClub").hidden = !isTrio;
     document.getElementById("editAddClub").textContent = capClub ? "＋ 클럽/팀 추가" : "＋ 클럽 추가";
     if (editSearchInput) editSearchInput.placeholder = isScotch ? "번호 · 선수 이름으로 바로 찾기" : "클럽명 · 선수 이름으로 바로 찾기";
-    document.getElementById("editAddPlayer").hidden = isTrio || isScotch || !!capClub;
-    document.getElementById("editAddGroup").hidden = isTrio || isScotch || !!capClub;
-    document.getElementById("titleEditor").hidden = !!editFocus || !!capClub;
-    document.getElementById("editQuickRow").hidden = !!editFocus || !!capClub;
+    document.getElementById("editAddPlayer").hidden = !isMixed;
+    document.getElementById("editAddGroup").hidden = !isMixed;
+    document.getElementById("titleEditor").hidden = !!editFocus || !isStaff();
+    document.getElementById("editQuickRow").hidden = !!editFocus || (isTrio && !!capClub);
     var etabs = document.querySelector(".edit-tabs");
-    if (etabs) etabs.hidden = !!editFocus;
+    if (etabs) etabs.hidden = !!editFocus || allowed.length <= 1;
     var sheetEl = document.querySelector("#editModal .sheet");
     if (sheetEl) sheetEl.classList.toggle("focus-mode", !!editFocus);
     editFocusBar.hidden = !editFocus;
@@ -2709,14 +2722,18 @@
     }
     if (isTrio) mixedQuickAdd.hidden = true;
     if (isScotch) mixedQuickAdd.hidden = true;
-    document.getElementById("editTitle").textContent = editFocus ? focusLabel() + " 바로 편집" : (isScotch ? "2인조 스카치 편집" : "명단 직접 편집");
+    document.getElementById("editTitle").textContent = editFocus
+      ? focusLabel() + " 바로 편집"
+      : (isScotch ? "2인조 스카치 편집" : (isMixed ? "혼성 에버별 편집" : "명단 직접 편집"));
     document.getElementById("editSubTitle").textContent = isScotch
       ? "1~36번 팀·여구함 메모를 고쳐 저장하면 모든 사람 화면에 1초 안에 반영됩니다"
-      : (capClub
-        ? capClub + " 클럽 명단만 저장됩니다 · 저장하면 모든 사람 화면에 바로 반영"
-        : (editFocus
-          ? "이 카드만 고치고 저장하면 전체 명단에 그대로 반영됩니다"
-          : "제목·연도/분기부터 명단까지 한 화면에서 고칩니다. 저장하면 모든 화면에 실시간으로(1초 안에) 반영됩니다"));
+      : (isMixed
+        ? "에버 줄과 선수를 고쳐 저장하면 모든 사람 화면에 1초 안에 반영됩니다"
+        : (capClub
+          ? capClub + " 클럽 명단만 저장됩니다 · 저장하면 모든 사람 화면에 바로 반영"
+          : (editFocus
+            ? "이 카드만 고치고 저장하면 전체 명단에 그대로 반영됩니다"
+            : "제목·연도/분기부터 명단까지 한 화면에서 고칩니다. 저장하면 모든 화면에 실시간으로(1초 안에) 반영됩니다")));
     saveBtn.textContent = saveLabel();
   }
 
@@ -2730,6 +2747,15 @@
     });
     if (typeof selectIndex === "number" && draft.mixed[selectIndex]) qaAvg.value = String(selectIndex);
     else if (draft.mixed.length) qaAvg.value = String(draft.mixed.length - 1);
+  }
+
+  /* 현재 보고 있는 탭에서 열었을 때 첫 편집 탭: 권한이 있는 메뉴로 시작 */
+  function defaultEditTab() {
+    if (currentTab === "scotch" && permAllows("scotch")) return "scotch";
+    if (currentTab === "mixed" && permAllows("mixed")) return "mixed";
+    if (permAllows("trio")) return "trio";
+    var allowed = allowedMenus();
+    return allowed[0] || "trio";
   }
 
   function openEditor(focus) {
@@ -2758,7 +2784,7 @@
     };
     editFilter = "";
     if (editSearchInput) editSearchInput.value = "";
-    editTab = editFocus ? editFocus.tab : ((currentTab === "scotch" && canEditScotch()) ? "scotch" : "trio");
+    editTab = editFocus ? editFocus.tab : defaultEditTab();
     /* 보고 있는 탭에 맞춰 입력칸 범위를 정합니다: 1·2조 탭 → 1·2조만 / 3조 탭 → 3조만 */
     editScope = currentTab === "trio3" ? "g3" : (currentTab === "trio12" ? "g12" : "all");
     if (capClub) applyCaptainDraft(capClub, (focus && typeof focus.index === "number" && TRIO[focus.index]) ? TRIO[focus.index].club : "");
@@ -2791,12 +2817,21 @@
 
   document.querySelectorAll(".edit-tab").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      if (btn.dataset.etab === "scotch" && !canEditScotch()) {
-        toast("2인조 스카치는 관리자·상주임원만 고칠 수 있어요");
+      var et = btn.dataset.etab;
+      if (et === "scotch" && !permAllows("scotch")) {
+        toast("2인조 스카치는 관리자가 권한을 준 사람만 고칠 수 있어요");
+        return;
+      }
+      if (et === "mixed" && !permAllows("mixed")) {
+        toast("혼성 명단은 관리자가 권한을 준 사람만 고칠 수 있어요");
+        return;
+      }
+      if (et === "trio" && !permAllows("trio")) {
+        toast("3인조 명단은 관리자가 권한을 준 사람만 고칠 수 있어요");
         return;
       }
       if (editFocus) { editFocus = null; mixedQuickAdd.hidden = true; }
-      editTab = btn.dataset.etab;
+      editTab = et;
       editorChrome();
       renderEditor();
     });
@@ -3450,21 +3485,21 @@
 
   saveBtn.addEventListener("click", function () {
     var payload = buildPayload();
-    if (!payload.trio.length) { showSaveError("저장할 3인조 명단이 비어 있어요."); return; }
+    if (editTab === "trio" && !payload.trio.length) { showSaveError("저장할 3인조 명단이 비어 있어요."); return; }
     var seen = {}, dup = [];
     payload.trio.forEach(function (c) {
       if (seen[c.club]) { if (dup.indexOf(c.club) === -1) dup.push(c.club); }
       seen[c.club] = true;
     });
-    if (dup.length) {
+    if (editTab === "trio" && dup.length) {
       showSaveError("같은 이름의 클럽이 두 번 있어요: " + dup.join(", ") + " — 이름을 다르게 바꿔 주세요.");
       return;
     }
-    if (isStaff() || captainClub()) {
+    if (isStaff() || allowedMenus().length) {
       saveRosterViaDb(payload);
       return;
     }
-    showSaveError("로그인하면 바로 저장할 수 있어요. 상단 🔐 로그인을 눌러 주세요. (관리자·클럽장만 명단을 저장할 수 있어요)");
+    showSaveError("로그인하면 바로 저장할 수 있어요. 상단 🔐 로그인을 눌러 주세요. (관리자·권한을 받은 회원만 명단을 저장할 수 있어요)");
   });
 
   /* ================================================================
@@ -3633,7 +3668,7 @@
     if (!session) { profile = null; return Promise.resolve(null); }
     var uid = currentUserId();
     if (!uid) { profile = null; return Promise.resolve(null); }
-    return supaFetch("/rest/v1/profiles?select=id,display_name,club_name,role&id=eq." + encodeURIComponent(uid))
+    return supaFetch("/rest/v1/profiles?select=id,display_name,club_name,role,perms&id=eq." + encodeURIComponent(uid))
       .then(function (rows) {
         if (!rows || !rows[0]) {
           /* 프로필이 없으면(계정 삭제·세션 불일치) 로그아웃 상태로 되돌립니다 */
@@ -3654,13 +3689,37 @@
 
   function isAdmin() { return !!(profile && profile.role === "admin"); }
   function isStaff() { return !!(profile && (profile.role === "admin" || profile.role === "officer")); }
-  /* 2인조 스카치 명단: 관리자·상주임원 + 클럽장도 편집 가능 */
-  function canEditScotch() { return isStaff() || !!captainClub(); }
+
+  /* ---------- 메뉴별 편집 권한 (profiles.perms) ----------
+     키: trio(3인조) / mixed(혼성 에버별) / scotch(2인조 스카치) — 각각 boolean
+     기본값: 관리자·상주임원은 전부 허용, 클럽장은 3인조만, 그 외는 전부 미허용 */
+  var PERM_MENUS = [["trio", "3인조"], ["mixed", "혼성"], ["scotch", "스카치"]];
+  function permsOf(p) {
+    var x = p && p.perms;
+    if (!x || typeof x !== "object" || Array.isArray(x)) return {};
+    return x;
+  }
+  function permAllows(menu) {
+    if (!profile) return false;
+    if (isStaff()) return true;
+    var p = permsOf(profile);
+    if (menu === "trio") {
+      if (!profile.club_name) return false;
+      if (profile.role === "captain") return p.trio !== false;
+      return p.trio === true;
+    }
+    return p[menu] === true;
+  }
+  function allowedMenus() {
+    return PERM_MENUS.map(function (m) { return m[0]; }).filter(permAllows);
+  }
+  function canEditScotch() { return permAllows("scotch"); }
   function captainClub() { return (profile && profile.role === "captain" && profile.club_name) ? profile.club_name : ""; }
   function canEditClub(club) {
     if (!profile) return false;
     if (isStaff()) return true;
     if (profile.role === "captain") {
+      if (!permAllows("trio")) return false;
       var mine = profile.club_name || "";
       if (!mine) return false;
       /* 자기 클럽 + 자기 클럽 이름으로 시작하는 팀(예: 임팩트 2팀) */
@@ -3700,7 +3759,7 @@
       }
     }
     var editBtn = document.getElementById("openEditBtn");
-    if (editBtn) editBtn.hidden = !(isStaff() || !!captainClub());
+    if (editBtn) editBtn.hidden = !(isStaff() || allowedMenus().length > 0);
     var rolesBtn = document.getElementById("rolesBtn");
     if (rolesBtn) rolesBtn.hidden = !isAdmin();
   }
@@ -3964,7 +4023,7 @@
   }
 
   function saveLabel() {
-    if (editTab === "scotch") return "💾 저장해서 전체 반영";
+    if (editTab === "mixed" || editTab === "scotch") return "💾 저장해서 전체 반영";
     return captainClub() ? "💾 우리 클럽 명단 저장" : "💾 저장해서 전체 반영";
   }
 
@@ -3973,8 +4032,11 @@
     if (err.status === 401) return "로그인이 만료됐어요. 다시 로그인해 주세요.";
     if (err.status === 403) {
       if (err.body && (err.body.code === "42501" || /row-level security/i.test(err.message || ""))) {
-        if (captainClub() && editTab === "scotch") {
-          return "권한이 없어요. 2인조 스카치 명단을 저장할 권한이 계정에 없어요 — 관리자에게 문의해 주세요.";
+        if (editTab === "scotch") {
+          return "권한이 없어요. 2인조 스카치 명단 편집 권한이 계정에 없어요 — 관리자에게 문의해 주세요.";
+        }
+        if (editTab === "mixed") {
+          return "권한이 없어요. 혼성 명단 편집 권한이 계정에 없어요 — 관리자에게 문의해 주세요.";
         }
         return captainClub()
           ? "권한이 없어요. 클럽장은 '" + captainClub() + "' 명단만 저장할 수 있어요."
@@ -3989,9 +4051,9 @@
     var uid = currentUserId();
     var author = (profile && profile.display_name) || "";
     var rows = [];
-    /* 클럽장이 2인조 스카치 탭에서 저장할 때는 scotch 행만 보냅니다 (자기 클럽 명단은 건드리지 않음) */
-    var scotchOnly = !isStaff() && !!captainClub() && editTab === "scotch";
-    if (!scotchOnly) {
+    var staff = isStaff();
+    /* 저장은 지금 열어 둔 탭(메뉴) 한 가지만: 권한이 있는 행만 보냅니다 (권한 없는 행을 섞으면 RLS에서 전부 거부됨) */
+    if (staff) {
       payload.trio.forEach(function (c) {
         rows.push({
           id: "club:" + c.club,
@@ -4000,8 +4062,6 @@
           author_name: author
         });
       });
-    }
-    if (isStaff()) {
       rows.push({ id: "mixed", data: { groups: payload.mixed }, updated_by: uid || null, author_name: author });
       if (payload.scotch) {
         rows.push({ id: "scotch", data: payload.scotch, updated_by: uid || null, author_name: author });
@@ -4012,11 +4072,22 @@
         updated_by: uid || null,
         author_name: author
       });
-    } else if (captainClub() && editTab === "scotch" && payload.scotch) {
-      /* 클럽장도 2인조 스카치 명단(id='scotch')은 저장할 수 있습니다 */
+    } else if (editTab === "trio" && permAllows("trio")) {
+      /* 클럽장: 자기 클럽(club:...) 행만 */
+      payload.trio.forEach(function (c) {
+        rows.push({
+          id: "club:" + c.club,
+          data: { club: c.club, g1: c.g1, g2: c.g2, g3: c.g3 },
+          updated_by: uid || null,
+          author_name: author
+        });
+      });
+    } else if (editTab === "mixed" && permAllows("mixed")) {
+      rows.push({ id: "mixed", data: { groups: payload.mixed }, updated_by: uid || null, author_name: author });
+    } else if (editTab === "scotch" && permAllows("scotch") && payload.scotch) {
       rows.push({ id: "scotch", data: payload.scotch, updated_by: uid || null, author_name: author });
     }
-    if (!rows.length) return Promise.reject(new Error("저장할 내용이 없어요"));
+    if (!rows.length) return Promise.reject(new Error("이 메뉴를 저장할 권한이 없어요"));
     return supaFetch("/rest/v1/roster_data", {
       method: "POST",
       headers: {
@@ -4069,7 +4140,7 @@
 
   function saveRosterViaDb(payload) {
     saveErrorEl.classList.remove("show");
-    var scotchSave = editTab === "scotch";
+    var saveTab = editTab;
     setSaving(true);
     ensureFresh().then(function (s) {
       if (!s) throw new Error("로그인이 만료됐어요. 다시 로그인해 주세요.");
@@ -4090,17 +4161,20 @@
         if (payload.mixed.length) MIXED = payload.mixed;
         if (payload.scotch) SCOTCH = normalizeScotch(payload.scotch);
       } else {
-        if (scotchSave && payload.scotch) SCOTCH = normalizeScotch(payload.scotch);
-        payload.trio.forEach(function (c) {
-          for (var i = 0; i < TRIO.length; i++) { if (TRIO[i].club === c.club) { TRIO[i] = c; break; } }
-        });
+        if (saveTab === "scotch" && payload.scotch) SCOTCH = normalizeScotch(payload.scotch);
+        if (saveTab === "mixed" && payload.mixed.length) MIXED = payload.mixed;
+        if (saveTab === "trio") {
+          payload.trio.forEach(function (c) {
+            for (var i = 0; i < TRIO.length; i++) { if (TRIO[i].club === c.club) { TRIO[i] = c; break; } }
+          });
+        }
       }
       setSaving(false);
       applyHeader();
       renderStats();
       render();
       closeModal(editModal);
-      toast((captainClub() && !scotchSave
+      toast((saveTab === "trio" && captainClub()
         ? captainClub() + " 명단을 저장했어요. 모든 사람 화면에 1초 안에 반영돼요."
         : "저장 완료! 모든 사람 화면에 1초 안에 반영돼요.") +
         (removedN ? " 지운 클럽 " + removedN + "개도 DB에서 삭제했어요." : ""), 4200);
@@ -4131,7 +4205,7 @@
     list.appendChild(el("div", "pu-status", "불러오는 중…"));
     ensureFresh().then(function (s) {
       if (!s) throw new Error("로그인이 만료됐어요.");
-      return supaFetch("/rest/v1/profiles?select=id,display_name,club_name,role,created_at&order=created_at.asc");
+      return supaFetch("/rest/v1/profiles?select=id,display_name,club_name,role,perms,created_at&order=created_at.asc");
     }).then(function (rows) {
       list.innerHTML = "";
       if (!rows || !rows.length) { list.appendChild(el("div", "photos-empty", "아직 가입한 회원이 없어요.")); return; }
@@ -4174,31 +4248,90 @@
     });
     ctr.appendChild(sel);
 
+    /* 메뉴별 편집 권한 칩: 3인조 · 혼성 · 스카치 */
+    var permRow = el("div", "rr-perms");
+    permRow.setAttribute("role", "group");
+    permRow.setAttribute("aria-label", (p.display_name || "회원") + " 메뉴별 편집 권한");
+
+    function roleDefaults(role) {
+      if (role === "admin" || role === "officer") return { trio: true, mixed: true, scotch: true };
+      if (role === "captain") return { trio: true, mixed: false, scotch: false };
+      return { trio: false, mixed: false, scotch: false };
+    }
+    var curRole = p.role || "member";
+    var state = roleDefaults(curRole);
+    if (curRole !== "admin" && curRole !== "officer") {
+      var st = permsOf(p);
+      if (curRole === "captain") state.trio = st.trio !== false;
+      state.mixed = st.mixed === true;
+      state.scotch = st.scotch === true;
+    }
+
+    function paintPerms() {
+      var staffRole = sel.value === "admin" || sel.value === "officer";
+      permRow.innerHTML = "";
+      PERM_MENUS.forEach(function (m) {
+        var key = m[0], label = m[1];
+        var on = staffRole ? true : state[key] === true;
+        var chip = el("button", "perm-chip" + (on ? " on" : ""), (on ? "✓ " : "") + label);
+        chip.type = "button";
+        chip.disabled = staffRole;
+        chip.setAttribute("aria-pressed", on ? "true" : "false");
+        chip.setAttribute("aria-label", (p.display_name || "회원") + " " + label + " 편집 권한");
+        chip.title = staffRole
+          ? "임원·관리자는 모든 메뉴를 고칠 수 있어요"
+          : (on ? label + " 편집 허용 · 눌러서 끄기" : label + " 편집 미허용 · 눌러서 켜기");
+        chip.addEventListener("click", function () {
+          if (staffRole) return;
+          state[key] = !state[key];
+          paintPerms();
+        });
+        permRow.appendChild(chip);
+      });
+    }
+    paintPerms();
+    sel.addEventListener("change", function () {
+      if (sel.value !== curRole) { state = roleDefaults(sel.value); curRole = sel.value; }
+      paintPerms();
+    });
+    ctr.appendChild(permRow);
+
     var save = el("button", "mini-btn", "저장");
     save.type = "button";
     save.addEventListener("click", function () {
+      var role = sel.value;
+      var staffRole = role === "admin" || role === "officer";
       save.disabled = true;
-      updateMember(p, sel.value, clubInput.value.trim(), save);
+      updateMember(p, {
+        role: role,
+        club_name: clubInput.value.trim(),
+        perms: staffRole
+          ? { trio: true, mixed: true, scotch: true }
+          : { trio: state.trio === true, mixed: state.mixed === true, scotch: state.scotch === true }
+      }, save);
     });
     ctr.appendChild(save);
     row.appendChild(ctr);
     return row;
   }
 
-  function updateMember(p, role, club, btn) {
+  function updateMember(p, changes, btn) {
+    var body = { role: changes.role, club_name: changes.club_name || null };
+    if (changes.perms) body.perms = changes.perms;
     ensureFresh().then(function (s) {
       if (!s) throw new Error("로그인이 만료됐어요.");
-      return supaFetch("/rest/v1/profiles?id=eq." + encodeURIComponent(p.id) + "&select=id,display_name,club_name,role", {
+      return supaFetch("/rest/v1/profiles?id=eq." + encodeURIComponent(p.id) + "&select=id,display_name,club_name,role,perms", {
         method: "PATCH",
         headers: { "Content-Type": "application/json", "Prefer": "return=representation" },
-        body: JSON.stringify({ role: role, club_name: club || null })
+        body: JSON.stringify(body)
       });
     }).then(function (rows) {
       if (btn) btn.disabled = false;
-      toast((p.display_name || "회원") + " 님을 " + rolePhrase(role) + " 바꿨어요.");
+      toast((p.display_name || "회원") + " 님을 " + rolePhrase(changes.role) + " 바꿨어요.");
       if (p.id === currentUserId() && rows && rows[0]) {
         profile.role = rows[0].role;
         profile.club_name = rows[0].club_name;
+        profile.perms = rows[0].perms || {};
         renderAuthUI();
         render();
       }
@@ -4440,9 +4573,10 @@
     var mine = draft.trio.filter(function (c) { return String(c.club || "").indexOf(capClub) === 0; });
     if (!mine.length) mine = [{ club: capClub, g1: { label: "미정" }, g2: { label: "미정" }, g3: { label: "미정" } }];
     draft.trio = mine;
-    draft.mixed = [];
-    /* 클럽장이 2인조 스카치 탭에서 편집 중일 때는 그 탭을 그대로 둡니다 */
-    if (editTab !== "scotch") editTab = "trio";
+    /* 혼성 권한이 없으면 혼성 편집은 빈 목록 */
+    if (!permAllows("mixed")) draft.mixed = [];
+    /* 클럽장이 2인조 스카치·혼성 탭에서 편집 중일 때는 그 탭을 그대로 둡니다 */
+    if (editTab !== "scotch" && editTab !== "mixed") editTab = "trio";
     if (editFocus) {
       var at = 0;
       for (var i = 0; i < draft.trio.length; i++) {
