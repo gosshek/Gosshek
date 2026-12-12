@@ -720,6 +720,7 @@
   .role-badge{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:999px;background:var(--accent-soft);color:var(--accent-text);border:1px solid rgba(15,76,129,.18);flex:0 0 auto}
   .role-badge.admin{background:#fde68a;color:#78350f;border-color:#f2c94c}
   .role-badge.captain{background:#c9f2e6;color:#0f5132;border-color:#8fd9c3}
+  .role-badge.officer{background:#dbeafe;color:#1e3a8a;border-color:#9ec5fe}
   .roles-btn{background:#fde68a;color:#78350f;border-color:#f2c94c}
   .roles-btn:hover{background:#fcd34d}
   .sheet-narrow{max-width:520px}
@@ -952,7 +953,7 @@
     <div class="sheet-head">
       <div>
         <div class="sheet-title" id="rolesTitle">👥 권한 관리</div>
-        <div class="sheet-sub">클럽장은 자기 클럽 명단만, 관리자는 전체 명단·사진까지 관리합니다.</div>
+        <div class="sheet-sub">클럽장은 자기 클럽(팀) 명단, 상주임원·관리자는 전체 명단·제목·사진·클럽 추가까지 관리합니다.</div>
       </div>
       <button type="button" class="icon-btn" data-close="rolesModal" aria-label="닫기">✕</button>
     </div>
@@ -2047,7 +2048,8 @@
     document.querySelectorAll(".edit-tab").forEach(function (b) {
       b.classList.toggle("active", b.dataset.etab === editTab);
     });
-    document.getElementById("editAddClub").hidden = !isTrio || !!capClub;
+    document.getElementById("editAddClub").hidden = !isTrio;
+    document.getElementById("editAddClub").textContent = capClub ? "＋ 클럽/팀 추가" : "＋ 클럽 추가";
     document.getElementById("editAddPlayer").hidden = isTrio || !!capClub;
     document.getElementById("editAddGroup").hidden = isTrio || !!capClub;
     document.getElementById("titleEditor").hidden = !!editFocus || !!capClub;
@@ -2087,7 +2089,7 @@
     if (focus && typeof focus.index === "number") {
       var pool = focus.tab === "mixed" ? MIXED : TRIO;
       if (pool[focus.index]) {
-        if (capClub && (focus.tab === "mixed" || pool[focus.index].club !== capClub)) {
+        if (capClub && (focus.tab === "mixed" || String(pool[focus.index].club || "").indexOf(capClub) !== 0)) {
           /* 클럽장은 자기 클럽 3인조 카드만 편집할 수 있음 */
           editFocus = null;
           toast("클럽장은 내 클럽 명단만 고칠 수 있어요");
@@ -2107,7 +2109,7 @@
     editFilter = "";
     if (editSearchInput) editSearchInput.value = "";
     editTab = editFocus ? editFocus.tab : "trio";
-    if (capClub) applyCaptainDraft(capClub);
+    if (capClub) applyCaptainDraft(capClub, (focus && typeof focus.index === "number" && TRIO[focus.index]) ? TRIO[focus.index].club : "");
     saveErrorEl.classList.remove("show");
     saveErrorEl.textContent = "";
     mixedQuickAdd.hidden = true;
@@ -2176,7 +2178,22 @@
   }
 
   function addClubAtEnd() {
-    draft.trio.push({ club: "새 클럽", g1: { label: "미정" }, g2: { label: "미정" }, g3: { label: "미정" } });
+    var cap = captainClub();
+    if (cap) {
+      /* 클럽장은 자기 클럽 이름으로 팀을 하나 더 만듭니다 (예: 임팩트 2팀) */
+      var used = {};
+      draft.trio.forEach(function (x) { used[x.club] = true; });
+      var n = 2;
+      while (used[cap + " " + n + "팀"]) n++;
+      var teamName = cap + " " + n + "팀";
+      var custom = window.prompt("추가할 팀 이름을 넣어 주세요.\n(예: " + teamName + ")", teamName);
+      if (custom === null) return;
+      teamName = (custom || "").trim() || teamName;
+      if (teamName.indexOf(cap) !== 0) teamName = cap + " " + teamName;
+      draft.trio.push({ club: teamName, g1: { label: "미정" }, g2: { label: "미정" }, g3: { label: "미정" } });
+    } else {
+      draft.trio.push({ club: "새 클럽", g1: { label: "미정" }, g2: { label: "미정" }, g3: { label: "미정" } });
+    }
     editFilter = "";
     if (editSearchInput) editSearchInput.value = "";
     renderEditor();
@@ -2837,15 +2854,22 @@
   }
 
   function isAdmin() { return !!(profile && profile.role === "admin"); }
+  function isStaff() { return !!(profile && (profile.role === "admin" || profile.role === "officer")); }
   function captainClub() { return (profile && profile.role === "captain" && profile.club_name) ? profile.club_name : ""; }
   function canEditClub(club) {
     if (!profile) return false;
-    if (profile.role === "admin") return true;
-    if (profile.role === "captain") return !!profile.club_name && profile.club_name === club;
+    if (isStaff()) return true;
+    if (profile.role === "captain") {
+      var mine = profile.club_name || "";
+      if (!mine) return false;
+      /* 자기 클럽 + 자기 클럽 이름으로 시작하는 팀(예: 임팩트 2팀) */
+      return String(club || "").indexOf(mine) === 0;
+    }
     return false;
   }
   function roleLabel(role) {
     if (role === "admin") return "관리자";
+    if (role === "officer") return "상주임원";
     if (role === "captain") return "클럽장";
     return "회원";
   }
@@ -2875,7 +2899,7 @@
       }
     }
     var editBtn = document.getElementById("openEditBtn");
-    if (editBtn) editBtn.hidden = !(isAdmin() || !!captainClub());
+    if (editBtn) editBtn.hidden = !(isStaff() || !!captainClub());
     var rolesBtn = document.getElementById("rolesBtn");
     if (rolesBtn) rolesBtn.hidden = !isAdmin();
   }
@@ -2887,15 +2911,23 @@
     "임팩트": "impact", "피닉스": "phoenix", "볼매": "bolmae"
   };
 
-  function clubAccountEmail(club) {
+  function nameHash(name) {
+    var t = String(name || "").toLowerCase().replace(/\s+/g, "");
+    var h = 0;
+    for (var i = 0; i < t.length; i++) h = (h * 131 + t.charCodeAt(i)) % 999983;
+    return h;
+  }
+
+  function clubAccountEmail(club, name) {
     var slug = CLUB_SLUGS[club];
     if (!slug) {
-      var h = 0;
-      var t = String(club || "");
-      for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 99991;
-      slug = "club" + h;
+      var h0 = 0;
+      var t0 = String(club || "");
+      for (var i = 0; i < t0.length; i++) h0 = (h0 * 31 + t0.charCodeAt(i)) % 99991;
+      slug = "club" + h0;
     }
-    return "club-" + slug + "@jinwoo.local";
+    /* 같은 클럽에 여러 명이 가입해도 이름+비밀번호로 구분됩니다 */
+    return "club-" + slug + "-" + nameHash(name) + "@jinwoo.local";
   }
 
   function fillClubOptions() {
@@ -2938,7 +2970,7 @@
     document.getElementById("authAdminPanel").hidden = !admin;
     document.getElementById("authModeSignin").classList.toggle("active", !signup);
     document.getElementById("authModeSignup").classList.toggle("active", signup);
-    document.getElementById("authNameRow").hidden = !signup;
+    document.getElementById("authNameRow").hidden = false;
     document.getElementById("authClubSubmit").textContent = signup ? "이 클럽으로 가입" : "로그인";
     document.getElementById("authTitle").textContent = admin ? "관리자 로그인" : (signup ? "클럽 계정 만들기" : "클럽 로그인");
     document.getElementById("authSubTitle").textContent = admin
@@ -2946,8 +2978,8 @@
       : "클럽명과 비밀번호만 입력하면 됩니다.";
     document.getElementById("authPassword").setAttribute("autocomplete", signup ? "new-password" : "current-password");
     document.getElementById("authClubNote").innerHTML = signup
-      ? "가입하면 <b>회원</b>으로 시작해요. 관리자가 <b>👥 권한</b>에서 <b>클럽장</b>으로 승인하면 그 클럽 명단을 바로 고칠 수 있습니다."
-      : "이 클럽 계정이 아직 없으면 <b>처음 가입</b>을 눌러 만드세요.";
+      ? "가입하면 <b>회원</b>으로 시작해요. 관리자가 <b>👥 권한</b>에서 <b>클럽장</b>·<b>상주임원</b>으로 올리면 명단을 고칠 수 있습니다."
+      : "가입할 때 쓴 <b>클럽·이름·비밀번호</b>를 그대로 넣어 주세요. 계정이 없으면 <b>처음 가입</b>을 누르세요.";
     document.getElementById("authHint").innerHTML = admin
       ? "관리자 이메일 계정으로 로그인합니다."
       : "클럽 비밀번호는 클럽장끼리 공유하세요. 잊으면 관리자에게 알려 주세요.";
@@ -3008,8 +3040,8 @@
     var signup = authMode === "signup";
     if (!club) { authFail("클럽을 선택해 주세요."); return; }
     if (pw.length < 6) { authFail("비밀번호는 6자 이상으로 넣어 주세요."); return; }
-    if (signup && !name) { authFail("이름을 넣어 주세요."); nameInput.focus(); return; }
-    var email = clubAccountEmail(club);
+    if (!name) { authFail("이름을 넣어 주세요."); nameInput.focus(); return; }
+    var email = clubAccountEmail(club, name);
     setAuthBusy(true, false, signup);
     var job = signup ? signUp(email, pw, name, club) : signIn(email, pw);
     job.then(function () {
@@ -3020,7 +3052,10 @@
       setAuthBusy(false, false, signup);
       var msg = err && err.message ? err.message : "로그인하지 못했어요.";
       if (signup && /가입된 이메일/.test(msg)) {
-        msg = club + " 클럽 계정이 이미 있어요. 비밀번호로 로그인하거나, 비밀번호를 잊으셨으면 관리자에게 알려 주세요.";
+        msg = "같은 클럽·이름으로 만든 계정이 이미 있어요. 비밀번호로 로그인하거나, 비밀번호를 잊으셨으면 관리자에게 알려 주세요.";
+      }
+      if (!signup && /맞지 않아요/.test(msg)) {
+        msg = "클럽·이름·비밀번호가 맞지 않아요. 가입할 때 쓴 이름 그대로 넣어 주세요.";
       }
       authFail(msg);
     });
@@ -3144,7 +3179,7 @@
         author_name: author
       });
     });
-    if (isAdmin()) {
+    if (isStaff()) {
       rows.push({ id: "mixed", data: { groups: payload.mixed }, updated_by: uid || null, author_name: author });
       rows.push({
         id: "meta",
@@ -3171,7 +3206,7 @@
       if (!s) throw new Error("로그인이 만료됐어요. 다시 로그인해 주세요.");
       return saveRosterToDb(payload);
     }).then(function () {
-      if (isAdmin()) {
+      if (isStaff()) {
         DATA.title = payload.title;
         DATA.subtitle = payload.subtitle;
         DATA.year = payload.year;
@@ -3247,7 +3282,7 @@
     var sel = document.createElement("select");
     sel.className = "te-select rr-role";
     sel.setAttribute("aria-label", "역할");
-    [["member", "일반 회원"], ["captain", "클럽장"], ["admin", "관리자"]].forEach(function (pair) {
+    [["member", "일반 회원"], ["captain", "클럽장"], ["officer", "상주임원(회장·이사)"], ["admin", "관리자"]].forEach(function (pair) {
       var o = document.createElement("option");
       o.value = pair[0];
       o.textContent = pair[1];
@@ -3504,7 +3539,7 @@
       meta.appendChild(el("span", null, p.author_name || "회원"));
       meta.appendChild(el("span", null, String(p.created_at || "").slice(0, 10)));
       body.appendChild(meta);
-      if (profile && (p.user_id === currentUserId() || isAdmin())) {
+      if (profile && (p.user_id === currentUserId() || isStaff())) {
         var del = el("button", "photo-del", "🗑️ 삭제");
         del.type = "button";
         del.addEventListener("click", function () { removePhoto(p); });
@@ -3518,13 +3553,19 @@
   }
 
   /* ---------- 클럽장 편집 범위 ---------- */
-  function applyCaptainDraft(capClub) {
-    var mine = draft.trio.filter(function (c) { return c.club === capClub; });
+  function applyCaptainDraft(capClub, focusClubName) {
+    var mine = draft.trio.filter(function (c) { return String(c.club || "").indexOf(capClub) === 0; });
     if (!mine.length) mine = [{ club: capClub, g1: { label: "미정" }, g2: { label: "미정" }, g3: { label: "미정" } }];
     draft.trio = mine;
     draft.mixed = [];
     editTab = "trio";
-    if (editFocus) editFocus = { tab: "trio", index: 0 };
+    if (editFocus) {
+      var at = 0;
+      for (var i = 0; i < draft.trio.length; i++) {
+        if (draft.trio[i].club === focusClubName) { at = i; break; }
+      }
+      editFocus = { tab: "trio", index: at };
+    }
   }
 
   /* ---------- 자동 새로고침 (다른 사람이 저장하면 10초 안에 반영) ---------- */
