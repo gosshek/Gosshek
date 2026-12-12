@@ -838,9 +838,10 @@
     .stat-pill{font-size:10.5px;padding:4px 8px}
     .stat-pill strong{font-size:11.5px}
 
-    /* 탭 · 검색 — 좁은 화면에서는 3+2 두 줄로 접어 글자를 키움 */
-    .tabs{grid-template-columns:repeat(3,minmax(0,1fr));padding:5px;gap:5px}
-    .tab-btn{font-size:14.5px;padding:11px 4px;min-height:44px}
+    /* 탭 · 검색 — 좁은 화면에서는 3+2 두 줄로 접어 글자를 키움 (둘째 줄 두 개는 반씩) */
+    .tabs{grid-template-columns:repeat(6,minmax(0,1fr));padding:5px;gap:5px}
+    .tab-btn{grid-column:span 2;font-size:14.5px;padding:11px 4px;min-height:44px}
+    .tab-btn:nth-child(4),.tab-btn:nth-child(5){grid-column:span 3}
     .search-input{font-size:16px;padding:11px 12px}
 
     /* 조별 정원 바: 한 줄에 다 들어가게 */
