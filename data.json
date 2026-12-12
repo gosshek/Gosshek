@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T05:53:27.358Z",
+  "updatedAt": "2026-12-12T05:54:36.945Z",
   "preferSheet": true,
   "source": "web-editor",
   "trio": [
@@ -134,7 +134,9 @@
     {
       "club": "임팩트",
       "g1": {
-        "label": "미정"
+        "members": [
+          "이태림 이지아 이향용"
+        ]
       },
       "g2": {
         "label": "미정"
