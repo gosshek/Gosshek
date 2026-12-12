@@ -2901,6 +2901,12 @@
         var box = editBody.querySelector(".edit-hit");
         if (box) box.scrollIntoView({ block: "center" });
       }, 40);
+    } else {
+      /* 스카치 단독 편집처럼 맨 위부터 보여야 하는 경우: 지난번에 내려 둔 위치를 그대로 두지 않습니다 */
+      setTimeout(function () {
+        var body = editBody.parentNode;
+        if (body && body.scrollTop) body.scrollTop = 0;
+      }, 30);
     }
   }
 
