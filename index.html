@@ -770,6 +770,24 @@
   .mixed-seg{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);padding:4px;border-radius:12px;box-shadow:var(--shadow)}
   .mixed-seg-btn{border:0;background:transparent;color:var(--text-muted);font-family:inherit;font-size:12.5px;font-weight:800;padding:7px 12px;border-radius:9px;cursor:pointer}
   .mixed-seg-btn.active{background:var(--accent);color:#fff}
+
+  /* 조별 정원(12팀) 현황 · 접수마감 */
+  .cap-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .cap-pill{display:inline-flex;align-items:baseline;gap:5px;font-size:13px;font-weight:800;padding:8px 13px;border-radius:12px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);color:var(--text);font-variant-numeric:tabular-nums}
+  .cap-pill b{font-size:13px;font-weight:900;color:var(--accent-text);letter-spacing:-.01em}
+  .cap-pill .cap-num{font-size:13.5px;font-weight:900;color:var(--text);letter-spacing:-.01em}
+  .cap-pill .cap-cap{font-size:11.5px;font-weight:700;color:var(--text-muted)}
+  .cap-pill .cap-left{font-size:11.5px;font-weight:800;color:var(--text-muted)}
+  .cap-pill.closed{background:#fef2f2;border-color:#fca5a5;color:#b91c1c;box-shadow:none}
+  .cap-pill.closed .cap-cap{color:#b91c1c}
+  html[data-theme="dark"] .cap-pill.closed{background:#3b1418;border-color:#7f1d1d;color:#fca5a5}
+  html[data-theme="dark"] .cap-pill.closed .cap-cap{color:#fca5a5}
+  .cap-note{font-size:11px;font-weight:800;color:#b91c1c;background:#fef2f2;border:1px dashed #fca5a5;border-radius:8px;padding:4px 8px;margin-bottom:5px}
+  html[data-theme="dark"] .cap-note{background:#3b1418;border-color:#7f1d1d;color:#fca5a5}
+  .g-label.closed{background:#fee2e2;color:#b91c1c}
+  html[data-theme="dark"] .g-label.closed{background:#3b1418;color:#fca5a5}
+  .live-banner{margin:0 16px 4px;padding:9px 12px;border-radius:10px;background:var(--event-soft);border:1px solid rgba(180,83,9,.35);color:var(--event);font-size:12px;font-weight:800;line-height:1.45}
+  html[data-theme="dark"] .live-banner{border-color:rgba(251,191,36,.4);color:#fcd34d}
   .mixed-clubs{display:flex;gap:6px;flex-wrap:wrap}
   .mixed-club-card .player-club{background:var(--accent-soft);color:var(--accent-text);border-radius:999px;padding:1px 7px;font-weight:800}
   .photos-empty{text-align:center;padding:34px 16px;color:var(--text-muted);font-size:13px;background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius)}
@@ -783,6 +801,7 @@
     } catch (e) {}
   })();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <div class="wrap">
@@ -833,10 +852,11 @@
     <div class="sheet-head">
       <div>
         <div class="sheet-title" id="editTitle">명단 직접 편집</div>
-        <div class="sheet-sub" id="editSubTitle">고친 내용을 저장하면 모두의 화면에 반영됩니다 (약 1분)</div>
+        <div class="sheet-sub" id="editSubTitle">고친 내용을 저장하면 모든 화면에 실시간으로(1초 안에) 반영됩니다</div>
       </div>
       <button type="button" class="icon-btn" data-close="editModal" aria-label="닫기">✕</button>
     </div>
+    <div class="live-banner" id="editLiveBanner" hidden></div>
 
     <div class="sheet-body">
       <!-- 제목 · 연도/분기 -->
@@ -1138,14 +1158,25 @@
       "웹페이지에서 저장한 명단을 보여주고 있습니다. 눌러서 최신 저장본을 다시 불러옵니다.");
   }
 
-  /* Supabase DB에 저장된 최신본을 보여줄 때 (구글 시트보다 우선) */
-  function markDbState() {
+  function latestDbTime() {
     var latest = null;
     (overrideRows || []).forEach(function (r) {
       var t = r && r.updated_at ? new Date(r.updated_at) : null;
       if (t && !isNaN(t.getTime()) && (!latest || t > latest)) latest = t;
     });
-    setSync("web", "웹 저장본" + (latest ? " · " + clockText(latest) : ""),
+    return latest;
+  }
+
+  /* Supabase DB에 저장된 최신본을 보여줄 때 (실시간 연결 중이면 ● 실시간 연결됨) */
+  function markDbState() {
+    var latest = latestDbTime();
+    var stamp = latest ? " · " + clockText(latest) : "";
+    if (rtState === "on") {
+      setSync("live", "실시간 연결됨" + stamp,
+        "다른 사람이 저장하면 1초 안에 자동으로 반영됩니다. 눌러서 최신 저장본을 다시 불러옵니다.");
+      return;
+    }
+    setSync("web", "웹 저장본" + stamp,
       "웹페이지(Supabase)에 저장된 최신 명단을 보여주고 있습니다. 눈을 때우고 다시 열면 자동으로 최신본으로 바뀝니다.");
   }
 
@@ -1380,7 +1411,56 @@
     render();
   }
 
+  /* ---------- 조별 정원(12팀) · 자동 접수마감 ---------- */
+  var TEAM_CAP = 12;
+
+  /* 실제 선수 이름이 들어간 조 = 접수된 팀 (미정·불참·미접수·빈칸은 제외) */
+  function realMemberCount(group) {
+    return (group && group.members ? group.members : []).filter(function (n) {
+      var t = String(n || "").trim();
+      return !!t && !isAbsentText(t) && !isPendingText(t);
+    }).length;
+  }
+  function isTeamConfirmed(group) { return realMemberCount(group) > 0; }
+
+  function teamCounts(list) {
+    var c = { g1: 0, g2: 0, g3: 0 };
+    (list || []).forEach(function (club) {
+      if (!club) return;
+      ["g1", "g2", "g3"].forEach(function (k) {
+        if (isTeamConfirmed(club[k])) c[k]++;
+      });
+    });
+    return c;
+  }
+  function capClosed(count) { return Number(count) >= TEAM_CAP; }
+
+  function capacityPill(labelText, count) {
+    var closed = capClosed(count);
+    var pill = el("span", "cap-pill" + (closed ? " closed" : ""));
+    pill.setAttribute("data-cap-label", labelText);
+    if (closed) {
+      pill.appendChild(el("span", null, "🔴 " + labelText + " 접수마감 "));
+      pill.appendChild(el("span", "cap-cap", "(" + count + "/" + TEAM_CAP + ")"));
+    } else {
+      pill.appendChild(el("b", null, labelText));
+      pill.appendChild(el("span", "cap-num", count + "/" + TEAM_CAP + "팀"));
+      pill.appendChild(el("span", "cap-left", "· " + Math.max(0, TEAM_CAP - count) + "자리 남음"));
+    }
+    return pill;
+  }
+
+  function capacityBar(pairs) {
+    var counts = teamCounts(TRIO);
+    var bar = el("div", "cap-bar");
+    bar.setAttribute("aria-label", "조별 접수 현황");
+    pairs.forEach(function (p) { bar.appendChild(capacityPill(p[1], counts[p[0]] || 0)); });
+    return bar;
+  }
+
   function renderTrio12(q) {
+    var wrap = el("div", "trio-wrap");
+    wrap.appendChild(capacityBar([["g1", "1조"], ["g2", "2조"]]));
     var grid = el("div", "grid");
     var list = [];
     TRIO.forEach(function (item, idx) {
@@ -1389,7 +1469,7 @@
         (item.g2.members || []).join(" "), item.g2.label || "", item.g2.note || ""].join(" ");
       if (matches(pool, q)) list.push({ item: item, idx: idx });
     });
-    if (!list.length) return emptyState();
+    if (!list.length) { wrap.appendChild(emptyState()); return wrap; }
     list.forEach(function (rec) {
       var item = rec.item;
       var any = (item.g1.members && item.g1.members.length) || (item.g2.members && item.g2.members.length);
@@ -1398,17 +1478,20 @@
         any ? "명단 확정" : "명단 미정", any ? "" : "tbd",
         function () { openEditor({ tab: "trio", index: rec.idx }); }));
     });
-    return grid;
+    wrap.appendChild(grid);
+    return wrap;
   }
 
   function renderTrio3(q) {
+    var wrap = el("div", "trio-wrap");
+    wrap.appendChild(capacityBar([["g3", "3조"]]));
     var grid = el("div", "grid three-col");
     var list = [];
     TRIO.forEach(function (item, idx) {
       var pool = [item.club, (item.g3.members || []).join(" "), item.g3.label || "", item.g3.note || ""].join(" ");
       if (matches(pool, q)) list.push({ item: item, idx: idx });
     });
-    if (!list.length) return emptyState();
+    if (!list.length) { wrap.appendChild(emptyState()); return wrap; }
     list.forEach(function (rec) {
       var item = rec.item;
       var has = item.g3.members && item.g3.members.length;
@@ -1417,7 +1500,8 @@
         has ? "3조 확정" : (g3Absent ? "불참" : "미정"), has ? "event" : "tbd",
         function () { openEditor({ tab: "trio", index: rec.idx }); }));
     });
-    return grid;
+    wrap.appendChild(grid);
+    return wrap;
   }
 
   /* 혼성: 여러 에버 그룹에 같은 이름이 있으면 색으로 구분 */
@@ -1954,7 +2038,9 @@
   });
 
   document.addEventListener("visibilitychange", function () {
-    if (!document.hidden && syncState !== "syncing" && (!lastSyncAt || new Date() - lastSyncAt > 120000)) reloadAll();
+    if (document.hidden) return;
+    if (rtState !== "on") startRealtime();
+    if (syncState !== "syncing" && (!lastSyncAt || new Date() - lastSyncAt > 120000)) reloadAll();
   });
 
   /* ---------- 모달 ---------- */
@@ -1975,6 +2061,11 @@
       editFocus = null;
       var qa = document.getElementById("mixedQuickAdd");
       if (qa) qa.hidden = true;
+      if (rtPendingWhileEditing) {
+        rtPendingWhileEditing = false;
+        if (editLiveBanner) editLiveBanner.hidden = true;
+        loadOverrides(true).then(function () { markDbState(); });
+      }
     }
     if (!document.querySelector(".modal.open")) document.body.style.overflow = "";
   }
@@ -2177,7 +2268,7 @@
       ? capClub + " 클럽 명단만 저장됩니다 · 저장하면 모든 사람 화면에 바로 반영"
       : (editFocus
         ? "이 카드만 고치고 저장하면 전체 명단에 그대로 반영됩니다"
-        : "제목·연도/분기부터 명단까지 한 화면에서 고칩니다. 저장하면 모두의 화면에 반영됩니다 (약 10초)");
+        : "제목·연도/분기부터 명단까지 한 화면에서 고칩니다. 저장하면 모든 화면에 실시간으로(1초 안에) 반영됩니다");
     saveBtn.textContent = saveLabel();
   }
 
@@ -2231,7 +2322,7 @@
         ? "이 카드만 고쳐서 저장하면 전체 명단에 반영됩니다. "
         : "") +
       (profile
-        ? "저장하면 <b>Supabase DB에 바로 저장</b>되고, 모든 방문자 화면이 10초 안에 최신본으로 바뀝니다. 구글 시트가 이 값을 다시 덮어쓰지 않아요. "
+        ? "저장하면 <b>Supabase DB에 바로 저장</b>되고, 모든 방문자 화면이 1초 안에 실시간으로 바뀝니다. 구글 시트가 이 값을 다시 덮어쓰지 않아요. "
         : "저장하려면 상단 <b>🔐 로그인</b>이 필요합니다. ") +
       (isAdmin() ? "" : "제목·연도·분기는 관리자만 바꿀 수 있어요. ") +
       "선수 칸을 비우면 그 조는 <b>미정</b>으로 표시됩니다. 조 옆 <b>불참</b> 버튼을 누르면 칸이 비워지고 <b>불참</b>으로 표시돼요.";
@@ -2404,9 +2495,15 @@
         var g = club[key];
 
         var row = el("div", "edit-group");
-        row.appendChild(el("span", "g-label", label));
+        row.setAttribute("data-cap-key", key);
+        var gLabel = el("span", "g-label", label);
+        row.appendChild(gLabel);
 
         var right = el("div");
+        var capNote = el("div", "cap-note", "");
+        capNote.setAttribute("data-cap-note", key);
+        capNote.hidden = true;
+        right.appendChild(capNote);
         var names = el("div", "names");
         var inputs = [];
         /* 공백으로만 붙은 이름("이태림 이지아 이향용")도 칸을 나눠 보여줌 */
@@ -2451,6 +2548,17 @@
           absentBtn.setAttribute("aria-pressed", on ? "true" : "false");
         }
 
+        /* 마감된 조(12/12)에는 접수마감 배지 — 이미 확정된 팀 수정은 그대로 가능 */
+        function paintCap() {
+          var n = teamCounts(draft.trio)[key] || 0;
+          var closed = capClosed(n);
+          gLabel.classList.toggle("closed", closed);
+          capNote.hidden = !closed;
+          capNote.textContent = closed
+            ? "🔴 " + label + " 접수마감 (" + n + "/" + TEAM_CAP + ") · 새 팀은 접수할 수 없어요 (확정된 팀 수정만 가능)"
+            : "";
+        }
+
         function sync() {
           var vals = [];
           inputs.forEach(function (i) {
@@ -2474,6 +2582,7 @@
             g.label = st || "미정";
           }
           paintAbsent();
+          paintCap();
         }
 
         absentBtn.addEventListener("click", function () {
@@ -2488,6 +2597,7 @@
         row.appendChild(right);
         row.appendChild(absentBtn);
         paintAbsent();
+        paintCap();
         box.appendChild(row);
       });
 
@@ -3336,8 +3446,8 @@
       render();
       closeModal(editModal);
       toast(captainClub()
-        ? captainClub() + " 명단을 저장했어요. 모든 사람 화면에 10초 안에 반영돼요."
-        : "저장 완료! 모든 사람 화면에 10초 안에 반영돼요.", 4200);
+        ? captainClub() + " 명단을 저장했어요. 모든 사람 화면에 1초 안에 반영돼요."
+        : "저장 완료! 모든 사람 화면에 1초 안에 반영돼요.", 4200);
       loadOverrides(true).then(markDbState);
     }).catch(function (err) {
       setSaving(false);
@@ -3680,12 +3790,125 @@
     }
   }
 
-  /* ---------- 자동 새로고침 (다른 사람이 저장하면 10초 안에 반영) ---------- */
+  /* ================================================================
+     ⚡ Supabase Realtime — 다른 사람이 저장하면 1초 안에 자동 반영
+     ================================================================ */
+  var rtClient = null;
+  var rtChannel = null;
+  var rtState = "off";          /* off | connecting | on */
+  var rtRetry = null;
+  var rtRetryDelay = 3000;
+  var rtDebounce = null;
+  var rtPendingWhileEditing = false;
+  var editLiveBanner = document.getElementById("editLiveBanner");
+
+  function rtLibReady() {
+    return !!(window.supabase && typeof window.supabase.createClient === "function");
+  }
+
+  function setRealtimePill() {
+    if (rtState === "on") { markDbState(); return; }
+    if (rtState === "connecting") {
+      setSync("syncing", "실시간 연결 중…", "실시간 연결을 준비하고 있습니다. 잠시만 기다려 주세요.");
+      return;
+    }
+    if (dbHasData()) markDbState();
+    else markWebState();
+  }
+
+  function showLiveBanner() {
+    if (!editLiveBanner) return;
+    editLiveBanner.hidden = false;
+    editLiveBanner.textContent = "⚡ 다른 사람이 방금 명단을 저장했어요. 지금 고치는 내용은 덮어쓰지 않았어요. 저장하면 내 수정이 반영됩니다.";
+  }
+
+  function onRealtimeEvent(table) {
+    if (table === "photos") {
+      photosLoaded = false;
+      loadPhotos().then(function () { if (currentTab === "photos") render(); });
+      return;
+    }
+    /* 편집 중이면 작성 중인 입력을 건드리지 않고 알림만 */
+    if (openModalEl === editModal) {
+      rtPendingWhileEditing = true;
+      showLiveBanner();
+      return;
+    }
+    if (rtDebounce) clearTimeout(rtDebounce);
+    rtDebounce = setTimeout(function () {
+      rtDebounce = null;
+      loadOverrides(true).then(function () { markDbState(); });
+    }, 250);
+  }
+
+  function stopRealtime() {
+    if (rtChannel && rtClient) {
+      try { rtClient.removeChannel(rtChannel); } catch (e) {}
+    }
+    rtChannel = null;
+  }
+
+  function scheduleRtRetry() {
+    if (rtRetry) return;
+    var wait = rtRetryDelay;
+    rtRetryDelay = Math.min(rtRetryDelay * 2, 60000);
+    rtRetry = setTimeout(function () { rtRetry = null; startRealtime(); }, wait);
+  }
+
+  function startRealtime() {
+    if (rtState === "on" || rtState === "connecting") return;
+    if (!rtLibReady()) {          /* CDN 로딩 실패 → 폴링 백업만 */
+      rtState = "off";
+      scheduleRtRetry();
+      return;
+    }
+    rtState = "connecting";
+    setRealtimePill();
+    try {
+      if (!rtClient) {
+        rtClient = window.supabase.createClient(SUPA_URL, SUPA_KEY, {
+          auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+        });
+      }
+      stopRealtime();
+      rtChannel = rtClient.channel("jinwoo-live")
+        .on("postgres_changes", { event: "*", schema: "public", table: "roster_data" },
+          function () { onRealtimeEvent("roster_data"); })
+        .on("postgres_changes", { event: "*", schema: "public", table: "photos" },
+          function () { onRealtimeEvent("photos"); })
+        .subscribe(function (status) {
+          if (status === "SUBSCRIBED") {
+            rtState = "on";
+            rtRetryDelay = 3000;
+            if (rtRetry) { clearTimeout(rtRetry); rtRetry = null; }
+            setRealtimePill();
+          } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+            rtState = "off";
+            setRealtimePill();
+            scheduleRtRetry();
+          }
+        });
+    } catch (e) {
+      rtState = "off";
+      setRealtimePill();
+      scheduleRtRetry();
+    }
+  }
+
+  window.addEventListener("online", function () { rtState = rtState === "on" ? "on" : "off"; if (rtState !== "on") startRealtime(); });
+
+  /* ---------- 백업 자동 새로고침 (실시간이 끊겼을 때 15초, 연결 중엔 60초에 한 번) ---------- */
   function startPolling() {
     if (pollTimer) return;
+    var tick = 0;
     pollTimer = setInterval(function () {
       if (document.hidden) return;
-      loadOverrides(true);
+      tick++;
+      if (rtState === "on" && tick % 4 !== 0) return;
+      loadOverrides(true).then(function () {
+        if (rtState === "on") markDbState();
+        else if (rtState === "off") markDbState();
+      });
     }, 15000);
   }
 
@@ -3749,6 +3972,7 @@
     }).catch(function () {});
   }
 
+  startRealtime();
   startPolling();
 
   /* 앱처럼 설치 (홈 화면에 추가) */
