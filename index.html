@@ -648,7 +648,7 @@
 
   .g-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
   .g-table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:100%}
-  .g-table th,.g-table td{border:1px solid var(--border);padding:7px 8px;text-align:left;vertical-align:middle}
+  .g-table th,.g-table td{border:1px solid var(--border);padding:7px 8px;text-align:left;vertical-align:middle;word-break:keep-all}
   .g-table th{background:var(--surface-2);font-size:11px;font-weight:800;color:var(--text-muted);letter-spacing:-.01em;white-space:nowrap}
   .g-table td{font-weight:650}
   .g-table td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:800}
@@ -691,6 +691,8 @@
     .g-row{grid-template-columns:58px minmax(0,1fr);gap:9px}
     .g-val{font-size:13px}
     .acct-num{font-size:14.5px}
+    .g-table{font-size:11.5px}
+    .g-table th,.g-table td{padding:6px 6px}
     h1{font-size:20.5px}
     .wrap{padding:calc(16px + env(safe-area-inset-top)) 12px calc(36px + env(safe-area-inset-bottom))}
     header.hero{padding:16px 16px 15px;border-radius:18px}
@@ -1758,18 +1760,18 @@
     var r1 = el("tr");
     r1.appendChild(gCell("td", null, "클럽 3인조", { row: 3 }));
     r1.appendChild(gCell("td", "time", "9:30 ~ 10:30"));
-    r1.appendChild(gCell("td", null, "3인조 1조"));
+    r1.appendChild(gCell("td", "mid", "3인조 1조"));
     r1.appendChild(gCell("td", "num", "30,000원", { row: 3 }));
     tb.appendChild(r1);
 
     var r2 = el("tr");
     r2.appendChild(gCell("td", "time", "10:30 ~ 11:30"));
-    r2.appendChild(gCell("td", null, "3인조 2조"));
+    r2.appendChild(gCell("td", "mid", "3인조 2조"));
     tb.appendChild(r2);
 
     var r3 = el("tr");
     r3.appendChild(gCell("td", "time", "11:30 ~ 12:30"));
-    r3.appendChild(gCell("td", null, "3인조 3조"));
+    r3.appendChild(gCell("td", "mid", "3인조 3조"));
     tb.appendChild(r3);
 
     var rb = el("tr", "brk");
@@ -1779,20 +1781,20 @@
     var r4 = el("tr");
     r4.appendChild(gCell("td", null, "혼성 2인조(스카치)"));
     r4.appendChild(gCell("td", "time", "13:30 ~ 14:30"));
-    r4.appendChild(gCell("td", null, "2인조 1조"));
+    r4.appendChild(gCell("td", "mid", "2인조 1조"));
     r4.appendChild(gCell("td", "num", "10,000원"));
     tb.appendChild(r4);
 
     var r5 = el("tr");
     r5.appendChild(gCell("td", null, "혼성 게임(나인핀)", { row: 2 }));
     r5.appendChild(gCell("td", "time", "14:30 ~ 15:30"));
-    r5.appendChild(gCell("td", null, "혼성 1조"));
+    r5.appendChild(gCell("td", "mid", "혼성 1조"));
     r5.appendChild(gCell("td", "num", "10,000원", { row: 2 }));
     tb.appendChild(r5);
 
     var r6 = el("tr");
     r6.appendChild(gCell("td", "time", "15:30 ~ 16:30"));
-    r6.appendChild(gCell("td", null, "혼성 2조"));
+    r6.appendChild(gCell("td", "mid", "혼성 2조"));
     tb.appendChild(r6);
 
     table.appendChild(tb);
