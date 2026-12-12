@@ -3297,10 +3297,21 @@
     if (!uid) { profile = null; return Promise.resolve(null); }
     return supaFetch("/rest/v1/profiles?select=id,display_name,club_name,role&id=eq." + encodeURIComponent(uid))
       .then(function (rows) {
-        profile = (rows && rows[0]) ? rows[0] : { id: uid, display_name: "", club_name: "", role: "member" };
+        if (!rows || !rows[0]) {
+          /* 프로필이 없으면(계정 삭제·세션 불일치) 로그아웃 상태로 되돌립니다 */
+          session = null;
+          profile = null;
+          forgetSession();
+          return null;
+        }
+        profile = rows[0];
         return profile;
       })
-      .catch(function () { profile = null; return null; });
+      .catch(function (err) {
+        if (err && err.status === 401) { session = null; forgetSession(); }
+        profile = null;
+        return null;
+      });
   }
 
   function isAdmin() { return !!(profile && profile.role === "admin"); }
