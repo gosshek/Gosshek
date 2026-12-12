@@ -2143,8 +2143,14 @@
     });
   }
   /* 지금 편집본에 있는 에버 목록(중복 제거) — 선수 행 드롭다운 선택지 */
+  var AVG_LADDER = [220, 210, 200, 190, 180, 170, 160, 150, 140, 130];
   function avgChoices(current) {
     var seen = {}, out = [];
+    AVG_LADDER.forEach(function (n) {
+      var v = String(n);
+      seen[v] = true;
+      out.push(v);
+    });
     draft.mixed.forEach(function (g) {
       var v = String(g.avg || "미기재").trim() || "미기재";
       if (seen[v]) return;
