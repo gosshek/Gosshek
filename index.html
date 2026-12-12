@@ -3741,23 +3741,28 @@
 
         row.appendChild(fields);
 
-        /* --- 드래그: 터치/펜은 Pointer Events (마우스는 손잡이의 HTML5 DnD 가 담당) --- */
+        /* --- 드래그: 터치·펜·마우스 공통 Pointer Events (마우스는 손잡이의 HTML5 DnD 도 그대로 동작) --- */
         var pressTimer = null, pressAt = null;
         function clearPress() {
           if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
           pressAt = null;
         }
         row.addEventListener("pointerdown", function (e) {
-          if (e.pointerType === "mouse" || (e.button && e.button > 0)) return;
+          if (e.button && e.button > 0) return;
           var t = e.target;
           var onHandle = !!(t && t.closest && t.closest(".drag-handle"));
           if (!onHandle && t && t.closest && t.closest("input, select, textarea, button")) return;
           pressAt = { x: e.clientX, y: e.clientY };
           if (onHandle) {
-            e.preventDefault();
-            mixedDragBegin(group, p, e.clientX, e.clientY, { handle: handle });
+            try { handle.setPointerCapture(e.pointerId); } catch (err0) {}
+            if (e.pointerType !== "mouse") {
+              e.preventDefault();
+              mixedDragBegin(group, p, e.clientX, e.clientY, { handle: handle });
+            }
+            /* 마우스는 살짝 움직이면 직접 드래그(HTML5 드래그가 시작되지 않는 환경 대비) */
             return;
           }
+          if (e.pointerType === "mouse") return;
           /* 선수 줄을 길게 누르면 드래그 시작 (그 전에 스크롤하면 취소) */
           pressTimer = setTimeout(function () {
             pressTimer = null;
@@ -3767,19 +3772,33 @@
           }, 420);
         });
         row.addEventListener("pointermove", function (e) {
-          if (e.pointerType === "mouse") return;
           if (pressTimer && pressAt) {
             if (Math.abs(e.clientX - pressAt.x) > 8 || Math.abs(e.clientY - pressAt.y) > 8) clearPress();
             return;
           }
-          if (mixedDrag) { e.preventDefault(); mixedDragMove(e.clientX, e.clientY); }
+          if (!mixedDrag && pressAt && e.pointerType === "mouse") {
+            if (Math.abs(e.clientX - pressAt.x) > 4 || Math.abs(e.clientY - pressAt.y) > 4) {
+              pressAt = null;
+              mixedDragBegin(group, p, e.clientX, e.clientY, { handle: handle });
+            }
+            return;
+          }
+          if (mixedDrag) {
+            if (e.cancelable) e.preventDefault();
+            mixedDragMove(e.clientX, e.clientY);
+          }
         });
         row.addEventListener("pointerup", function (e) {
-          if (e.pointerType === "mouse") return;
           clearPress();
-          if (mixedDrag) { e.preventDefault(); mixedDragEnd(true); }
+          if (mixedDrag && !mixedDrag.native) {
+            if (e.cancelable) e.preventDefault();
+            mixedDragEnd(true);
+          }
         });
-        row.addEventListener("pointercancel", function () { clearPress(); mixedDragEnd(false); });
+        row.addEventListener("pointercancel", function () {
+          clearPress();
+          if (mixedDrag && !mixedDrag.native) mixedDragEnd(false);
+        });
         row.addEventListener("contextmenu", function (e) { if (mixedDrag) e.preventDefault(); });
 
         /* --- 드래그: PC 마우스는 손잡이의 HTML5 Drag & Drop --- */
@@ -3795,7 +3814,13 @@
           var rect = handle.getBoundingClientRect();
           var sx = e.clientX || (rect.left + rect.width / 2);
           var sy = e.clientY || (rect.top + rect.height / 2);
-          mixedDragBegin(group, p, sx, sy, { handle: handle, native: true });
+          if (mixedDrag && !mixedDrag.native) {
+            /* 이미 Pointer 드래그 중이면 네이티브 드래그로 전환 */
+            mixedDrag.native = true;
+            mixedDrag.handle = handle;
+          } else {
+            mixedDragBegin(group, p, sx, sy, { handle: handle, native: true });
+          }
         });
         handle.addEventListener("dragend", function () { mixedDragEnd(true); });
 
