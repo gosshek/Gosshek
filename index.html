@@ -2636,7 +2636,15 @@
   }
 
   /* ---------- 🧩 관리자가 추가한 메뉴(탭) ---------- */
-  function customKindText(tab) { return (tab && CUSTOM_KIND_LABEL[tab.kind]) || "안내"; }
+  function customKindText(tab) {
+    if (!tab) return "안내";
+    if (CUSTOM_KIND_LABEL[tab.kind]) return CUSTOM_KIND_LABEL[tab.kind];
+    var builtinText = {
+      guide: "경기요강", trio12: "3인조 1·2조", trio3: "3인조 3조",
+      mixed: "혼성 에버별", scotch: "2인조 스카치", photos: "사진첩"
+    };
+    return builtinText[tab.kind] || builtinText[tab.key] || "안내";
+  }
   function customStaffEditButton(tab, label) {
     if (!isStaff()) return null;
     var btn = el("button", "mini-btn", "✏️ " + (label || "명단 편집"));
@@ -3770,7 +3778,7 @@
     }, 20);
     if (addClub && permAllows("mixed")) {
       mixedQuickAdd.hidden = false;
-      fillQaAvg();
+      fillQaAvg(0);
       if (qaClub) {
         qaClub.value = isCaptainScoped() ? captainClub() : addClub;
         qaClub.readOnly = isCaptainScoped();
