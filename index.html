@@ -884,6 +884,23 @@
   .scotch-edit-row.filled .scotch-edit-no{color:var(--accent-text);background:var(--accent-soft);border-radius:6px}
   .scotch-edit-field{flex:1 1 140px;min-width:0}
   .scotch-edit-hint{flex:1 1 100%;font-size:11px;color:var(--text-muted);line-height:1.45}
+  /* 🙋 여구함: 여러 명을 넣고 지우는 목록 */
+  .scotch-edit-memo{flex:1 1 100%;display:flex;flex-direction:column;gap:5px;padding-top:4px;border-top:1px dashed var(--border)}
+  .memo-head{display:flex;align-items:baseline;gap:6px}
+  .memo-head .te-label{margin:0}
+  .memo-count{font-size:11px;font-weight:800;color:var(--text-muted)}
+  .memo-row{display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:5px;align-items:center}
+  .memo-row .te-input{min-width:0}
+  .memo-row .del-btn{min-height:38px;height:38px}
+  .memo-add-btn{align-self:flex-start}
+  /* 3인조 현황 바 옆 ＋ 팀 추가 */
+  .trio-add-btn{
+    margin-left:auto;font:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.01em;
+    color:var(--accent-text);background:var(--accent-soft);border:1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+    border-radius:999px;padding:6px 12px;min-height:32px;cursor:pointer;white-space:nowrap;
+  }
+  .trio-add-btn:hover{filter:brightness(.97)}
+  .trio-add-btn:active{transform:translateY(1px)}
   .g-label.closed{background:#fee2e2;color:#b91c1c}
   html[data-theme="dark"] .g-label.closed{background:#3b1418;color:#fca5a5}
   .live-banner{margin:0 16px 4px;padding:9px 12px;border-radius:10px;background:var(--event-soft);border:1px solid rgba(180,83,9,.35);color:var(--event);font-size:12px;font-weight:800;line-height:1.45}
@@ -980,6 +997,8 @@
     .sheet.focus-mode .title-editor,
     .sheet.focus-mode #mixedQuickAdd{display:none!important}
     .sheet.focus-mode .edit-focusbar{margin-top:2px}
+    /* 스카치 단독 편집: 제목·탭은 숨기고 검색·여구함 추가 줄은 남깁니다 */
+    .sheet.focus-mode.scotch-focus .edit-quick{display:flex!important}
 
     /* 로그인 · 권한 모달 */
     .sheet-narrow{max-width:none}
@@ -1743,7 +1762,35 @@
     var bar = el("div", "cap-bar");
     bar.setAttribute("aria-label", "조별 접수 현황");
     pairs.forEach(function (p) { bar.appendChild(capacityPill(p[1], counts[p[0]] || 0)); });
+    /* 3인조 권한이 있으면 현황 바 옆에서 바로 새 팀(클럽)을 추가 */
+    var addBtn = trioAddTeamBtn();
+    if (addBtn) bar.appendChild(addBtn);
     return bar;
+  }
+
+  function trioAddTeamBtn() {
+    if (!permAllows("trio")) return null;
+    var cap = captainClub();
+    var btn = el("button", "trio-add-btn", "＋ 팀 추가");
+    btn.type = "button";
+    btn.title = cap ? cap + " 팀을 하나 더 추가합니다" : "새 클럽(팀)을 추가합니다";
+    btn.setAttribute("aria-label", "3인조 팀 추가 — 편집창을 열고 새 팀 카드를 만듭니다");
+    btn.addEventListener("click", function (e) {
+      e.preventDefault();
+      addTeamFromMain();
+    });
+    return btn;
+  }
+
+  /* 메인 화면의 ‘＋ 팀 추가’: 편집창을 열고 새 클럽(팀) 카드를 바로 만들어 입력칸으로 이동합니다. */
+  function addTeamFromMain() {
+    openEditor(null);
+    if (editTab !== "trio") {
+      editTab = "trio";
+      editorChrome();
+      renderEditor();
+    }
+    addClubAtEnd({ auto: true });
   }
 
   /* ---------- 🎯 2인조 스카치 (선착순 36팀) ---------- */
@@ -1765,14 +1812,37 @@
   }
   function scotchCount() { return scotchList().filter(scotchTeamFilled).length; }
 
+  /* 🙋 여구함: 예전 단일 문자열(memo: "여구함: 김보성(조이)")도 목록으로 읽어 줍니다.
+     저장은 memoList(배열) + memo(호환용 문자열) 두 가지를 같이 씁니다. */
+  function scotchMemoText(list) {
+    var arr = (list || []).map(function (s) { return String(s || "").trim(); }).filter(Boolean);
+    return arr.length ? "여구함: " + arr.join(", ") : "";
+  }
+  function scotchMemoList(src) {
+    var sc = (src && typeof src === "object") ? src : SCOTCH;
+    var raw = [];
+    if (sc && Array.isArray(sc.memoList)) raw = sc.memoList.slice();
+    else raw = String((sc && sc.memo) || "").split(/[\n,;、]+/);
+    var out = [];
+    raw.forEach(function (s) {
+      var t = String(s || "").trim();
+      if (!t) return;
+      t = t.replace(/^여\s*구\s*함\s*[:：]?\s*/, "").trim();
+      if (t) out.push(t);
+    });
+    return out;
+  }
+
   /* DB에 저장된 scotch 값을 1~capacity 번호 순서로 정리합니다. */
   function normalizeScotch(src) {
     if (!src || typeof src !== "object") return clone(BASE_SCOTCH);
     var capacity = Number(src.capacity) > 0 ? Number(src.capacity) : 36;
+    var memoList = scotchMemoList(src);
     var out = {
       capacity: capacity,
       deadline: String(src.deadline || "").trim(),
-      memo: String(src.memo || "").trim(),
+      memo: scotchMemoText(memoList),
+      memoList: memoList,
       teams: []
     };
     var byNo = {};
@@ -1807,17 +1877,20 @@
     }
     bar.appendChild(pill);
     if (SCOTCH.deadline) bar.appendChild(el("span", "scotch-chip deadline", "🕒 마감 " + SCOTCH.deadline));
-    if (SCOTCH.memo) bar.appendChild(el("span", "scotch-chip memo", "🙋 " + SCOTCH.memo));
+    /* 여구함 인원은 한 명씩 칩으로 */
+    scotchMemoList().forEach(function (name) {
+      bar.appendChild(el("span", "scotch-chip memo", "🙋 " + name));
+    });
     /* 관리자·상주임원·클럽장에게는 스카치 탭에서 바로 편집창을 여는 버튼 */
     if (canEditScotch()) {
       var editBtn = el("button", "scotch-edit-btn", "✏️ 스카치 명단 편집");
       editBtn.type = "button";
-      editBtn.title = "1~36번 팀·여구함 메모를 바로 고칩니다";
+      editBtn.title = "1~36번 팀·여구함 명단을 바로 고칩니다";
       editBtn.setAttribute("aria-label", "2인조 스카치 명단 편집");
       editBtn.addEventListener("click", function (e) {
         e.preventDefault();
         e.stopPropagation();
-        openEditor(null);
+        openEditor({ tab: "scotch" });
       });
       bar.appendChild(editBtn);
     }
@@ -2681,6 +2754,7 @@
 
   function focusLabel() {
     if (!editFocus) return "";
+    if (editFocus.tab === "scotch") return "2인조 스카치";
     if (editFocus.tab === "trio") {
       var c = draft.trio[editFocus.index];
       return (c && c.club ? c.club : "클럽") + " · " + scopeText();
@@ -2693,6 +2767,7 @@
     var isTrio = editTab === "trio";
     var isScotch = editTab === "scotch";
     var isMixed = editTab === "mixed";
+    var scotchFocus = !!(editFocus && editFocus.tab === "scotch");
     var capClub = captainClub();
     var allowed = allowedMenus();
     var trioTabBtn = document.getElementById("editTabTrio");
@@ -2710,30 +2785,39 @@
     document.getElementById("editAddPlayer").hidden = !isMixed;
     document.getElementById("editAddGroup").hidden = !isMixed;
     document.getElementById("titleEditor").hidden = !!editFocus || !isStaff();
-    document.getElementById("editQuickRow").hidden = !!editFocus || (isTrio && !!capClub);
+    document.getElementById("editQuickRow").hidden = (!!editFocus && !scotchFocus) || (isTrio && !!capClub);
     var etabs = document.querySelector(".edit-tabs");
     if (etabs) etabs.hidden = !!editFocus || allowed.length <= 1;
     var sheetEl = document.querySelector("#editModal .sheet");
-    if (sheetEl) sheetEl.classList.toggle("focus-mode", !!editFocus);
+    if (sheetEl) {
+      sheetEl.classList.toggle("focus-mode", !!editFocus);
+      sheetEl.classList.toggle("scotch-focus", scotchFocus);
+    }
     editFocusBar.hidden = !editFocus;
+    var exitBtn = document.getElementById("editFocusExit");
+    if (exitBtn) exitBtn.textContent = scotchFocus ? "↩︎ 전체 편집 보기" : "↩︎ 전체 명단 보기";
     if (editFocus) {
-      editFocusText.textContent = focusLabel() + " 만 편집 중";
+      editFocusText.textContent = scotchFocus ? "2인조 스카치 명단만 편집 중" : focusLabel() + " 만 편집 중";
       mixedQuickAdd.hidden = true;
     }
     if (isTrio) mixedQuickAdd.hidden = true;
     if (isScotch) mixedQuickAdd.hidden = true;
-    document.getElementById("editTitle").textContent = editFocus
-      ? focusLabel() + " 바로 편집"
-      : (isScotch ? "2인조 스카치 편집" : (isMixed ? "혼성 에버별 편집" : "명단 직접 편집"));
-    document.getElementById("editSubTitle").textContent = isScotch
-      ? "1~36번 팀·여구함 메모를 고쳐 저장하면 모든 사람 화면에 1초 안에 반영됩니다"
-      : (isMixed
-        ? "에버 줄과 선수를 고쳐 저장하면 모든 사람 화면에 1초 안에 반영됩니다"
-        : (capClub
-          ? capClub + " 클럽 명단만 저장됩니다 · 저장하면 모든 사람 화면에 바로 반영"
-          : (editFocus
-            ? "이 카드만 고치고 저장하면 전체 명단에 그대로 반영됩니다"
-            : "제목·연도/분기부터 명단까지 한 화면에서 고칩니다. 저장하면 모든 화면에 실시간으로(1초 안에) 반영됩니다")));
+    document.getElementById("editTitle").textContent = scotchFocus
+      ? "2인조 스카치 명단 편집"
+      : (editFocus
+        ? focusLabel() + " 바로 편집"
+        : (isScotch ? "2인조 스카치 편집" : (isMixed ? "혼성 에버별 편집" : "명단 직접 편집")));
+    document.getElementById("editSubTitle").textContent = scotchFocus
+      ? "여구함과 1~36번 팀 이름만 고칩니다 · 저장하면 모든 사람 화면에 바로 반영됩니다"
+      : (isScotch
+        ? "1~36번 팀·여구함 명단을 고쳐 저장하면 모든 사람 화면에 1초 안에 반영됩니다"
+        : (isMixed
+          ? "에버 줄과 선수를 고쳐 저장하면 모든 사람 화면에 1초 안에 반영됩니다"
+          : (capClub
+            ? capClub + " 클럽 명단만 저장됩니다 · 저장하면 모든 사람 화면에 바로 반영"
+            : (editFocus
+              ? "이 카드만 고치고 저장하면 전체 명단에 그대로 반영됩니다"
+              : "제목·연도/분기부터 명단까지 한 화면에서 고칩니다. 저장하면 모든 화면에 실시간으로(1초 안에) 반영됩니다"))));
     saveBtn.textContent = saveLabel();
   }
 
@@ -2761,6 +2845,8 @@
   function openEditor(focus) {
     editFocus = null;
     var capClub = captainClub();
+    /* ✏️ 스카치 명단 편집: 제목·연도/분기·탭 전환을 감춘 스카치 단독 편집으로 엽니다 */
+    var wantScotchFocus = !!(focus && focus.tab === "scotch" && typeof focus.index !== "number");
     if (focus && typeof focus.index === "number") {
       var pool = focus.tab === "mixed" ? MIXED : TRIO;
       if (pool[focus.index]) {
@@ -2788,6 +2874,11 @@
     /* 보고 있는 탭에 맞춰 입력칸 범위를 정합니다: 1·2조 탭 → 1·2조만 / 3조 탭 → 3조만 */
     editScope = currentTab === "trio3" ? "g3" : (currentTab === "trio12" ? "g12" : "all");
     if (capClub) applyCaptainDraft(capClub, (focus && typeof focus.index === "number" && TRIO[focus.index]) ? TRIO[focus.index].club : "");
+    if (wantScotchFocus && permAllows("scotch")) {
+      editTab = "scotch";
+      editScope = "all";
+      editFocus = { tab: "scotch" };
+    }
     draftClubNames = draft.trio.map(function (c) { return c.club; });
     saveErrorEl.classList.remove("show");
     saveErrorEl.textContent = "";
@@ -2870,19 +2961,21 @@
     }
   }
 
-  function addClubAtEnd() {
+  function addClubAtEnd(opts) {
+    opts = opts || {};
     var cap = captainClub();
     if (cap) {
       /* 클럽장은 자기 클럽 이름으로 팀을 하나 더 만듭니다 (예: 임팩트 2팀) */
       var used = {};
       draft.trio.forEach(function (x) { used[x.club] = true; });
-      var n = 2;
-      while (used[cap + " " + n + "팀"]) n++;
-      var teamName = cap + " " + n + "팀";
-      var custom = window.prompt("추가할 팀 이름을 넣어 주세요.\n(예: " + teamName + ")", teamName);
-      if (custom === null) return;
-      teamName = (custom || "").trim() || teamName;
-      if (teamName.indexOf(cap) !== 0) teamName = cap + " " + teamName;
+      var teamName = cap, n = 2;
+      while (used[teamName]) { teamName = cap + " " + n + "팀"; n++; }
+      if (!opts.auto) {
+        var custom = window.prompt("추가할 팀 이름을 넣어 주세요.\n(예: " + teamName + ")", teamName);
+        if (custom === null) return;
+        teamName = (custom || "").trim() || teamName;
+        if (teamName.indexOf(cap) !== 0) teamName = cap + " " + teamName;
+      }
       draft.trio.push({ club: teamName, g1: { label: "미정" }, g2: { label: "미정" }, g3: { label: "미정" } });
     } else {
       /* 이미 있는 이름과 겹치면 ‘새 클럽 2’, ‘새 클럽 3’ … 으로 붙입니다 (같은 이름은 DB 행이 겹쳐 저장 오류가 납니다) */
@@ -3243,7 +3336,58 @@
     }
 
     head.appendChild(editField("마감 안내", sc.deadline || "", "예: 12/14까지", function (v) { sc.deadline = v; }));
-    head.appendChild(editField("여구함 메모", sc.memo || "", "예: 여구함: 김보성(조이)", function (v) { sc.memo = v; }));
+
+    /* 🙋 여구함: 여러 명을 넣고, 고치고, ✕로 빼는 목록 (예전 문자열 memo와 호환) */
+    if (!Array.isArray(sc.memoList)) sc.memoList = scotchMemoList(sc);
+    var memoBox = el("div", "scotch-edit-memo");
+    var memoHead = el("div", "memo-head");
+    memoHead.appendChild(el("span", "te-label", "🙋 여구함"));
+    memoHead.appendChild(el("span", "memo-count", sc.memoList.length ? sc.memoList.length + "명" : "아직 없음"));
+    memoBox.appendChild(memoHead);
+
+    sc.memoList.forEach(function (name, mi) {
+      var row = el("div", "memo-row");
+      var inp = document.createElement("input");
+      inp.type = "text";
+      inp.className = "te-input";
+      inp.value = name || "";
+      inp.placeholder = "예: 홍길동(임팩트)";
+      inp.setAttribute("aria-label", "여구함 " + (mi + 1) + "번 이름");
+      inp.addEventListener("input", function () { sc.memoList[mi] = inp.value; });
+      row.appendChild(inp);
+
+      var del = el("button", "del-btn", "×");
+      del.type = "button";
+      del.title = "이 여구함 빼기";
+      del.setAttribute("aria-label", "여구함 " + (name || (mi + 1) + "번") + " 빼기");
+      del.addEventListener("click", function () {
+        sc.memoList.splice(mi, 1);
+        renderEditor();
+        toast("여구함에서 뺐어요. ‘저장’을 누르면 모든 화면에 반영됩니다.", 3200);
+      });
+      row.appendChild(del);
+      memoBox.appendChild(row);
+    });
+
+    var memoAdd = el("button", "mini-btn memo-add-btn", "＋ 여구함 추가");
+    memoAdd.type = "button";
+    memoAdd.title = "여구함 인원을 한 명 더 넣습니다";
+    memoAdd.setAttribute("aria-label", "여구함 추가");
+    memoAdd.addEventListener("click", function () {
+      sc.memoList.push("");
+      renderEditor();
+      setTimeout(function () {
+        var list = editBody.querySelectorAll(".scotch-edit-memo .memo-row .te-input");
+        var last = list[list.length - 1];
+        if (last) {
+          last.focus();
+          if (last.scrollIntoView) last.scrollIntoView({ block: "center" });
+        }
+      }, 40);
+    });
+    memoBox.appendChild(memoAdd);
+    head.appendChild(memoBox);
+
     head.appendChild(el("div", "scotch-edit-hint", "비운 칸은 화면에서 ‘미정’(선수 2) · ‘접수 가능’(팀 전체)으로 보입니다. 저장을 누르면 모든 사람 화면에 1초 안에 반영됩니다."));
 
     function updateCount() {
@@ -3449,6 +3593,13 @@
       return { avg: (g.avg || "미기재").trim() || "미기재", players: players };
     }).filter(function (g) { return g.players.length; });
 
+    /* 여구함: 배열(memoList)로 저장하고, 예전 화면을 위해 memo 문자열도 같이 남깁니다 */
+    var memoList = ((draft.scotch && Array.isArray(draft.scotch.memoList))
+      ? draft.scotch.memoList
+      : scotchMemoList(draft.scotch))
+      .map(function (s) { return String(s || "").trim(); })
+      .filter(Boolean);
+
     return {
       title: (draft.title || "").trim() || DEFAULT_TITLE,
       subtitle: (draft.subtitle || "").trim() || DEFAULT_SUBTITLE,
@@ -3461,7 +3612,8 @@
       scotch: {
         capacity: Number(draft.scotch && draft.scotch.capacity) > 0 ? Number(draft.scotch.capacity) : 36,
         deadline: String((draft.scotch && draft.scotch.deadline) || "").trim(),
-        memo: String((draft.scotch && draft.scotch.memo) || "").trim(),
+        memo: scotchMemoText(memoList),
+        memoList: memoList,
         teams: (((draft.scotch && draft.scotch.teams) || [])).map(function (t, i) {
           var o = { no: Number(t && t.no) || (i + 1), p1: String((t && t.p1) || "").trim(), p2: String((t && t.p2) || "").trim() };
           if (t && t.c1) o.c1 = String(t.c1).trim();
