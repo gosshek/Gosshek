@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-12T05:49:51.329Z",
-  "preferSheet": true,
+  "updatedAt": "2026-12-12T05:50:12.369Z",
+  "preferSheet": false,
   "source": "web-editor",
   "trio": [
     {
@@ -134,7 +134,11 @@
     {
       "club": "임팩트",
       "g1": {
-        "label": "미정"
+        "members": [
+          "이재석",
+          "유설훈",
+          "이형용"
+        ]
       },
       "g2": {
         "label": "미정"
