@@ -2671,6 +2671,7 @@
     });
     document.getElementById("editAddClub").hidden = !isTrio;
     document.getElementById("editAddClub").textContent = capClub ? "＋ 클럽/팀 추가" : "＋ 클럽 추가";
+    if (editSearchInput) editSearchInput.placeholder = isScotch ? "번호 · 선수 이름으로 바로 찾기" : "클럽명 · 선수 이름으로 바로 찾기";
     document.getElementById("editAddPlayer").hidden = isTrio || isScotch || !!capClub;
     document.getElementById("editAddGroup").hidden = isTrio || isScotch || !!capClub;
     document.getElementById("titleEditor").hidden = !!editFocus || !!capClub;
@@ -3202,6 +3203,7 @@
     (sc.teams || []).forEach(function (t, i) {
       if (!t) return;
       if (!t.no) t.no = i + 1;
+      if (!matches([String(t.no), t.p1 || "", t.p2 || ""].join(" "), editFilter)) return;
       var row = el("div", "scotch-edit-row" + (scotchTeamFilled(t) ? " filled" : ""));
       row.appendChild(el("span", "scotch-edit-no", String(t.no)));
       [["p1", "선수 1"], ["p2", "선수 2"]].forEach(function (pair) {
