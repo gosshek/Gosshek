@@ -3,7 +3,7 @@
   "subtitle": "2026.12.12 기준 · 3인조 / 혼성 에버별",
   "year": 2026,
   "quarter": 4,
-  "updatedAt": "2026-12-12T06:47:58.084Z",
+  "updatedAt": "2026-12-12T06:51:13.957Z",
   "preferSheet": true,
   "source": "web-editor",
   "trio": [
@@ -421,15 +421,15 @@
       "avg": "미기재",
       "players": [
         {
+          "name": "김보성",
+          "club": "조이"
+        },
+        {
           "name": "박석주",
           "club": "조이"
         },
         {
           "name": "허영호",
-          "club": "조이"
-        },
-        {
-          "name": "김보성",
           "club": "조이"
         }
       ]
