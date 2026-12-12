@@ -564,8 +564,37 @@
   html[data-theme="dark"] .unfav-btn.absent-on{background:#3b1618;color:#fca5a5;border-color:#7f2b2b}
   .avg-input{width:74px;text-align:center;font-weight:800;font-size:14px}
   .avg-unit{font-size:11.5px;font-weight:800;color:var(--text-muted);margin-left:-2px}
-  .edit-player{display:grid;grid-template-columns:1.1fr 1fr auto 28px;gap:5px;margin-bottom:6px;align-items:center}
-  .edit-player .p-note{grid-column:1 / 5;font-size:12px}
+  .edit-player{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;margin-bottom:6px;align-items:start;-webkit-touch-callout:none}
+  .ep-fields{display:grid;grid-template-columns:1.1fr 1fr auto 28px;gap:5px;align-items:center;min-width:0}
+  .ep-fields .p-note{grid-column:1 / 5;font-size:12px}
+  .edit-player input,.edit-player select{-webkit-user-select:text;user-select:text}
+  /* ⠿ 에버 줄 옮기기 손잡이 (모바일 끄는 동안 페이지 스크롤과 충돌하지 않도록 touch-action:none) */
+  .drag-handle{
+    align-self:stretch;display:flex;align-items:center;justify-content:center;
+    min-height:36px;padding:0;border-radius:8px;border:1px dashed color-mix(in srgb, var(--text-muted) 38%, var(--border));
+    background:var(--surface-2);color:var(--text-muted);font-size:13px;line-height:1;cursor:grab;
+    touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  }
+  .drag-handle:active,.drag-handle.dragging{background:var(--accent-soft);border-color:var(--accent-2);color:var(--accent-text);cursor:grabbing}
+  .sheet.mixed-dragging .edit-avg{border-style:dashed;border-color:color-mix(in srgb, var(--accent-2) 45%, var(--border))}
+  .edit-avg.drop-hover{border-style:solid!important;border-color:var(--accent-2)!important;background:var(--accent-soft);box-shadow:0 0 0 3px color-mix(in srgb, var(--accent-2) 28%, transparent)}
+  .drag-ghost{
+    position:fixed;left:0;top:0;z-index:320;pointer-events:none;will-change:transform;
+    display:flex;align-items:center;gap:6px;max-width:min(78vw,320px);
+    padding:8px 11px;border-radius:11px;border:1px solid var(--accent-2);
+    background:var(--surface);color:var(--text);font-size:12.5px;font-weight:800;letter-spacing:-.01em;
+    box-shadow:0 14px 30px -10px rgba(15,23,42,.45);
+  }
+  .drag-ghost .dg-handle{color:var(--text-muted);font-size:12px}
+  .drag-ghost .dg-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .drag-ghost .dg-club{font-size:10.5px;font-weight:800;color:var(--accent-text);background:var(--accent-soft);border-radius:999px;padding:1px 7px;white-space:nowrap}
+  .drag-ghost .dg-avg{font-size:10.5px;font-weight:800;color:var(--text-muted);white-space:nowrap}
+  .mixed-drag-hint{
+    display:flex;align-items:center;gap:6px;margin-bottom:8px;padding:7px 10px;border-radius:10px;
+    background:var(--surface-2);border:1px dashed var(--border);
+    font-size:11.5px;font-weight:700;color:var(--text-muted);line-height:1.45;letter-spacing:-.01em;
+  }
+  .mixed-drag-hint b{color:var(--accent-text);font-weight:800}
   .p-avg{
     font-family:inherit;font-size:12px;font-weight:800;line-height:1;
     padding:8px 6px;border-radius:8px;max-width:88px;
@@ -752,7 +781,8 @@
     .edit-group{grid-template-columns:28px 1fr auto;gap:5px}
     .g-label{font-size:10.5px;padding:6px 0}
     .unfav-btn{font-size:10.5px;padding:6px 5px}
-    .edit-player{grid-template-columns:1fr 1fr auto 26px;gap:4px}
+    .edit-player{grid-template-columns:22px minmax(0,1fr);gap:4px}
+    .ep-fields{grid-template-columns:1fr 1fr auto 26px;gap:4px}
     .p-avg{font-size:11.5px;padding:7px 4px;max-width:72px}
   }
   /* ---------- 🔐 로그인 · 권한 · 📸 사진첩 ---------- */
@@ -776,28 +806,47 @@
   .auth-submit{width:100%;margin-top:14px}
   .auth-tabs-2{margin-top:2px;margin-bottom:2px}
   .auth-note{font-size:11px;color:var(--text-muted);line-height:1.6;margin-top:10px}
-  .roles-list{display:flex;flex-direction:column;gap:8px}
-  .role-row{display:flex;flex-direction:column;gap:8px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--surface-2)}
-  .role-row .rr-name{font-size:13.5px;font-weight:800;display:flex;align-items:center;gap:6px}
-  .role-row .rr-sub{font-size:11px;color:var(--text-muted);margin-top:2px}
-  .role-row .rr-controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-  .rr-club{flex:1 1 90px;min-width:80px;font-size:12.5px;padding:8px 9px}
-  .rr-role{flex:0 0 auto;font-size:12.5px;padding:8px 6px}
-  .rr-perms{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%;align-items:center}
-  .rr-perms-label{flex:1 1 100%;font-size:11px;font-weight:800;color:var(--text-muted);letter-spacing:-.01em;margin-top:2px}
+  .roles-list{display:flex;flex-direction:column;gap:10px}
+  .role-row{
+    display:flex;flex-direction:column;
+    border:1px solid var(--border);border-left:3px solid var(--border);
+    border-radius:14px;padding:11px 12px 11px;background:var(--surface);
+    box-shadow:0 1px 2px rgba(15,23,42,.04);
+  }
+  .role-row[data-role="admin"]{border-left-color:#e0a800}
+  .role-row[data-role="officer"]{border-left-color:#3b82f6}
+  .role-row[data-role="captain"]{border-left-color:#10b981}
+  .role-row[data-role="member"]{border-left-color:#9aa5b5}
+  .rr-head{display:flex;align-items:flex-start;gap:8px}
+  .rr-id{flex:1;min-width:0}
+  .role-row .rr-name{font-size:14px;font-weight:800;line-height:1.35;display:flex;align-items:center;gap:6px;flex-wrap:wrap;letter-spacing:-.01em}
+  .role-row .rr-sub{font-size:11.5px;font-weight:700;color:var(--text-muted);margin-top:3px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;line-height:1.4}
+  .role-row .rr-sub b{color:var(--text);font-weight:800}
+  .rr-me{font-size:9.5px;font-weight:900;padding:2px 6px;border-radius:999px;background:var(--accent);color:#fff;letter-spacing:0}
+  .rr-save{flex:0 0 auto;min-height:32px;padding:6px 12px;font-size:11.5px;font-weight:800}
+  .rr-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .rr-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .rr-label{font-size:10.5px;font-weight:800;color:var(--text-muted);letter-spacing:.01em;line-height:1.3}
+  .rr-grid .te-input,.rr-grid .te-select{width:100%;min-width:0;font-size:12.5px;padding:8px 9px}
+  .rr-perms-wrap{margin-top:9px;padding-top:9px;border-top:1px dashed var(--border);display:flex;flex-direction:column;gap:6px}
+  .rr-perms{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .rr-all{
+    display:inline-flex;align-items:center;gap:5px;align-self:flex-start;
+    font-size:11.5px;font-weight:800;letter-spacing:-.01em;line-height:1.2;
+    color:var(--accent-text);background:var(--accent-soft);
+    border:1px solid color-mix(in srgb, var(--accent) 24%, transparent);border-radius:999px;padding:7px 11px;
+  }
   .perm-chip{
     font:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.01em;
-    padding:7px 13px;min-height:36px;border-radius:999px;cursor:pointer;
-    border:1px solid color-mix(in srgb, var(--text-muted) 45%, var(--border));
-    background:var(--surface);color:var(--text);
+    padding:7px 13px;min-height:34px;border-radius:999px;cursor:pointer;
+    border:1px dashed color-mix(in srgb, var(--text-muted) 38%, var(--border));
+    background:var(--surface);color:var(--text-muted);
     box-shadow:0 1px 2px rgba(0,0,0,.04);
   }
-  .perm-chip:hover{border-color:var(--accent-2)}
-  .perm-chip.on{background:#dcfce7;border-color:#86efac;color:#15803d}
+  .perm-chip:hover{border-color:var(--accent-2);color:var(--text)}
+  .perm-chip.on{background:#dcfce7;border:1px solid #86efac;color:#15803d}
   html[data-theme="dark"] .perm-chip.on{background:#0b3b23;border-color:#166534;color:#86efac}
   .perm-chip:disabled{opacity:.9;cursor:default}
-  .perm-chip:disabled:hover{border-color:#86efac}
-  html[data-theme="dark"] .perm-chip:disabled:hover{border-color:#166534}
   .photo-upload{margin-bottom:12px}
   .pu-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
   .pu-head>b{font-size:14px}
@@ -997,8 +1046,10 @@
     .names{gap:4px}
     .unfav-btn{font-size:10px;padding:8px 3px;min-height:40px}
     .name-input{font-size:16px!important;padding:8px 5px;text-align:center}
-    .edit-player{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:5px}
-    .edit-player .p-note{grid-column:1 / 3}
+    .edit-player{grid-template-columns:22px minmax(0,1fr);gap:5px}
+    .ep-fields{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:5px}
+    .ep-fields .p-note{grid-column:1 / 3}
+    .drag-handle{min-height:42px;font-size:15px}
     .p-avg{max-width:none;font-size:16px!important}
     .save-error{font-size:11.5px;padding:8px 10px;margin-bottom:8px}
     .cap-note{font-size:10.5px;padding:4px 7px}
@@ -1019,10 +1070,11 @@
     .auth-label{font-size:11px;margin:9px 0 4px}
     .auth-submit{min-height:46px;margin-top:10px}
     .auth-note{font-size:10.5px;margin-top:8px;line-height:1.5}
-    .role-row{padding:9px 10px;gap:7px}
-    .role-row .rr-controls{gap:5px}
-    .rr-club,.rr-role{flex:1 1 100%;min-height:42px}
-    .role-row .rr-controls .mini-btn{flex:0 0 auto;min-height:42px}
+    .role-row{padding:10px 11px}
+    .rr-grid{gap:7px}
+    .rr-grid .te-input,.rr-grid .te-select{min-height:40px;padding:7px 8px}
+    .rr-save{min-height:34px}
+    .perm-chip{min-height:36px}
 
     /* 사진첩 */
     .pu-row{gap:6px}
@@ -1244,7 +1296,7 @@
     <div class="sheet-head">
       <div>
         <div class="sheet-title" id="rolesTitle">👥 권한 관리</div>
-        <div class="sheet-sub">클럽장은 자기 클럽(팀) 명단, 상주임원·관리자는 전체 명단·제목·사진·클럽 추가까지 관리합니다.</div>
+        <div class="sheet-sub">클럽장은 자기 클럽 명단, 상주임원·관리자는 전체 명단까지 관리합니다.</div>
       </div>
       <button type="button" class="icon-btn" data-close="rolesModal" aria-label="닫기">✕</button>
     </div>
@@ -3320,6 +3372,117 @@
     toast((player.name ? player.name + " 님을 " : "선수를 ") + "에버 " + target + " 줄로 옮겼어요. ‘저장’을 누르면 반영됩니다.", 3400);
   }
 
+  /* ---------- 혼성 선수 드래그 이동 ----------
+     · PC(마우스) : 손잡이(⠿)를 HTML5 Drag & Drop 으로 끌기
+     · 모바일(터치): 손잡이를 잡고 끌기 / 선수 줄을 길게 누르고 끌기 (Pointer Events)
+     드롭한 에버 줄 이름으로 movePlayerToAvg() 를 그대로 호출합니다. */
+  var mixedDrag = null;
+
+  function mixedDragStop() {
+    if (mixedDrag) {
+      if (mixedDrag.ghost && mixedDrag.ghost.parentNode) mixedDrag.ghost.parentNode.removeChild(mixedDrag.ghost);
+      if (mixedDrag.raf) cancelAnimationFrame(mixedDrag.raf);
+      if (mixedDrag.handle) mixedDrag.handle.classList.remove("dragging");
+    }
+    mixedDrag = null;
+    var sheet = document.querySelector("#editModal .sheet");
+    if (sheet) sheet.classList.remove("mixed-dragging");
+    Array.prototype.forEach.call(document.querySelectorAll("#editBody .edit-avg.drop-hover"), function (b) {
+      b.classList.remove("drop-hover");
+    });
+  }
+
+  /* 화면 좌표 아래에 있는 ‘에버 줄’ 칸 */
+  function mixedDropBoxAt(x, y) {
+    var hit = document.elementFromPoint(x, y);
+    if (!hit || !hit.closest) return null;
+    var box = hit.closest(".edit-avg");
+    if (!box || !box.parentNode) return null;
+    return box;
+  }
+
+  function mixedDragGhost(group, player) {
+    var g = el("div", "drag-ghost");
+    g.appendChild(el("span", "dg-handle", "⠿"));
+    g.appendChild(el("span", "dg-name", (player && player.name) ? player.name : "이름 없음"));
+    if (player && player.club) g.appendChild(el("span", "dg-club", player.club));
+    g.appendChild(el("span", "dg-avg", "에버 " + (String(group.avg || "미기재").trim() || "미기재")));
+    document.body.appendChild(g);
+    return g;
+  }
+
+  function mixedDragBegin(group, player, x, y, opts) {
+    opts = opts || {};
+    mixedDragStop();
+    mixedDrag = {
+      group: group,
+      player: player,
+      handle: opts.handle || null,
+      native: !!opts.native,
+      ghost: mixedDragGhost(group, player),
+      hover: null,
+      x: x,
+      y: y,
+      raf: 0
+    };
+    if (mixedDrag.handle) mixedDrag.handle.classList.add("dragging");
+    var sheet = document.querySelector("#editModal .sheet");
+    if (sheet) sheet.classList.add("mixed-dragging");
+    /* 네이티브 드래그는 첫 dragover 좌표부터 따라갑니다 */
+    if (!opts.native) {
+      mixedDragMove(x, y);
+      mixedDragAutoScroll();
+    }
+  }
+
+  function mixedDragMove(x, y) {
+    if (!mixedDrag) return;
+    mixedDrag.x = x;
+    mixedDrag.y = y;
+    mixedDrag.ghost.style.transform = "translate3d(" + (x + 12) + "px," + (y - 20) + "px,0)";
+    var box = mixedDropBoxAt(x, y);
+    if (box === mixedDrag.hover) return;
+    if (mixedDrag.hover) mixedDrag.hover.classList.remove("drop-hover");
+    mixedDrag.hover = box;
+    if (box) box.classList.add("drop-hover");
+  }
+
+  /* 화면 가장자리로 끌면 편집창이 따라 스크롤됩니다 (모바일 긴 명단) */
+  function mixedDragAutoScroll() {
+    if (!mixedDrag) return;
+    var body = document.querySelector("#editModal .sheet-body");
+    if (body) {
+      var r = body.getBoundingClientRect();
+      var edge = 70, step = 0;
+      if (mixedDrag.y < r.top + edge) step = -Math.max(6, Math.min(20, (r.top + edge - mixedDrag.y) / 2));
+      else if (mixedDrag.y > r.bottom - edge) step = Math.max(6, Math.min(20, (mixedDrag.y - (r.bottom - edge)) / 2));
+      if (step) {
+        var before = body.scrollTop;
+        body.scrollTop = before + step;
+        if (body.scrollTop !== before) mixedDragMove(mixedDrag.x, mixedDrag.y);
+      }
+    }
+    mixedDrag.raf = requestAnimationFrame(mixedDragAutoScroll);
+  }
+
+  function mixedDragEnd(commit) {
+    if (!mixedDrag) return;
+    var st = mixedDrag;
+    var box = commit ? st.hover : null;
+    var gi = box ? Number(box.getAttribute("data-gi")) : -1;
+    var dest = (gi >= 0 && draft.mixed[gi]) ? draft.mixed[gi] : null;
+    var src = st.group, player = st.player;
+    mixedDragStop();
+    if (!dest || dest === src) return;
+    var cur = String(src.avg || "미기재").trim() || "미기재";
+    var target = String(dest.avg || "미기재").trim() || "미기재";
+    if (target === cur) {
+      toast((player && player.name ? player.name + " 님은 " : "이 선수는 ") + "이미 에버 " + target + " 줄에 있어요.", 2400);
+      return;
+    }
+    movePlayerToAvg(src, player, target);
+  }
+
   /* 편집창: 2인조 스카치 1~36번 (관리자·상주임원) */
   function renderScotchEditor() {
     if (!draft.scotch) draft.scotch = clone(BASE_SCOTCH);
@@ -3439,6 +3602,10 @@
 
   function renderMixedEditor() {
     var shown = 0;
+    if (!editFocus) {
+      editBody.appendChild(el("div", "mixed-drag-hint",
+        "⠿ 손잡이를 끌어 다른 에버 줄에 놓으면 그 에버로 옮겨져요. 모바일은 손잡이를 잡거나 선수 줄을 길게 눌러 끌어 주세요."));
+    }
     draft.mixed.forEach(function (group, gi) {
       if (editFocus && (editFocus.tab !== "mixed" || editFocus.index !== gi)) return;
       if (!matches(groupPool(group), editFilter)) return;
@@ -3446,7 +3613,28 @@
 
       var box = el("div", "edit-avg");
       box.setAttribute("data-gi", String(gi));
+      box.setAttribute("data-avg", String(group.avg || "미기재").trim() || "미기재");
       if (editFocus) box.classList.add("edit-hit");
+
+      /* 드롭 대상 줄: PC 마우스(HTML5 DnD)에서 이 에버 줄 위로 오면 하이라이트 */
+      box.addEventListener("dragover", function (e) {
+        if (!mixedDrag || !mixedDrag.native) return;
+        e.preventDefault();
+        try { e.dataTransfer.dropEffect = "move"; } catch (err) {}
+        mixedDragMove(e.clientX, e.clientY);
+      });
+      box.addEventListener("dragleave", function () {
+        if (mixedDrag && mixedDrag.hover === box) {
+          box.classList.remove("drop-hover");
+          mixedDrag.hover = null;
+        }
+      });
+      box.addEventListener("drop", function (e) {
+        if (!mixedDrag || !mixedDrag.native) return;
+        e.preventDefault();
+        mixedDragMove(e.clientX, e.clientY);
+        mixedDragEnd(true);
+      });
 
       var head = el("div", "edit-avg-head");
       var avgInput = document.createElement("input");
@@ -3478,6 +3666,16 @@
       if (!group.players) group.players = [];
       group.players.forEach(function (p, pi) {
         var row = el("div", "edit-player");
+        var fields = el("div", "ep-fields");
+
+        /* ⠿ 드래그 손잡이: 모바일은 잡으면 바로, 선수 줄은 길게 누르면 드래그 */
+        var handle = el("span", "drag-handle", "⠿");
+        handle.setAttribute("role", "button");
+        handle.setAttribute("tabindex", "-1");
+        handle.setAttribute("draggable", "true");
+        handle.setAttribute("aria-label", (p.name || "선수") + " 끌어서 다른 에버 줄로 옮기기");
+        handle.title = "끌어서 다른 에버 줄로 옮기기";
+        row.appendChild(handle);
 
         var nameInp = document.createElement("input");
         nameInp.className = "p-name";
@@ -3485,7 +3683,7 @@
         nameInp.placeholder = "이름";
         nameInp.setAttribute("aria-label", "선수 이름");
         nameInp.addEventListener("input", function () { p.name = nameInp.value; });
-        row.appendChild(nameInp);
+        fields.appendChild(nameInp);
 
         var clubInp = document.createElement("input");
         clubInp.className = "p-club";
@@ -3493,7 +3691,7 @@
         clubInp.placeholder = "클럽";
         clubInp.setAttribute("aria-label", "선수 클럽");
         clubInp.addEventListener("input", function () { p.club = clubInp.value; });
-        row.appendChild(clubInp);
+        fields.appendChild(clubInp);
 
         var avgSel = document.createElement("select");
         var curAvg = String(group.avg || "미기재").trim() || "미기재";
@@ -3521,7 +3719,7 @@
           if (v === curAvg) { avgSel.value = curAvg; return; }
           movePlayerToAvg(group, p, v);
         });
-        row.appendChild(avgSel);
+        fields.appendChild(avgSel);
 
         var del = el("button", "del-btn", "×");
         del.type = "button";
@@ -3531,7 +3729,7 @@
           group.players.splice(pi, 1);
           renderEditor();
         });
-        row.appendChild(del);
+        fields.appendChild(del);
 
         var noteInp = document.createElement("input");
         noteInp.className = "p-note";
@@ -3539,7 +3737,67 @@
         noteInp.placeholder = "비고 (선택) — 예: 2조 출전 희망";
         noteInp.setAttribute("aria-label", "선수 비고");
         noteInp.addEventListener("input", function () { p.note = noteInp.value; });
-        row.appendChild(noteInp);
+        fields.appendChild(noteInp);
+
+        row.appendChild(fields);
+
+        /* --- 드래그: 터치/펜은 Pointer Events (마우스는 손잡이의 HTML5 DnD 가 담당) --- */
+        var pressTimer = null, pressAt = null;
+        function clearPress() {
+          if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+          pressAt = null;
+        }
+        row.addEventListener("pointerdown", function (e) {
+          if (e.pointerType === "mouse" || (e.button && e.button > 0)) return;
+          var t = e.target;
+          var onHandle = !!(t && t.closest && t.closest(".drag-handle"));
+          if (!onHandle && t && t.closest && t.closest("input, select, textarea, button")) return;
+          pressAt = { x: e.clientX, y: e.clientY };
+          if (onHandle) {
+            e.preventDefault();
+            mixedDragBegin(group, p, e.clientX, e.clientY, { handle: handle });
+            return;
+          }
+          /* 선수 줄을 길게 누르면 드래그 시작 (그 전에 스크롤하면 취소) */
+          pressTimer = setTimeout(function () {
+            pressTimer = null;
+            if (!pressAt) return;
+            mixedDragBegin(group, p, pressAt.x, pressAt.y, { handle: handle });
+            pressAt = null;
+          }, 420);
+        });
+        row.addEventListener("pointermove", function (e) {
+          if (e.pointerType === "mouse") return;
+          if (pressTimer && pressAt) {
+            if (Math.abs(e.clientX - pressAt.x) > 8 || Math.abs(e.clientY - pressAt.y) > 8) clearPress();
+            return;
+          }
+          if (mixedDrag) { e.preventDefault(); mixedDragMove(e.clientX, e.clientY); }
+        });
+        row.addEventListener("pointerup", function (e) {
+          if (e.pointerType === "mouse") return;
+          clearPress();
+          if (mixedDrag) { e.preventDefault(); mixedDragEnd(true); }
+        });
+        row.addEventListener("pointercancel", function () { clearPress(); mixedDragEnd(false); });
+        row.addEventListener("contextmenu", function (e) { if (mixedDrag) e.preventDefault(); });
+
+        /* --- 드래그: PC 마우스는 손잡이의 HTML5 Drag & Drop --- */
+        handle.addEventListener("dragstart", function (e) {
+          try {
+            e.dataTransfer.setData("text/plain", (p.name || "선수"));
+            e.dataTransfer.effectAllowed = "move";
+          } catch (err) {}
+          var blank = document.createElement("canvas");
+          blank.width = 1;
+          blank.height = 1;
+          try { e.dataTransfer.setDragImage(blank, 0, 0); } catch (err2) {}
+          var rect = handle.getBoundingClientRect();
+          var sx = e.clientX || (rect.left + rect.width / 2);
+          var sy = e.clientY || (rect.top + rect.height / 2);
+          mixedDragBegin(group, p, sx, sy, { handle: handle, native: true });
+        });
+        handle.addEventListener("dragend", function () { mixedDragEnd(true); });
 
         box.appendChild(row);
       });
@@ -4377,15 +4635,48 @@
 
   function roleRow(p) {
     var row = el("div", "role-row");
-    var left = el("div", "rr-left");
-    var nm = el("div", "rr-name", p.display_name || "(이름 없음)");
-    nm.appendChild(el("span", "role-badge " + (p.role || "member"), roleLabel(p.role)));
-    if (p.id === currentUserId()) nm.appendChild(el("span", "rr-sub", "나"));
-    left.appendChild(nm);
-    left.appendChild(el("div", "rr-sub", "가입 " + String(p.created_at || "").slice(0, 10)));
-    row.appendChild(left);
+    var curRole0 = p.role || "member";
+    row.setAttribute("data-role", curRole0);
 
-    var ctr = el("div", "rr-controls");
+    /* 상단: 이름 + 현재 역할 배지 + 소속 클럽명 (+ 저장) */
+    var head = el("div", "rr-head");
+    var idBox = el("div", "rr-id");
+    var nm = el("div", "rr-name");
+    nm.appendChild(el("span", "rr-nm-text", p.display_name || "(이름 없음)"));
+    var badge = el("span", "role-badge " + curRole0, roleLabel(curRole0));
+    nm.appendChild(badge);
+    if (p.id === currentUserId()) nm.appendChild(el("span", "rr-me", "나"));
+    idBox.appendChild(nm);
+    var sub = el("div", "rr-sub");
+    idBox.appendChild(sub);
+    head.appendChild(idBox);
+
+    var save = el("button", "mini-btn rr-save", "저장");
+    save.type = "button";
+    save.setAttribute("aria-label", (p.display_name || "회원") + " 권한 저장");
+    head.appendChild(save);
+    row.appendChild(head);
+
+    /* 중단: 역할 · 소속 클럽 2열 그리드 */
+    var grid = el("div", "rr-grid");
+    function field(labelText, control) {
+      var f = el("div", "rr-field");
+      f.appendChild(el("span", "rr-label", labelText));
+      f.appendChild(control);
+      return f;
+    }
+
+    var sel = document.createElement("select");
+    sel.className = "te-select rr-role";
+    sel.setAttribute("aria-label", (p.display_name || "회원") + " 역할");
+    [["admin", "관리자"], ["officer", "상주임원"], ["captain", "클럽장"], ["member", "회원"]].forEach(function (pair) {
+      var o = document.createElement("option");
+      o.value = pair[0];
+      o.textContent = pair[1];
+      if (curRole0 === pair[0]) o.selected = true;
+      sel.appendChild(o);
+    });
+
     var clubInput = document.createElement("input");
     clubInput.type = "text";
     clubInput.className = "te-input rr-club";
@@ -4393,33 +4684,21 @@
     clubInput.placeholder = "소속 클럽";
     clubInput.setAttribute("list", "clubOptions");
     clubInput.setAttribute("aria-label", "소속 클럽");
-    ctr.appendChild(clubInput);
 
-    var sel = document.createElement("select");
-    sel.className = "te-select rr-role";
-    sel.setAttribute("aria-label", "역할");
-    [["member", "일반 회원"], ["captain", "클럽장"], ["officer", "상주임원(회장·이사)"], ["admin", "관리자"]].forEach(function (pair) {
-      var o = document.createElement("option");
-      o.value = pair[0];
-      o.textContent = pair[1];
-      if ((p.role || "member") === pair[0]) o.selected = true;
-      sel.appendChild(o);
-    });
-    ctr.appendChild(sel);
+    grid.appendChild(field("역할", sel));
+    grid.appendChild(field("소속 클럽", clubInput));
+    row.appendChild(grid);
 
-    /* 메뉴별 편집 권한 칩: 3인조 · 혼성 · 스카치 */
-    var permLabel = el("div", "rr-perms-label", "메뉴별 편집 권한 — 눌러서 켜고 끄세요");
-    ctr.appendChild(permLabel);
-    var permRow = el("div", "rr-perms");
-    permRow.setAttribute("role", "group");
-    permRow.setAttribute("aria-label", (p.display_name || "회원") + " 메뉴별 편집 권한");
+    /* 하단: 편집 메뉴 — 3인조 · 혼성 · 스카치 칩(관리자·임원은 전체 허용 배지 하나로 정리) */
+    var permsWrap = el("div", "rr-perms-wrap");
+    row.appendChild(permsWrap);
 
     function roleDefaults(role) {
       if (role === "admin" || role === "officer") return { trio: true, mixed: true, scotch: true };
       if (role === "captain") return { trio: true, mixed: false, scotch: false };
       return { trio: false, mixed: false, scotch: false };
     }
-    var curRole = p.role || "member";
+    var curRole = curRole0;
     var state = roleDefaults(curRole);
     if (curRole !== "admin" && curRole !== "officer") {
       var st = permsOf(p);
@@ -4429,37 +4708,56 @@
       state.scotch = st.scotch === true;
     }
 
+    function paintSub() {
+      var club = (clubInput.value || "").trim();
+      sub.innerHTML = "";
+      sub.appendChild(el("b", null, club || "클럽 미지정"));
+      sub.appendChild(el("span", null, "· 가입 " + String(p.created_at || "").slice(0, 10)));
+    }
+
     function paintPerms() {
       var staffRole = sel.value === "admin" || sel.value === "officer";
-      permRow.innerHTML = "";
+      permsWrap.innerHTML = "";
+      permsWrap.appendChild(el("span", "rr-label", "편집 메뉴"));
+      if (staffRole) {
+        var all = el("span", "rr-all", "✓ 전체 메뉴 편집 가능");
+        all.title = "관리자·상주임원은 3인조·혼성·스카치 명단을 모두 고칠 수 있어요";
+        permsWrap.appendChild(all);
+        return;
+      }
+      var permRow = el("div", "rr-perms");
+      permRow.setAttribute("role", "group");
+      permRow.setAttribute("aria-label", (p.display_name || "회원") + " 편집 메뉴");
       PERM_MENUS.forEach(function (m) {
         var key = m[0], label = m[1];
-        var on = staffRole ? true : state[key] === true;
-        var chip = el("button", "perm-chip" + (on ? " on" : ""), (on ? "✓ " : "◯ ") + label);
+        var on = state[key] === true;
+        var chip = el("button", "perm-chip" + (on ? " on" : ""), (on ? "✓ " : "") + label);
         chip.type = "button";
-        chip.disabled = staffRole;
         chip.setAttribute("aria-pressed", on ? "true" : "false");
         chip.setAttribute("aria-label", (p.display_name || "회원") + " " + label + " 편집 권한");
-        chip.title = staffRole
-          ? "임원·관리자는 모든 메뉴를 고칠 수 있어요"
-          : (on ? label + " 편집 허용 · 눌러서 끄기" : label + " 편집 미허용 · 눌러서 켜기");
-        chip.addEventListener("click", function () {
-          if (staffRole) return;
-          state[key] = !state[key];
-          paintPerms();
-        });
+        chip.title = on ? label + " 편집 허용 · 눌러서 끄기" : label + " 편집 미허용 · 눌러서 켜기";
+        chip.addEventListener("click", function () { state[key] = !state[key]; paintPerms(); });
         permRow.appendChild(chip);
       });
+      permsWrap.appendChild(permRow);
     }
-    paintPerms();
+
+    function paint() {
+      var role = sel.value || "member";
+      row.setAttribute("data-role", role);
+      badge.className = "role-badge " + role;
+      badge.textContent = roleLabel(role);
+      paintSub();
+      paintPerms();
+    }
+
     sel.addEventListener("change", function () {
       if (sel.value !== curRole) { state = roleDefaults(sel.value); curRole = sel.value; }
-      paintPerms();
+      paint();
     });
-    ctr.appendChild(permRow);
+    clubInput.addEventListener("input", paintSub);
+    paint();
 
-    var save = el("button", "mini-btn", "저장");
-    save.type = "button";
     save.addEventListener("click", function () {
       var role = sel.value;
       var staffRole = role === "admin" || role === "officer";
@@ -4472,8 +4770,7 @@
           : { trio: state.trio === true, mixed: state.mixed === true, scotch: state.scotch === true }
       }, save);
     });
-    ctr.appendChild(save);
-    row.appendChild(ctr);
+
     return row;
   }
 
