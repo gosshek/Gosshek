@@ -2902,7 +2902,7 @@
       if (box) { box.scrollIntoView({ block: "center" }); return; }
       var body = editBody.parentNode;
       if (body) body.scrollTop = 0;
-    }, 40);
+    }, 20);
   }
 
   document.getElementById("openEditBtn").addEventListener("click", function () { openEditor(null); });
@@ -2990,9 +2990,10 @@
     if (editSearchInput) editSearchInput.value = "";
     renderEditor();
     var n = draft.trio.length - 1;
+    /* 편집창을 여는 쪽의 ‘맨 위로’ 정리(20ms)보다 늦게 움직여야 새 팀 카드가 화면에 보임 */
     setTimeout(function () {
       scrollToBox('.edit-club[data-ci="' + n + '"]', ".club-input");
-    }, 30);
+    }, 90);
   }
 
   document.getElementById("editAddClub").addEventListener("click", function () {
