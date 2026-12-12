@@ -1222,6 +1222,165 @@
     .sheet-foot .primary{min-height:42px}
     .edit-toolbar{position:static}
   }
+
+  /* ================================================================
+     ✨ 추가/편집 바텀시트 — 토스 스타일 (편집 · 새 메뉴 명단)
+     · 시트는 불투명 흰색, 위쪽 라운드 24px, 드래그 핸들
+     · 회색 입력칸 → 포커스 때 흰 배경 + 파란 링
+     · 하단 CTA 는 꽉 찬 파란 버튼(#3182F6)
+     ================================================================ */
+  .sheet.toss-sheet{
+    --ts-blue:#3182F6; --ts-blue-deep:#1B64DA; --ts-blue-weak:#E8F3FF;
+    --ts-ink:#191F28; --ts-sub:#6B7684; --ts-ter:#9AA3AE;
+    --ts-line:#E5E8EB; --ts-fill:#F2F4F6; --ts-red:#F04452;
+    background:#FFFFFF;
+    border-radius:24px 24px 0 0;
+    padding-top:10px;
+    box-shadow:0 -10px 40px rgba(9,16,29,.22);
+  }
+  html[data-theme="dark"] .sheet.toss-sheet{
+    background:#17202c;
+    --ts-ink:#f1f5fa; --ts-sub:#9aa5b5; --ts-ter:#8b95a1;
+    --ts-line:#2a3547; --ts-fill:#212c3b; --ts-blue-weak:rgba(90,163,232,.18);
+  }
+  .sheet.toss-sheet::before{
+    content:""; flex:0 0 auto; width:40px; height:4px; border-radius:2px;
+    background:#E1E5EA; margin:0 auto 10px;
+  }
+  html[data-theme="dark"] .sheet.toss-sheet::before{background:#33404f}
+  .sheet.toss-sheet .sheet-head{padding:0 20px 10px;border-bottom:0}
+  .sheet.toss-sheet .sheet-title{font-size:21px;font-weight:800;letter-spacing:-.035em;color:var(--ts-ink)}
+  .sheet.toss-sheet .sheet-sub{margin-top:6px;font-size:13px;font-weight:600;color:var(--ts-sub);letter-spacing:-.01em;line-height:1.45}
+  .sheet.toss-sheet .icon-btn{background:transparent;color:var(--ts-ter);width:34px;height:34px;border-radius:50%;font-size:17px}
+  .sheet.toss-sheet .icon-btn:hover{background:var(--ts-fill)}
+  .sheet.toss-sheet .sheet-body{padding:4px 20px 16px}
+  .sheet.toss-sheet .sheet-foot{
+    padding:10px 20px calc(14px + env(safe-area-inset-bottom));
+    border-top:0; background:#FFFFFF; flex-direction:column; align-items:stretch; gap:8px;
+  }
+  html[data-theme="dark"] .sheet.toss-sheet .sheet-foot{background:#17202c}
+  .sheet.toss-sheet .sheet-foot .primary{
+    width:100%; min-height:56px; border-radius:16px; border:0;
+    background:var(--ts-blue); color:#fff; font-size:17px; font-weight:800; letter-spacing:-.02em;
+    box-shadow:0 10px 22px -14px rgba(49,130,246,.85);
+  }
+  .sheet.toss-sheet .sheet-foot .primary[disabled]{background:#E9EDF2;color:#A8B0BA;box-shadow:none}
+  .sheet.toss-sheet .save-hint{font-size:11.5px;line-height:1.5;color:var(--ts-ter);text-align:center}
+  .sheet.toss-sheet .save-hint b{color:var(--ts-sub)}
+
+  /* 입력칸: 회색 면 → 포커스 때 흰 배경 + 파란 링 */
+  .sheet.toss-sheet .te-input,
+  .sheet.toss-sheet .club-input,
+  .sheet.toss-sheet .p-name,
+  .sheet.toss-sheet .p-club,
+  .sheet.toss-sheet .p-note,
+  .sheet.toss-sheet .p-avg,
+  .sheet.toss-sheet .avg-input,
+  .sheet.toss-sheet .qa-input,
+  .sheet.toss-sheet .name-input,
+  .sheet.toss-sheet .te-select,
+  .sheet.toss-sheet .edit-search{
+    height:54px; min-height:54px; border:1.5px solid transparent; border-radius:14px;
+    background:var(--ts-fill); color:var(--ts-ink);
+    font-family:inherit; font-size:16px; font-weight:600; letter-spacing:-.02em;
+    padding:0 15px; outline:none;
+    transition:background .15s,border-color .15s,box-shadow .15s;
+  }
+  .sheet.toss-sheet .te-input::placeholder,
+  .sheet.toss-sheet .club-input::placeholder,
+  .sheet.toss-sheet .p-name::placeholder,
+  .sheet.toss-sheet .p-club::placeholder,
+  .sheet.toss-sheet .p-note::placeholder,
+  .sheet.toss-sheet .avg-input::placeholder,
+  .sheet.toss-sheet .qa-input::placeholder,
+  .sheet.toss-sheet .edit-search::placeholder{color:var(--ts-ter);font-weight:500}
+  .sheet.toss-sheet .te-input:focus,
+  .sheet.toss-sheet .club-input:focus,
+  .sheet.toss-sheet .p-name:focus,
+  .sheet.toss-sheet .p-club:focus,
+  .sheet.toss-sheet .p-note:focus,
+  .sheet.toss-sheet .p-avg:focus,
+  .sheet.toss-sheet .avg-input:focus,
+  .sheet.toss-sheet .qa-input:focus,
+  .sheet.toss-sheet .name-input:focus,
+  .sheet.toss-sheet .te-select:focus,
+  .sheet.toss-sheet .edit-search:focus{
+    background:#FFFFFF; border-color:var(--ts-blue); box-shadow:0 0 0 3px rgba(49,130,246,.11);
+  }
+  html[data-theme="dark"] .sheet.toss-sheet .te-input:focus,
+  html[data-theme="dark"] .sheet.toss-sheet .club-input:focus,
+  html[data-theme="dark"] .sheet.toss-sheet .p-name:focus,
+  html[data-theme="dark"] .sheet.toss-sheet .p-club:focus,
+  html[data-theme="dark"] .sheet.toss-sheet .p-note:focus,
+  html[data-theme="dark"] .sheet.toss-sheet .avg-input:focus,
+  html[data-theme="dark"] .sheet.toss-sheet .qa-input:focus,
+  html[data-theme="dark"] .sheet.toss-sheet .name-input:focus,
+  html[data-theme="dark"] .sheet.toss-sheet .edit-search:focus{background:#1d2836}
+
+  .sheet.toss-sheet .te-label{font-size:13px;font-weight:700;color:var(--ts-sub);margin:16px 0 8px;letter-spacing:-.01em}
+  .sheet.toss-sheet .names{gap:8px}
+  .sheet.toss-sheet .names input{font-size:15px;padding:0 10px}
+  .sheet.toss-sheet .edit-club,
+  .sheet.toss-sheet .edit-avg{
+    border:1px solid var(--ts-line); border-radius:18px; background:#FFFFFF;
+    padding:12px 13px; margin-bottom:12px; box-shadow:none;
+  }
+  html[data-theme="dark"] .sheet.toss-sheet .edit-club,
+  html[data-theme="dark"] .sheet.toss-sheet .edit-avg{background:#1d2836}
+  .sheet.toss-sheet .club-input{font-size:18px;font-weight:800}
+  .sheet.toss-sheet .club-input.readonly{background:transparent;border-style:dashed;color:var(--ts-sub)}
+  .sheet.toss-sheet .g-label{
+    font-size:11.5px;font-weight:800;color:var(--ts-blue-deep);background:var(--ts-blue-weak);
+    border-radius:8px;padding:4px 8px;
+  }
+  .sheet.toss-sheet .del-btn{
+    width:34px;height:34px;border-radius:10px;border:0;background:transparent;
+    color:var(--ts-red);font-size:18px;font-weight:800;line-height:1;
+  }
+  .sheet.toss-sheet .del-btn:hover{background:rgba(240,68,82,.08)}
+  .sheet.toss-sheet .mini-btn{
+    min-height:44px;border-radius:12px;border:0;background:var(--ts-fill);
+    color:#4E5968;font-size:14px;font-weight:700;padding:0 14px;
+  }
+  html[data-theme="dark"] .sheet.toss-sheet .mini-btn{color:#c3ccd8}
+  .sheet.toss-sheet .mini-btn.wide{width:100%;background:var(--ts-blue-weak);color:var(--ts-blue-deep)}
+  .sheet.toss-sheet .scope-bar{background:var(--ts-fill);border:0;border-radius:14px;padding:4px;gap:4px}
+  .sheet.toss-sheet .scope-chip{
+    min-height:40px;border-radius:11px;border:0;background:transparent;
+    color:var(--ts-sub);font-size:14px;font-weight:700;
+  }
+  .sheet.toss-sheet .scope-chip.active{
+    background:#FFFFFF;color:var(--ts-ink);font-weight:800;
+    box-shadow:0 1px 3px rgba(16,24,40,.10),0 5px 12px -8px rgba(16,24,40,.28);
+  }
+  html[data-theme="dark"] .sheet.toss-sheet .scope-chip.active{background:#2a3547;color:#f1f5fa}
+  .sheet.toss-sheet .scope-hint,.sheet.toss-sheet .scope-label{color:var(--ts-ter);font-size:12px}
+  .sheet.toss-sheet .quick-add{gap:8px}
+  .sheet.toss-sheet .edit-focusbar{border-radius:14px;background:var(--ts-blue-weak);border:0;color:var(--ts-blue-deep)}
+  .sheet.toss-sheet .edit-focusbar .mini-btn{background:#FFFFFF}
+  .sheet.toss-sheet .save-error{border-radius:14px}
+  .sheet.toss-sheet .unfav-btn,.sheet.toss-sheet .mix-btn,.sheet.toss-sheet .fav-btn{
+    min-height:40px;border-radius:11px;font-weight:700;
+  }
+  .sheet.toss-sheet .cap-note{color:var(--ts-ter)}
+  .sheet.toss-sheet .edit-toolbar{gap:10px}
+  .sheet.toss-sheet .cfg-help,.sheet.toss-sheet .cfg-note{color:var(--ts-sub)}
+
+  /* 키보드가 올라와 세로가 짧을 때: 제목·버튼 크기를 줄여 입력칸 자리를 남깁니다 */
+  @media (max-height:520px){
+    .sheet.toss-sheet{padding-top:6px;border-radius:20px 20px 0 0}
+    .sheet.toss-sheet::before{width:36px;height:4px;margin-bottom:6px}
+    .sheet.toss-sheet .sheet-head{padding:0 16px 6px}
+    .sheet.toss-sheet .sheet-title{font-size:17px}
+    .sheet.toss-sheet .sheet-sub{display:none}
+    .sheet.toss-sheet .te-input,.sheet.toss-sheet .club-input,.sheet.toss-sheet .p-name,
+    .sheet.toss-sheet .p-club,.sheet.toss-sheet .p-note,.sheet.toss-sheet .p-avg,
+    .sheet.toss-sheet .avg-input,.sheet.toss-sheet .qa-input,.sheet.toss-sheet .name-input,
+    .sheet.toss-sheet .te-select,.sheet.toss-sheet .edit-search{height:48px;min-height:48px;font-size:16px}
+    .sheet.toss-sheet .sheet-foot{padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
+    .sheet.toss-sheet .sheet-foot .primary{min-height:46px;font-size:16px}
+    .sheet.toss-sheet .save-hint{display:none}
+  }
 </style>
 <script>
   (function () {
@@ -6929,6 +7088,7 @@
       var top = vv ? vv.offsetTop : 0;
       document.documentElement.style.setProperty("--app-vh", Math.round(h) + "px");
       document.documentElement.style.setProperty("--app-top", Math.round(top) + "px");
+      if (window.keepFocusedVisible) window.keepFocusedVisible();
     }
     if (vv) {
       vv.addEventListener("resize", sync);
@@ -6937,6 +7097,40 @@
     window.addEventListener("resize", sync);
     window.addEventListener("orientationchange", function () { setTimeout(sync, 250); });
     sync();
+  })();
+
+  /* ---------- ✨ 토스 스타일 바텀시트 + 키보드에 입력칸이 가리지 않게 ---------- */
+  (function tossSheet() {
+    /* 편집·새 메뉴 명단 시트에 토스 스타일 클래스를 답니다 */
+    ["editModal", "customModal"].forEach(function (id) {
+      var m = document.getElementById(id);
+      var s = m && m.querySelector(".sheet");
+      if (s) s.classList.add("toss-sheet");
+    });
+
+    /* 입력칸이 키보드·시트 밖으로 나가면 가운데로 부드럽게 올립니다 */
+    function keepFocusedVisible() {
+      var el = document.activeElement;
+      if (!el || !el.closest || !el.closest(".modal.open .sheet-body")) return;
+      if (!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
+      var vv = window.visualViewport;
+      var bottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+      var r = el.getBoundingClientRect();
+      if (r.top < 70 || r.bottom > bottom - 96) {
+        try { el.scrollIntoView({ block: "center", behavior: "smooth" }); }
+        catch (err) { el.scrollIntoView(); }
+      }
+    }
+    window.keepFocusedVisible = keepFocusedVisible;
+
+    document.addEventListener("focusin", function (e) {
+      var el = e.target;
+      if (!el || !el.closest || !el.closest(".modal.open .sheet-body")) return;
+      if (!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
+      /* 키보드가 올라와 화면이 줄어든 뒤에 맞춰 줍니다 */
+      setTimeout(keepFocusedVisible, 260);
+      setTimeout(keepFocusedVisible, 520);
+    }, true);
   })();
 
   /* ---------- 시작 ---------- */
