@@ -114,13 +114,13 @@
     background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.28), rgba(255,255,255,0) 62%);
     pointer-events:none;
   }
-  /* 제목·부제·상태·요약 칩을 헤더 가운데로 (버튼은 그 아래 한 줄, 겹침 없음) */
-  .title-row{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;position:relative;z-index:1}
-  .title-row>div:first-child{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;max-width:100%}
-  h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px;text-align:center}
+  /* 제목(h1)만 가운데, 그 아래 부제·상태·버튼·요약 칩은 왼쪽 정렬 */
+  .title-row{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;gap:10px;position:relative;z-index:1}
+  .title-row>div:first-child{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-width:0;max-width:100%}
+  h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px;text-align:center;width:100%}
   h1 .ball{font-size:24px;line-height:1}
   .sub{margin-top:7px;font-size:12.5px;color:rgba(255,255,255,.82);font-weight:600;letter-spacing:.01em}
-  .header-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+  .header-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-start}
   .theme-btn{
     border:1px solid rgba(255,255,255,.34);
     background:rgba(255,255,255,.14);
@@ -193,7 +193,7 @@
   @keyframes syncPulse{0%,100%{opacity:1}50%{opacity:.25}}
   @keyframes spin{to{transform:rotate(360deg)}}
 
-  .stats{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:14px;position:relative;z-index:1}
+  .stats{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:7px;margin-top:14px;position:relative;z-index:1}
   .stat-pill{
     font-size:12px;font-weight:700;
     padding:6px 11px;border-radius:999px;
@@ -732,7 +732,7 @@
 
   @media(max-width:520px){
     .title-row{gap:8px}
-    .header-tools{width:100%;justify-content:center}
+    .header-tools{width:100%;justify-content:flex-start}
     .auth-btn.signed-in{max-width:none}
     .g-row{grid-template-columns:58px minmax(0,1fr);gap:9px}
     .g-val{font-size:13px}
