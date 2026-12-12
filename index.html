@@ -5333,10 +5333,7 @@
     if (configRow) {
       var rawCfg = (configRow.data && configRow.data.config) ? configRow.data.config : configRow.data;
       CONFIG = normalizeConfig(rawCfg);
-      if (CONFIG.title) DATA.title = CONFIG.title;
-      if (CONFIG.subtitle) DATA.subtitle = CONFIG.subtitle;
-      if (CONFIG.year) DATA.year = CONFIG.year;
-      if (CONFIG.quarter) DATA.quarter = CONFIG.quarter;
+      /* 제목·부제·연도/분기는 meta 행이 기준입니다(⚙️ 대회설정 저장이 meta도 같이 씀 → ⚙️ 편집과 항상 같은 값) */
       applyHeader();
       renderTabs();
       touched = true;
