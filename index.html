@@ -863,7 +863,6 @@
   }
   .scotch-players{min-width:0;display:flex;flex-direction:column;gap:2px}
   .scotch-p{font-size:14px;font-weight:750;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere}
-  .scotch-club{font-size:9.5px;font-weight:800;color:var(--text-muted);background:var(--surface-2);border-radius:5px;padding:0 4px;margin-left:4px;vertical-align:middle}
   .scotch-p.tbd{
     align-self:flex-start;font-size:11.5px;font-weight:800;line-height:1.5;padding:0 7px;
     color:var(--pending-text);background:var(--pending-bg);
@@ -1330,9 +1329,9 @@
       { no: 3,  p1: "윤유민", p2: "오승혁" },
       { no: 4,  p1: "김연진", p2: "이윤식" },
       { no: 5,  p1: "허미해", p2: "윤진학" },
-      { no: 6,  p1: "김민경", p2: "박재욱", c1: "유니크" },
+      { no: 6,  p1: "김민경", p2: "박재욱" },
       { no: 7,  p1: "장문숙", p2: "유설훈" },
-      { no: 8,  p1: "김민경", p2: "이재석", c1: "임팩트" },
+      { no: 8,  p1: "김민경", p2: "이재석" },
       { no: 9,  p1: "정나루", p2: "이형용" },
       { no: 10, p1: "천삼영", p2: "장지영" },
       { no: 11, p1: "김나경", p2: "서강운" },
@@ -1803,8 +1802,6 @@
       if (!t) return null;
       var no = Number(t.no) || (i + 1);
       var o = { no: no, p1: String(t.p1 || "").trim(), p2: String(t.p2 || "").trim() };
-      if (t.c1) o.c1 = String(t.c1).trim();
-      if (t.c2) o.c2 = String(t.c2).trim();
       return o;
     }).filter(Boolean);
     list.sort(function (a, b) { return a.no - b.no; });
@@ -1851,8 +1848,6 @@
       if (!t) return;
       var no = Number(t.no) || (i + 1);
       var team = { no: no, p1: String(t.p1 || "").trim(), p2: String(t.p2 || "").trim() };
-      if (t.c1) team.c1 = String(t.c1).trim();
-      if (t.c2) team.c2 = String(t.c2).trim();
       byNo[no] = team;
     });
     var limit = Math.max(capacity, 36);
@@ -1897,10 +1892,9 @@
     return bar;
   }
 
-  function scotchNameLine(name, club) {
+  function scotchNameLine(name) {
     var line = el("div", "scotch-p");
     line.appendChild(document.createTextNode(name || ""));
-    if (club) line.appendChild(el("span", "scotch-club", club));
     return line;
   }
 
@@ -1912,8 +1906,8 @@
     if (!filled) {
       body.appendChild(el("span", "scotch-open-text", "접수 가능"));
     } else {
-      body.appendChild(scotchNameLine(t.p1, t.c1));
-      if (t.p2) body.appendChild(scotchNameLine(t.p2, t.c2));
+      body.appendChild(scotchNameLine(t.p1));
+      if (t.p2) body.appendChild(scotchNameLine(t.p2));
       else body.appendChild(el("span", "scotch-p tbd", "미정"));
     }
     card.appendChild(body);
@@ -1924,7 +1918,7 @@
     var wrap = el("div", "scotch-wrap");
     wrap.appendChild(scotchBar());
     var list = scotchList().filter(function (t) {
-      return matches([String(t.no), t.p1, t.p2, t.c1 || "", t.c2 || ""].join(" "), q);
+      return matches([String(t.no), t.p1, t.p2].join(" "), q);
     });
     if (!list.length) { wrap.appendChild(emptyState()); return wrap; }
     var grid = el("div", "scotch-grid");
@@ -3618,8 +3612,6 @@
         memoList: memoList,
         teams: (((draft.scotch && draft.scotch.teams) || [])).map(function (t, i) {
           var o = { no: Number(t && t.no) || (i + 1), p1: String((t && t.p1) || "").trim(), p2: String((t && t.p2) || "").trim() };
-          if (t && t.c1) o.c1 = String(t.c1).trim();
-          if (t && t.c2) o.c2 = String(t.c2).trim();
           return o;
         })
       }
