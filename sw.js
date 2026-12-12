@@ -28,8 +28,11 @@ self.addEventListener("fetch", function (event) {
   var url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  /* 화면(HTML)은 항상 새로 받아 옵니다. GitHub Pages가 10분 캐시를 주기 때문에 그대로 두면
+     새로 배포한 내용이 늦게 보입니다. */
+  var isNavigate = request.mode === "navigate";
   event.respondWith(
-    fetch(request).then(function (response) {
+    fetch(request, isNavigate ? { cache: "reload" } : undefined).then(function (response) {
       if (response && response.status === 200 && response.type === "basic" && !url.search) {
         var copy = response.clone();
         caches.open(CACHE).then(function (cache) { cache.put(request, copy); }).catch(function () {});
