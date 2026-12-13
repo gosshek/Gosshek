@@ -1928,6 +1928,7 @@
   .sbp-table th{background:#e6ebf1;font-size:11.5px;font-weight:900;letter-spacing:.01em;padding:4px 2px;white-space:nowrap}
   .sbp-table td.sbp-rank{font-size:15px;font-weight:900}
   .sbp-table td.sbp-club{font-size:12.5px;font-weight:900;text-align:left;padding:3.5px 4px 3.5px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sbp-table td.sbp-teamno{font-size:12.5px;font-weight:800;text-align:center;padding:3.5px 2px;color:#333;white-space:nowrap}
   .sbp-table td.sbp-name{font-size:13.5px;font-weight:900;text-align:left;padding:3.5px 4px 3.5px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sbp-table td.sbp-no{font-size:11.5px;font-weight:700;color:#444;font-variant-numeric:tabular-nums}
   .sbp-table td.sbp-num{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
@@ -9271,7 +9272,8 @@
     return "혼성(나인핀) 개인 순위";
   }
   /* 공식 기록지 그대로: 순위 | 소속 | 성명 | 순서 | 1G | 핸디 | 2G | 핸디 | (3G | 핸디) | 합계
-     — 팀 3(2)명은 순위·소속·합계 칸을 세로로 합쳐 한 덩어리로 보여 줍니다. */
+     · 2인조 스카치는 소속이 없으니 '소속' 칸을 '팀'(1번·2번)으로 바꿔 순위 | 팀 | 성명 | 순서 | … 로 냅니다.
+     — 팀 3(2)명은 순위·소속(팀)·합계 칸을 세로로 합쳐 한 덩어리로 보여 줍니다. */
   /* ================================================================
      📄 PDF 저장 — 인쇄 창 없이 .pdf 파일을 바로 다운로드
      · html2canvas + jsPDF(CDN)로 화면 밖 A4 기록지 페이지만 고해상도 캡처
@@ -9302,9 +9304,22 @@
     return Promise.all(jobs);
   }
 
-  /* 기록지 표의 열 너비(%) — 순위 | 소속 | 성명 | 순서 | 1G | 핸디 | 2G | 핸디 | (3G | 핸디) | 개인/팀 합계 */
-  function sbPdfCols(games, withNo) {
+  /* 기록지 표의 열 너비(%) — 순위 | 소속(팀) | 성명 | 순서 | 1G | 핸디 | 2G | 핸디 | (3G | 핸디) | 개인/팀 합계
+     · 2인조 스카치는 소속 칸이 '1번·2번'만 담는 좁은 '팀' 칸이 되므로, 그만큼 남는 폭을
+       성명·게임 점수 칸에 넓게 배분합니다. */
+  function sbPdfCols(games, withNo, ev) {
     var fixed = 6 + 12.5 + (withNo ? 5 : 0);   /* 순위 · (순서) · 합계 */
+    if (ev === "scotch") {
+      var teamW = 7;                                   /* 팀 1번·2번 */
+      var nameW = 25;                                  /* 성명 */
+      var hcW = games >= 3 ? 6.5 : 9.5;                /* 핸디 */
+      var gW = (100 - fixed - teamW - nameW - games * hcW) / games;   /* 게임 점수 — 남는 폭 전부 */
+      var out = [{ w: 6 }, { w: teamW }, { w: nameW }];
+      if (withNo) out.push({ w: 5 });
+      for (var i = 0; i < games; i++) { out.push({ w: gW }); out.push({ w: hcW }); }
+      out.push({ w: 12.5 });
+      return out;
+    }
     var g = games >= 3 ? 8.4 : 11.5;         /* 게임 점수 */
     var h = games >= 3 ? 6.4 : 8.5;          /* 핸디 */
     var rest = 100 - fixed - games * (g + h);
@@ -9343,7 +9358,8 @@
         var tdRank = el("td", "sbp-rank", r.rank ? String(r.rank) : "–");
         var clubName = ev === "trio" ? (r.team.name + " · " + r.team.group + "조")
           : (ev === "scotch" ? r.team.tag : (r.team.club || "–"));
-        var tdClub = el("td", "sbp-club", clubName);
+        /* 2인조 스카치는 소속이 없습니다 — '1번'처럼 짧은 팀 표기만 가운데에 */
+        var tdClub = el("td", ev === "scotch" ? "sbp-teamno" : "sbp-club", clubName);
         tdClub.setAttribute("title", clubName);
         if (teamMode) { tdRank.rowSpan = span; tdClub.rowSpan = span; }
         tr.appendChild(tdRank);
@@ -9416,7 +9432,7 @@
 
     var table = el("table", "sbp-table");
     var cg = document.createElement("colgroup");
-    sbPdfCols(games, ev !== "mixed").forEach(function (c) {
+    sbPdfCols(games, ev !== "mixed", ev).forEach(function (c) {
       var col = document.createElement("col");
       col.style.width = c.w.toFixed(2) + "%";
       cg.appendChild(col);
@@ -9424,7 +9440,9 @@
     table.appendChild(cg);
     var thead = document.createElement("thead");
     var htr = document.createElement("tr");
-    var cols = ev === "mixed" ? ["순위", "소속", "성명"] : ["순위", "소속", "성명", "순서"];
+    var cols = ev === "mixed" ? ["순위", "소속", "성명"]
+      : ev === "scotch" ? ["순위", "팀", "성명", "순서"]
+      : ["순위", "소속", "성명", "순서"];
     cols.forEach(function (x) { htr.appendChild(el("th", null, x)); });
     for (var i = 0; i < games; i++) {
       htr.appendChild(el("th", null, (i + 1) + "G"));
