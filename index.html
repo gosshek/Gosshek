@@ -320,6 +320,7 @@
   .badge{font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent-text);white-space:nowrap}
   .badge.event{background:var(--event-soft);color:var(--event)}
   .badge.tbd{background:var(--tbd-bg);color:var(--tbd-text)}
+  .badge.absent{background:var(--absent-bg);color:var(--absent-text)}
 
   .group-row{display:flex;align-items:flex-start;gap:9px;padding:8px 0}
   .group-row+.group-row{border-top:1px dashed var(--border);padding-top:11px;margin-top:2px}
@@ -2427,7 +2428,7 @@
   }
 
   function renderStats() {
-    var counts = teamCounts(TRIO);
+    var counts = teamCountsLive(TRIO);
     var sCap = scotchCap(), sNow = scotchCount();
     var rows = [
       { label: "1조", val: counts.g1 + "/" + capOf("g1"), lamp: counts.g1 >= capOf("g1") },
@@ -2618,6 +2619,28 @@
     });
     return c;
   }
+
+  /* 화면에 보이는 실제 접수 팀 수 = 명단에 올라온 팀 + 추가접수로 신청한 팀.
+     헤더 타일·조별 배지·팀 추가 자리 계산이 모두 이 값을 씁니다. */
+  function extraCountsByKey() {
+    var out = { g1: 0, g2: 0, g3: 0 };
+    var apps = (typeof EXTRA_APPS !== "undefined" && EXTRA_APPS) ? EXTRA_APPS : [];
+    var teams = (typeof XA_TEAMS !== "undefined" && XA_TEAMS) ? XA_TEAMS : [];
+    apps.forEach(function (a) {
+      var t = null;
+      for (var i = 0; i < teams.length; i++) {
+        if (Number(a && a.team_no) === teams[i].no) { t = teams[i]; break; }
+      }
+      if (t) out[t.key]++;
+    });
+    return out;
+  }
+  function teamCountsLive(list) {
+    var c = teamCounts(list || TRIO);
+    var e = extraCountsByKey();
+    c.g1 += e.g1; c.g2 += e.g2; c.g3 += e.g3;
+    return c;
+  }
   function capClosed(count, cap) { return Number(count) >= Number(cap || TEAM_CAP); }
 
   function capacityPill(labelText, count, cap) {
@@ -2638,7 +2661,7 @@
   }
 
   function capacityBar(pairs) {
-    var counts = teamCounts(TRIO);
+    var counts = teamCountsLive(TRIO);
     var bar = el("div", "cap-bar");
     bar.setAttribute("aria-label", "조별 접수 현황");
     pairs.forEach(function (p) { bar.appendChild(capacityPill(p[1], counts[p[0]] || 0, capOf(p[0]))); });
@@ -2684,7 +2707,7 @@
     var cap = captainClub();
     var defKey = currentTab === "trio3" ? "g3" : "g1";
     teamAddDraft = { club: teamAddNextName(), scrollLocked: !!cap };
-    if (defKey === "g1" && teamCounts(TRIO).g1 >= capOf("g1")) defKey = "g2";
+    if (defKey === "g1" && teamCountsLive(TRIO).g1 >= capOf("g1")) defKey = "g2";
     teamAddDraft.key = defKey;
     var input = document.getElementById("teamAddClub");
     if (input) {
@@ -2704,7 +2727,7 @@
     if (!d) return;
     var pick = document.getElementById("teamAddPick");
     if (!pick) return;
-    var counts = teamCounts(TRIO);
+    var counts = teamCountsLive(TRIO);
     pick.innerHTML = "";
     var anyLeft = false;
     XA_TEAMS.forEach(function (t) {
@@ -2746,7 +2769,7 @@
     if (cap && name.indexOf(cap) !== 0) name = cap + " " + name;
     var dup = TRIO.some(function (c) { return String((c && c.club) || "").trim() === name; });
     if (dup) { toast("같은 이름의 팀이 이미 있어 보여요 — 다른 이름을 넣어 주세요", 3200); return; }
-    var counts = teamCounts(TRIO);
+    var counts = teamCountsLive(TRIO);
     if ((counts[d.key] || 0) >= capOf(d.key)) {
       toast("그 조는 자리가 없어요. 다른 조를 골라 주세요.", 3200);
       renderTeamAddSheet();
@@ -4598,7 +4621,7 @@
 
         /* 마감된 조(정원 참)에는 접수마감 배지 — 이미 확정된 팀 수정은 그대로 가능 */
         function paintCap() {
-          var n = teamCounts(draft.trio)[key] || 0;
+          var n = teamCountsLive(draft.trio)[key] || 0;
           var cap = capOf(key);
           var closed = capClosed(n, cap);
           gLabel.classList.toggle("closed", closed);
@@ -7137,7 +7160,11 @@
       .then(function (rows) {
         EXTRA_APPS = Array.isArray(rows) ? rows : [];
         boardLoaded.apps = true; boardLoading.apps = false;
-        if (boardTabActive() && !boardEditing()) render();
+        /* 추가접수로 신청한 팀도 정원에서 차감되므로 헤더 타일·조별 배지도 같이 갱신 */
+        renderStats();
+        var tb = tabByKey(currentTab);
+        var trioLive = !!(tb && (tb.kind === "trio12" || tb.kind === "trio3"));
+        if (!boardEditing() && (boardTabActive() || trioLive)) render();
         return EXTRA_APPS;
       })
       .catch(function () {
