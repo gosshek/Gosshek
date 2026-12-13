@@ -2320,6 +2320,9 @@
   .roles-btn:hover,.config-btn:hover,.log-btn:hover{background:rgba(255,255,255,.27)}
   .theme-btn{width:34px;height:34px;flex:0 0 auto}
   .stats{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:11px}
+  /* 현황 타일 5칸: 1행(3인조 1·2·3조) 3칸 + 2행(2인조 스카치·혼성) 2칸 */
+  .stats>.stat-chip{grid-column:span 2}
+  .stats>.stat-chip:nth-child(4),.stats>.stat-chip:nth-child(5){grid-column:span 3}
   .stat-chip{padding:7px 4px;border-radius:11px}
   .stat-chip .sc-label{font-size:9.5px;gap:3px}
   .stat-chip .sc-val{font-size:15px;font-variant-numeric:tabular-nums}
@@ -2341,33 +2344,20 @@
   }
 
   /* ------------------------------------------------------------------
-     4) 상단 탭 — 한 줄 가로 스크롤 (3+3 접힘 해소)
+     4) 상단 탭 — 한 줄에 다 보이게, 두 줄(그리드)
+     · 휴대폰에서는 탭을 2줄로: 6개면 3×2, 7개면 4+3 (한 줄에 ceil(탭수/2)칸)
+     · 가로 스크롤 없음 — 모든 메뉴가 한 눈에 보입니다
      ------------------------------------------------------------------ */
   .tabs{
-    display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;overflow-y:hidden;
-    padding:5px;border-radius:14px;border:0;background:var(--surface);
+    display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
+    gap:5px;padding:4px;border-radius:14px;border:0;background:var(--surface);
     box-shadow:0 1px 2px rgba(17,24,39,.04),0 8px 20px -18px rgba(17,24,39,.3);
-    scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;
-    scroll-snap-type:x proximity;
   }
-  /* 오른쪽에 더 볼 탭이 있을 때만 살짝 풀리는 페이드 */
-  .tabs.has-more{
-    -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 24px),rgba(0,0,0,.2));
-    mask-image:linear-gradient(to right,#000 calc(100% - 24px),rgba(0,0,0,.2));
-  }
-  .tabs.has-prev{
-    -webkit-mask-image:linear-gradient(to right,rgba(0,0,0,.2),#000 24px);
-    mask-image:linear-gradient(to right,rgba(0,0,0,.2),#000 24px);
-  }
-  .tabs.has-more.has-prev{
-    -webkit-mask-image:linear-gradient(to right,rgba(0,0,0,.2),#000 24px,#000 calc(100% - 24px),rgba(0,0,0,.2));
-    mask-image:linear-gradient(to right,rgba(0,0,0,.2),#000 24px,#000 calc(100% - 24px),rgba(0,0,0,.2));
-  }
-  .tabs::-webkit-scrollbar{display:none}
   .tab-btn{
-    flex:0 0 auto!important;grid-column:auto!important;white-space:nowrap!important;
-    min-height:42px;padding:9px 14px!important;font-size:14.5px!important;
-    border:0;border-radius:11px;background:transparent;color:var(--ts-sub);
+    grid-column:span var(--tab-span,4)!important;white-space:normal!important;word-break:keep-all;
+    min-height:44px;padding:9px 5px!important;font-size:13.5px!important;line-height:1.2;
+    border:0;border-radius:11px;background:transparent;color:var(--ts-sub);text-align:center;
+    display:inline-flex;align-items:center;justify-content:center;
   }
   .tab-btn:hover{background:var(--ts-fill);color:var(--ts-ink)}
   .tab-btn.active{
@@ -2375,9 +2365,13 @@
     box-shadow:0 6px 14px -10px rgba(49,130,246,.95);
   }
   html[data-theme="dark"] .tab-btn.active{background:var(--ts-blue-deep)!important;color:#fff!important}
-  @media(max-width:640px){
-    .tabs{gap:5px;padding:4px}
-    .tab-btn{min-height:42px;padding:9px 13px!important;font-size:14px!important}
+  /* 넓은 화면에서는 한 줄에 들어가는 만큼 한 줄로 */
+  @media(min-width:641px){
+    .tabs{grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:6px;padding:5px}
+    .tab-btn{grid-column:auto!important;font-size:15px!important;padding:11px 8px!important}
+  }
+  @media(max-width:380px){
+    .tab-btn{font-size:12.5px!important;padding:8px 4px!important}
   }
 
   /* ------------------------------------------------------------------
@@ -2424,6 +2418,24 @@
   html[data-theme="dark"] .rr-save-big:disabled{background:#26303e;color:#7c8794}
   .rr-summary{border-radius:18px}
   .roles-search{background:var(--surface)}
+
+  /* 🏆 점수 입력 시트 — 키패드가 올라와도 선수 입력칸이 많이 보이게 헤더·푸터 슬림 (합계·안내줄 제거) */
+  #scoreModal .sheet::before{margin-bottom:6px}
+  #scoreModal .sheet-head{padding:4px 48px 6px 14px;border-bottom:0}
+  #scoreModal .sheet-title{font-size:17px;text-align:left}
+  #scoreModal .sheet-sub{margin-top:2px;font-size:12px;text-align:left;max-width:none}
+  #scoreModal .sheet-head>.icon-btn{top:2px;right:10px}
+  #scoreModal .sheet-body{padding-top:4px}
+  #scoreModal .score-foot{
+    flex-direction:row;align-items:stretch;gap:0;
+    padding:6px 12px calc(6px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--ts-line);
+  }
+  #scoreModal .score-foot .primary{width:100%;min-height:50px;border-radius:14px;font-size:15.5px}
+  @media(max-width:640px){
+    #scoreModal .sheet-head{padding:2px 44px 4px 12px}
+    #scoreModal .sheet-title{font-size:16px}
+  }
 
   /* ------------------------------------------------------------------
      7) ⚙️ 대회설정 — 긴 입력값 잘림 방지 + 글자 크기
@@ -2850,7 +2862,7 @@
 
 <!-- 🏆 실시간 순위: 점수 입력·순위 설정 바텀시트 (상주임원·관리자) -->
 <div class="modal" id="scoreModal" aria-hidden="true">
-  <div class="sheet toss-sheet" role="dialog" aria-modal="true" aria-labelledby="scoreSheetTitle">
+  <div class="sheet toss-sheet score-sheet" role="dialog" aria-modal="true" aria-labelledby="scoreSheetTitle">
     <div class="sheet-head">
       <div>
         <div class="sheet-title" id="scoreSheetTitle">✏️ 점수 입력</div>
@@ -2859,9 +2871,7 @@
       <button type="button" class="icon-btn" data-close="scoreModal" aria-label="닫기">✕</button>
     </div>
     <div class="sheet-body" id="scoreSheetBody"></div>
-    <div class="sheet-foot">
-      <div class="sb-footsum" id="scoreFootSum" hidden>현재 입력 팀 합계: <b>0점</b></div>
-      <div class="save-hint" id="scoreSheetHint"></div>
+    <div class="sheet-foot score-foot">
       <button type="button" class="primary" id="scoreSheetSave">저장하고 순위표에 반영</button>
     </div>
   </div>
@@ -3546,9 +3556,9 @@
       { label: "3인조 1조", val: counts.g1 + "/" + capOf("g1"), lamp: counts.g1 >= capOf("g1") },
       { label: "3인조 2조", val: counts.g2 + "/" + capOf("g2"), lamp: counts.g2 >= capOf("g2") },
       { label: "3인조 3조", val: counts.g3 + "/" + capOf("g3"), lamp: counts.g3 >= capOf("g3") },
-      { label: "혼성(나인핀)", val: totalMixed() + "명" },
+      /* 둘째 줄: 2인조 스카치 먼저, 혼성(나인핀) 다음 */
       { label: "2인조 스카치", val: sNow + "/" + sCap + "팀", lamp: sNow >= sCap },
-      { label: "참여 클럽", val: TRIO.length + "개" }
+      { label: "혼성(나인핀)", val: totalMixed() + "명" }
     ];
     statsEl.innerHTML = "";
     rows.forEach(function (r) {
@@ -6062,10 +6072,17 @@
     var found = false;
     list.forEach(function (t) { if (t.key === currentTab) found = true; });
     if (!found) currentTab = list[0].key;
+    /* 휴대폰 두 줄 배치: 한 줄에 ceil(탭수/2)칸 → 6개는 3×2, 7개는 4+3.
+       12칸 그리드에서 첫 줄은 12/칸수, 마지막 줄은 남는 탭끼리 폭을 나눠 꽉 차게 됩니다. */
+    var cols = Math.min(4, Math.max(1, Math.ceil(list.length / 2)));
+    var rem = list.length % cols;
     tabsBar.innerHTML = "";
-    list.forEach(function (t) {
+    list.forEach(function (t, idx) {
+      var lastRow = rem > 0 && idx >= list.length - rem;
+      var span = Math.round(12 / (lastRow ? rem : cols));
       var b = el("button", "tab-btn" + (t.key === currentTab ? " active" : ""), t.label + (t.adminOnly ? " 🔒" : ""));
       b.type = "button";
+      try { b.style.setProperty("--tab-span", String(span)); } catch (e) {}
       b.setAttribute("role", "tab");
       b.setAttribute("aria-selected", t.key === currentTab ? "true" : "false");
       b.setAttribute("data-tab", t.key);
@@ -12213,7 +12230,7 @@
     SB_DRAFT_PLAYERS = sbPlayers(team);
     scoreTitleEl.textContent = "✏️ 점수 입력";
     scoreSubEl.textContent = sbTeamSub(team) + " · " + games + "G";
-    scoreHintEl.innerHTML = "저장하면 순위표가 바로 다시 정렬돼요 · <b>상주임원(이사)·관리자 전용</b>";
+    if (scoreHintEl) scoreHintEl.innerHTML = "";
     scoreSaveEl.disabled = false;
     scoreSaveEl.textContent = "저장하고 순위표에 반영";
 
@@ -12522,7 +12539,7 @@
     if (!d) return;
     scoreTitleEl.textContent = "⚙️ 순위 집계 설정";
     scoreSubEl.textContent = "3종목 모두에 적용됩니다. 저장하면 모든 사람 화면에 바로 반영돼요.";
-    scoreHintEl.innerHTML = "<b>상주임원(이사)·관리자 전용 설정</b>";
+    if (scoreHintEl) scoreHintEl.innerHTML = "<b>상주임원(이사)·관리자 전용 설정</b>";
     scoreSaveEl.disabled = false;
     scoreSaveEl.textContent = "이 설정 저장";
     var fsum = document.getElementById("scoreFootSum");
