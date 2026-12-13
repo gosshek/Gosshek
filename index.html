@@ -9267,13 +9267,14 @@
       " " + p(d.getHours()) + ":" + p(d.getMinutes());
   }
   function sbPrintLabel(ev, view) {
-    if (ev === "trio") return view.label.replace(" 순위", "");
+    /* 바닥글 쪽 표시도 종목이 한눈에 보이게 — 예: “3인조 1조 · 1 / 2쪽” */
+    if (ev === "trio") return "3인조 " + view.label.replace(" 순위", "");
     if (ev === "scotch") return "2인조 스카치 순위";
     return "혼성(나인핀) 개인 순위";
   }
   /* 공식 기록지 그대로: 순위 | 소속 | 성명 | 순서 | 1G | 핸디 | 2G | 핸디 | (3G | 핸디) | 합계
-     · 2인조 스카치는 소속이 없으니 '소속' 칸을 '팀'(1번·2번)으로 바꿔 순위 | 팀 | 성명 | 순서 | … 로 냅니다.
-     — 팀 3(2)명은 순위·소속(팀)·합계 칸을 세로로 합쳐 한 덩어리로 보여 줍니다. */
+     · 2인조 스카치는 소속도 팀 번호도 없으니 순위 | 성명 | 순서 | … 로 냅니다.
+     — 팀 3(2)명은 순위·소속·합계 칸을 세로로 합쳐 한 덩어리로 보여 줍니다. */
   /* ================================================================
      📄 PDF 저장 — 인쇄 창 없이 .pdf 파일을 바로 다운로드
      · html2canvas + jsPDF(CDN)로 화면 밖 A4 기록지 페이지만 고해상도 캡처
@@ -9304,17 +9305,16 @@
     return Promise.all(jobs);
   }
 
-  /* 기록지 표의 열 너비(%) — 순위 | 소속(팀) | 성명 | 순서 | 1G | 핸디 | 2G | 핸디 | (3G | 핸디) | 개인/팀 합계
-     · 2인조 스카치는 소속 칸이 '1번·2번'만 담는 좁은 '팀' 칸이 되므로, 그만큼 남는 폭을
-       성명·게임 점수 칸에 넓게 배분합니다. */
+  /* 기록지 표의 열 너비(%) — 순위 | 소속 | 성명 | 순서 | 1G | 핸디 | 2G | 핸디 | (3G | 핸디) | 개인/팀 합계
+     · 2인조 스카치는 소속 칸도 팀 번호 칸도 없애고, 그만큼 남는 폭(7%)을
+       성명(+3%)과 게임 점수 칸에 넓게 배분합니다. */
   function sbPdfCols(games, withNo, ev) {
     var fixed = 6 + 12.5 + (withNo ? 5 : 0);   /* 순위 · (순서) · 합계 */
     if (ev === "scotch") {
-      var teamW = 7;                                   /* 팀 1번·2번 */
-      var nameW = 25;                                  /* 성명 */
+      var nameW = 28;                                  /* 성명 */
       var hcW = games >= 3 ? 6.5 : 9.5;                /* 핸디 */
-      var gW = (100 - fixed - teamW - nameW - games * hcW) / games;   /* 게임 점수 — 남는 폭 전부 */
-      var out = [{ w: 6 }, { w: teamW }, { w: nameW }];
+      var gW = (100 - fixed - nameW - games * hcW) / games;   /* 게임 점수 — 남는 폭 전부 */
+      var out = [{ w: 6 }, { w: nameW }];
       if (withNo) out.push({ w: 5 });
       for (var i = 0; i < games; i++) { out.push({ w: gW }); out.push({ w: hcW }); }
       out.push({ w: 12.5 });
@@ -9356,14 +9356,17 @@
       var hc = Number(p.handicap) || 0;
       if (isFirst) {
         var tdRank = el("td", "sbp-rank", r.rank ? String(r.rank) : "–");
-        var clubName = ev === "trio" ? (r.team.name + " · " + r.team.group + "조")
-          : (ev === "scotch" ? r.team.tag : (r.team.club || "–"));
-        /* 2인조 스카치는 소속이 없습니다 — '1번'처럼 짧은 팀 표기만 가운데에 */
-        var tdClub = el("td", ev === "scotch" ? "sbp-teamno" : "sbp-club", clubName);
-        tdClub.setAttribute("title", clubName);
-        if (teamMode) { tdRank.rowSpan = span; tdClub.rowSpan = span; }
+        if (teamMode) tdRank.rowSpan = span;
         tr.appendChild(tdRank);
-        tr.appendChild(tdClub);
+        /* 2인조 스카치는 소속도 팀 번호도 없습니다 — 순위 | 성명 | 순서 | 게임… */
+        if (ev !== "scotch") {
+          var clubName = ev === "trio" ? (r.team.name + " · " + r.team.group + "조")
+            : (r.team.club || "–");
+          var tdClub = el("td", "sbp-club", clubName);
+          tdClub.setAttribute("title", clubName);
+          if (teamMode) tdClub.rowSpan = span;
+          tr.appendChild(tdClub);
+        }
       }
       tr.appendChild(el("td", "sbp-name", p.name || ("선수 " + (pi + 1))));
       if (teamMode) tr.appendChild(el("td", "sbp-no", String(pi + 1)));
@@ -9401,7 +9404,9 @@
   function sbPdfKicker(ev, view) {
     if (ev === "scotch") return "2인조 스카치 순위";
     if (ev === "mixed") return "혼성(나인핀) 개인 순위";
-    return (view && view.short ? view.short : "3인조") + " 순위";
+    /* 3인조는 기록지 제목에도 종목이 드러나게 — 예: “3인조 1조 순위” */
+    var short = (view && view.short) ? view.short : "";
+    return short ? "3인조 " + short + " 순위" : "3인조 순위";
   }
 
   function sbPdfStage() {
@@ -9441,7 +9446,7 @@
     var thead = document.createElement("thead");
     var htr = document.createElement("tr");
     var cols = ev === "mixed" ? ["순위", "소속", "성명"]
-      : ev === "scotch" ? ["순위", "팀", "성명", "순서"]
+      : ev === "scotch" ? ["순위", "성명", "순서"]
       : ["순위", "소속", "성명", "순서"];
     cols.forEach(function (x) { htr.appendChild(el("th", null, x)); });
     for (var i = 0; i < games; i++) {
@@ -9512,7 +9517,14 @@
     var d = new Date();
     function p(n) { return (n < 10 ? "0" : "") + n; }
     var evName = SB_EVENT === "trio" ? "3인조" : SB_EVENT === "scotch" ? "2인조스카치" : "혼성";
-    return "진우볼링_실시간순위_" + evName + "_" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + ".pdf";
+    /* 3인조는 파일 이름에도 조 묶음을 넣어 서로 구분되게 — 예: …_3인조_1조_20261213.pdf */
+    var seg = "";
+    if (SB_EVENT === "trio") {
+      var v = sbViews("trio")[0];
+      var short = (v && v.short ? v.short : "").replace(/\s+/g, "");
+      if (short) seg = "_" + short;
+    }
+    return "진우볼링_실시간순위_" + evName + seg + "_" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + ".pdf";
   }
 
   function sbPdfRender(pages) {
