@@ -10656,10 +10656,9 @@
     });
   }
   /* ===== TEMP PDF TEST — 확인용, 배포 전 삭제 ===== */
-  window.__pdfSetScores = function (obj) { Object.keys(obj).forEach(function (k) { SCORES[k] = obj[k]; }); return Object.keys(SCORES).length; };
-  window.__pdfMake = function (seg) {
-    SB_EVENT = "trio";
-    if (seg) SB_SEG.trio = seg;
+  window.__pdfMakeEv = function (ev, seg) {
+    SB_EVENT = ev;
+    if (seg) SB_SEG[ev] = seg;
     var pages = sbPdfBuild();
     return sbEnsurePdfLibs().then(function () { return sbPdfRender(pages); }).then(function (pdf) {
       window.__pdf = pdf;
@@ -10667,13 +10666,14 @@
     });
   };
   window.__pdfSave = function (name) { return sbPdfSave(window.__pdf, name || "pdf-test.pdf"); };
-  window.__pdfInfo = function (seg) {
-    if (seg) SB_SEG.trio = seg;
+  window.__pdfInfoEv = function (ev, seg) {
+    SB_EVENT = ev;
+    if (seg) SB_SEG[ev] = seg;
     return sbPdfBuild().map(function (info) {
-      var teams = info.tbody.querySelectorAll('tr.sbp-sum').length;
-      var rows = info.tbody.querySelectorAll('tr').length;
-      var t = info.table.getBoundingClientRect(), p = info.page.getBoundingClientRect(), f = info.foot.getBoundingClientRect();
-      return { teams: teams, rows: rows, tableBottom: Math.round(t.bottom - p.top), pageH: Math.round(p.height), footBottom: Math.round(f.bottom - p.top), pageno: info.pageno.textContent };
+      return { teams: info.tbody.querySelectorAll('tr.sbp-sum').length,
+               rows: info.tbody.querySelectorAll('tr').length,
+               tableBottom: Math.round(info.table.getBoundingClientRect().bottom - info.page.getBoundingClientRect().top),
+               pageno: info.pageno.textContent };
     });
   };
 })();
