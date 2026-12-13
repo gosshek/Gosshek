@@ -33,18 +33,23 @@
 <link rel="apple-touch-icon" href="icon-180.png" />
 <style>
   :root{
-    --bg:#f2f5f9;
-    --bg-grad-1:#e8eff7;
-    --bg-grad-2:#f7f9fc;
+    /* 🎨 토스 톤 토큰 — 배경 연회색 · 흰 카드 · 파랑은 주요 버튼/선택, 빨강은 삭제/초기화 */
+    --ts-blue:#3182f6;--ts-blue-deep:#1b64da;--ts-blue-weak:#e8f3ff;
+    --ts-ink:#191f28;--ts-sub:#6b7684;--ts-ter:#9aa3ae;
+    --ts-line:#e5e8eb;--ts-fill:#f2f4f6;--ts-red:#f04452;--ts-red-weak:#fdecee;
+    --ts-radius:18px;
+    --bg:#f2f4f6;
+    --bg-grad-1:#eceff3;
+    --bg-grad-2:#f5f6f8;
     --surface:#ffffff;
-    --surface-2:#eef2f7;
-    --border:#dde4ee;
-    --text:#111827;
-    --text-muted:#5b6475;
-    --accent:#0f4c81;
-    --accent-2:#1c6fb5;
-    --accent-soft:#e6eff8;
-    --accent-text:#0f4c81;
+    --surface-2:#f2f4f6;
+    --border:#e5e8eb;
+    --text:#191f28;
+    --text-muted:#6b7684;
+    --accent:#3182f6;
+    --accent-2:#1b64da;
+    --accent-soft:#e8f3ff;
+    --accent-text:#1b64da;
     --event:#b45309;
     --event-soft:#fef3c7;
     --tbd-bg:#f1f5f9;
@@ -59,8 +64,8 @@
     --ok:#34d399;
     --warn:#fbbf24;
     --bad:#f87171;
-    --shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px -18px rgba(15,23,42,.35);
-    --radius:16px;
+    --shadow:0 1px 2px rgba(17,24,39,.04),0 10px 24px -20px rgba(17,24,39,.30);
+    --radius:18px;
     --t1:#1b64da;--t1-solid:#1b64da;--t1-bg:#e8f3ff;--t1-line:#bcd8fb;--t1-ink:#0f4c9e;
     --t2:#0b7a54;--t2-solid:#0b7a54;--t2-bg:#e6f8f0;--t2-line:#a9e3c9;--t2-ink:#0b6b4a;
     --t3:#b45309;--t3-solid:#b45309;--t3-bg:#fff3e2;--t3-line:#f2c894;--t3-ink:#8a3e06;
@@ -89,6 +94,8 @@
     --pending-text:#f0c96a;
     --pending-border:rgba(251,191,36,.42);
     --chip:#1e2836;
+    --ts-ink:#f1f5fa;--ts-sub:#9aa5b5;--ts-ter:#8b95a1;
+    --ts-line:#2a3547;--ts-fill:#212c3b;--ts-blue-weak:rgba(90,163,232,.18);
     --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 26px -20px rgba(0,0,0,.9);
     --t1:#3b82f6;--t1-solid:#2f6fbf;--t1-bg:rgba(59,130,246,.15);--t1-line:#245a9c;--t1-ink:#93c5fd;
     --t2:#34d399;--t2-solid:#0e7a55;--t2-bg:rgba(16,185,129,.14);--t2-line:#145c44;--t2-ink:#6ee7b7;
@@ -99,9 +106,7 @@
   [hidden]{display:none !important}
   html,body{margin:0;padding:0}
   body{
-    background:
-      radial-gradient(1100px 480px at 50% -180px, var(--bg-grad-1), transparent 70%),
-      linear-gradient(180deg, var(--bg-grad-2), var(--bg));
+    background:var(--bg);
     background-attachment:fixed;
     color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",system-ui,sans-serif;
@@ -2228,7 +2233,213 @@
   .rr-save-big:disabled{opacity:.55;cursor:default}
   .rr-del-text{display:block;margin:6px auto 0;min-height:48px;padding:0 16px;border:0;background:transparent;
     color:#f04452;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
-</style> 
+  /* ================================================================
+     🎨 2차 디자인 정리 — 토스 톤
+     · 배경 연회색 · 흰 카드(18~20px) · 파랑은 주요 버튼/선택, 빨강은 삭제, 취소는 회색
+     · 헤더 슬림 + 탭 한 줄(가로 스크롤) + 상단 공지·대회 일시 스트립
+     ================================================================ */
+  /* ------------------------------------------------------------------
+     1) 배경 · 카드 · 글자 단계
+     ------------------------------------------------------------------ */
+  .card,.avg-card,.g-card,.poster-card,.cfg-section{
+    border:0;border-radius:var(--ts-radius);background:var(--surface);
+    box-shadow:0 1px 2px rgba(17,24,39,.04),0 8px 20px -18px rgba(17,24,39,.34);
+  }
+  .grid{align-items:stretch}
+  .grid>.card,.grid>.avg-card{display:flex;flex-direction:column;height:100%}
+  .grid>.card>.card-head,.grid>.avg-card>.avg-head{flex:0 0 auto}
+  .card{padding:14px 15px}
+  .g-card{padding:15px 15px 16px}
+  .club-name{font-size:18px;letter-spacing:-.02em}
+  .badge{font-size:12px;padding:5px 10px;font-variant-numeric:tabular-nums}
+  .group-label{font-size:12.5px;background:var(--ts-fill);color:var(--ts-sub)}
+  .member-chip{font-size:14.5px;padding:6px 11px;border-radius:10px;background:var(--ts-fill);border-color:transparent}
+  .player-pill{font-size:14.5px;padding:6px 11px;border-radius:10px;background:var(--ts-fill);border-color:transparent}
+  .player-club{font-size:12px;color:var(--ts-ter)}
+  .mixed-club-card .player-club{font-size:12px;padding:2px 7px}
+  .mixed-club-card .card-head{padding-bottom:9px;margin-bottom:9px}
+  .avg-score{font-size:20px;font-variant-numeric:tabular-nums;color:var(--ts-blue-deep)}
+  .avg-count{font-size:12px;background:var(--ts-fill);color:var(--ts-sub)}
+  .g-title{font-size:15px}
+  .card-edit{
+    min-height:48px;min-width:48px;padding:0 14px;border:0;border-radius:12px;
+    background:var(--ts-fill);color:#4e5968;font-size:13.5px;font-weight:800;letter-spacing:-.01em;
+  }
+  .card-edit:hover{background:var(--ts-blue-weak);color:var(--ts-blue-deep)}
+
+  /* ------------------------------------------------------------------
+     2) 버튼 색 규칙 통일 — 파랑/빨강/회색
+     ------------------------------------------------------------------ */
+  .primary{
+    background:var(--ts-blue);color:#fff;border-radius:14px;
+    font-size:14.5px;font-weight:800;min-height:46px;padding:12px 18px;
+    box-shadow:0 8px 18px -14px rgba(49,130,246,.95);
+  }
+  .primary:hover{background:#2b76e8}
+  .primary[disabled]{background:#e9edf2;color:#a8b0ba;opacity:1;box-shadow:none;cursor:default}
+  .mini-btn{
+    background:var(--ts-fill);border-color:transparent;color:#4e5968;
+    border-radius:12px;min-height:40px;padding:9px 13px;font-size:13px;
+  }
+  .mini-btn:hover{background:#e5e8eb;color:var(--ts-ink)}
+  .mini-btn.wide{background:transparent;border:1px dashed var(--ts-line);color:var(--ts-sub)}
+  .icon-btn{background:var(--ts-fill);color:var(--ts-sub);border-radius:50%}
+  .icon-btn:hover{background:#e5e8eb}
+  .rr-del-text{color:var(--ts-red);font-weight:800}
+  .nt-del{color:var(--ts-red);background:var(--ts-red-weak);border-color:transparent}
+  .xa-del,.gb-del,.nt-del{color:var(--ts-red);background:var(--ts-red-weak);border-color:transparent;min-height:36px;padding:6px 11px}
+  .sn-btn-del{min-height:48px;color:var(--ts-red)}
+  .sn-btn-edit{min-height:48px;color:var(--ts-blue-deep);border-color:transparent;background:var(--ts-fill)}
+  .save-error{background:var(--ts-red-weak);border-color:rgba(240,68,82,.35);color:#c9243a}
+  html[data-theme="dark"] .mini-btn{background:var(--surface-2);color:#c3ccd8}
+  html[data-theme="dark"] .mini-btn:hover{background:#2a3547;color:#eef2f7}
+  html[data-theme="dark"] .primary[disabled]{background:#26303e;color:#7c8794}
+  html[data-theme="dark"] .card-edit{background:var(--surface-2);color:#c3ccd8}
+  html[data-theme="dark"] .icon-btn{background:var(--surface-2);color:#c3ccd8}
+
+  /* ------------------------------------------------------------------
+     3) 헤더 슬림화
+     ------------------------------------------------------------------ */
+  .wrap{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+  header.hero{padding:16px 18px 14px;margin-bottom:10px;border-radius:20px}
+  header.hero::after{width:160px;height:160px;right:-50px;top:-60px}
+  .title-row{gap:8px}
+  h1{font-size:clamp(20px,2.3vw,26px);gap:7px}
+  h1 .ball{font-size:clamp(17px,2vw,23px)}
+  .deadline-badge{font-size:12.5px;padding:6px 12px;margin-top:6px;font-weight:800}
+  .sync{margin-top:7px;font-size:10.5px}
+  .header-tools{flex-wrap:wrap;justify-content:flex-start;gap:5px;padding-bottom:2px;align-content:flex-start}
+  .edit-btn{height:34px;padding:0 11px;font-size:12px;border-radius:10px;flex:0 0 auto}
+  .logout-btn{background:#fff;color:var(--ts-blue-deep);border-color:#fff;font-weight:800}
+  .logout-btn:hover{background:#eef4ff}
+  /* 헤더 유틸 버튼 색 통일 — 노란 강조 대신 같은 유리질(ghost) 톤, 로그아웃만 또렷한 흰 버튼 */
+  .roles-btn,.config-btn,.log-btn{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.34)}
+  .roles-btn:hover,.config-btn:hover,.log-btn:hover{background:rgba(255,255,255,.27)}
+  .theme-btn{width:34px;height:34px;flex:0 0 auto}
+  .stats{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:11px}
+  .stat-chip{padding:7px 4px;border-radius:11px}
+  .stat-chip .sc-label{font-size:9.5px;gap:3px}
+  .stat-chip .sc-val{font-size:15px;font-variant-numeric:tabular-nums}
+  @media(max-width:640px){
+    .wrap{padding-top:calc(10px + env(safe-area-inset-top))}
+    header.hero{padding:12px 13px 11px;border-radius:18px}
+    h1{font-size:17.5px!important;line-height:1.25!important;gap:5px}
+    h1 .ball{font-size:14px!important}
+    .deadline-badge{font-size:11.5px!important;padding:5px 10px!important;margin-top:5px!important}
+    .sync{margin-top:5px;font-size:10px}
+    .header-tools{gap:4px}
+    .edit-btn{height:33px;padding:0 10px;font-size:11.5px}
+    .theme-btn{width:33px;height:33px}
+    .stats{gap:4px;margin-top:9px}
+    .stat-chip{padding:6px 3px;border-radius:10px;gap:2px}
+    .stat-chip .sc-label{font-size:8.5px;letter-spacing:-.02em;white-space:normal;line-height:1.15;text-align:center;overflow:visible;word-break:keep-all}
+    .stat-chip .sc-val{font-size:13.5px}
+    .stat-chip .lamp{width:6px;height:6px}
+  }
+
+  /* ------------------------------------------------------------------
+     4) 상단 탭 — 한 줄 가로 스크롤 (3+3 접힘 해소)
+     ------------------------------------------------------------------ */
+  .tabs{
+    display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;overflow-y:hidden;
+    padding:5px;border-radius:14px;border:0;background:var(--surface);
+    box-shadow:0 1px 2px rgba(17,24,39,.04),0 8px 20px -18px rgba(17,24,39,.3);
+    scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;
+    scroll-snap-type:x proximity;
+  }
+  /* 오른쪽에 더 볼 탭이 있을 때만 살짝 풀리는 페이드 */
+  .tabs.has-more{
+    -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 24px),rgba(0,0,0,.2));
+    mask-image:linear-gradient(to right,#000 calc(100% - 24px),rgba(0,0,0,.2));
+  }
+  .tabs.has-prev{
+    -webkit-mask-image:linear-gradient(to right,rgba(0,0,0,.2),#000 24px);
+    mask-image:linear-gradient(to right,rgba(0,0,0,.2),#000 24px);
+  }
+  .tabs.has-more.has-prev{
+    -webkit-mask-image:linear-gradient(to right,rgba(0,0,0,.2),#000 24px,#000 calc(100% - 24px),rgba(0,0,0,.2));
+    mask-image:linear-gradient(to right,rgba(0,0,0,.2),#000 24px,#000 calc(100% - 24px),rgba(0,0,0,.2));
+  }
+  .tabs::-webkit-scrollbar{display:none}
+  .tab-btn{
+    flex:0 0 auto!important;grid-column:auto!important;white-space:nowrap!important;
+    min-height:42px;padding:9px 14px!important;font-size:14.5px!important;
+    border:0;border-radius:11px;background:transparent;color:var(--ts-sub);
+  }
+  .tab-btn:hover{background:var(--ts-fill);color:var(--ts-ink)}
+  .tab-btn.active{
+    background:var(--ts-blue)!important;color:#fff!important;border-color:transparent!important;
+    box-shadow:0 6px 14px -10px rgba(49,130,246,.95);
+  }
+  html[data-theme="dark"] .tab-btn.active{background:var(--ts-blue-deep)!important;color:#fff!important}
+  @media(max-width:640px){
+    .tabs{gap:5px;padding:4px}
+    .tab-btn{min-height:42px;padding:9px 13px!important;font-size:14px!important}
+  }
+
+  /* ------------------------------------------------------------------
+     5) 📢 최신 공지 1줄 + 📅 대회 일시·장소 스트립
+     ------------------------------------------------------------------ */
+  .top-strip{
+    display:flex;flex-direction:column;gap:0;background:var(--surface);
+    border-radius:16px;padding:5px 8px;margin-bottom:10px;
+    box-shadow:0 1px 2px rgba(17,24,39,.04),0 8px 20px -18px rgba(17,24,39,.3);
+  }
+  .ts-row{
+    display:flex;align-items:center;gap:8px;width:100%;min-height:40px;
+    border:0;background:transparent;font-family:inherit;text-align:left;cursor:pointer;
+    color:var(--text);padding:0 4px;border-radius:10px;
+  }
+  .ts-row:hover{background:var(--ts-fill)}
+  .ts-ico{flex:0 0 auto;font-size:14px;line-height:1}
+  .ts-txt{
+    flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:800;letter-spacing:-.01em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .ts-event{border-top:1px solid var(--ts-line);border-radius:0 0 10px 10px}
+  .ts-event .ts-txt{font-weight:700;color:var(--ts-sub);font-size:13px}
+  .ts-event .ts-txt b{color:var(--ts-ink);font-weight:800;font-variant-numeric:tabular-nums}
+  .ts-venue{color:var(--ts-sub);font-weight:700}
+  .ts-chev{flex:0 0 auto;color:var(--ts-ter);font-weight:800}
+  html[data-theme="dark"] .ts-event .ts-txt b{color:var(--ts-ink)}
+
+  /* ------------------------------------------------------------------
+     6) 시트(모달) 여백 — 하단 고정 저장 버튼이 막 입력칸을 가리지 않게
+     ------------------------------------------------------------------ */
+  .sheet{border-radius:20px 20px 0 0}
+  @media(min-width:720px){.sheet{border-radius:20px}}
+  .sheet.toss-sheet .sheet-body{padding-bottom:96px}
+  #configModal .sheet-body{padding-bottom:96px}
+  .sheet.toss-sheet .sheet-foot .primary{background:var(--ts-blue)}
+  #rolesModal .sheet{background:var(--surface)}
+  #rolesModal .sheet-body{background:var(--ts-fill);padding-bottom:96px}
+  html[data-theme="dark"] #rolesModal .sheet-body{background:var(--bg)}
+  #rolesModal .sheet-foot{flex-direction:row;justify-content:center;border-top:1px solid var(--ts-line);background:var(--surface)}
+  .rr-save-big{background:var(--ts-blue);border-radius:16px}
+  .rr-save-big:disabled{background:#e9edf2;color:#a8b0ba;opacity:1;box-shadow:none}
+  .rr-save-big.is-dirty{box-shadow:0 10px 22px -12px rgba(49,130,246,.95)}
+  html[data-theme="dark"] .rr-save-big:disabled{background:#26303e;color:#7c8794}
+  .rr-summary{border-radius:18px}
+  .roles-search{background:var(--surface)}
+
+  /* ------------------------------------------------------------------
+     7) ⚙️ 대회설정 — 긴 입력값 잘림 방지 + 글자 크기
+     ------------------------------------------------------------------ */
+  .cfg-label{font-size:12.5px;color:var(--ts-sub);font-weight:700}
+  .cfg-help{font-size:11.5px;color:var(--ts-ter)}
+  .cfg-section{border-radius:18px}
+  .cfg-field input,.cfg-field select,.cfg-field textarea{
+    width:100%;min-width:0;border:1.5px solid transparent;border-radius:12px;
+    background:var(--ts-fill);color:var(--ts-ink);font-family:inherit;font-size:15px;font-weight:600;
+    padding:11px 13px;min-height:48px;
+  }
+  .cfg-field input:focus,.cfg-field select:focus,.cfg-field textarea:focus{
+    background:var(--surface);border-color:var(--ts-blue);box-shadow:0 0 0 3px rgba(49,130,246,.14);outline:none;
+  }
+  .cfg-field textarea{min-height:58px;line-height:1.5;resize:vertical;font-size:14.5px;font-weight:600;padding:11px 13px}
+  .cfg-tab-card{background:var(--ts-fill);border-color:transparent;border-radius:14px}
+  html[data-theme="dark"] .cfg-field input,html[data-theme="dark"] .cfg-field select,html[data-theme="dark"] .cfg-field textarea{background:var(--surface-2);color:var(--ts-ink)}
+</style>
 <script>
   (function () {
     try {
@@ -2268,6 +2479,7 @@
       </div>
       <div class="header-tools">
         <button type="button" class="edit-btn auth-btn" id="authBtn" aria-label="로그인 또는 회원가입">🔐 로그인</button>
+        <button type="button" class="edit-btn logout-btn" id="logoutBtn" hidden aria-label="로그아웃">로그아웃</button>
         <button type="button" class="edit-btn roles-btn" id="rolesBtn" hidden aria-label="회원 권한 관리">👥 권한</button>
         <button type="button" class="edit-btn config-btn" id="configBtn" hidden aria-label="대회 설정 (관리자)">⚙️ 대회설정</button>
         <button type="button" class="edit-btn" id="openEditBtn" aria-label="웹페이지에서 명단 직접 편집">⚙️ 편집</button>
@@ -2277,6 +2489,9 @@
     </div>
     <div class="stats" id="statsBar"></div>
   </header>
+
+  <!-- 📢 최신 공지 1줄 + 대회 일시·장소 — 첫 화면 위쪽에 바로 보이게 -->
+  <div class="top-strip" id="topStrip" hidden></div>
 
   <div class="controls">
     <div class="tabs" id="tabsBar" role="tablist" aria-label="경기요강 · 명단 구분 · 추가접수·게시판"></div>
@@ -2573,7 +2788,7 @@
 
 <!-- 👥 권한 관리 (관리자) -->
 <div class="modal" id="rolesModal" aria-hidden="true">
-  <div class="sheet sheet-narrow" role="dialog" aria-modal="true" aria-labelledby="rolesTitle">
+  <div class="sheet sheet-narrow toss-sheet roles-sheet" role="dialog" aria-modal="true" aria-labelledby="rolesTitle">
     <div class="sheet-head">
       <div>
         <div class="sheet-title" id="rolesTitle">👥 권한 관리</div>
@@ -3403,6 +3618,7 @@
       badge.textContent = dt;
       badge.title = dt ? "접수 마감 안내 — 관리자 ⚙️ 대회설정에서 바꿀 수 있어요" : "";
     }
+    renderTopStrip();
     renderFooter();
   }
 
@@ -3469,7 +3685,7 @@
   function quickEditButton(label, onEdit, club, allowed) {
     var ok = (typeof allowed === "boolean") ? allowed : canEditClub(club || "");
     if (!onEdit || !ok) return null;
-    var btn = el("button", "card-edit", "✏️");
+    var btn = el("button", "card-edit", "수정");
     btn.type = "button";
     btn.title = "이 카드만 바로 편집";
     btn.setAttribute("aria-label", label);
@@ -5815,10 +6031,24 @@
     if (act && tabsBar.scrollWidth > tabsBar.clientWidth) {
       tabsBar.scrollLeft = Math.max(0, act.offsetLeft - 10);
     }
+    updateTabsFade();
+  }
+
+  /* 탭이 가로로 넘칠 때만 오른쪽 페이드 — 끝까지 밀면 페이드가 사라집니다 */
+  function updateTabsFade() {
+    if (!tabsBar) return;
+    var more = tabsBar.scrollWidth > tabsBar.clientWidth + 2;
+    var atEnd = more && (tabsBar.scrollLeft + tabsBar.clientWidth >= tabsBar.scrollWidth - 3);
+    tabsBar.classList.toggle("has-more", more && !atEnd);
+    tabsBar.classList.toggle("has-prev", more && tabsBar.scrollLeft > 3);
   }
 
   /* ---------- 상단 메뉴(탭): ⚙️ 대회설정 값으로 그리고, 이름·순서·숨김·새 메뉴가 바로 반영됩니다 ---------- */
   var tabsBar = document.getElementById("tabsBar");
+  if (tabsBar) {
+    tabsBar.addEventListener("scroll", updateTabsFade, { passive: true });
+    window.addEventListener("resize", updateTabsFade);
+  }
   function renderTabs() {
     if (!tabsBar) return;
     /* 관리자 전용 탭(adminOnly)은 관리자 로그인 때만 보입니다 (예: 🏆 실시간 순위) */
@@ -5849,6 +6079,7 @@
     if (act && tabsBar.scrollWidth > tabsBar.clientWidth) {
       tabsBar.scrollLeft = Math.max(0, act.offsetLeft - 10);
     }
+    updateTabsFade();
   }
 
   searchInput.addEventListener("input", function (e) {
@@ -7890,6 +8121,8 @@
         btn.setAttribute("aria-label", "로그인 또는 회원가입");
       }
     }
+    var outBtn = document.getElementById("logoutBtn");
+    if (outBtn) outBtn.hidden = !profile;
     var editBtn = document.getElementById("openEditBtn");
     if (editBtn) editBtn.hidden = !(isStaff() || allowedMenus().length > 0);
     var rolesBtn = document.getElementById("rolesBtn");
@@ -8778,8 +9011,9 @@
       clubInput.hidden = clubSel.value !== "__custom";
       if (clubSel.value === "__custom") { try { clubInput.focus(); } catch (e) {} }
       paintSub();
+      paintSave();
     });
-    clubInput.addEventListener("input", paintSub);
+    clubInput.addEventListener("input", function () { paintSub(); paintSave(); });
     clubBox.appendChild(clubSel);
     clubBox.appendChild(clubInput);
 
@@ -8811,6 +9045,24 @@
     } else {
       /* 일반 회원: 예전에 켜 둔 권한이 남아 있어도 모니터링 전용이라 전부 꺼짐 */
       menus.forEach(function (m) { state[m.key] = false; });
+    }
+    /* 저장 전 상태 — 바뀐 것이 없으면 저장 버튼을 흐리게 둡니다(실수 저장 방지) */
+    var initRole = curRole0;
+    var initState = {};
+    menus.forEach(function (m) { initState[m.key] = state[m.key]; });
+    function isDirty() {
+      if ((sel.value || "member") !== initRole) return true;
+      if (clubValue() !== (p.club_name || "").trim()) return true;
+      for (var i = 0; i < menus.length; i++) {
+        if (state[menus[i].key] !== initState[menus[i].key]) return true;
+      }
+      return false;
+    }
+    function paintSave() {
+      var dirty = isDirty();
+      save.disabled = !dirty;
+      save.classList.toggle("is-dirty", dirty);
+      save.textContent = dirty ? "저장하기 →" : "바뀐 내용 없음";
     }
 
     function paintSub() {
@@ -8844,6 +9096,7 @@
           if (memberRole) return;
           state[key] = !state[key];
           paintPerms();
+          paintSave();
         });
         permRow.appendChild(chip);
       });
@@ -8864,6 +9117,7 @@
       badge.textContent = roleLabel(role);
       paintSub();
       paintPerms();
+      paintSave();
     }
 
     sel.addEventListener("change", function () {
@@ -9072,8 +9326,9 @@
     cfgField(g1, "기준일", cfgDraft.baseDate, function (v) { cfgDraft.baseDate = v; }, { type: "date", help: "대회 명단 기준일입니다." });
     cfgField(g1, "상단 마감일 문구", cfgDraft.deadline, function (v) { cfgDraft.deadline = v; }, {
       full: true,
+      textarea: true,
       placeholder: "⏰ 기존 마감 12/13(일) · 추가 12/14~15(화) 18:00",
-      help: "제목 아래 가운데에 그대로 뜨는 한 줄입니다. 비우면 표시되지 않습니다."
+      help: "제목 아래 가운데에 그대로 뜨는 문구입니다. 길면 두 줄로 보여 잘리지 않습니다. 비우면 표시되지 않습니다."
     });
     configBodyEl.appendChild(s1);
 
@@ -9963,6 +10218,7 @@
       .then(function (rows) {
         NOTICES = Array.isArray(rows) ? rows : [];
         boardLoaded.notices = true; boardLoading.notices = false;
+        renderTopStrip();
         if (guideTabActive() && !boardEditing()) render();
         return NOTICES;
       })
@@ -9971,6 +10227,56 @@
         if (guideTabActive() && !NOTICES.length) toast("공지사항을 불러오지 못했어요", 3200);
         return NOTICES;
       });
+  }
+
+  /* ---------- 📢 상단 요약 스트립: 최신 공지 1줄 + 대회 일시·장소 ---------- */
+  var topStripEl = document.getElementById("topStrip");
+  function tabKeyByKind(kind) {
+    var list = (CONFIG && CONFIG.tabs) || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].kind === kind && list[i].visible !== false) return list[i].key;
+    }
+    return "";
+  }
+  function goTabKind(kind) {
+    var key = tabKeyByKind(kind);
+    if (!key) return;
+    currentTab = key;
+    renderTabs();
+    render();
+    try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
+  }
+  function renderTopStrip() {
+    if (!topStripEl) return;
+    var g = (CONFIG && CONFIG.guide) || {};
+    var dateText = String(g.dateText || "").trim();
+    var venue = String(g.venue || "").trim();
+    var latest = (NOTICES && NOTICES.length) ? NOTICES[0] : null;
+    topStripEl.innerHTML = "";
+    if (latest) {
+      var nb = el("button", "ts-row ts-notice");
+      nb.type = "button";
+      nb.title = "공지사항·수정사항으로 이동";
+      nb.appendChild(el("span", "ts-ico", latest.important ? "📌" : "📢"));
+      nb.appendChild(el("span", "ts-txt", String(latest.title || "").trim() || "공지사항"));
+      nb.appendChild(el("span", "ts-chev", "›"));
+      nb.addEventListener("click", function () { goTabKind("photos"); });
+      topStripEl.appendChild(nb);
+    }
+    if (dateText || venue) {
+      var eb = el("button", "ts-row ts-event");
+      eb.type = "button";
+      eb.title = "경기요강으로 이동";
+      eb.appendChild(el("span", "ts-ico", "📅"));
+      var txt = el("span", "ts-txt");
+      txt.appendChild(el("b", null, dateText || "대회 일시 미정"));
+      if (venue) txt.appendChild(el("span", "ts-venue", " · 📍 " + venue));
+      eb.appendChild(txt);
+      eb.appendChild(el("span", "ts-chev", "›"));
+      eb.addEventListener("click", function () { goTabKind("guide"); });
+      topStripEl.appendChild(eb);
+    }
+    topStripEl.hidden = !topStripEl.children.length;
   }
 
   function renderBoard() {
@@ -12429,6 +12735,8 @@
   (function wireAuth() {
     var btn = document.getElementById("authBtn");
     if (btn) btn.addEventListener("click", function () { if (profile) signOut(); else openAuth("club"); });
+    var outBtn = document.getElementById("logoutBtn");
+    if (outBtn) outBtn.addEventListener("click", function () { signOut(); });
     var rolesBtn = document.getElementById("rolesBtn");
     if (rolesBtn) rolesBtn.addEventListener("click", openRoles);
     var cfgBtn = document.getElementById("configBtn");
@@ -12577,6 +12885,8 @@
 
   /* 추가접수 신청현황은 게시판 탭을 열기 전에도 미리 읽어 둡니다(신청 수 표시용) */
   loadExtraApps().catch(function () {});
+  /* 최신 공지 1줄을 상단 스트립에 미리 보여 줍니다 */
+  loadNotices().catch(function () {});
 
   /* 앱처럼 설치 (홈 화면에 추가) */
   if ("serviceWorker" in navigator) {
