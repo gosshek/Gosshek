@@ -1132,20 +1132,26 @@
   .hero-topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;justify-content:stretch;align-items:start;gap:8px;flex-wrap:nowrap;margin:0 0 10px}
   .hero-topbar .deadline-badge{justify-self:start;min-width:0}
   .hero-topbar .install-btn{justify-self:end;align-self:start;white-space:nowrap}
-  .deadline-badge{display:inline-flex;align-items:center;gap:5px;max-width:100%;
+  .deadline-badge{display:inline-flex;align-items:center;justify-content:center;gap:6px;max-width:100%;
     background:linear-gradient(135deg,#fff9ec,#ffe7b0);color:#7c4a03;
-    border:1px solid rgba(255,255,255,.55);border-radius:11px;
-    font-size:12.5px;font-weight:900;letter-spacing:-.01em;line-height:1.35;
-    padding:7px 11px;box-shadow:0 8px 18px -14px rgba(0,0,0,.7);text-align:left}
+    border:1px solid rgba(255,255,255,.55);border-radius:999px;
+    font-size:13.5px;font-weight:800;letter-spacing:-.01em;line-height:1.4;
+    padding:8px 15px;margin-top:11px;box-shadow:0 8px 18px -14px rgba(0,0,0,.7);text-align:center;word-break:keep-all}
   .deadline-badge[hidden]{display:none}
   .title-row{gap:12px}
   .title-row>div.title-main{align-items:center;text-align:center;width:100%}
   h1{margin:0;font-size:clamp(23px,3vw,30px);font-weight:900;letter-spacing:-.035em;line-height:1.22;
     display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;text-align:center;width:100%;word-break:keep-all}
   h1 .ball{font-size:clamp(20px,2.6vw,27px);line-height:1}
-  .sub{margin-top:8px;font-size:13px;font-weight:700;color:rgba(255,255,255,.86);text-align:center}
+  .sub{margin-top:8px;font-size:13px;font-weight:700;color:rgba(255,255,255,.86);text-align:center;display:none}
   .header-tools{justify-content:center;width:100%;gap:6px}
   .sync{margin-top:10px}
+  .title-fold{border:1px solid var(--border);border-radius:12px;background:var(--surface-2);padding:0 10px;margin:0 0 10px}
+  .title-fold>summary{cursor:pointer;list-style:none;font-size:12px;font-weight:800;color:var(--text-muted);padding:9px 0;display:flex;align-items:center;gap:6px}
+  .title-fold>summary::-webkit-details-marker{display:none}
+  .title-fold>summary::after{content:"▾";margin-left:auto;font-size:11px}
+  .title-fold[open]>summary::after{content:"▴"}
+  .title-fold .title-editor{border:0;background:transparent;padding:0 0 10px;margin:0}
   .stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:16px}
   .stat-chip{min-width:0;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);
     border-radius:12px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center}
@@ -1184,6 +1190,37 @@
   .cfg-add{border:1px dashed var(--border);border-radius:12px;padding:9px;margin-top:9px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .cfg-add .full{grid-column:1/-1}
   .cfg-note{font-size:11px;font-weight:700;color:var(--text-muted);line-height:1.5;margin:2px 0 8px}
+
+  /* 🎳 종목 경기 방식: 탭 위 요약 바 */
+  .format-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px 10px;margin:0 0 10px;box-shadow:var(--shadow)}
+  .fmt-chips{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0}
+  .fmt-chip{font-size:11px;font-weight:800;color:var(--text-muted);background:var(--surface-2);border-radius:999px;padding:3px 8px;white-space:nowrap;letter-spacing:-.01em}
+  .fmt-chip.main{background:var(--accent-soft);color:var(--accent-text)}
+  .fmt-sub{flex:1 1 100%;font-size:11px;font-weight:700;color:var(--text-muted);line-height:1.45}
+  .fmt-edit{margin-left:auto;flex:0 0 auto;border:1px solid var(--border);background:var(--surface);border-radius:9px;padding:5px 9px;font-size:12px;font-weight:800;cursor:pointer;color:var(--accent-text)}
+  .fmt-edit:hover{background:var(--accent-soft)}
+  .fmt-field{display:flex;flex-direction:column;gap:5px;margin-bottom:13px}
+  .fmt-label{font-size:12.5px;font-weight:800;color:var(--ts-sub);letter-spacing:-.01em}
+  .fmt-help{font-size:11px;font-weight:600;color:var(--ts-ter);line-height:1.45}
+  html[data-theme="dark"] .fmt-chip{background:#212c3b;color:#c3ccd8}
+  html[data-theme="dark"] .fmt-chip.main{background:rgba(90,163,232,.18);color:#9fc7f2}
+
+  /* ⚙️ 대회설정: 종목 카드 */
+  .cfg-tab-card{border:1px solid var(--border);border-radius:12px;padding:8px;background:var(--surface-2);display:flex;flex-direction:column;gap:6px}
+  .cfg-tab-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px;align-items:center}
+  .cfg-tab-fmt{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0}
+  .cfg-tab-fmt .fmt-line{flex:1 1 auto;min-width:0;font-size:10.5px;font-weight:800;color:var(--text-muted);line-height:1.4}
+  .cfg-tab-fmt .fmt-btn{margin-left:auto;flex:0 0 auto;white-space:nowrap}
+
+  /* ⏰ 추가접수 기간 ✏️ · 사다리 추첨 안내 */
+  .xa-period-edit{margin-left:auto;border:1px solid var(--border);background:var(--surface);border-radius:9px;padding:5px 9px;font-size:12px;font-weight:800;cursor:pointer;color:var(--accent-text)}
+  .xa-period-edit:hover{background:var(--accent-soft)}
+  .xa-apps{font-size:10.5px;font-weight:900;color:var(--accent-text);background:var(--accent-soft);border-radius:999px;padding:2px 7px;white-space:nowrap}
+  .xa-join:disabled,.xa-join.locked{background:#E9EDF2;color:#8A93A3;box-shadow:none;cursor:not-allowed;font-size:12.5px;font-weight:800}
+  html[data-theme="dark"] .xa-join:disabled,html[data-theme="dark"] .xa-join.locked{background:#212c3b;color:#8b95a1}
+  .xa-testjoin{border:1px dashed var(--border);background:transparent;color:var(--text-muted);border-radius:9px;padding:6px 9px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .xa-testjoin:hover{background:var(--accent-soft);color:var(--accent-text)}
+  .xa-testnote{font-size:10.5px;font-weight:900;color:#78350f;background:#fde68a;border-radius:999px;padding:3px 8px;align-self:center}
   .config-btn{background:#fde68a;color:#78350f;border-color:#f2c94c}
   .config-btn:hover{background:#fcd34d}
   .cfg-foot{flex-direction:column;align-items:stretch;gap:6px}
@@ -1195,10 +1232,13 @@
   .cea-row.pair{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) 34px}
   .cea-row .cea-no{font-size:12px;font-weight:900;color:var(--text-muted);text-align:center}
   .cea-row.avg{grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr) 62px 34px}
+  .cea-team{border:1px solid var(--border);border-radius:12px;padding:8px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px}
+  .cea-team-head{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center}
+  .cea-size{font-size:11px;font-weight:800;color:var(--text-muted);white-space:nowrap}
   button.player-pill{font-family:inherit;cursor:pointer}
   button.player-pill:hover{border-color:var(--accent);background:var(--accent-soft)}
   @media(max-width:640px){
-    .deadline-badge{font-size:11.5px;padding:6px 9px}
+    .deadline-badge{font-size:13px;padding:8px 13px;margin-top:9px;line-height:1.4}
     h1{font-size:22px!important;line-height:1.25}
     .sub,#pageSub{font-size:11.5px!important;line-height:1.45}
     .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
@@ -1602,14 +1642,10 @@
 <body>
 <div class="wrap">
   <header class="hero">
-    <div class="hero-topbar">
-      <div class="deadline-badge" id="deadlineBadge" hidden></div>
-      <button type="button" class="edit-btn install-btn" id="installBtn" aria-label="홈 화면에 바로가기 추가">📲 홈 추가</button>
-    </div>
     <div class="title-row">
       <div class="title-main">
         <h1><span class="ball">🎳</span><span id="pageTitle">2026년 4분기 진우볼링 상주클럽 명단</span></h1>
-        <div class="sub" id="pageSub">2026.12.12 기준 · 3인조 / 혼성 에버별</div>
+        <div class="deadline-badge" id="deadlineBadge" hidden></div>
         <button type="button" class="sync" id="syncBtn" data-state="syncing" title="최신 명단을 다시 불러옵니다">
           <span class="dot" aria-hidden="true"></span>
           <span id="syncText" aria-live="polite">명단 확인 중…</span>
@@ -1655,8 +1691,10 @@
     <div class="live-banner" id="editLiveBanner" hidden></div>
 
     <div class="sheet-body">
-      <!-- 제목 · 연도/분기 -->
-      <div class="title-editor" id="titleEditor">
+      <!-- 제목 · 연도/분기 (기본 정보는 ⚙️ 대회설정과 같은 값 — 접어 둔 편집) -->
+      <details class="title-fold">
+        <summary>🏷️ 제목 · 연도/분기 바꾸기</summary>
+        <div class="title-editor" id="titleEditor">
         <div class="te-head">🏷️ 제목 · 연도/분기</div>
         <div class="te-row">
           <select id="teYear" class="te-select" aria-label="연도"></select>
@@ -1669,15 +1707,16 @@
         </div>
         <label class="te-label" for="teTitle">제목</label>
         <input type="text" id="teTitle" class="te-input" placeholder="2026년 4분기 진우볼링 상주클럽 명단" />
-        <label class="te-label" for="teSub">부제</label>
-        <input type="text" id="teSub" class="te-input" placeholder="2026.12.12 기준 · 3인조 / 혼성 에버별" />
         <div class="te-row">
           <label class="te-label te-label-inline" for="teDate">기준일</label>
           <input type="date" id="teDate" class="te-input te-date" />
           <button type="button" class="mini-btn" id="teToday">오늘 날짜 넣기</button>
         </div>
-        <div class="te-preview" aria-live="polite"><span id="tePreviewTitle"></span><span id="tePreviewSub"></span></div>
-      </div>
+        <div class="te-preview" aria-live="polite"><span id="tePreviewTitle"></span></div>
+        <input type="hidden" id="teSub" />
+        <span id="tePreviewSub" hidden></span>
+        </div>
+      </details>
 
       <div class="edit-toolbar">
         <div class="edit-tabs">
@@ -1738,6 +1777,24 @@
   </div>
 </div>
 
+<!-- 🎳 경기 방식 (종목별 · 관리자) -->
+<div class="modal" id="formatModal" aria-hidden="true">
+  <div class="sheet sheet-narrow toss-sheet" role="dialog" aria-modal="true" aria-labelledby="formatTitle">
+    <div class="sheet-head">
+      <div>
+        <div class="sheet-title" id="formatTitle">🎳 경기 방식</div>
+        <div class="sheet-sub" id="formatSub">팀 인원·게임 수·합산 방식·핸디를 정하면 명단 입력칸이 그대로 맞춰집니다</div>
+      </div>
+      <button type="button" class="icon-btn" data-close="formatModal" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body"><div id="formatBody"></div></div>
+    <div class="sheet-foot">
+      <button type="button" class="primary" id="formatSaveBtn">💾 저장</button>
+      <div class="save-hint" id="formatHint">관리자만 저장할 수 있어요. 저장하면 모든 화면에 1초 안에 반영됩니다.</div>
+    </div>
+  </div>
+</div>
+
 <!-- 🧩 새 메뉴(탭) 명단 편집 -->
 <div class="modal" id="customModal" aria-hidden="true">
   <div class="sheet sheet-narrow" role="dialog" aria-modal="true" aria-labelledby="customTitle">
@@ -1794,6 +1851,24 @@
     <div class="sheet-foot">
       <button type="button" class="primary" id="extraSubmit">추가접수 신청하기</button>
       <div class="save-hint" id="extraHint">신청하면 바로 위 ‘추가접수 현황’에 올라갑니다.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ⏰ 추가접수 기간·정원 수정 (관리자) -->
+<div class="modal" id="xaEditModal" aria-hidden="true">
+  <div class="sheet sheet-narrow toss-sheet" role="dialog" aria-modal="true" aria-labelledby="xaEditTitle">
+    <div class="sheet-head">
+      <div>
+        <div class="sheet-title" id="xaEditTitle">⏰ 추가접수 기간·정원</div>
+        <div class="sheet-sub">오픈·마감 일시와 조별 정원을 바꿉니다 · 저장하면 바로 모든 화면에 반영</div>
+      </div>
+      <button type="button" class="icon-btn" data-close="xaEditModal" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body"><div id="xaEditBody"></div></div>
+    <div class="sheet-foot">
+      <button type="button" class="primary" id="xaEditSave">💾 저장</button>
+      <div class="save-hint" id="xaEditHint">관리자만 저장할 수 있어요.</div>
     </div>
   </div>
 </div>
@@ -2079,6 +2154,53 @@
     "custom-page": "안내·공지 페이지"
   };
 
+  /* ---------- 🎳 종목별 경기 방식 ----------
+     · 모든 탭(기본 6개 + 새 종목)이 같은 모양의 format 을 가집니다.
+     · size(팀 인원)가 명단 입력칸 수를 정하고, 나머지는 탭 위 요약 줄에 쓰입니다.
+     · 저장은 roster_data id='site_config'(CONFIG.tabs[].format) 하나로 갑니다. */
+  var FORMAT_DEFAULT = {
+    guide:  { size: 0, games: 0, scoring: "", handicap: "", stage: "", note: "" },
+    trio12: { size: 3, games: 2, scoring: "팀 합산", handicap: "여성 +15", stage: "단판", note: "각 클럽 1·2조 중복 불가" },
+    trio3:  { size: 3, games: 2, scoring: "팀 합산", handicap: "여성 +15", stage: "단판", note: "여성 2명 · 남성 1명, 에버 200 이하" },
+    mixed:  { size: 1, games: 1, scoring: "개인 합산", handicap: "여성 +15", stage: "", note: "에버별 그룹 · 나인핀" },
+    scotch: { size: 2, games: 2, scoring: "팀 합산", handicap: "여성 +15", stage: "단판", note: "36팀 선착순" },
+    photos: { size: 0, games: 0, scoring: "", handicap: "", stage: "", note: "" }
+  };
+  var FORMAT_BY_KIND = {
+    "custom-team": { size: 3, games: 2, scoring: "팀 합산", handicap: "여성 +15", stage: "단판", note: "" },
+    "custom-pair": { size: 2, games: 2, scoring: "팀 합산", handicap: "여성 +15", stage: "단판", note: "" },
+    "custom-avg":  { size: 1, games: 1, scoring: "개인 합산", handicap: "", stage: "", note: "" },
+    "custom-page": { size: 0, games: 0, scoring: "", handicap: "", stage: "", note: "" }
+  };
+  var SCORING_OPTIONS = ["팀 합산", "개인 합산", "평균(에버)", "총점", "합산 없음"];
+
+  function formatDefaultFor(key, kind) {
+    return FORMAT_DEFAULT[key] || FORMAT_BY_KIND[kind] || FORMAT_BY_KIND["custom-team"];
+  }
+  function normalizeFormat(f, key, kind) {
+    var def = formatDefaultFor(key, kind);
+    var s = (f && typeof f === "object" && !Array.isArray(f)) ? f : {};
+    var size = (s.size === undefined || s.size === null || s.size === "") ? def.size : cfgNum(s.size);
+    if (!(size >= 0)) size = def.size;
+    size = Math.max(0, Math.min(8, Math.round(size)));
+    var games = (s.games === undefined || s.games === null || s.games === "") ? def.games : cfgNum(s.games);
+    games = Math.max(0, Math.min(20, Math.round(games)));
+    function pick(v, d) { return (v === undefined || v === null) ? d : cfgStr(v).trim(); }
+    return {
+      size: size,
+      games: games,
+      scoring: pick(s.scoring, def.scoring),
+      handicap: pick(s.handicap, def.handicap),
+      stage: pick(s.stage, def.stage),
+      note: pick(s.note, def.note)
+    };
+  }
+  function sizeText(n) {
+    n = Number(n) || 0;
+    if (n <= 0) return "";
+    return n === 1 ? "개인전" : n + "인조";
+  }
+
   var DEFAULT_GUIDE = {
     poster: "assets/guide-2026q4.jpg",
     heroTitle: "2026년 4/4분기 상주연합정기대회",
@@ -2204,12 +2326,13 @@
         label: tabLabel,
         visible: t.visible !== false,
         cap: cfgNum(t.cap),
-        desc: cfgStr(t.desc)
+        desc: cfgStr(t.desc),
+        format: normalizeFormat(t.format, key, kind)
       });
     });
     BUILTIN_ORDER.forEach(function (k) {
       if (seen[k]) return;
-      out.tabs.push({ key: k, kind: k, label: BUILTIN_LABEL[k], visible: true, cap: 0, desc: "" });
+      out.tabs.push({ key: k, kind: k, label: BUILTIN_LABEL[k], visible: true, cap: 0, desc: "", format: normalizeFormat(null, k, k) });
     });
 
     var g = (s.guide && typeof s.guide === "object") ? s.guide : {};
@@ -2233,6 +2356,29 @@
   function tabByKey(key) {
     for (var i = 0; i < CONFIG.tabs.length; i++) if (CONFIG.tabs[i].key === key) return CONFIG.tabs[i];
     return null;
+  }
+  /* 탭(또는 키)의 경기 방식 — 없으면 종류별 기본값 */
+  function tabFormat(tabOrKey) {
+    var tab = (tabOrKey && typeof tabOrKey === "object") ? tabOrKey : tabByKey(tabOrKey);
+    if (!tab) return normalizeFormat(null, "", "custom-team");
+    return normalizeFormat(tab.format, tab.key, tab.kind);
+  }
+  function trioSize() {
+    var t = null;
+    (CONFIG.tabs || []).forEach(function (x) {
+      if (!t && (x.kind === "trio12" || x.kind === "trio3")) t = x;
+    });
+    var n = t ? tabFormat(t).size : 3;
+    return n > 0 ? n : 3;
+  }
+  function formatSummaryText(tab) {
+    var f = tabFormat(tab);
+    if (!f.size) return "";
+    var parts = [sizeText(f.size)];
+    if (f.games) parts.push(f.games + "게임");
+    if (f.scoring) parts.push(f.scoring);
+    if (f.handicap) parts.push("핸디 " + f.handicap);
+    return parts.join(" · ");
   }
   function customTabData(tab) {
     var d = (tab && CUSTOM_DATA[tab.key]) || {};
@@ -2621,26 +2767,10 @@
     return c;
   }
 
-  /* 화면에 보이는 실제 접수 팀 수 = 명단에 올라온 팀 + 추가접수로 신청한 팀.
-     헤더 타일·조별 배지·팀 추가 자리 계산이 모두 이 값을 씁니다. */
-  function extraCountsByKey() {
-    var out = { g1: 0, g2: 0, g3: 0 };
-    var apps = (typeof EXTRA_APPS !== "undefined" && EXTRA_APPS) ? EXTRA_APPS : [];
-    var teams = (typeof XA_TEAMS !== "undefined" && XA_TEAMS) ? XA_TEAMS : [];
-    apps.forEach(function (a) {
-      var t = null;
-      for (var i = 0; i < teams.length; i++) {
-        if (Number(a && a.team_no) === teams[i].no) { t = teams[i]; break; }
-      }
-      if (t) out[t.key]++;
-    });
-    return out;
-  }
+  /* 화면에 보이는 접수 팀 수 = 정식 명단(roster_data)에 올라온 팀만.
+     추가접수 신청은 마감 후 사다리 추첨으로 선발하므로 정원·남은 자리에서 빼지 않습니다. */
   function teamCountsLive(list) {
-    var c = teamCounts(list || TRIO);
-    var e = extraCountsByKey();
-    c.g1 += e.g1; c.g2 += e.g2; c.g3 += e.g3;
-    return c;
+    return teamCounts(list || TRIO);
   }
   function capClosed(count, cap) { return Number(count) >= Number(cap || TEAM_CAP); }
 
@@ -3414,6 +3544,9 @@
     if (tab.kind === "custom-team" || tab.kind === "custom-pair") {
       if (!Array.isArray(customDraft.data.teams)) customDraft.data.teams = [];
     }
+    if (tab.kind === "custom-team" && !customDraft.data.teams.length) {
+      customDraft.data.teams.push({ name: "", members: [""], note: "" });
+    }
     if (tab.kind === "custom-avg" && !Array.isArray(customDraft.data.players)) customDraft.data.players = [];
     document.getElementById("customTitle").textContent = tab.label + " 명단";
     document.getElementById("customSub").textContent = customKindText(tab) + " · 저장하면 모든 사람 화면에 1초 안에 반영됩니다";
@@ -3511,19 +3644,15 @@
       return;
     }
 
+    var tSize = tabFormat(tab).size || 3;
     (customDraft.data.teams || []).forEach(function (t, i) {
-      var row = customRow(customBodyEl, tab);
+      var card = el("div", "cea-team");
+      var head = el("div", "cea-team-head");
       var nm = document.createElement("input");
       nm.className = "club-input"; nm.placeholder = "팀(클럽) 이름"; nm.value = t.name || "";
       nm.addEventListener("input", function () { t.name = nm.value; });
-      row.appendChild(nm);
-      var mm = document.createElement("input");
-      mm.className = "p-name"; mm.placeholder = "선수 이름, 쉼표로 구분";
-      mm.value = (t.members || []).join(", ");
-      mm.addEventListener("input", function () {
-        t.members = mm.value.split(/[,，/]+/).map(function (s) { return s.trim(); }).filter(Boolean);
-      });
-      row.appendChild(mm);
+      head.appendChild(nm);
+      head.appendChild(el("span", "cea-size", sizeText(tSize) || ""));
       var del = el("button", "del-btn", "×");
       del.type = "button";
       del.setAttribute("aria-label", "이 팀 삭제");
@@ -3533,9 +3662,40 @@
         customDraft.data.teams.splice(i, 1);
         renderCustomEditor();
       });
-      row.appendChild(del);
+      head.appendChild(del);
+      card.appendChild(head);
+
+      /* 팀 인원(경기 방식의 size)만큼 선수 칸을 자동으로 만듭니다 */
+      var members = (t.members || []).map(function (m) { return String(m || "").trim(); });
+      var names = el("div", "names");
+      names.style.gridTemplateColumns = "repeat(" + Math.max(1, tSize) + ",minmax(0,1fr))";
+      var ins = [];
+      for (var k = 0; k < tSize; k++) {
+        var inp = document.createElement("input");
+        inp.className = "p-name";
+        inp.placeholder = "선수 " + (k + 1);
+        inp.value = members[k] || "";
+        inp.setAttribute("aria-label", (t.name || "팀") + " 선수 " + (k + 1));
+        inp.addEventListener("input", function () {
+          var vals = ins.map(function (x) { return String(x.value || "").trim(); });
+          var rest = members.slice(tSize).filter(Boolean);
+          t.members = vals.filter(Boolean).concat(rest);
+        });
+        names.appendChild(inp);
+        ins.push(inp);
+      }
+      card.appendChild(names);
+
+      var note = document.createElement("input");
+      note.className = "p-note";
+      note.placeholder = "비고 (선택) 예: 2조는 추후 공지";
+      note.value = t.note || "";
+      note.maxLength = 60;
+      note.addEventListener("input", function () { t.note = note.value; });
+      card.appendChild(note);
+      customBodyEl.appendChild(card);
     });
-    var addTeam = el("button", "mini-btn wide", "＋ 팀 추가");
+    var addTeam = el("button", "mini-btn wide", "＋ 팀 추가 (" + (sizeText(tSize) || "팀") + ")");
     addTeam.type = "button";
     addTeam.addEventListener("click", function () { customDraft.data.teams.push({ name: "", members: [""], note: "" }); renderCustomEditor(); });
     customBodyEl.appendChild(addTeam);
@@ -3847,6 +4007,8 @@
     contentEl.innerHTML = "";
     var tab = tabByKey(currentTab);
     var kind = tab ? tab.kind : "guide";
+    var fb = tab ? formatBar(tab) : null;
+    if (fb) contentEl.appendChild(fb);
     if (kind === "trio12") contentEl.appendChild(renderTrio12(query));
     else if (kind === "trio3") contentEl.appendChild(renderTrio3(query));
     else if (kind === "mixed") contentEl.appendChild(renderMixed(query));
@@ -3936,6 +4098,10 @@
       }
     }
     if (!document.querySelector(".modal.open")) document.body.style.overflow = "";
+    else {
+      var opens = document.querySelectorAll(".modal.open");
+      openModalEl = opens[opens.length - 1];
+    }
   }
   document.querySelectorAll("[data-close]").forEach(function (btn) {
     btn.addEventListener("click", function () { closeModal(document.getElementById(btn.dataset.close)); });
@@ -4525,6 +4691,7 @@
 
   function renderTrioEditor() {
     var shown = 0;
+    var tSize = trioSize();
     editBody.appendChild(scopeBar());
     draft.trio.forEach(function (club, ci) {
       if (editFocus && (editFocus.tab !== "trio" || editFocus.index !== ci)) return;
@@ -4605,8 +4772,8 @@
           if (sp) sp.forEach(function (n) { members.push(n); });
           else members.push(raw);
         });
-        members = members.slice(0, 3);
-        for (var k = 0; k < 3; k++) {
+        members = members.slice(0, tSize);
+        for (var k = 0; k < tSize; k++) {
           var inp = document.createElement("input");
           inp.className = "name-input";
           inp.placeholder = "선수 " + (k + 1);
@@ -6705,7 +6872,6 @@
     var s1 = cfgSection("🏷️ 대회 기본 정보");
     var g1 = cfgGrid(s1);
     cfgField(g1, "메인 제목", cfgDraft.title, function (v) { cfgDraft.title = v; }, { full: true, placeholder: "26년 4분기 진우볼링 상주클럽대회" });
-    cfgField(g1, "부제(제목 아래 한 줄)", cfgDraft.subtitle, function (v) { cfgDraft.subtitle = v; }, { full: true, placeholder: "2026.12.12 기준 · 3인조 / 혼성 에버별" });
     cfgField(g1, "연도", cfgDraft.year, function (v) { cfgDraft.year = Number(v) || 0; }, { type: "number", min: 2000, placeholder: "2026" });
     cfgField(g1, "분기", cfgDraft.quarter, function (v) { cfgDraft.quarter = Number(v) || 0; }, {
       options: [["1", "1분기"], ["2", "2분기"], ["3", "3분기"], ["4", "4분기"]]
@@ -6714,16 +6880,17 @@
     cfgField(g1, "상단 마감일 문구", cfgDraft.deadline, function (v) { cfgDraft.deadline = v; }, {
       full: true,
       placeholder: "⏰ 기존 마감 12/13(일) · 추가 12/14~15(화) 18:00",
-      help: "파란 헤더 맨 위에 그대로 뜨는 한 줄입니다. 비우면 표시되지 않습니다."
+      help: "제목 아래 가운데에 그대로 뜨는 한 줄입니다. 비우면 표시되지 않습니다."
     });
     configBodyEl.appendChild(s1);
 
-    /* 2) 상단 메뉴(탭) 관리 */
-    var s2 = cfgSection("🗂️ 상단 메뉴(탭) 관리");
-    s2.appendChild(el("div", "cfg-note", "이름을 바꾸고, 화면에 보일지 정하고, ▲▼로 순서를 바꿉니다. 아래에서 새 메뉴(폴더/탭)도 만들 수 있어요."));
+    /* 2) 종목 & 경기 방식 */
+    var s2 = cfgSection("🎳 종목 & 경기 방식");
+    s2.appendChild(el("div", "cfg-note", "이름·순서·공개를 정하고, ✏️에서 인원·게임 수·합산 방식·핸디를 바꿉니다. 새 종목을 넣고 저장하면 메뉴 탭과 선수 입력칸이 자동으로 생깁니다."));
     var list = el("div", "cfg-tabs");
     cfgDraft.tabs.forEach(function (t, i) {
-      var row = el("div", "cfg-tab-row");
+      var card = el("div", "cfg-tab-card");
+      var row = el("div", "cfg-tab-top");
       var ord = el("div", "cfg-ord");
       var up = el("button", "cfg-mini", "▲"); up.type = "button";
       up.disabled = i === 0;
@@ -6752,7 +6919,7 @@
       name.setAttribute("aria-label", "탭 이름");
       name.addEventListener("input", function () { t.label = name.value; });
       cell.appendChild(name);
-      cell.appendChild(el("span", "cfg-help", (t.kind.indexOf("custom-") === 0 ? "새 메뉴 · " : "기본 메뉴 · ") + customKindText(t) + (t.cap ? " · 정원 " + t.cap : "")));
+      cell.appendChild(el("span", "cfg-help", (t.kind.indexOf("custom-") === 0 ? "새 종목 · " : "기본 종목 · ") + customKindText(t) + (t.cap ? " · 정원 " + t.cap : "")));
       row.appendChild(cell);
 
       var lab = el("label", "cfg-check");
@@ -6778,7 +6945,26 @@
       } else {
         row.appendChild(el("span"));
       }
-      list.appendChild(row);
+      card.appendChild(row);
+
+      /* 경기 방식 한 줄 + ✏️ */
+      var fmtLine = el("div", "cfg-tab-fmt");
+      var f = normalizeFormat(t.format, t.key, t.kind);
+      var desc = formatSummaryText(t) || "경기 방식 없음";
+      if (f.stage) desc += " · " + f.stage;
+      fmtLine.appendChild(el("span", "fmt-line", "🎳 " + desc));
+      var fbtn = el("button", "cfg-mini fmt-btn", "✏️ 경기방식");
+      fbtn.type = "button";
+      fbtn.setAttribute("aria-label", t.label + " 경기 방식 수정");
+      fbtn.addEventListener("click", function () {
+        openFormatSheet(t.key, function (nf) {
+          t.format = nf;
+          if (cfgDraft) renderConfigUI();
+        });
+      });
+      fmtLine.appendChild(fbtn);
+      card.appendChild(fmtLine);
+      list.appendChild(card);
     });
     s2.appendChild(list);
 
@@ -6790,34 +6976,74 @@
       o.value = k; o.textContent = CUSTOM_KIND_LABEL[k];
       addKind.appendChild(o);
     });
-    addKind.setAttribute("aria-label", "새 메뉴 유형");
+    addKind.setAttribute("aria-label", "새 종목 유형");
     add.appendChild(addKind);
+
     var addName = document.createElement("input");
-    addName.type = "text"; addName.className = "te-input"; addName.placeholder = "새 메뉴 이름 (예: 4인조 단체전)";
+    addName.type = "text"; addName.className = "te-input"; addName.placeholder = "새 종목 이름 (예: 4인조)";
+    addName.setAttribute("aria-label", "새 종목 이름");
     add.appendChild(addName);
+
+    var addSize = document.createElement("select");
+    addSize.className = "te-select";
+    [["1", "개인전 (1명)"], ["2", "2인조"], ["3", "3인조"], ["4", "4인조"], ["5", "5인조"]].forEach(function (o) {
+      var op = document.createElement("option");
+      op.value = o[0]; op.textContent = "팀 인원 · " + o[1];
+      addSize.appendChild(op);
+    });
+    addSize.value = "3";
+    addSize.setAttribute("aria-label", "새 종목 팀 인원");
+    add.appendChild(addSize);
+
+    var addGames = document.createElement("input");
+    addGames.type = "number"; addGames.min = "0"; addGames.max = "20";
+    addGames.className = "te-input"; addGames.placeholder = "게임 수 (예: 2)";
+    addGames.setAttribute("aria-label", "새 종목 게임 수");
+    add.appendChild(addGames);
+
     var addCap = document.createElement("input");
-    addCap.type = "number"; addCap.min = "0"; addCap.className = "te-input"; addCap.placeholder = "정원 (0 = 제한 없음)";
+    addCap.type = "number"; addCap.min = "0"; addCap.className = "te-input";
+    addCap.placeholder = "정원 (0 = 제한 없음)";
+    addCap.setAttribute("aria-label", "새 종목 정원");
     add.appendChild(addCap);
-    var addDesc = document.createElement("textarea");
-    addDesc.className = "te-input full";
-    addDesc.placeholder = "기본 설명 (안내·공지 유형이면 이 글을 내용으로 씁니다)";
-    add.appendChild(addDesc);
-    var addBtn = el("button", "primary full", "＋ 새 메뉴 추가");
+
+    function syncAddSize() {
+      var k = addKind.value;
+      if (k === "custom-avg") { addSize.value = "1"; addSize.disabled = true; }
+      else if (k === "custom-pair") { addSize.value = "2"; addSize.disabled = true; }
+      else if (k === "custom-page") { addSize.value = "0"; addSize.disabled = true; }
+      else addSize.disabled = false;
+    }
+    addKind.addEventListener("change", syncAddSize);
+    syncAddSize();
+    addName.addEventListener("input", function () {
+      var m = String(addName.value || "").match(/([1-5])\s*인조/);
+      if (m && !addSize.disabled) addSize.value = m[1];
+    });
+
+    var addBtn = el("button", "primary full", "＋ 새 종목 추가");
     addBtn.type = "button";
     addBtn.addEventListener("click", function () {
       var label = (addName.value || "").trim();
-      if (!label) { addName.focus(); toast("새 메뉴 이름을 먼저 넣어 주세요"); return; }
+      if (!label) { addName.focus(); toast("새 종목 이름을 먼저 넣어 주세요"); return; }
+      var kind = addKind.value;
       var id = "custom_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      var size = kind === "custom-page" ? 0 : (Number(addSize.value) || 3);
+      var fmt = normalizeFormat({
+        size: size,
+        games: Number(addGames.value) || (kind === "custom-avg" ? 1 : 2)
+      }, id, kind);
       cfgDraft.tabs.push({
         key: id,
-        kind: addKind.value,
+        kind: kind,
         label: label,
         visible: true,
         cap: Number(addCap.value) || 0,
-        desc: addDesc.value || ""
+        desc: "",
+        format: fmt
       });
       renderConfigUI();
-      toast("‘" + label + "’ 메뉴를 넣었습니다. 💾 설정 저장을 누르면 탭이 생겨요");
+      toast("‘" + label + "’ 종목을 넣었습니다. 💾 설정 저장을 누르면 탭과 입력칸이 생겨요", 4200);
     });
     add.appendChild(addBtn);
     s2.appendChild(add);
@@ -6833,20 +7059,9 @@
     cfgField(g3, "스카치 마감 문구", cfgDraft.scotchDeadline, function (v) { cfgDraft.scotchDeadline = v; }, {
       full: true, placeholder: "12/14까지", help: "비우면 DB에 저장된 스카치 마감 문구를 그대로 보여 줍니다."
     });
-    s3.appendChild(el("div", "cfg-help", "숫자를 바꿔 저장하면 상단 현황타일·조별 배지의 N/정원·녹색/빨강 불빛과 접수마감 판정이 바로 바뀝니다."));
+    s3.appendChild(el("div", "cfg-help", "숫자를 바꿔 저장하면 상단 현황타일·조별 배지의 N/정원·녹색/빨강 불빛과 접수마감 판정이 바로 바뀝니다. 정원은 정식 명단 기준입니다."));
+    s3.appendChild(el("div", "cfg-help", "추가접수 오픈·마감 일시는 📝 추가접수·게시판 화면의 기간 배지 옆 ✏️에서 바꿉니다."));
     configBodyEl.appendChild(s3);
-
-    /* 3-2) 추가접수 접수기간 (📝 추가접수·게시판 탭) */
-    var s3b = cfgSection("🎳 추가접수 접수기간");
-    var g3b = cfgGrid(s3b);
-    cfgField(g3b, "추가접수 시작", cfgDraft.extra.openAt, function (v) { cfgDraft.extra.openAt = v; }, {
-      type: "datetime-local", full: true, help: "이 시간 전에는 ‘오픈 예정’으로 표시됩니다."
-    });
-    cfgField(g3b, "추가접수 마감", cfgDraft.extra.closeAt, function (v) { cfgDraft.extra.closeAt = v; }, {
-      type: "datetime-local", full: true, help: "이 시간이 지나면 ‘마감’으로 표시되고 신청이 막힙니다."
-    });
-    s3b.appendChild(el("div", "cfg-help", "신청 버튼은 자리가 남은 조에만 나오고, 추가접수로 들어온 팀은 그 조 정원에서 차감됩니다."));
-    configBodyEl.appendChild(s3b);
 
     /* 4) 경기요강 */
     var s4 = cfgSection("📋 경기요강 내용 & 포스터");
@@ -6931,42 +7146,38 @@
     });
   }
 
-  function saveConfigAll() {
-    if (!isAdmin()) { toast("관리자만 저장할 수 있어요"); return; }
-    var cfg = normalizeConfig(cfgDraft);
+  function saveSiteConfig(nextCfg, opts) {
+    opts = opts || {};
+    var cfg = normalizeConfig(nextCfg);
     if (cfg.baseDate) cfg.subtitle = subtitleWithDate(cfg.subtitle || DATA.subtitle || DEFAULT_SUBTITLE, cfg.baseDate);
-    var btn = document.getElementById("configSaveBtn");
-    btn.disabled = true;
-    btn.textContent = "저장 중…";
     var uid = currentUserId();
     var author = (profile && profile.display_name) || "";
-    ensureFresh().then(function (s) {
+    return ensureFresh().then(function (s) {
       if (!s) throw new Error("로그인이 만료됐어요. 다시 로그인해 주세요.");
+      var rows = [{ id: "site_config", data: { config: cfg }, updated_by: uid || null, author_name: author }];
+      if (opts.meta) {
+        rows.push({
+          id: "meta",
+          data: {
+            title: cfg.title || DATA.title,
+            subtitle: cfg.subtitle || DATA.subtitle,
+            year: cfg.year || DATA.year,
+            quarter: cfg.quarter || DATA.quarter,
+            updatedAt: new Date().toISOString()
+          },
+          updated_by: uid || null,
+          author_name: author
+        });
+      }
       return supaFetch("/rest/v1/roster_data", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "Prefer": "resolution=merge-duplicates,return=minimal"
         },
-        body: JSON.stringify([
-          { id: "site_config", data: { config: cfg }, updated_by: uid || null, author_name: author },
-          {
-            id: "meta",
-            data: {
-              title: cfg.title || DATA.title,
-              subtitle: cfg.subtitle || DATA.subtitle,
-              year: cfg.year || DATA.year,
-              quarter: cfg.quarter || DATA.quarter,
-              updatedAt: new Date().toISOString()
-            },
-            updated_by: uid || null,
-            author_name: author
-          }
-        ])
+        body: JSON.stringify(rows)
       });
     }).then(function () {
-      btn.disabled = false;
-      btn.textContent = "💾 설정 저장";
       CONFIG = cfg;
       if (cfg.title) DATA.title = cfg.title;
       if (cfg.subtitle) DATA.subtitle = cfg.subtitle;
@@ -6976,13 +7187,163 @@
       renderTabs();
       renderStats();
       render();
+      loadOverrides(true).then(markDbState);
+      return cfg;
+    });
+  }
+
+  function saveConfigAll() {
+    if (!isAdmin()) { toast("관리자만 저장할 수 있어요"); return; }
+    var btn = document.getElementById("configSaveBtn");
+    btn.disabled = true;
+    btn.textContent = "저장 중…";
+    saveSiteConfig(cfgDraft, { meta: true }).then(function () {
+      btn.disabled = false;
+      btn.textContent = "💾 설정 저장";
       closeModal(configModal);
       toast("대회설정을 저장했어요. 모든 사람 화면에 1초 안에 반영돼요.", 4200);
-      loadOverrides(true).then(markDbState);
     }).catch(function (err) {
       btn.disabled = false;
       btn.textContent = "💾 설정 저장";
       toast("설정을 저장하지 못했어요: " + (err && err.message ? err.message : "알 수 없는 오류"), 4200);
+    });
+  }
+
+  /* ---------- 🎳 종목 위 경기 방식 요약 바 + ✏️ 수정 시트 ---------- */
+  var FORMAT_KINDS = { trio12: 1, trio3: 1, mixed: 1, scotch: 1, "custom-team": 1, "custom-pair": 1, "custom-avg": 1 };
+  var formatModalEl = document.getElementById("formatModal");
+  var formatBodyEl = document.getElementById("formatBody");
+  var formatDraft = null;
+
+  function formatBar(tab) {
+    if (!tab || !FORMAT_KINDS[tab.kind]) return null;
+    var f = tabFormat(tab);
+    if (!f.size) return null;
+    var bar = el("div", "format-bar");
+    var chips = el("div", "fmt-chips");
+    chips.appendChild(el("span", "fmt-chip main", "🎳 " + sizeText(f.size)));
+    if (f.games) chips.appendChild(el("span", "fmt-chip", f.games + "게임"));
+    if (f.scoring) chips.appendChild(el("span", "fmt-chip", f.scoring));
+    if (f.handicap) chips.appendChild(el("span", "fmt-chip", "핸디 " + f.handicap));
+    bar.appendChild(chips);
+    var sub = [f.stage, f.note].filter(Boolean).join(" · ");
+    if (sub) bar.appendChild(el("div", "fmt-sub", sub));
+    if (isAdmin()) {
+      var btn = el("button", "fmt-edit", "✏️");
+      btn.type = "button";
+      btn.title = tab.label + " 경기 방식 수정";
+      btn.setAttribute("aria-label", tab.label + " 경기 방식 수정");
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        openFormatSheet(tab.key);
+      });
+      bar.appendChild(btn);
+    }
+    return bar;
+  }
+
+  function openFormatSheet(key, onSaved) {
+    if (!isAdmin()) { toast("관리자만 경기 방식을 바꿀 수 있어요"); return; }
+    var tab = tabByKey(key);
+    if (!tab) return;
+    formatDraft = { key: key, format: clone(tabFormat(tab)), onSaved: onSaved || null };
+    var tEl = document.getElementById("formatTitle");
+    if (tEl) tEl.textContent = "🎳 " + tab.label + " 경기 방식";
+    var sEl = document.getElementById("formatSub");
+    if (sEl) sEl.textContent = "팀 인원을 바꾸면 명단 입력칸·추가 폼이 그만큼 자동으로 바뀝니다";
+    renderFormatForm();
+    openModal(formatModalEl);
+  }
+
+  function fmtRow(body, labelText, control, help) {
+    var row = el("label", "fmt-field");
+    row.appendChild(el("span", "fmt-label", labelText));
+    row.appendChild(control);
+    if (help) row.appendChild(el("span", "fmt-help", help));
+    body.appendChild(row);
+    return row;
+  }
+
+  function renderFormatForm() {
+    if (!formatDraft || !formatBodyEl) return;
+    var f = formatDraft.format;
+    formatBodyEl.innerHTML = "";
+
+    var sizeSel = document.createElement("select");
+    sizeSel.className = "te-select";
+    [["0", "해당 없음"], ["1", "개인전 (1명)"], ["2", "2인조"], ["3", "3인조"], ["4", "4인조"], ["5", "5인조"], ["6", "6인조"], ["7", "7인조"], ["8", "8인조"]].forEach(function (o) {
+      var op = document.createElement("option");
+      op.value = o[0]; op.textContent = o[1];
+      sizeSel.appendChild(op);
+    });
+    sizeSel.value = String(f.size || 0);
+    sizeSel.addEventListener("change", function () { f.size = Number(sizeSel.value) || 0; });
+    fmtRow(formatBodyEl, "팀 구성 인원", sizeSel, "예: 4인조를 고르면 선수 입력칸이 4개로 만들어집니다");
+
+    var games = document.createElement("input");
+    games.type = "number"; games.min = "0"; games.max = "20"; games.className = "te-input";
+    games.value = String(f.games || 0);
+    games.addEventListener("input", function () { f.games = Number(games.value) || 0; });
+    fmtRow(formatBodyEl, "게임 수", games, "예: 2게임 · 3게임");
+
+    var scoreSel = document.createElement("select");
+    scoreSel.className = "te-select";
+    var opts = SCORING_OPTIONS.slice();
+    if (f.scoring && opts.indexOf(f.scoring) === -1) opts.unshift(f.scoring);
+    var none = document.createElement("option");
+    none.value = ""; none.textContent = "정하지 않음";
+    scoreSel.appendChild(none);
+    opts.forEach(function (s) {
+      var op = document.createElement("option");
+      op.value = s; op.textContent = s;
+      scoreSel.appendChild(op);
+    });
+    scoreSel.value = f.scoring || "";
+    scoreSel.addEventListener("change", function () { f.scoring = scoreSel.value; });
+    fmtRow(formatBodyEl, "합산 · 평균 방식", scoreSel, "팀 합산 / 개인 합산 / 평균(에버) / 총점");
+
+    var hcp = document.createElement("input");
+    hcp.type = "text"; hcp.className = "te-input"; hcp.placeholder = "예: 여성 +15, 없음";
+    hcp.value = f.handicap || "";
+    hcp.addEventListener("input", function () { f.handicap = hcp.value; });
+    fmtRow(formatBodyEl, "핸디캡", hcp, "비우면 요약 줄에 핸디가 표시되지 않습니다");
+
+    var stage = document.createElement("input");
+    stage.type = "text"; stage.className = "te-input"; stage.placeholder = "예: 단판 승부, 예선 후 본선";
+    stage.value = f.stage || "";
+    stage.addEventListener("input", function () { f.stage = stage.value; });
+    fmtRow(formatBodyEl, "예선 · 본선 방식", stage);
+
+    var note = document.createElement("textarea");
+    note.className = "te-input";
+    note.style.minHeight = "76px";
+    note.placeholder = "예: 각 클럽 1·2조 중복 불가";
+    note.value = f.note || "";
+    note.addEventListener("input", function () { f.note = note.value; });
+    fmtRow(formatBodyEl, "종목 규칙 · 안내", note, "탭 위 요약 줄에 한 줄로 보입니다");
+  }
+
+  function saveFormatSheet() {
+    if (!isAdmin() || !formatDraft) return;
+    var tab = tabByKey(formatDraft.key);
+    if (!tab) return;
+    var next = clone(CONFIG);
+    var hit = -1;
+    next.tabs.forEach(function (t, i) { if (t.key === formatDraft.key) hit = i; });
+    if (hit < 0) return;
+    next.tabs[hit].format = normalizeFormat(formatDraft.format, tab.key, tab.kind);
+    var savedFormat = next.tabs[hit].format;
+    var onSaved = formatDraft.onSaved;
+    var btn = document.getElementById("formatSaveBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "저장 중…"; }
+    saveSiteConfig(next).then(function () {
+      if (btn) { btn.disabled = false; btn.textContent = "💾 저장"; }
+      if (typeof onSaved === "function") onSaved(savedFormat);
+      closeModal(formatModalEl);
+      toast("‘" + tab.label + "’ 경기 방식을 저장했어요.", 3600);
+    }).catch(function (err) {
+      if (btn) { btn.disabled = false; btn.textContent = "💾 저장"; }
+      toast("저장하지 못했어요: " + (err && err.message ? err.message : "알 수 없는 오류"), 4200);
     });
   }
 
@@ -7150,21 +7511,21 @@
     if (c && now > c) return "closed";
     return "open";
   }
-  /* 테스트 모드: 관리자로 로그인했을 때만 기간 전에도 신청 버튼이 동작합니다(미리 확인용).
-     일반 방문자는 접수기간 전에는 신청할 수 없습니다. */
-  function xaTestMode() { return isAdmin(); }
-  function xaCanApply() { return xaPhase() === "open" || xaTestMode(); }
+  /* 테스트 신청은 관리자만, 그것도 시트에서 ‘테스트’로 들어왔을 때만 됩니다.
+     일반 방문자는 접수기간 전·마감 후에 신청할 수 없습니다. */
+  function xaCanApply(test) { return xaPhase() === "open" || (!!test && isAdmin()); }
 
   function xaStats() {
     var base = teamCounts(TRIO);
     var out = {};
     XA_TEAMS.forEach(function (t) {
+      /* 정원·남은 자리는 정식 명단 기준. 신청 수는 따로 보여만 줌니다. */
       var extra = EXTRA_APPS.filter(function (a) { return Number(a.team_no) === t.no; }).length;
       var cap = capOf(t.key);
-      var used = (base[t.key] || 0) + extra;
+      var used = base[t.key] || 0;
       out[t.no] = {
         no: t.no, key: t.key, label: t.label, cap: cap,
-        base: base[t.key] || 0, extra: extra, used: used, left: Math.max(0, cap - used)
+        base: used, extra: extra, used: used, left: Math.max(0, cap - used)
       };
     });
     return out;
@@ -7250,6 +7611,15 @@
   }
 
   /* ---------- 🎳 추가접수 ---------- */
+  function xaOpenLabel() {
+    var o = xaParse((CONFIG.extra || {}).openAt);
+    return o ? xaDayLabel(o) : "오픈 시간";
+  }
+  function xaCloseLabel() {
+    var c = xaParse((CONFIG.extra || {}).closeAt);
+    return c ? xaDayLabel(c) : "마감 시간";
+  }
+
   function renderExtraCard() {
     var card = el("section", "board-card");
     var head = el("div", "board-head");
@@ -7258,20 +7628,28 @@
     tr.appendChild(el("span", null, "🎳"));
     tr.appendChild(el("span", null, "추가접수"));
     left.appendChild(tr);
-    left.appendChild(el("div", "board-sub", "자리가 남은 조만 신청할 수 있어요 · 신청하면 아래에 바로 올라갑니다"));
+    left.appendChild(el("div", "board-sub", "자리가 남은 조에 신청하고, 마감 후 사다리 추첨으로 선발합니다"));
     head.appendChild(left);
     card.appendChild(head);
 
+    var phase = xaPhase();
     var period = el("div", "xa-period");
     var ptxt = xaPeriodText();
     if (ptxt) period.appendChild(el("span", "xa-badge", "⏰ 추가접수 기간 " + ptxt));
-    var phase = xaPhase();
     var st = el("span", "xa-status " + phase);
-    if (phase === "soon") st.textContent = "⏳ " + xaDayLabel(xaParse((CONFIG.extra || {}).openAt)) + " 오픈 예정";
+    if (phase === "soon") st.textContent = "⏳ " + xaOpenLabel() + " 오픈 예정";
     else if (phase === "closed") st.textContent = "🔴 추가접수 마감";
     else st.textContent = "🟢 추가접수 접수 중";
     period.appendChild(st);
-    if (phase !== "open" && xaTestMode()) period.appendChild(el("span", "xa-testchip", "테스트 모드"));
+    if (phase === "soon" && isAdmin()) period.appendChild(el("span", "xa-testchip", "테스트 신청 가능"));
+    if (isAdmin()) {
+      var edit = el("button", "xa-period-edit", "✏️");
+      edit.type = "button";
+      edit.title = "추가접수 기간·정원 수정";
+      edit.setAttribute("aria-label", "추가접수 기간·정원 수정");
+      edit.addEventListener("click", function () { openExtraEditSheet(); });
+      period.appendChild(edit);
+    }
     card.appendChild(period);
 
     var stats = xaStats();
@@ -7279,28 +7657,51 @@
     var available = 0;
     XA_TEAMS.forEach(function (t) {
       var s = stats[t.no];
-      var row = el("div", "xa-team" + (s.left > 0 ? " avail" : " full"));
+      var openLeft = s.left > 0;
+      var row = el("div", "xa-team" + (openLeft ? " avail" : " full"));
       row.setAttribute("data-team", String(t.no));
       var info = el("div", "xa-team-info");
       var name = el("div", "xa-team-name");
       name.appendChild(el("span", null, s.label));
-      if (s.extra) name.appendChild(el("span", "board-count", "추가 " + s.extra + "팀"));
       info.appendChild(name);
       var meta = el("div", "xa-team-meta");
-      meta.appendChild(document.createTextNode(s.used + "/" + s.cap + "팀 · "));
-      if (s.left > 0) meta.appendChild(el("b", "xa-left", s.left + "자리 남음"));
-      else meta.appendChild(el("span", null, "자리 없음"));
+      if (openLeft) {
+        meta.appendChild(document.createTextNode("모집 "));
+        meta.appendChild(el("b", "xa-left", s.left + "자리"));
+        meta.appendChild(document.createTextNode(" (" + s.used + "/" + s.cap + "팀) · 현재 "));
+        meta.appendChild(el("b", null, s.extra + "팀"));
+        meta.appendChild(document.createTextNode(" 신청"));
+      } else {
+        meta.appendChild(document.createTextNode("정원 마감 (" + s.used + "/" + s.cap + "팀) · 현재 "));
+        meta.appendChild(el("b", null, s.extra + "팀"));
+        meta.appendChild(document.createTextNode(" 신청"));
+      }
       info.appendChild(meta);
       row.appendChild(info);
-      if (s.left > 0) {
+      if (openLeft) {
         available++;
         var btn = el("button", "xa-join");
         btn.setAttribute("data-team", String(t.no));
         btn.type = "button";
-        btn.appendChild(el("span", null, "🎳 " + s.label + " 추가접수 참가"));
-        btn.appendChild(el("span", "xa-join-left", "(" + s.left + "자리 남음)"));
-        btn.addEventListener("click", function () { openExtraSheet(t.no); });
+        if (phase === "open") {
+          btn.appendChild(el("span", null, "🎳 " + s.label + " 추가접수 참가"));
+          btn.appendChild(el("span", "xa-join-left", "(" + s.extra + "팀 신청 중)"));
+          btn.addEventListener("click", function () { openExtraSheet(t.no); });
+        } else {
+          btn.disabled = true;
+          btn.classList.add("locked");
+          btn.textContent = phase === "soon"
+            ? ("⏳ " + xaOpenLabel() + " 오픈 예정")
+            : "🔴 추가접수 마감";
+        }
         row.appendChild(btn);
+        if (phase === "soon" && isAdmin()) {
+          var test = el("button", "xa-testjoin", "🔧 테스트 신청");
+          test.type = "button";
+          test.setAttribute("aria-label", s.label + " 테스트로 신청");
+          test.addEventListener("click", function () { openExtraSheet(t.no, true); });
+          row.appendChild(test);
+        }
       } else {
         row.appendChild(el("span", "xa-full", "🔴 마감"));
       }
@@ -7308,15 +7709,15 @@
     });
     card.appendChild(teams);
     card.appendChild(el("div", "xa-note", available
-      ? "추가접수로 신청한 팀은 그 조의 남은 자리에서 차감됩니다."
+      ? "남은 자리에 신청하시면 마감 후 사다리 추첨으로 최종 팀을 선발합니다."
       : "모든 조가 정원에 도달했어요. 자리가 나면 다시 열립니다."));
 
     var head2 = el("div", "xa-list-head");
     head2.appendChild(el("span", null, "📋 추가접수 신청 현황"));
     head2.appendChild(el("span", "board-count", (EXTRA_APPS.length || 0) + "팀"));
     card.appendChild(head2);
-    if (EXTRA_APPS.length) {
-      card.appendChild(el("div", "xa-list-hint", "명단에 반영한 신청은 🗑 삭제로 지워 주세요 — 그대로 두면 자리가 두 번 차감돼요."));
+    if (EXTRA_APPS.length && isAdmin()) {
+      card.appendChild(el("div", "xa-list-hint", "선발된 팀을 정식 명단에 추가해 주세요."));
     }
 
     if (!boardLoaded.apps) {
@@ -7362,16 +7763,19 @@
   }
 
   /* ---------- 🎳 추가접수 신청 바텀시트 ---------- */
-  function openExtraSheet(teamNo) {
+  function openExtraSheet(teamNo, test) {
     extraDraft = {
       team: Number(teamNo) || 1,
       club: (profile && profile.club_name) || "",
       p1: "", p2: "", p3: "",
       applicant: (profile && profile.display_name) || "",
-      note: ""
+      note: "",
+      test: !!test && isAdmin()
     };
     var sub = document.getElementById("extraSub");
-    if (sub) sub.textContent = "자리가 남은 조에만 신청할 수 있어요";
+    if (sub) sub.textContent = extraDraft.test
+      ? "관리자 테스트 신청 · 실제 신청으로 저장되니 확인 후 🗑 삭제해 주세요"
+      : "자리가 남은 조에 신청하고, 마감 후 사다리 추첨으로 선발합니다";
     renderExtraForm();
     openModal(document.getElementById("extraModal"));
     setTimeout(function () { var i = document.getElementById("xaClub"); if (i) i.focus(); }, 140);
@@ -7383,9 +7787,14 @@
     body.innerHTML = "";
     var d = extraDraft;
     var stats = xaStats();
+    var canApply = xaCanApply(d.test);
 
-    if (!xaCanApply()) {
-      body.appendChild(el("div", "xa-gate", "⏳ " + xaPeriodText() + " 부터 신청할 수 있어요. 지금은 미리보기입니다."));
+    if (d.test) {
+      body.appendChild(el("div", "xa-gate test", "🔧 관리자 테스트 신청입니다. 접수 기간이 아니어도 저장되며, 실제 신청과 똑같이 기록됩니다."));
+    } else if (xaPhase() === "soon") {
+      body.appendChild(el("div", "xa-gate", "⏳ " + xaOpenLabel() + "부터 신청할 수 있어요."));
+    } else if (xaPhase() === "closed") {
+      body.appendChild(el("div", "xa-gate", "🔴 " + xaCloseLabel() + "에 추가접수가 마감되었습니다."));
     }
 
     body.appendChild(el("span", "xa-field-label", "신청할 조"));
@@ -7397,7 +7806,7 @@
       b.setAttribute("data-team", String(t.no));
       b.disabled = s.left <= 0;
       b.appendChild(document.createTextNode(t.label));
-      b.appendChild(el("small", null, s.left > 0 ? s.left + "자리 남음" : "마감"));
+      b.appendChild(el("small", null, s.left > 0 ? ("모집 " + s.left + "자리 · " + s.extra + "팀 신청") : "정원 마감"));
       b.addEventListener("click", function () { d.team = t.no; renderExtraForm(); });
       pick.appendChild(b);
     });
@@ -7414,7 +7823,7 @@
     club.addEventListener("input", function () { d.club = club.value; });
     body.appendChild(club);
 
-    body.appendChild(el("span", "xa-field-label", "선수 3명 이름"));
+    body.appendChild(el("span", "xa-field-label", "선수 이름"));
     [["p1", "선수 1"], ["p2", "선수 2"], ["p3", "선수 3"]].forEach(function (p) {
       var inp = document.createElement("input");
       inp.type = "text";
@@ -7450,22 +7859,22 @@
 
     var btn = document.getElementById("extraSubmit");
     if (btn) {
-      var ok = xaCanApply() && stats[d.team] && stats[d.team].left > 0;
+      var ok = canApply && stats[d.team] && stats[d.team].left > 0;
       btn.disabled = !ok;
       btn.setAttribute("data-team", String(d.team));
-      btn.textContent = xaCanApply() ? "추가접수 신청하기" : "접수 기간이 아니에요";
+      btn.textContent = canApply ? "추가접수 신청하기" : (xaPhase() === "closed" ? "접수 기간이 끝났어요" : "오픈 시간 전이에요");
     }
     var hint = document.getElementById("extraHint");
-    if (hint) hint.textContent = "신청하면 바로 위 ‘추가접수 현황’에 올라갑니다.";
+    if (hint) hint.textContent = "신청하면 아래 ‘추가접수 신청 현황’에 올라갑니다. 마감 후 사다리 추첨으로 선발합니다.";
   }
 
   function submitExtraApplication() {
     if (!extraDraft) return;
     var d = extraDraft;
-    if (!xaCanApply()) { toast("추가접수 기간이 아니에요", 3200); return; }
+    if (!xaCanApply(d.test)) { toast("추가접수 기간이 아니에요", 3200); return; }
     var stats = xaStats();
     var s = stats[d.team];
-    if (!s || s.left <= 0) { toast("그 조는 자리가 없어요. 다른 조를 골라 주세요.", 3200); renderExtraForm(); return; }
+    if (!s || s.left <= 0) { toast("그 조는 정원이 찼어요. 다른 조를 골라 주세요.", 3200); renderExtraForm(); return; }
     var club = String(d.club || "").trim();
     var applicant = String(d.applicant || "").trim();
     var players = [d.p1, d.p2, d.p3].map(function (v) { return String(v || "").trim(); }).filter(Boolean);
@@ -7498,6 +7907,96 @@
     }).catch(function (err) {
       if (btn) { btn.disabled = false; btn.textContent = "추가접수 신청하기"; }
       toast("신청하지 못했어요: " + (err && err.message ? err.message : "알 수 없는 오류"), 4200);
+    });
+  }
+
+  /* ---------- ⏰ 추가접수 기간·정원 수정 (관리자 ✏️) ---------- */
+  var xaEditModalEl = document.getElementById("xaEditModal");
+  var xaEditBodyEl = document.getElementById("xaEditBody");
+  var xaEditDraft = null;
+
+  function openExtraEditSheet() {
+    if (!isAdmin()) { toast("관리자만 추가접수 기간을 바꿀 수 있어요"); return; }
+    xaEditDraft = {
+      openAt: cfgStr((CONFIG.extra || {}).openAt),
+      closeAt: cfgStr((CONFIG.extra || {}).closeAt),
+      g1: capOf("g1"), g2: capOf("g2"), g3: capOf("g3")
+    };
+    renderXaEditForm();
+    openModal(xaEditModalEl);
+  }
+
+  function renderXaEditForm() {
+    if (!xaEditDraft || !xaEditBodyEl) return;
+    var d = xaEditDraft;
+    xaEditBodyEl.innerHTML = "";
+    xaEditBodyEl.appendChild(el("div", "fmt-help", "지금 상태: " + (xaPhase() === "open" ? "🟢 접수 중" : (xaPhase() === "soon" ? "⏳ 오픈 전" : "🔴 마감")) +
+      (xaPeriodText() ? " · " + xaPeriodText() : ""))).style.marginBottom = "12px";
+
+    function field(labelText, control, help) {
+      var row = el("label", "fmt-field");
+      row.appendChild(el("span", "fmt-label", labelText));
+      row.appendChild(control);
+      if (help) row.appendChild(el("span", "fmt-help", help));
+      xaEditBodyEl.appendChild(row);
+      return row;
+    }
+
+    var open = document.createElement("input");
+    open.type = "datetime-local";
+    open.className = "te-input";
+    open.value = d.openAt;
+    open.addEventListener("change", function () { d.openAt = open.value; });
+    open.addEventListener("input", function () { d.openAt = open.value; });
+    field("오픈 일시", open, "이 시간 전에는 신청 버튼이 잠김 있습니다 (예: 2026-12-14 09:00)");
+
+    var close = document.createElement("input");
+    close.type = "datetime-local";
+    close.className = "te-input";
+    close.value = d.closeAt;
+    close.addEventListener("change", function () { d.closeAt = close.value; });
+    close.addEventListener("input", function () { d.closeAt = close.value; });
+    field("마감 일시", close, "이 시간이 지나면 자동으로 🔴 마감으로 바뀌고 신청이 잠김니다");
+
+    xaEditBodyEl.appendChild(el("div", "fmt-label", "조별 정원 (정식 명단 기준)"));
+    var caps = el("div", "cfg-grid");
+    [["g1", "1조 정원"], ["g2", "2조 정원"], ["g3", "3조 정원"]].forEach(function (p) {
+      var wrap = el("label", "fmt-field");
+      wrap.style.margin = "8px 0 0";
+      wrap.appendChild(el("span", "fmt-label", p[1]));
+      var inp = document.createElement("input");
+      inp.type = "number"; inp.min = "1"; inp.className = "te-input";
+      inp.value = String(d[p[0]] || "");
+      inp.setAttribute("aria-label", p[1]);
+      inp.addEventListener("input", function () { d[p[0]] = Number(inp.value) || 0; });
+      wrap.appendChild(inp);
+      caps.appendChild(wrap);
+    });
+    xaEditBodyEl.appendChild(caps);
+
+    xaEditBodyEl.appendChild(el("div", "fmt-help", "정원은 정식 명단 팀 수로 판단합니다. 추가접수 신청은 정원과 별도로 받고, 마감 후 사다리 추첨으로 최종 팀을 선발합니다."));
+  }
+
+  function saveXaEdit() {
+    if (!isAdmin() || !xaEditDraft) return;
+    var d = xaEditDraft;
+    var o = xaParse(d.openAt), c = xaParse(d.closeAt);
+    if (!o || !c) { toast("오픈·마감 일시를 모두 넣어 주세요", 3000); return; }
+    if (!(o.getTime() < c.getTime())) { toast("마감 일시가 오픈 일시보다 뒤여야 해요", 3200); return; }
+    if (!(d.g1 > 0 && d.g2 > 0 && d.g3 > 0)) { toast("조별 정원을 1 이상으로 넣어 주세요", 3000); return; }
+    var next = clone(CONFIG);
+    next.extra = { openAt: String(d.openAt).slice(0, 16), closeAt: String(d.closeAt).slice(0, 16) };
+    next.caps = { g1: Number(d.g1), g2: Number(d.g2), g3: Number(d.g3), scotch: cfgNum(next.caps && next.caps.scotch) || 36 };
+    var btn = document.getElementById("xaEditSave");
+    if (btn) { btn.disabled = true; btn.textContent = "저장 중…"; }
+    saveSiteConfig(next).then(function () {
+      if (btn) { btn.disabled = false; btn.textContent = "💾 저장"; }
+      lastXaPhase = xaPhase();
+      closeModal(xaEditModalEl);
+      toast("추가접수 기간을 저장했어요. " + xaPeriodText(), 4200);
+    }).catch(function (err) {
+      if (btn) { btn.disabled = false; btn.textContent = "💾 저장"; }
+      toast("저장하지 못했어요: " + (err && err.message ? err.message : "알 수 없는 오류"), 4200);
     });
   }
 
@@ -8060,6 +8559,10 @@
     if (cfgBtn) cfgBtn.addEventListener("click", openConfig);
     var cfgSave = document.getElementById("configSaveBtn");
     if (cfgSave) cfgSave.addEventListener("click", saveConfigAll);
+    var fmtSave = document.getElementById("formatSaveBtn");
+    if (fmtSave) fmtSave.addEventListener("click", saveFormatSheet);
+    var xaSave = document.getElementById("xaEditSave");
+    if (xaSave) xaSave.addEventListener("click", saveXaEdit);
     var cSave = document.getElementById("customSaveBtn");
     if (cSave) cSave.addEventListener("click", saveCustomTab);
     var ib = document.getElementById("installBtn");
@@ -8094,7 +8597,7 @@
       var n = document.getElementById(id);
       if (n) n.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); submitAdminAuth(); } });
     });
-    ["authModal", "rolesModal", "installModal", "logModal", "configModal", "customModal", "extraModal", "noticeModal"].forEach(function (id) {
+    ["authModal", "rolesModal", "installModal", "logModal", "configModal", "customModal", "formatModal", "extraModal", "xaEditModal", "noticeModal"].forEach(function (id) {
       var m = document.getElementById(id);
       if (m) m.addEventListener("click", function (e) { if (e.target === m) closeModal(m); });
     });
@@ -8183,7 +8686,19 @@
 
   startRealtime();
   startPolling();
-  /* 추가접수 신청분도 정원에서 차감되므로, 게시판 탭을 열기 전에도 미리 읽어 헤더 숫자를 맞춥니다 */
+
+  /* ⏰ 추가접수 오픈·마감 시간이 되면 새로고침 없이 자동으로 상태를 바꿉니다 */
+  var lastXaPhase = xaPhase();
+  setInterval(function () {
+    if (document.hidden) return;
+    var p = xaPhase();
+    if (p === lastXaPhase) return;
+    lastXaPhase = p;
+    renderStats();
+    if (boardTabActive() && !boardEditing()) render();
+  }, 10000);
+
+  /* 추가접수 신청현황은 게시판 탭을 열기 전에도 미리 읽어 둡니다(신청 수 표시용) */
   loadExtraApps().catch(function () {});
 
   /* 앱처럼 설치 (홈 화면에 추가) */
