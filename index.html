@@ -1209,8 +1209,8 @@
   .cfg-tab-card{border:1px solid var(--border);border-radius:12px;padding:8px;background:var(--surface-2);display:flex;flex-direction:column;gap:6px}
   .cfg-tab-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px;align-items:center}
   .cfg-tab-fmt{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0}
-  .cfg-tab-fmt .fmt-line{flex:1 1 auto;min-width:0;font-size:10.5px;font-weight:800;color:var(--text-muted);line-height:1.4}
-  .cfg-tab-fmt .fmt-btn{margin-left:auto;flex:0 0 auto;white-space:nowrap}
+  .cfg-tab-fmt .fmt-line{flex:1 1 auto;min-width:0;font-size:10.5px;font-weight:800;color:var(--text-muted);line-height:1.4;word-break:keep-all}
+  .cfg-tab-fmt .fmt-btn{margin-left:auto;flex:0 0 auto;white-space:nowrap;width:auto;height:30px;padding:0 11px;font-size:11.5px;font-weight:800;gap:4px}
 
   /* ⏰ 추가접수 기간 ✏️ · 사다리 추첨 안내 */
   .xa-period-edit{margin-left:auto;border:1px solid var(--border);background:var(--surface);border-radius:9px;padding:5px 9px;font-size:12px;font-weight:800;cursor:pointer;color:var(--accent-text)}
@@ -6876,7 +6876,7 @@
     cfgField(g1, "분기", cfgDraft.quarter, function (v) { cfgDraft.quarter = Number(v) || 0; }, {
       options: [["1", "1분기"], ["2", "2분기"], ["3", "3분기"], ["4", "4분기"]]
     });
-    cfgField(g1, "기준일", cfgDraft.baseDate, function (v) { cfgDraft.baseDate = v; }, { type: "date", help: "저장하면 부제의 날짜도 이 날짜로 맞춥니다" });
+    cfgField(g1, "기준일", cfgDraft.baseDate, function (v) { cfgDraft.baseDate = v; }, { type: "date", help: "대회 명단 기준일입니다." });
     cfgField(g1, "상단 마감일 문구", cfgDraft.deadline, function (v) { cfgDraft.deadline = v; }, {
       full: true,
       placeholder: "⏰ 기존 마감 12/13(일) · 추가 12/14~15(화) 18:00",
@@ -6951,7 +6951,6 @@
       var fmtLine = el("div", "cfg-tab-fmt");
       var f = normalizeFormat(t.format, t.key, t.kind);
       var desc = formatSummaryText(t) || "경기 방식 없음";
-      if (f.stage) desc += " · " + f.stage;
       fmtLine.appendChild(el("span", "fmt-line", "🎳 " + desc));
       var fbtn = el("button", "cfg-mini fmt-btn", "✏️ 경기방식");
       fbtn.type = "button";
