@@ -1909,37 +1909,39 @@
      웹페이지 머리글·메뉴·버튼·그림자는 1도 들어가지 않고, 표만 고해상도로 캡처해 .pdf 파일로 저장합니다. */
   #sbPdfStage{position:fixed;left:-10000px;top:0;width:794px;z-index:-1;pointer-events:none}
   .sbp-page{
-    width:794px;height:1123px;padding:30px 30px 22px;box-sizing:border-box;background:#fff;color:#111;
+    width:794px;height:1123px;padding:20px 24px 14px;box-sizing:border-box;background:#fff;color:#111;
     font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Nanum Gothic",system-ui,-apple-system,sans-serif;
     display:flex;flex-direction:column;
   }
   .sbp-page,.sbp-page *{box-sizing:border-box}
-  .sbp-head{text-align:center;border-bottom:3px solid #111;padding:0 0 8px;margin:0 0 12px}
-  .sbp-title{font-size:21px;font-weight:900;letter-spacing:-.05em;line-height:1.25;color:#111;word-break:keep-all}
-  .sbp-kicker{font-size:27px;font-weight:900;letter-spacing:-.045em;line-height:1.2;color:#0f4c81;margin-top:3px;word-break:keep-all}
-  .sbp-venue{font-size:13px;font-weight:800;color:#333;margin-top:5px}
-  .sbp-line{display:flex;justify-content:space-between;gap:12px;font-size:12px;font-weight:700;color:#222;margin-top:7px}
-  .sbp-sub{font-size:11.5px;font-weight:700;color:#444;margin-top:3px}
+  .sbp-head{text-align:center;border-bottom:2.5px solid #111;padding:0 0 5px;margin:0 0 7px}
+  .sbp-title{font-size:18px;font-weight:900;letter-spacing:-.05em;line-height:1.2;color:#111;word-break:keep-all}
+  .sbp-kicker{font-size:22px;font-weight:900;letter-spacing:-.045em;line-height:1.15;color:#0f4c81;margin-top:1px;word-break:keep-all}
+  .sbp-venue{font-size:11.5px;font-weight:800;color:#333;margin-top:2px}
+  .sbp-line{display:flex;justify-content:space-between;gap:12px;font-size:11px;font-weight:700;color:#222;margin-top:4px}
+  .sbp-sub{font-size:10.5px;font-weight:700;color:#444;margin-top:1px}
   .sbp-table{width:100%;border-collapse:collapse;table-layout:fixed}
   .sbp-table th,.sbp-table td{
-    border:1px solid #222;text-align:center;vertical-align:middle;padding:5px 2px;
-    font-size:15px;line-height:1.2;color:#111;word-break:keep-all;
+    border:1px solid #222;text-align:center;vertical-align:middle;padding:3.5px 2px;
+    font-size:13.5px;line-height:1.2;color:#111;word-break:keep-all;
   }
-  .sbp-table th{background:#e6ebf1;font-size:13px;font-weight:900;letter-spacing:.02em;padding:6px 2px;white-space:nowrap}
-  .sbp-table td.sbp-rank{font-size:17px;font-weight:900}
-  .sbp-table td.sbp-club{font-size:14.5px;font-weight:900;text-align:left;padding-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .sbp-table td.sbp-name{font-size:16px;font-weight:900;text-align:left;padding-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .sbp-table td.sbp-no{font-size:13px;font-weight:700;color:#444}
-  .sbp-table td.sbp-num{font-size:15.5px;font-weight:800;font-variant-numeric:tabular-nums}
-  .sbp-table td.sbp-hc{font-size:13px;font-weight:700;color:#333;font-variant-numeric:tabular-nums}
-  .sbp-table td.sbp-tot{font-size:17px;font-weight:900;font-variant-numeric:tabular-nums}
+  .sbp-table th{background:#e6ebf1;font-size:11.5px;font-weight:900;letter-spacing:.01em;padding:4px 2px;white-space:nowrap}
+  .sbp-table td.sbp-rank{font-size:15px;font-weight:900}
+  .sbp-table td.sbp-club{font-size:12.5px;font-weight:900;text-align:left;padding:3.5px 4px 3.5px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sbp-table td.sbp-name{font-size:13.5px;font-weight:900;text-align:left;padding:3.5px 4px 3.5px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sbp-table td.sbp-no{font-size:11.5px;font-weight:700;color:#444;font-variant-numeric:tabular-nums}
+  .sbp-table td.sbp-num{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+  .sbp-table td.sbp-hc{font-size:11px;font-weight:700;color:#333;font-variant-numeric:tabular-nums}
+  .sbp-table td.sbp-tot{font-size:14px;font-weight:900;font-variant-numeric:tabular-nums}
+  .sbp-table td.sbp-itot{font-size:13px;font-weight:800;color:#123c63}
   .sbp-table td.sbp-empty{color:#888}
-  .sbp-table tr.sbp-sum td{background:#f1f4f8;font-weight:900;font-size:14.5px;padding:4px 2px}
-  .sbp-table tr.sbp-sum td.sbp-sumlabel{font-size:12.5px;letter-spacing:-.01em;font-weight:800}
-  .sbp-table tr.sbp-sum td.sbp-tot{font-size:16px}
-  .sbp-foot{margin-top:auto;padding-top:10px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-  .sbp-note{font-size:10.5px;font-weight:700;color:#555;line-height:1.45}
-  .sbp-pageno{font-size:11px;font-weight:800;color:#555;white-space:nowrap}
+  .sbp-table tr.sbp-sum td{background:#f1f4f8;font-weight:900;font-size:12.5px;padding:3px 2px;border-bottom:2px solid #222}
+  .sbp-table tr.sbp-sum td.sbp-sumlabel{font-size:11px;letter-spacing:-.01em;font-weight:800}
+  .sbp-table tr.sbp-sum td.sbp-tot{font-size:14px}
+  .sbp-table tbody tr:last-child td{border-bottom:1px solid #222}
+  .sbp-foot{margin-top:auto;padding-top:6px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+  .sbp-note{font-size:9.5px;font-weight:700;color:#555;line-height:1.4}
+  .sbp-pageno{font-size:10px;font-weight:800;color:#333;white-space:nowrap;text-align:right}
   /* PDF 도구를 못 불러왔을 때만 쓰는 마지막 수단(인쇄) — 이때도 기록지만 나옵니다 */
   @media print{
     @page{size:A4 portrait;margin:0}
@@ -9300,9 +9302,9 @@
     return Promise.all(jobs);
   }
 
-  /* 기록지 표의 열 너비(%) — 순위 | 소속 | 성명 | 순서 | 1G | 핸디 | 2G | 핸디 | (3G | 핸디) | 합계 */
+  /* 기록지 표의 열 너비(%) — 순위 | 소속 | 성명 | 순서 | 1G | 핸디 | 2G | 핸디 | (3G | 핸디) | 개인/팀 합계 */
   function sbPdfCols(games, withNo) {
-    var fixed = 6 + 11 + (withNo ? 5 : 0);   /* 순위 · (순서) · 합계 */
+    var fixed = 6 + 12.5 + (withNo ? 5 : 0);   /* 순위 · (순서) · 합계 */
     var g = games >= 3 ? 8.4 : 11.5;         /* 게임 점수 */
     var h = games >= 3 ? 6.4 : 8.5;          /* 핸디 */
     var rest = 100 - fixed - games * (g + h);
@@ -9311,8 +9313,21 @@
     var out = [{ w: 6 }, { w: club }, { w: name }];
     if (withNo) out.push({ w: 5 });
     for (var i = 0; i < games; i++) { out.push({ w: g }); out.push({ w: h }); }
-    out.push({ w: 11 });
+    out.push({ w: 12.5 });
     return out;
+  }
+
+  /* 선수 한 명의 개인 합계 = 선택된 게임들의 (원점수 + 개인 핸디) 합 */
+  function sbPlayerTotal(p, games) {
+    var hc = Number(p.handicap) || 0, total = 0, entered = false;
+    for (var gi = 0; gi < games; gi++) {
+      var v = p["g" + (gi + 1)];
+      if (v === null || v === undefined || v === "") continue;
+      var n = Number(v);
+      if (!isFinite(n)) continue;
+      total += n + hc; entered = true;
+    }
+    return { total: total, entered: entered };
   }
 
   /* 한 팀(3명 또는 2명) = 표의 행 묶음 하나. 통째로 한 페이지에만 들어가게 합니다. */
@@ -9342,7 +9357,13 @@
         tr.appendChild(el("td", "sbp-num" + (has ? "" : " sbp-empty"), has ? String(v) : "–"));
         tr.appendChild(el("td", "sbp-hc", hc > 0 ? "+" + hc : "–"));
       }
-      if (!teamMode) tr.appendChild(el("td", "sbp-tot", r.entered ? sbFmt(r.total) : "–"));
+      if (teamMode) {
+        /* 선수 칸에도 개인 합계를 채웁니다 (선수 3명 합 = 맨 아래 팀 합계) */
+        var pt = sbPlayerTotal(p, games);
+        tr.appendChild(el("td", "sbp-tot sbp-itot" + (pt.entered ? "" : " sbp-empty"), pt.entered ? sbFmt(pt.total) : "–"));
+      } else {
+        tr.appendChild(el("td", "sbp-tot", r.entered ? sbFmt(r.total) : "–"));
+      }
       rows.push(tr);
     });
     if (teamMode) {
@@ -9409,7 +9430,7 @@
       htr.appendChild(el("th", null, (i + 1) + "G"));
       htr.appendChild(el("th", null, "핸디"));
     }
-    htr.appendChild(el("th", null, "합계"));
+    htr.appendChild(el("th", null, ev === "mixed" ? "합계" : "개인/팀 합계"));
     thead.appendChild(htr);
     table.appendChild(thead);
     var tbody = document.createElement("tbody");
@@ -9418,7 +9439,7 @@
 
     var foot = el("div", "sbp-foot");
     foot.appendChild(el("div", "sbp-note",
-      "※ 합계 = 원점수 + 개인 핸디(게임마다) · " +
+      "※ 개인 합계 = 원점수 + 개인 핸디(게임마다) · 팀 합계 = 선수 개인 합계의 합 · " +
       (ev === "trio" ? "3인조" : ev === "scotch" ? "2인조 스카치" : "혼성 나인핀")));
     var pageno = el("div", "sbp-pageno", "");
     foot.appendChild(pageno);
@@ -9461,7 +9482,8 @@
         docPages.push(info);
       } while (i < blocks.length);
       docPages.forEach(function (info, idx) {
-        info.pageno.textContent = sbPrintLabel(ev, view) + " " + (idx + 1) + " / " + docPages.length;
+        /* 바닥글 쪽 표시는 한 곳에서만 — 예: “1조 · 1 / 2쪽” */
+        info.pageno.textContent = sbPrintLabel(ev, view) + " · " + (idx + 1) + " / " + docPages.length + "쪽";
       });
       out = out.concat(docPages);
     });
