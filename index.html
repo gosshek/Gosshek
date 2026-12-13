@@ -9246,9 +9246,6 @@
         inp.value = inp.value.replace(/[^0-9]/g, "");
         sbRecalcLive();
       });
-      inp.addEventListener("focus", function () {
-        setTimeout(function () { try { inp.select(); } catch (e) {} }, 30);
-      });
     });
     scoreSaveEl.onclick = saveScoreEntry;
     sbRecalcLive();
