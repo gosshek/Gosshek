@@ -1638,6 +1638,176 @@
     border:1px solid var(--pending-border);background:var(--pending-bg);color:var(--pending-text);
     border-radius:12px;padding:10px 11px;font-size:12px;font-weight:800;line-height:1.55;margin-bottom:4px;
   }
+
+  /* ================================================================
+     🏆 실시간 3인조 점수·순위판 (1화면 10위 · 토스 스타일 콤팩트 행)
+     ================================================================ */
+  .sb-wrap{display:flex;flex-direction:column;gap:10px;max-width:820px;margin:0 auto;width:100%}
+  .sb-top{background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);padding:11px 12px 10px}
+  .sb-top-line{display:flex;align-items:center;gap:7px;min-width:0}
+  .sb-live{
+    display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;
+    font-size:10.5px;font-weight:900;letter-spacing:.02em;
+    color:var(--accent-text);background:var(--accent-soft);border-radius:999px;padding:3px 8px;
+  }
+  .sb-live i{width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.16);display:inline-block}
+  .sb-live.off i{background:#c2c8d0;box-shadow:none}
+  .sb-saved{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sb-scope{margin-top:6px;font-size:11.5px;font-weight:700;color:var(--text-muted);line-height:1.45;letter-spacing:-.01em}
+  .sb-scope b{color:var(--text);font-weight:800}
+  .sb-tools{display:flex;align-items:center;gap:6px;margin-top:9px;flex-wrap:wrap}
+  .sb-set{
+    margin-left:auto;flex:0 0 auto;border:1px solid var(--border);background:var(--surface-2);color:var(--text);
+    font-family:inherit;font-size:11.5px;font-weight:800;border-radius:9px;padding:6px 10px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:4px;
+  }
+  .sb-set:hover{background:var(--accent-soft);color:var(--accent-text)}
+  .sb-hint-inline{color:var(--text-muted);font-weight:600}
+  .sb-viewnote{font-size:10.5px;font-weight:600;color:var(--text-muted);line-height:1.45;letter-spacing:-.01em}
+  .sb-board{background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+  .sb-events{display:flex;background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:3px;gap:3px}
+  .sb-events button{
+    flex:1 1 0;min-width:0;border:0;background:transparent;border-radius:10px;min-height:38px;padding:0 4px;
+    font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--text-muted);cursor:pointer;white-space:nowrap;
+  }
+  .sb-events button.on{background:var(--surface);color:var(--accent-text);box-shadow:0 1px 3px rgba(15,23,42,.14)}
+  html[data-theme="dark"] .sb-events button.on{background:#2a3547;color:#8bc4f9}
+  .sb-ghead{display:flex;align-items:center;gap:6px;padding:10px 12px 7px}
+  .sb-gtitle{font-size:13px;font-weight:900;letter-spacing:-.025em;color:var(--text)}
+  .sb-gmeta{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--text-muted);white-space:nowrap}
+  .sb-list{display:flex;flex-direction:column}
+  .sb-row{
+    display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;
+    padding:3px 12px;min-height:40px;border-top:1px solid var(--border);
+    cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .sb-row:active{background:var(--surface-2)}
+  .sb-row.top1{background:linear-gradient(90deg,rgba(245,166,35,.11),rgba(245,166,35,0) 62%)}
+  html[data-theme="dark"] .sb-row.top1{background:linear-gradient(90deg,rgba(251,191,36,.13),rgba(251,191,36,0) 62%)}
+  .sb-rk{
+    width:24px;height:24px;border-radius:50%;background:#e4e8ed;color:#6b7684;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:11.5px;font-weight:900;font-variant-numeric:tabular-nums;
+  }
+  html[data-theme="dark"] .sb-rk{background:#2a3547;color:#9aa5b5}
+  .sb-rk.r1{background:linear-gradient(145deg,#FFC64D,#E89310);color:#fff;box-shadow:0 4px 10px -5px rgba(232,147,16,.9)}
+  .sb-rk.r2{background:linear-gradient(145deg,#B7C0CE,#8A94A6);color:#fff}
+  .sb-rk.r3{background:linear-gradient(145deg,#D08A57,#A9552A);color:#fff}
+  .sb-mid{min-width:0;display:flex;flex-direction:column;gap:1px}
+  .sb-name-line{display:flex;align-items:center;gap:5px;min-width:0}
+  .sb-name{font-size:13.5px;font-weight:800;letter-spacing:-.03em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sb-gtag{
+    flex:0 0 auto;font-size:9.5px;font-weight:900;font-style:normal;line-height:1.5;
+    border-radius:5px;padding:0 5px;border:1px solid transparent;
+  }
+  .sb-gtag[data-g="1"]{color:var(--t1-ink);background:var(--t1-bg);border-color:var(--t1-line)}
+  .sb-gtag[data-g="2"]{color:var(--t2-ink);background:var(--t2-bg);border-color:var(--t2-line)}
+  .sb-gtag[data-g="3"]{color:var(--t3-ink);background:var(--t3-bg);border-color:var(--t3-line)}
+  .sb-gtag.neutral{color:var(--text-muted);background:var(--surface-2);border-color:var(--border);font-weight:800}
+  .sb-games{font-size:10.5px;font-weight:700;color:var(--text-muted);font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sb-right{display:flex;align-items:center;gap:5px}
+  .sb-tot{font-size:15px;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums;min-width:40px;text-align:right;line-height:1.2}
+  .sb-tot.none{color:#c2c8d0;font-weight:800}
+  .sb-edit{
+    flex:0 0 auto;border:0;background:var(--accent-soft);color:var(--accent-text);
+    width:27px;height:27px;border-radius:8px;font-size:11.5px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .sb-detail{grid-column:1 / -1;padding:1px 0 8px 34px;display:flex;flex-direction:column;gap:4px}
+  .sb-prow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:baseline;font-size:11.5px}
+  .sb-pname{font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sb-phc{font-size:10px;font-weight:800;color:var(--accent-text);white-space:nowrap}
+  .sb-pvals{font-weight:700;color:var(--text-muted);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+  .sb-pnote{font-size:10px;font-weight:700;color:var(--text-muted);margin-top:1px}
+  .sb-more{
+    width:100%;border:0;border-top:1px solid var(--border);background:transparent;color:var(--accent-text);
+    font-family:inherit;font-size:12px;font-weight:800;padding:10px;cursor:pointer;
+  }
+  .sb-empty{padding:26px 14px;text-align:center;font-size:12px;font-weight:600;color:var(--text-muted);line-height:1.55}
+  .sb-loading{padding:30px 14px;text-align:center;font-size:12px;font-weight:700;color:var(--text-muted)}
+
+  /* 점수 입력 시트 */
+  .sb-pblock{border:1px solid var(--border);border-radius:16px;padding:10px 12px 12px;margin-top:10px;background:var(--surface-2)}
+  .sb-pblock-top{display:flex;align-items:center;gap:8px}
+  .sb-pidx{width:20px;height:20px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;color:var(--text-muted);flex:0 0 auto}
+  .sb-pnm{flex:1 1 auto;min-width:0;font-size:14.5px;font-weight:800}
+  .sb-pnm input{width:100%;border:0;background:transparent;color:var(--text);font:inherit;padding:2px 0;outline:none}
+  .sb-pnm input::placeholder{color:#c2c8d0;font-weight:600}
+  .sb-hc{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:var(--text-muted);flex:0 0 auto}
+  .sb-hc input{
+    width:48px;height:34px;border:1px solid var(--border);border-radius:9px;background:var(--surface);
+    color:var(--accent-text);text-align:center;font-family:inherit;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;
+  }
+  .sb-ginputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+  .sb-gfld{min-width:0}
+  .sb-gfld span{display:block;font-size:10px;font-weight:800;color:var(--text-muted);margin:0 0 3px 2px;letter-spacing:.02em}
+  .sb-gfld input{
+    width:100%;height:42px;border:1px solid var(--border);border-radius:11px;background:var(--surface);
+    color:var(--text);text-align:center;font-family:inherit;font-size:17px;font-weight:800;
+    font-variant-numeric:tabular-nums;padding:0 4px;
+  }
+  .sb-gfld input::placeholder{color:#c8ced6;font-weight:700;font-size:15px}
+  .sb-hc input:focus,.sb-gfld input:focus,.sb-pnm input:focus{outline:0;border-color:var(--accent-2);box-shadow:0 0 0 3px var(--accent-soft);background:var(--surface)}
+  .sb-pnm input:focus{box-shadow:none;border-bottom:1px dashed var(--accent-2);border-radius:0}
+  .sb-livetotal{margin-top:12px;border-radius:14px;padding:11px 13px;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff}
+  .sb-livetotal .k{font-size:10.5px;font-weight:800;color:rgba(255,255,255,.8);line-height:1.3}
+  .sb-livetotal .v{font-size:24px;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1.1}
+  .sb-livetotal .r{margin-left:auto;text-align:right;font-size:10px;font-weight:700;color:rgba(255,255,255,.85);line-height:1.45}
+  .sb-livetotal .r b{display:block;font-size:12px;font-weight:800;color:#fff}
+  .sb-sheet-note{margin:9px 2px 0;font-size:10.5px;font-weight:600;color:var(--text-muted);line-height:1.55;text-align:center}
+  .sb-clear{
+    margin:12px auto 0;border:1px solid rgba(248,113,113,.4);background:rgba(248,113,113,.08);color:#b91c1c;
+    font-family:inherit;font-size:11.5px;font-weight:800;padding:8px 13px;border-radius:10px;cursor:pointer;display:block;
+  }
+  html[data-theme="dark"] .sb-clear{color:#fca5a5}
+
+  /* 순위 설정 시트 */
+  .sb-sec{margin:14px 2px 7px;font-size:11.5px;font-weight:800;color:var(--text-muted)}
+  .sb-opt{
+    display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--border);
+    background:var(--surface);border-radius:14px;padding:11px 12px;margin-bottom:7px;cursor:pointer;
+    font-family:inherit;color:var(--text);
+  }
+  .sb-opt.on{border-color:var(--accent-2);background:var(--accent-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent-2) 25%, transparent)}
+  .sb-radio{flex:0 0 auto;width:19px;height:19px;border-radius:50%;border:2px solid #cbd3dd;background:var(--surface);display:inline-flex;align-items:center;justify-content:center}
+  .sb-radio::after{content:"";width:7px;height:7px;border-radius:50%;background:#fff;transform:scale(0);transition:transform .14s ease}
+  .sb-opt.on .sb-radio{border-color:var(--accent);background:var(--accent)}
+  .sb-opt.on .sb-radio::after{transform:scale(1)}
+  .sb-opt .tx{min-width:0;display:block}
+  .sb-opt .tx b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
+  .sb-opt .tx span{display:block;margin-top:2px;font-size:11px;font-weight:600;color:var(--text-muted);line-height:1.4}
+  .sb-seg{display:inline-flex;background:var(--surface-2);border-radius:12px;padding:3px;gap:3px}
+  .sb-seg button{border:0;background:transparent;border-radius:9px;height:38px;padding:0 22px;font-family:inherit;font-size:13.5px;font-weight:800;color:var(--text-muted);cursor:pointer}
+  .sb-seg button.on{background:var(--surface);color:var(--accent-text);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+  .sb-preview{margin-top:12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);padding:10px 12px;font-size:11.5px;font-weight:700;color:var(--text-muted);line-height:1.6}
+  .sb-preview b{color:var(--text);font-weight:800}
+  .sb-preview .big{display:block;font-size:12.5px;font-weight:800;color:var(--accent-text);margin-bottom:2px}
+  .sb-gameset{display:flex;align-items:center;gap:9px;margin-bottom:8px;flex-wrap:wrap}
+  .sb-seclabel{font-size:12px;font-weight:800;color:var(--text);min-width:82px;letter-spacing:-.01em}
+  /* ⚙️ 대회설정의 ‘누구나 보기’ 체크 */
+  .cfg-pub{display:flex!important;align-items:center;justify-content:center;gap:7px;padding:7px 2px 1px;cursor:pointer;font-size:11.5px;font-weight:700;color:var(--text-muted);text-align:center}
+  .cfg-pub input{width:17px;height:17px;flex:0 0 auto}
+
+  /* 🏆 실시간 순위 화면: 한 화면(390×844)에 10위까지 보이도록 상단을 압축 */
+  body.sb-mode header.hero{padding:13px 16px 13px;margin-bottom:10px}
+  body.sb-mode header.hero .stats{display:none}
+  body.sb-mode header.hero #deadlineBadge{display:none}
+  body.sb-mode header.hero #syncBtn{display:none}
+  body.sb-mode header.hero h1{font-size:16.5px;line-height:1.28;letter-spacing:-.03em}
+  body.sb-mode header.hero .title-row{gap:8px;margin-bottom:0}
+  body.sb-mode header.hero .header-tools{gap:5px}
+  body.sb-mode header.hero .edit-btn{font-size:11px;padding:6px 9px;border-radius:9px}
+  body.sb-mode header.hero .theme-btn{width:32px;height:32px;border-radius:9px;font-size:14px}
+  body.sb-mode .wrap{padding-top:calc(12px + env(safe-area-inset-top))}
+  body.sb-mode .controls{margin-top:0;padding-top:0;gap:0}
+  body.sb-mode .tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:5px;padding:5px;scrollbar-width:none;-ms-overflow-style:none}
+  body.sb-mode .tabs::-webkit-scrollbar{display:none}
+  body.sb-mode .tab-btn{flex:0 0 auto;font-size:12.5px;padding:9px 11px}
+  @media(min-width:900px){
+    body.sb-mode header.hero .stats{display:flex}
+    body.sb-mode .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));overflow:visible}
+    body.sb-mode .tab-btn{font-size:15px;padding:11px 6px}
+  }
 </style> 
 <script>
   (function () {
@@ -2024,6 +2194,24 @@
   </div>
 </div>
 
+<!-- 🏆 실시간 순위: 점수 입력·순위 설정 바텀시트 (상주임원·관리자) -->
+<div class="modal" id="scoreModal" aria-hidden="true">
+  <div class="sheet toss-sheet" role="dialog" aria-modal="true" aria-labelledby="scoreSheetTitle">
+    <div class="sheet-head">
+      <div>
+        <div class="sheet-title" id="scoreSheetTitle">✏️ 점수 입력</div>
+        <div class="sheet-sub" id="scoreSheetSub"></div>
+      </div>
+      <button type="button" class="icon-btn" data-close="scoreModal" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body" id="scoreSheetBody"></div>
+    <div class="sheet-foot">
+      <div class="save-hint" id="scoreSheetHint"></div>
+      <button type="button" class="primary" id="scoreSheetSave">저장하고 순위표에 반영</button>
+    </div>
+  </div>
+</div>
+
 <!-- 🔍 경기요강 포스터 확대 보기 -->
 <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="경기요강 포스터 확대 보기">
   <div class="lb-bar">
@@ -2166,11 +2354,12 @@
     guide: "📋 경기요강",
     trio12: "3인조 1·2조",
     trio3: "3인조 3조",
+    scoreboard: "🏆 실시간 순위",
     mixed: "혼성 에버별",
     scotch: "2인조 스카치",
     photos: "📝 추가접수·게시판"
   };
-  var BUILTIN_ORDER = ["guide", "trio12", "trio3", "mixed", "scotch", "photos"];
+  var BUILTIN_ORDER = ["guide", "trio12", "trio3", "scoreboard", "mixed", "scotch", "photos"];
   var CUSTOM_KIND_LABEL = {
     "custom-team": "팀전(조별)",
     "custom-avg": "개인전(에버별·클럽별)",
@@ -2186,6 +2375,7 @@
     guide:  { size: 0, games: 0, scoring: "", handicap: "", stage: "", note: "" },
     trio12: { size: 3, games: 2, scoring: "팀 합산", handicap: "여성 +15", stage: "단판", note: "각 클럽 1·2조 중복 불가" },
     trio3:  { size: 3, games: 2, scoring: "팀 합산", handicap: "여성 +15", stage: "단판", note: "여성 2명 · 남성 1명, 에버 200 이하" },
+    scoreboard: { size: 0, games: 0, scoring: "", handicap: "", stage: "", note: "" },
     mixed:  { size: 1, games: 1, scoring: "개인 합산", handicap: "여성 +15", stage: "", note: "에버별 그룹 · 나인핀" },
     scotch: { size: 2, games: 2, scoring: "팀 합산", handicap: "여성 +15", stage: "단판", note: "36팀 선착순" },
     photos: { size: 0, games: 0, scoring: "", handicap: "", stage: "", note: "" }
@@ -2293,7 +2483,7 @@
     /* 🎳 추가접수: 이 시간 전에는 ‘오픈 예정’, 사이에는 ‘접수 중’, 지나면 ‘마감’ */
     extra: { openAt: "2026-12-14T09:00", closeAt: "2026-12-15T18:00" },
     tabs: BUILTIN_ORDER.map(function (k) {
-      return { key: k, kind: k, label: BUILTIN_LABEL[k], visible: true, cap: 0, desc: "" };
+      return { key: k, kind: k, label: BUILTIN_LABEL[k], visible: true, cap: 0, desc: "", adminOnly: k === "scoreboard" };
     }),
     guide: DEFAULT_GUIDE
   };
@@ -2325,6 +2515,20 @@
         openAt: cfgStr(s.extra && s.extra.openAt).trim() || DEFAULT_CONFIG.extra.openAt,
         closeAt: cfgStr(s.extra && s.extra.closeAt).trim() || DEFAULT_CONFIG.extra.closeAt
       },
+      /* 🏆 실시간 순위: 3인조 묶음·게임 수 / 스카치·혼성 게임 수 */
+      scoreboard: (function (sc) {
+        sc = (sc && typeof sc === "object") ? sc : {};
+        var scope = cfgStr(sc.scope).trim();
+        if (scope !== "each" && scope !== "all") scope = "12_3";
+        var sGames = Math.round(cfgNum(sc.scotchGames));
+        var mGames = Math.round(cfgNum(sc.mixedGames));
+        return {
+          scope: scope,
+          games: cfgNum(sc.games) === 3 ? 3 : 2,
+          scotchGames: (sGames === 1 || sGames === 3) ? sGames : 2,
+          mixedGames: (mGames === 2 || mGames === 3) ? mGames : 1
+        };
+      })(s.scoreboard),
       tabs: [],
       guide: {}
     };
@@ -2349,14 +2553,25 @@
         kind: kind,
         label: tabLabel,
         visible: t.visible !== false,
+        adminOnly: t.adminOnly === true || (t.adminOnly === undefined && key === "scoreboard"),
         cap: cfgNum(t.cap),
         desc: cfgStr(t.desc),
         format: normalizeFormat(t.format, key, kind)
       });
     });
+    /* 저장된 설정에 없는 기본 탭은 뒤에 붙입니다.
+       단 🏆 실시간 순위는 3인조 탭 바로 뒤에 오도록 넣습니다. */
     BUILTIN_ORDER.forEach(function (k) {
       if (seen[k]) return;
-      out.tabs.push({ key: k, kind: k, label: BUILTIN_LABEL[k], visible: true, cap: 0, desc: "", format: normalizeFormat(null, k, k) });
+      var t = { key: k, kind: k, label: BUILTIN_LABEL[k], visible: true, adminOnly: k === "scoreboard", cap: 0, desc: "", format: normalizeFormat(null, k, k) };
+      if (k === "scoreboard") {
+        var at = -1;
+        out.tabs.forEach(function (x, i) { if (x.kind === "trio12" || x.kind === "trio3") at = i; });
+        if (at >= 0) out.tabs.splice(at + 1, 0, t);
+        else out.tabs.push(t);
+        return;
+      }
+      out.tabs.push(t);
     });
 
     var g = (s.guide && typeof s.guide === "object") ? s.guide : {};
@@ -4038,6 +4253,7 @@
     if (fb) contentEl.appendChild(fb);
     if (kind === "trio12") contentEl.appendChild(renderTrio12(query));
     else if (kind === "trio3") contentEl.appendChild(renderTrio3(query));
+    else if (kind === "scoreboard") contentEl.appendChild(renderScoreboard());
     else if (kind === "mixed") contentEl.appendChild(renderMixed(query));
     else if (kind === "scotch") contentEl.appendChild(renderScotch(query));
     else if (kind === "photos") contentEl.appendChild(renderBoard());
@@ -4052,25 +4268,40 @@
     var guide = kind === "guide";
     var photos = kind === "photos";
     var page = kind === "custom-page";
-    searchBox.hidden = guide || photos || page;
+    var scoreboard = kind === "scoreboard";
+    searchBox.hidden = guide || photos || page || scoreboard;
+    if (document.body) document.body.classList.toggle("sb-mode", scoreboard);
+    /* 좁은 화면에서 탭이 가로로 넘칠 때 지금 탭이 보이게 (레이아웃이 바뀐 뒤 한 번 더) */
+    setTimeout(revealActiveTab, 40);
+  }
+
+  function revealActiveTab() {
+    var act = tabsBar && tabsBar.querySelector(".tab-btn.active");
+    if (act && tabsBar.scrollWidth > tabsBar.clientWidth) {
+      tabsBar.scrollLeft = Math.max(0, act.offsetLeft - 10);
+    }
   }
 
   /* ---------- 상단 메뉴(탭): ⚙️ 대회설정 값으로 그리고, 이름·순서·숨김·새 메뉴가 바로 반영됩니다 ---------- */
   var tabsBar = document.getElementById("tabsBar");
   function renderTabs() {
     if (!tabsBar) return;
-    var list = (CONFIG.tabs || []).filter(function (t) { return t.visible !== false; });
+    /* 관리자 전용 탭(adminOnly)은 관리자 로그인 때만 보입니다 (예: 🏆 실시간 순위) */
+    var list = (CONFIG.tabs || []).filter(function (t) {
+      return t.visible !== false && (!t.adminOnly || isAdmin());
+    });
     if (!list.length) list = [{ key: "guide", label: BUILTIN_LABEL.guide, kind: "guide", visible: true }];
     var found = false;
     list.forEach(function (t) { if (t.key === currentTab) found = true; });
     if (!found) currentTab = list[0].key;
     tabsBar.innerHTML = "";
     list.forEach(function (t) {
-      var b = el("button", "tab-btn" + (t.key === currentTab ? " active" : ""), t.label);
+      var b = el("button", "tab-btn" + (t.key === currentTab ? " active" : ""), t.label + (t.adminOnly ? " 🔒" : ""));
       b.type = "button";
       b.setAttribute("role", "tab");
       b.setAttribute("aria-selected", t.key === currentTab ? "true" : "false");
       b.setAttribute("data-tab", t.key);
+      if (t.adminOnly) b.title = "관리자만 보이는 메뉴입니다 (⚙️ 대회설정에서 공개로 바꿀 수 있어요)";
       b.addEventListener("click", function () {
         currentTab = t.key;
         renderTabs();
@@ -4078,6 +4309,11 @@
       });
       tabsBar.appendChild(b);
     });
+    /* 좁은 화면에서 탭을 가로로 밀어 볼 때, 지금 보고 있는 탭이 보이게 맞춥니다 */
+    var act = tabsBar.querySelector(".tab-btn.active");
+    if (act && tabsBar.scrollWidth > tabsBar.clientWidth) {
+      tabsBar.scrollLeft = Math.max(0, act.offsetLeft - 10);
+    }
   }
 
   searchInput.addEventListener("input", function (e) {
@@ -4097,6 +4333,7 @@
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) return;
     if (rtState !== "on") startRealtime();
+    if (currentTab === "scoreboard") loadScores(true);
     if (syncState !== "syncing" && (!lastSyncAt || new Date() - lastSyncAt > 120000)) reloadAll();
   });
 
@@ -4133,7 +4370,7 @@
   document.querySelectorAll("[data-close]").forEach(function (btn) {
     btn.addEventListener("click", function () { closeModal(document.getElementById(btn.dataset.close)); });
   });
-  [editModal, document.getElementById("configModal"), document.getElementById("customModal"), document.getElementById("teamAddModal")].forEach(function (m) {
+  [editModal, document.getElementById("configModal"), document.getElementById("customModal"), document.getElementById("teamAddModal"), document.getElementById("scoreModal")].forEach(function (m) {
     m.addEventListener("click", function (e) { if (e.target === m) closeModal(m); });
   });
   document.addEventListener("keydown", function (e) {
@@ -5927,6 +6164,8 @@
     if (configBtn) configBtn.hidden = !isAdmin();
     var logBtn = document.getElementById("logBtn");
     if (logBtn) logBtn.hidden = !isAdmin();
+    /* 관리자 전용 탭(🏆 실시간 순위 등)은 로그인·로그아웃 즉시 메뉴에 반영 */
+    renderTabs();
   }
 
   /* 클럽 계정: 이메일 없이 클럽명+비밀번호로 로그인 (내부적으로는 클럽별 고정 이메일 사용) */
@@ -6997,21 +7236,48 @@
       }
       card.appendChild(row);
 
-      /* 경기 방식 한 줄 + ✏️ */
-      var fmtLine = el("div", "cfg-tab-fmt");
-      var f = normalizeFormat(t.format, t.key, t.kind);
-      var desc = formatSummaryText(t) || "경기 방식 없음";
-      fmtLine.appendChild(el("span", "fmt-line", "🎳 " + desc));
-      var fbtn = el("button", "cfg-mini fmt-btn", "✏️ 경기방식");
-      fbtn.type = "button";
-      fbtn.setAttribute("aria-label", t.label + " 경기 방식 수정");
-      fbtn.addEventListener("click", function () {
-        openFormatSheet(t.key, function (nf) {
-          t.format = nf;
-          if (cfgDraft) renderConfigUI();
+      /* 🏆 실시간 순위: 관리자만 보기 ↔ 누구나 보기 (기본: 관리자만) */
+      if (t.key === "scoreboard") {
+        var pub = el("label", "cfg-tab-fmt cfg-pub");
+        var pubCb = document.createElement("input");
+        pubCb.type = "checkbox";
+        pubCb.checked = t.adminOnly === false;
+        pubCb.setAttribute("aria-label", t.label + " 누구나 보기");
+        pub.appendChild(pubCb);
+        var pubNote = el("span", "fmt-line", t.adminOnly === false
+          ? "누구나 보기 — 로그인 없이도 메뉴에 보입니다 (점수 입력은 이사·관리자만)"
+          : "🔒 관리자만 보기 — 지금은 관리자 메뉴에만 보입니다");
+        pub.appendChild(pubNote);
+        pubCb.addEventListener("change", function () {
+          t.adminOnly = !pubCb.checked;
+          pubNote.textContent = pubCb.checked
+            ? "누구나 보기 — 로그인 없이도 메뉴에 보입니다 (점수 입력은 이사·관리자만)"
+            : "🔒 관리자만 보기 — 지금은 관리자 메뉴에만 보입니다";
         });
-      });
-      fmtLine.appendChild(fbtn);
+        card.appendChild(pub);
+      }
+
+      /* 경기 방식 한 줄 + ✏️ (🏆 실시간 순위는 자체 ⚙️ 설정을 씁니다) */
+      var fmtLine = el("div", "cfg-tab-fmt");
+      if (t.kind === "scoreboard") {
+        var scfg = cfgDraft.scoreboard || {};
+        fmtLine.appendChild(el("span", "fmt-line", "🎳 3종목 실시간 순위 · 3인조 " + (scfg.games || 2) + "G · 스카치 " + (scfg.scotchGames || 2) + "G · 혼성 " + (scfg.mixedGames || 1) + "G"));
+        fmtLine.appendChild(el("span", "cfg-help", "게임 수·순위 묶음은 🏆 실시간 순위 화면의 ⚙️ 설정에서 바꿉니다"));
+      } else {
+        var f = normalizeFormat(t.format, t.key, t.kind);
+        var desc = formatSummaryText(t) || "경기 방식 없음";
+        fmtLine.appendChild(el("span", "fmt-line", "🎳 " + desc));
+        var fbtn = el("button", "cfg-mini fmt-btn", "✏️ 경기방식");
+        fbtn.type = "button";
+        fbtn.setAttribute("aria-label", t.label + " 경기 방식 수정");
+        fbtn.addEventListener("click", function () {
+          openFormatSheet(t.key, function (nf) {
+            t.format = nf;
+            if (cfgDraft) renderConfigUI();
+          });
+        });
+        fmtLine.appendChild(fbtn);
+      }
       card.appendChild(fmtLine);
       list.appendChild(card);
     });
@@ -8432,6 +8698,8 @@
           function () { onRealtimeEvent("guestbook"); })
         .on("postgres_changes", { event: "*", schema: "public", table: "notices" },
           function () { onRealtimeEvent("notices"); })
+        .on("postgres_changes", { event: "*", schema: "public", table: "score_entries" },
+          function () { onScoreRealtime(); })
         .subscribe(function (status) {
           if (status === "SUBSCRIBED") {
             rtState = "on";
@@ -8466,11 +8734,752 @@
         else if (rtState === "off") markDbState();
       });
       /* 실시간이 끊겨도 게시판·공지는 15초마다 조용히 새로 읽습니다 (입력 중이면 건드리지 않음) */
+      if (currentTab === "scoreboard") loadScores(true);
       if (!boardEditing()) {
         if (boardTabActive()) { loadExtraApps(); loadGuestbook(); }
         else if (guideTabActive()) loadNotices();
       }
     }, 15000);
+  }
+
+  /* ================================================================
+     🏆 실시간 점수·순위판 — 3인조 · 2인조 스카치 · 혼성(나인핀)
+     · 저장: Supabase public.score_entries (팀/선수 1명 = 행 1개)
+       team_key = 'trio:g1:피닉스' | 'scotch:9' | 'mixed:170:이형용:임팩트'
+     · 조회는 누구나(공개 범위는 메뉴 설정을 따름),
+       입력·설정은 상주임원(officer)·관리자(admin)만 (DB RLS 동일)
+     · Realtime 구독 → 누가 저장하면 모든 화면의 순위가 바로 재정렬
+     ================================================================ */
+  var SB_EVENTS = [
+    { id: "trio", label: "3인조" },
+    { id: "scotch", label: "2인조 스카치" },
+    { id: "mixed", label: "혼성" }
+  ];
+  var SB_SCOPES = [
+    { id: "12_3", label: "1·2조 통합 + 3조 따로", desc: "1·2조는 한 줄로, 3조는 따로 순위" },
+    { id: "each", label: "1조·2조·3조 각각", desc: "조마다 순위를 따로 냅니다" },
+    { id: "all", label: "전체 통합 (1·2·3조)", desc: "모든 조를 한 줄로 합쳐 순위" }
+  ];
+  var SB_EVENT = "trio";
+  var SCORES = {};
+  var SCORES_LOADED = false;
+  var SCORES_LOADING = false;
+  var SB_SHOW_ALL = {};
+  var SB_OPEN = {};
+  var SB_EDIT_KEY = "";
+  var SB_SHEET_MODE = "";
+  var SB_DRAFT_PLAYERS = null;
+  var SB_SET_DRAFT = null;
+  var sbRtTimer = null;
+
+  function sbNum(v) {
+    if (v === null || v === undefined || v === "") return null;
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+  function sbFmt(n) {
+    var v = Number(n) || 0;
+    return v.toLocaleString("ko-KR");
+  }
+  function sbCleanName(n) {
+    return String(n || "").replace(/\(.*?\)/g, "").replace(/\s+/g, " ").trim();
+  }
+  function sbConfig() {
+    var c = (CONFIG && CONFIG.scoreboard) || {};
+    var scope = (c.scope === "each" || c.scope === "all") ? c.scope : "12_3";
+    var sc = Number(c.scotchGames), mx = Number(c.mixedGames);
+    return {
+      scope: scope,
+      games: Number(c.games) === 3 ? 3 : 2,
+      scotchGames: (sc === 1 || sc === 3) ? sc : 2,
+      mixedGames: (mx === 2 || mx === 3) ? mx : 1
+    };
+  }
+  function sbGamesFor(ev) {
+    var c = sbConfig();
+    if (ev === "scotch") return c.scotchGames;
+    if (ev === "mixed") return c.mixedGames;
+    return c.games;
+  }
+
+  /* ---------- 종목별 참가 팀·선수 (roster_data 자동 연동) ---------- */
+  function sbTeamList(ev) {
+    var out = [], i, j;
+    if (ev === "scotch") {
+      scotchList().forEach(function (t) {
+        if (!scotchTeamFilled(t)) return;
+        var names = [sbCleanName(t.p1), sbCleanName(t.p2)].filter(Boolean);
+        out.push({
+          key: "scotch:" + t.no, event: "scotch", group: 1, sortNo: t.no,
+          name: names.length ? names.join(" · ") : (t.no + "번 팀"),
+          club: "", tag: t.no + "번", avg: "", rosterNames: names, size: 2
+        });
+      });
+      return out;
+    }
+    if (ev === "mixed") {
+      (MIXED || []).forEach(function (g) {
+        (g.players || []).forEach(function (p) {
+          var nm = sbCleanName(p.name);
+          if (!nm) return;
+          var club = sbCleanName(p.club);
+          var avg = String(g.avg || "").trim();
+          out.push({
+            key: "mixed:" + (avg || "-") + ":" + nm + ":" + (club || "-"),
+            event: "mixed", group: 1, name: nm, club: club, avg: avg,
+            tag: club || (avg ? "에버 " + avg : "개인"),
+            rosterNames: [nm], size: 1
+          });
+        });
+      });
+      return out;
+    }
+    var size = trioSize();
+    (TRIO || []).forEach(function (item) {
+      [["g1", 1], ["g2", 2], ["g3", 3]].forEach(function (pair) {
+        var g = item[pair[0]] || {};
+        if (!isTeamAttending(g)) return;
+        var names = (g.members || []).map(sbCleanName).filter(Boolean);
+        out.push({
+          key: "trio:" + pair[0] + ":" + item.club, event: "trio", group: pair[1],
+          name: item.club, club: item.club, tag: pair[1] + "조", avg: "",
+          rosterNames: names, size: size
+        });
+      });
+    });
+    return out;
+  }
+
+  function sbFindTeam(key) {
+    var evs = ["trio", "scotch", "mixed"];
+    for (var i = 0; i < evs.length; i++) {
+      var list = sbTeamList(evs[i]);
+      for (var j = 0; j < list.length; j++) if (list[j].key === key) return list[j];
+    }
+    return null;
+  }
+
+  /* ---------- 선수 점수 (저장본 → 없으면 명단 이름으로 빈칸) ---------- */
+  function sbPlayers(team) {
+    if (SB_DRAFT_PLAYERS && SB_SHEET_MODE === "input" && team.key === SB_EDIT_KEY) return SB_DRAFT_PLAYERS;
+    var e = SCORES[team.key];
+    var saved = (e && Array.isArray(e.players)) ? e.players : [];
+    var n = Math.max(1, Number(team.size) || 1);
+    if (team.event === "trio") n = Math.max(3, n);
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      var p = saved[i] || {};
+      out.push({
+        name: String(p.name || "").trim() || team.rosterNames[i] || "",
+        handicap: sbNum(p.handicap),
+        g1: sbNum(p.g1), g2: sbNum(p.g2), g3: sbNum(p.g3)
+      });
+    }
+    return out;
+  }
+
+  /* 팀 합계 = 선택한 게임들의 (점수 + 개인 핸디) 합 — 핸디는 게임마다 한 번씩 */
+  function sbCalc(team) {
+    var games = sbGamesFor(team.event);
+    var players = sbPlayers(team);
+    var per = [{ raw: 0, hc: 0, total: 0, n: 0 }, { raw: 0, hc: 0, total: 0, n: 0 }, { raw: 0, hc: 0, total: 0, n: 0 }];
+    var entered = false;
+    players.forEach(function (p) {
+      var hc = Number(p.handicap) || 0;
+      [p.g1, p.g2, p.g3].forEach(function (v, i) {
+        if (v === null || v === undefined || v === "") return;
+        var n = Number(v);
+        if (!isFinite(n)) return;
+        per[i].raw += n; per[i].hc += hc; per[i].total += n + hc; per[i].n += 1;
+        if (i < games) entered = true;
+      });
+    });
+    var total = 0, hc = 0;
+    for (var i = 0; i < games; i++) { total += per[i].total; hc += per[i].hc; }
+    return { team: team, players: players, per: per, total: total, hc: hc, entered: entered };
+  }
+
+  function sbRanked(list) {
+    var rows = list.map(sbCalc);
+    rows.sort(function (a, b) {
+      if (a.entered !== b.entered) return a.entered ? -1 : 1;
+      if (a.entered && b.entered && b.total !== a.total) return b.total - a.total;
+      if (a.team.event === "scotch" && b.team.event === "scotch") return a.team.sortNo - b.team.sortNo;
+      return String(a.team.name).localeCompare(String(b.team.name), "ko") || (a.team.group - b.team.group);
+    });
+    var last = null, rank = 0;
+    rows.forEach(function (r, i) {
+      if (!r.entered) { r.rank = null; return; }
+      if (r.total !== last) { rank = i + 1; last = r.total; }
+      r.rank = rank;
+    });
+    return rows;
+  }
+
+  function sbViews(ev) {
+    if (ev === "scotch") return [{ id: "scotch", label: "2인조 스카치 순위", list: sbTeamList("scotch") }];
+    if (ev === "mixed") return [{ id: "mixed", label: "혼성(나인핀) 개인 순위", list: sbTeamList("mixed") }];
+    var all = sbTeamList("trio"), scope = sbConfig().scope;
+    if (scope === "each") {
+      return [1, 2, 3].map(function (g) {
+        return { id: "g" + g, label: g + "조 순위", list: all.filter(function (t) { return t.group === g; }) };
+      });
+    }
+    if (scope === "all") return [{ id: "all", label: "전체 통합 순위", list: all }];
+    return [
+      { id: "g12", label: "1·2조 통합 순위", list: all.filter(function (t) { return t.group === 1 || t.group === 2; }) },
+      { id: "g3", label: "3조 순위", list: all.filter(function (t) { return t.group === 3; }) }
+    ];
+  }
+
+  function sbLastSaved() {
+    var latest = null;
+    Object.keys(SCORES || {}).forEach(function (k) {
+      var e = SCORES[k];
+      var t = e && e.updated_at ? new Date(e.updated_at) : null;
+      if (t && !isNaN(t) && (!latest || t > latest)) latest = t;
+    });
+    return latest;
+  }
+
+  /* ---------- 순위표 화면 ---------- */
+  function renderScoreboard() {
+    var wrap = el("div", "sb-wrap");
+    var ev = SB_EVENT;
+    var games = sbGamesFor(ev);
+
+    var evBar = el("div", "sb-events");
+    evBar.setAttribute("role", "tablist");
+    evBar.setAttribute("aria-label", "종목 선택");
+    SB_EVENTS.forEach(function (e) {
+      var b = el("button", SB_EVENT === e.id ? "on" : "", e.label);
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", SB_EVENT === e.id ? "true" : "false");
+      b.addEventListener("click", function () {
+        if (SB_EVENT === e.id) return;
+        SB_EVENT = e.id;
+        SB_OPEN = {};
+        render();
+      });
+      evBar.appendChild(b);
+    });
+    wrap.appendChild(evBar);
+
+    var top = el("div", "sb-top");
+    var line = el("div", "sb-top-line");
+    var live = el("span", "sb-live" + (rtState === "on" ? "" : " off"));
+    live.appendChild(el("i"));
+    live.appendChild(el("span", null, rtState === "on" ? "LIVE" : "순위판"));
+    line.appendChild(live);
+    var saved = sbLastSaved();
+    line.appendChild(el("span", "sb-saved", SCORES_LOADED
+      ? (saved ? "마지막 입력 " + clockText(saved) : "아직 입력 없음")
+      : "점수 불러오는 중…"));
+    if (isStaff()) {
+      var set = el("button", "sb-set", "⚙️ 설정");
+      set.type = "button";
+      set.setAttribute("aria-label", "순위 집합 설정");
+      set.addEventListener("click", openScoreSettings);
+      line.appendChild(set);
+    }
+    top.appendChild(line);
+
+    var scopeText = ev === "trio"
+      ? (SB_SCOPES.filter(function (s) { return s.id === sbConfig().scope; })[0] || SB_SCOPES[0]).label
+      : (ev === "scotch" ? "2인조 스카치" : "혼성 나인핀 · 개인전");
+    var scopeLine = el("div", "sb-scope");
+    scopeLine.appendChild(el("b", null, scopeText));
+    scopeLine.appendChild(el("span", null, " · " + games + "G 집계 · 원점수+핸디"));
+    if (!isStaff()) scopeLine.appendChild(el("span", "sb-hint-inline", " · 행을 누르면 선수별 점수"));
+    top.appendChild(scopeLine);
+    wrap.appendChild(top);
+
+    sbViews(ev).forEach(function (v) { wrap.appendChild(sbBoard(v, ev, games)); });
+    return wrap;
+  }
+
+  function sbBoard(view, ev, games) {
+    var box = el("section", "sb-board");
+    var rows = sbRanked(view.list);
+    var entered = rows.filter(function (r) { return r.entered; }).length;
+    var head = el("div", "sb-ghead");
+    head.appendChild(el("span", "sb-gtitle", view.label));
+    var unit = ev === "mixed" ? "명" : "팀";
+    head.appendChild(el("span", "sb-gmeta", rows.length + unit + (entered ? " · " + entered + unit + " 입력" : "")));
+    box.appendChild(head);
+
+    var list = el("div", "sb-list");
+    if (!rows.length) {
+      list.appendChild(el("div", "sb-empty", ev === "scotch"
+        ? "2인조 스카치에 등록된 팀이 아직 없어요."
+        : (ev === "mixed" ? "혼성 명단에 등록된 선수가 아직 없어요." : "이 조에 참가한 팀이 아직 없어요.")));
+    } else {
+      var showAll = !!SB_SHOW_ALL[view.id];
+      (showAll ? rows : rows.slice(0, 10)).forEach(function (r) { list.appendChild(sbRow(r, ev, games)); });
+    }
+    box.appendChild(list);
+
+    if (rows.length > 10) {
+      var more = el("button", "sb-more", SB_SHOW_ALL[view.id] ? "접어서 10위까지만 보기" : "전체 " + rows.length + unit + " 보기");
+      more.type = "button";
+      more.addEventListener("click", function () { SB_SHOW_ALL[view.id] = !SB_SHOW_ALL[view.id]; render(); });
+      box.appendChild(more);
+    }
+    return box;
+  }
+
+  function sbRow(r, ev, games) {
+    var row = el("div", "sb-row" + (r.rank === 1 ? " top1" : ""));
+    row.setAttribute("role", "button");
+    row.tabIndex = 0;
+    row.setAttribute("data-key", r.team.key);
+    row.setAttribute("aria-label", r.team.name + (r.rank ? " " + r.rank + "위" : ""));
+
+    var rkCls = r.rank === 1 ? " r1" : r.rank === 2 ? " r2" : r.rank === 3 ? " r3" : "";
+    row.appendChild(el("span", "sb-rk" + rkCls, r.rank ? String(r.rank) : "–"));
+
+    var mid = el("span", "sb-mid");
+    var nl = el("span", "sb-name-line");
+    nl.appendChild(el("b", "sb-name", r.team.name));
+    var tagText = ev === "trio" ? (r.team.group + "조") : r.team.tag;
+    var tag = el("i", "sb-gtag" + (ev === "trio" ? "" : " neutral"), tagText);
+    if (ev === "trio") tag.setAttribute("data-g", String(r.team.group));
+    nl.appendChild(tag);
+    mid.appendChild(nl);
+
+    var parts = [];
+    for (var i = 0; i < games; i++) {
+      parts.push((i + 1) + "G " + (r.per[i].n ? sbFmt(r.per[i].total) : "–"));
+    }
+    mid.appendChild(el("span", "sb-games", parts.join("  ·  ")));
+    row.appendChild(mid);
+
+    var right = el("span", "sb-right");
+    right.appendChild(el("b", "sb-tot" + (r.entered ? "" : " none"), r.entered ? sbFmt(r.total) : "–"));
+    if (isStaff()) {
+      var eb = el("button", "sb-edit", "✏️");
+      eb.type = "button";
+      eb.title = r.team.name + " 점수 입력";
+      eb.setAttribute("aria-label", r.team.name + " 점수 입력");
+      eb.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        openScoreSheet(r.team.key);
+      });
+      right.appendChild(eb);
+    }
+    row.appendChild(right);
+
+    if (SB_OPEN[r.team.key]) row.appendChild(sbDetail(r, games));
+
+    function toggle() {
+      SB_OPEN[r.team.key] = !SB_OPEN[r.team.key];
+      render();
+    }
+    row.addEventListener("click", toggle);
+    row.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+    });
+    return row;
+  }
+
+  function sbDetail(r, games) {
+    var d = el("div", "sb-detail");
+    r.players.forEach(function (p, i) {
+      var line = el("div", "sb-prow");
+      line.appendChild(el("span", "sb-pname", p.name || ("선수 " + (i + 1))));
+      line.appendChild(el("span", "sb-phc", "핸디 " + (p.handicap ? "+" + p.handicap : "0")));
+      var vals = [];
+      [p.g1, p.g2, p.g3].forEach(function (v, gi) {
+        if (gi >= games && v === null) return;
+        vals.push((gi + 1) + "G " + (v === null ? "–" : (v + (Number(p.handicap) || 0))));
+      });
+      line.appendChild(el("span", "sb-pvals", vals.join(" · ")));
+      d.appendChild(line);
+    });
+    var raw = 0, hc = 0;
+    for (var i = 0; i < games; i++) { raw += r.per[i].raw; hc += r.per[i].hc; }
+    d.appendChild(el("div", "sb-pnote", "원점수 " + sbFmt(raw) + " + 핸디 " + sbFmt(hc) + " = " + sbFmt(r.total)));
+    if (r.team.event === "mixed") d.appendChild(el("div", "sb-pnote", "소속 " + (r.team.club || "-") + " · 에버 " + (r.team.avg || "-")));
+    return d;
+  }
+
+  /* ---------- 데이터 불러오기 · Realtime ---------- */
+  function loadScores(silent) {
+    if (SCORES_LOADING) return Promise.resolve(SCORES);
+    SCORES_LOADING = true;
+    return supaFetch("/rest/v1/score_entries?select=team_key,group_no,team_name,players,updated_at,author_name", { auth: false })
+      .then(function (rows) {
+        var map = {};
+        (rows || []).forEach(function (r) { if (r && r.team_key) map[r.team_key] = r; });
+        SCORES = map;
+        SCORES_LOADED = true;
+        if (currentTab === "scoreboard") render();
+        return SCORES;
+      })
+      .catch(function (err) {
+        if (!silent) toast("점수판을 불러오지 못했어요: " + (err && err.message ? err.message : ""), 3600);
+        return SCORES;
+      })
+      .then(function (x) {
+        SCORES_LOADING = false;
+        return x;
+      });
+  }
+
+  function onScoreRealtime() {
+    if (sbRtTimer) clearTimeout(sbRtTimer);
+    sbRtTimer = setTimeout(function () { sbRtTimer = null; loadScores(true); }, 220);
+  }
+
+  /* ---------- 점수 입력 시트 (이사·관리자) ---------- */
+  var scoreModalEl = document.getElementById("scoreModal");
+  var scoreBodyEl = document.getElementById("scoreSheetBody");
+  var scoreTitleEl = document.getElementById("scoreSheetTitle");
+  var scoreSubEl = document.getElementById("scoreSheetSub");
+  var scoreHintEl = document.getElementById("scoreSheetHint");
+  var scoreSaveEl = document.getElementById("scoreSheetSave");
+
+  function sbTeamSub(team) {
+    if (team.event === "trio") return team.name + " · " + team.group + "조 · 선수 " + team.rosterNames.length + "명";
+    if (team.event === "scotch") return team.tag + " · " + (team.rosterNames.join(" · ") || "이름 미정");
+    return team.name + (team.club ? " · " + team.club : "") + (team.avg ? " · 에버 " + team.avg : "");
+  }
+
+  function openScoreSheet(teamKey) {
+    if (!isStaff()) { toast("상주임원(이사)·관리자만 점수를 입력할 수 있어요"); return; }
+    if (!session) { toast("먼저 로그인해 주세요"); openAuth("admin"); return; }
+    var team = sbFindTeam(teamKey);
+    if (!team) return;
+    SB_EDIT_KEY = teamKey;
+    SB_SHEET_MODE = "input";
+    SB_DRAFT_PLAYERS = null;
+    renderScoreInputSheet();
+    openModal(scoreModalEl);
+  }
+
+  function sbPlayerBlock(team, p, i, games) {
+    var box = el("div", "sb-pblock");
+    box.setAttribute("data-p", String(i));
+    var top = el("div", "sb-pblock-top");
+    top.appendChild(el("span", "sb-pidx", String(i + 1)));
+    var nm = el("span", "sb-pnm");
+    var nameInput = document.createElement("input");
+    nameInput.type = "text";
+    nameInput.setAttribute("data-name", String(i));
+    nameInput.value = p.name || "";
+    nameInput.placeholder = "선수 이름";
+    nameInput.setAttribute("aria-label", (i + 1) + "번 선수 이름");
+    nm.appendChild(nameInput);
+    top.appendChild(nm);
+    var hc = el("label", "sb-hc");
+    hc.appendChild(el("span", null, "핸디"));
+    var hcInput = document.createElement("input");
+    hcInput.type = "text";
+    hcInput.inputMode = "numeric";
+    hcInput.maxLength = 2;
+    hcInput.setAttribute("data-hc", String(i));
+    hcInput.value = p.handicap === null ? "" : String(p.handicap || "");
+    hcInput.placeholder = "0";
+    hcInput.setAttribute("aria-label", (p.name || (i + 1) + "번 선수") + " 개인 핸디");
+    hc.appendChild(hcInput);
+    top.appendChild(hc);
+    box.appendChild(top);
+
+    var g = el("div", "sb-ginputs");
+    [0, 1, 2].forEach(function (gi) {
+      var f = el("label", "sb-gfld");
+      f.appendChild(el("span", null, (gi + 1) + "G" + (gi >= games ? " (미집계)" : "")));
+      var inp = document.createElement("input");
+      inp.type = "text";
+      inp.inputMode = "numeric";
+      inp.maxLength = 3;
+      inp.setAttribute("data-g", i + "-" + gi);
+      var val = p["g" + (gi + 1)];
+      inp.value = (val === null || val === undefined) ? "" : String(val);
+      inp.placeholder = "0";
+      inp.setAttribute("aria-label", (p.name || (i + 1) + "번 선수") + " " + (gi + 1) + "게임 점수");
+      f.appendChild(inp);
+      g.appendChild(f);
+    });
+    box.appendChild(g);
+    return box;
+  }
+
+  function renderScoreInputSheet() {
+    var team = sbFindTeam(SB_EDIT_KEY);
+    if (!team) { closeModal(scoreModalEl); return; }
+    var games = sbGamesFor(team.event);
+    SB_DRAFT_PLAYERS = sbPlayers(team);
+    scoreTitleEl.textContent = "✏️ 점수 입력";
+    scoreSubEl.textContent = sbTeamSub(team) + " · " + games + "G";
+    scoreHintEl.innerHTML = "저장하면 순위표가 바로 다시 정렬돼요 · <b>상주임원(이사)·관리자 전용</b>";
+    scoreSaveEl.disabled = false;
+    scoreSaveEl.textContent = "저장하고 순위표에 반영";
+
+    scoreBodyEl.innerHTML = "";
+    SB_DRAFT_PLAYERS.forEach(function (p, i) { scoreBodyEl.appendChild(sbPlayerBlock(team, p, i, games)); });
+
+    var lt = el("div", "sb-livetotal");
+    var left = el("div");
+    left.appendChild(el("div", "k", "팀 합계 (원점수 + 핸디)"));
+    left.appendChild(el("div", "v", "0"));
+    left.querySelector(".v").id = "sbLiveTotal";
+    lt.appendChild(left);
+    var rr = el("div", "r");
+    rr.innerHTML = "<b>현재 –</b>순위";
+    rr.id = "sbLiveRank";
+    lt.appendChild(rr);
+    scoreBodyEl.appendChild(lt);
+    scoreBodyEl.appendChild(el("p", "sb-sheet-note", "숫자만 입력하세요. 핸디는 집계하는 게임마다 한 번씩 더해집니다. 3G 칸은 2G 설정에서도 저장되지만 순위에는 빠집니다."));
+
+    if (SCORES[team.key]) {
+      var clr = el("button", "sb-clear", "이 팀 점수 지우기");
+      clr.type = "button";
+      clr.addEventListener("click", clearTeamScore);
+      scoreBodyEl.appendChild(clr);
+    }
+
+    scoreBodyEl.querySelectorAll("input").forEach(function (inp) {
+      inp.addEventListener("input", function () {
+        inp.value = inp.value.replace(/[^0-9]/g, "");
+        sbRecalcLive();
+      });
+      inp.addEventListener("focus", function () {
+        setTimeout(function () { try { inp.select(); } catch (e) {} }, 30);
+      });
+    });
+    scoreSaveEl.onclick = saveScoreEntry;
+    sbRecalcLive();
+  }
+
+  function sbReadDraft() {
+    var team = sbFindTeam(SB_EDIT_KEY);
+    if (!team) return [];
+    var n = team.event === "trio" ? Math.max(3, team.size || 3) : Math.max(1, team.size || 1);
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      var nameInp = scoreBodyEl.querySelector('[data-name="' + i + '"]');
+      var hcInp = scoreBodyEl.querySelector('[data-hc="' + i + '"]');
+      var p = {
+        name: nameInp ? String(nameInp.value || "").trim() : "",
+        handicap: Math.max(0, Math.min(99, Number(hcInp && hcInp.value) || 0))
+      };
+      [0, 1, 2].forEach(function (gi) {
+        var gInp = scoreBodyEl.querySelector('[data-g="' + i + "-" + gi + '"]');
+        var v = gInp ? String(gInp.value || "").trim() : "";
+        p["g" + (gi + 1)] = v === "" ? null : Math.max(0, Math.min(300, Number(v) || 0));
+      });
+      out.push(p);
+    }
+    return out;
+  }
+
+  function sbPreviewRank(key) {
+    var team = sbFindTeam(key);
+    if (!team) return null;
+    var views = sbViews(team.event);
+    for (var i = 0; i < views.length; i++) {
+      var rows = sbRanked(views[i].list);
+      for (var j = 0; j < rows.length; j++) if (rows[j].team.key === key) return rows[j].rank;
+    }
+    return null;
+  }
+
+  function sbRecalcLive() {
+    if (SB_SHEET_MODE !== "input") return;
+    var team = sbFindTeam(SB_EDIT_KEY);
+    if (!team) return;
+    SB_DRAFT_PLAYERS = sbReadDraft();
+    var c = sbCalc(team);
+    var vEl = document.getElementById("sbLiveTotal");
+    if (vEl) vEl.textContent = sbFmt(c.entered ? c.total : 0).replace(/^0$/, "0");
+    var rank = sbPreviewRank(SB_EDIT_KEY);
+    var rEl = document.getElementById("sbLiveRank");
+    if (rEl) {
+      var v = sbViews(team.event);
+      var label = team.event === "trio" ? (v.length > 1 ? "이 조" : v[0].label.replace(" 순위", "")) : (team.event === "scotch" ? "스카치" : "혼성");
+      rEl.innerHTML = rank ? "<b>현재 " + rank + "위</b>" + label : "<b>현재 –</b>순위";
+    }
+  }
+
+  function sbErrText(err) {
+    if (!err) return "알 수 없는 오류";
+    if (err.status === 401) return "로그인이 만료됐어요. 다시 로그인해 주세요.";
+    if (err.status === 403) return "권한이 없어요 — 상주임원(이사)·관리자만 입력할 수 있어요.";
+    return err.message || ("HTTP " + err.status);
+  }
+
+  function saveScoreEntry() {
+    if (!isStaff()) { toast("상주임원(이사)·관리자만 입력할 수 있어요"); return; }
+    var team = sbFindTeam(SB_EDIT_KEY);
+    if (!team) return;
+    var players = sbReadDraft();
+    SB_DRAFT_PLAYERS = players;
+    var before = sbPreviewRank(team.key);
+    var btn = scoreSaveEl;
+    btn.disabled = true;
+    btn.textContent = "저장 중…";
+    ensureFresh().then(function (s) {
+      if (!s) throw new Error("로그인이 만료됐어요. 다시 로그인해 주세요.");
+      var body = [{
+        team_key: team.key,
+        group_no: team.group || 1,
+        team_name: team.name,
+        players: players,
+        updated_by: currentUserId() || null,
+        author_name: (profile && profile.display_name) || ""
+      }];
+      return supaFetch("/rest/v1/score_entries?on_conflict=team_key", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify(body)
+      });
+    }).then(function () {
+      SB_DRAFT_PLAYERS = null;
+      closeModal(scoreModalEl);
+      return loadScores(true).then(function () {
+        var after = sbPreviewRank(team.key);
+        toast("저장 완료 · " + team.name + " " + (after ? after + "위" : "순위 집계 전") +
+          (before && after && before !== after ? " (이전 " + before + "위)" : ""), 3200);
+      });
+    }).catch(function (err) {
+      btn.disabled = false;
+      btn.textContent = "저장하고 순위표에 반영";
+      toast("저장하지 못했어요: " + sbErrText(err), 4200);
+    });
+  }
+
+  function clearTeamScore() {
+    var team = sbFindTeam(SB_EDIT_KEY);
+    if (!team || !isStaff()) return;
+    if (!window.confirm("‘" + team.name + "’의 저장된 점수·핸디를 지울까요?")) return;
+    supaFetch("/rest/v1/score_entries?team_key=eq." + encodeURIComponent(team.key), { method: "DELETE" })
+      .then(function () {
+        SB_DRAFT_PLAYERS = null;
+        closeModal(scoreModalEl);
+        return loadScores(true);
+      })
+      .then(function () { toast("점수를 지웠어요", 2600); })
+      .catch(function (err) { toast("지우지 못했어요: " + sbErrText(err), 3600); });
+  }
+
+  /* ---------- 순위 설정 시트 (이사·관리자) ---------- */
+  function openScoreSettings() {
+    if (!isStaff()) { toast("상주임원(이사)·관리자만 설정을 바꿀 수 있어요"); return; }
+    if (!session) { toast("먼저 로그인해 주세요"); openAuth("admin"); return; }
+    var c = sbConfig();
+    SB_SHEET_MODE = "settings";
+    SB_SET_DRAFT = { scope: c.scope, games: c.games, scotchGames: c.scotchGames, mixedGames: c.mixedGames };
+    renderScoreSettingsSheet();
+    openModal(scoreModalEl);
+  }
+
+  function renderScoreSettingsSheet() {
+    var d = SB_SET_DRAFT;
+    if (!d) return;
+    scoreTitleEl.textContent = "⚙️ 순위 집계 설정";
+    scoreSubEl.textContent = "3종목 모두에 적용됩니다. 저장하면 모든 사람 화면에 바로 반영돼요.";
+    scoreHintEl.innerHTML = "<b>상주임원(이사)·관리자 전용 설정</b>";
+    scoreSaveEl.disabled = false;
+    scoreSaveEl.textContent = "이 설정 저장";
+    scoreBodyEl.innerHTML = "";
+
+    var sec1 = el("div", "sb-sec", "3인조 · 순위 묶음");
+    scoreBodyEl.appendChild(sec1);
+    SB_SCOPES.forEach(function (s) {
+      var b = el("button", "sb-opt" + (d.scope === s.id ? " on" : ""));
+      b.type = "button";
+      var radio = el("span", "sb-radio");
+      radio.setAttribute("aria-hidden", "true");
+      b.appendChild(radio);
+      var tx = el("span", "tx");
+      tx.appendChild(el("b", null, s.label));
+      tx.appendChild(el("span", null, s.desc));
+      b.appendChild(tx);
+      b.addEventListener("click", function () {
+        d.scope = s.id;
+        renderScoreSettingsSheet();
+      });
+      scoreBodyEl.appendChild(b);
+    });
+
+    scoreBodyEl.appendChild(el("div", "sb-sec", "게임 수 (집계하는 게임)"));
+    function gamesRow(evId, label, opts) {
+      var row = el("div", "sb-gameset");
+      row.appendChild(el("span", "sb-seclabel", label));
+      var seg = el("div", "sb-seg");
+      opts.forEach(function (n) {
+        var key = evId === "trio" ? "games" : (evId === "scotch" ? "scotchGames" : "mixedGames");
+        var b = el("button", d[key] === n ? "on" : "", n + "G");
+        b.type = "button";
+        b.addEventListener("click", function () { d[key] = n; renderScoreSettingsSheet(); });
+        seg.appendChild(b);
+      });
+      row.appendChild(seg);
+      scoreBodyEl.appendChild(row);
+    }
+    gamesRow("trio", "3인조", [2, 3]);
+    gamesRow("scotch", "2인조 스카치", [1, 2, 3]);
+    gamesRow("mixed", "혼성(나인핀)", [1, 2, 3]);
+
+    var trioN = sbTeamList("trio").length;
+    var scN = sbTeamList("scotch").length;
+    var mxN = sbTeamList("mixed").length;
+    var pv = el("div", "sb-preview");
+    pv.appendChild(el("span", "big", (SB_SCOPES.filter(function (s) { return s.id === d.scope; })[0] || SB_SCOPES[0]).label));
+    pv.innerHTML += "지금 적용하면 <b>3인조 " + trioN + "팀 · 2인조 스카치 " + scN + "팀 · 혼성 " + mxN + "명</b><br>순위 기준: <b>총합계(원점수 + 핸디)</b> 내림차순 · 동점은 공동순위";
+    scoreBodyEl.appendChild(pv);
+
+    if (SCORES_LOADED && Object.keys(SCORES).length) {
+      var clr = el("button", "sb-clear", "3종목 점수 모두 지우기 (" + Object.keys(SCORES).length + "건)");
+      clr.type = "button";
+      clr.addEventListener("click", clearAllScores);
+      scoreBodyEl.appendChild(clr);
+    }
+    scoreSaveEl.onclick = saveScoreSettings;
+  }
+
+  function saveScoreSettings() {
+    var d = SB_SET_DRAFT;
+    if (!d || !isStaff()) return;
+    var btn = scoreSaveEl;
+    btn.disabled = true;
+    btn.textContent = "저장 중…";
+    ensureFresh().then(function (s) {
+      if (!s) throw new Error("로그인이 만료됐어요. 다시 로그인해 주세요.");
+      return supaFetch("/rest/v1/rpc/set_scoreboard_config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          p_scope: d.scope, p_games: d.games,
+          p_scotch_games: d.scotchGames, p_mixed_games: d.mixedGames
+        })
+      });
+    }).then(function () {
+      closeModal(scoreModalEl);
+      toast("순위 설정을 저장했어요. 모든 화면에 바로 반영돼요.", 3200);
+      return loadOverrides(true).then(function () { renderTabs(); render(); });
+    }).catch(function (err) {
+      btn.disabled = false;
+      btn.textContent = "이 설정 저장";
+      toast("설정을 저장하지 못했어요: " + sbErrText(err), 4200);
+    });
+  }
+
+  function clearAllScores() {
+    if (!isStaff()) return;
+    if (!window.confirm("3종목(3인조·2인조 스카치·혼성) 점수를 모두 지울까요?\n이 대회에 입력한 점수·핸디가 전부 삭제되고 되돌릴 수 없어요.")) return;
+    supaFetch("/rest/v1/score_entries?group_no=in.(1,2,3)", { method: "DELETE" })
+      .then(function () {
+        SCORES = {};
+        SCORES_LOADED = true;
+        closeModal(scoreModalEl);
+        render();
+        toast("3종목 점수를 모두 지웠어요", 3000);
+      })
+      .catch(function (err) { toast("지우지 못했어요: " + sbErrText(err), 3600); });
   }
 
   /* ---------- 📲 홈 화면 바로가기 ---------- */
@@ -8650,7 +9659,7 @@
   /* ---------- ✨ 토스 스타일 바텀시트 + 키보드에 입력칸이 가리지 않게 ---------- */
   (function tossSheet() {
     /* 편집·새 메뉴 명단 시트에 토스 스타일 클래스를 답니다 */
-    ["editModal", "customModal"].forEach(function (id) {
+    ["editModal", "customModal", "scoreModal"].forEach(function (id) {
       var m = document.getElementById(id);
       var s = m && m.querySelector(".sheet");
       if (s) s.classList.add("toss-sheet");
@@ -8711,6 +9720,7 @@
 
   startRealtime();
   startPolling();
+  loadScores(true);
 
   /* ⏰ 추가접수 오픈·마감 시간이 되면 새로고침 없이 자동으로 상태를 바꿉니다 */
   var lastXaPhase = xaPhase();
