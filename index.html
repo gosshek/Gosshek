@@ -2960,9 +2960,9 @@
     var counts = teamCountsLive(TRIO);
     var sCap = scotchCap(), sNow = scotchCount();
     var rows = [
-      { label: "1조", val: counts.g1 + "/" + capOf("g1"), lamp: counts.g1 >= capOf("g1") },
-      { label: "2조", val: counts.g2 + "/" + capOf("g2"), lamp: counts.g2 >= capOf("g2") },
-      { label: "3조", val: counts.g3 + "/" + capOf("g3"), lamp: counts.g3 >= capOf("g3") },
+      { label: "3인조 1조", val: counts.g1 + "/" + capOf("g1"), lamp: counts.g1 >= capOf("g1") },
+      { label: "3인조 2조", val: counts.g2 + "/" + capOf("g2"), lamp: counts.g2 >= capOf("g2") },
+      { label: "3인조 3조", val: counts.g3 + "/" + capOf("g3"), lamp: counts.g3 >= capOf("g3") },
       { label: "혼성(나인핀)", val: totalMixed() + "명" },
       { label: "2인조 스카치", val: sNow + "/" + sCap + "팀", lamp: sNow >= sCap },
       { label: "참여 클럽", val: TRIO.length + "개" }
