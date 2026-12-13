@@ -2228,6 +2228,9 @@
     border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text)}
   .rr-detail .rr-perms-wrap{margin-top:16px;padding-top:14px;border-top:1px solid var(--border);gap:8px}
   .rr-detail .perm-chip{min-height:44px;font-size:13.5px;padding:0 14px}
+  /* 선택 상태는 파랑 — 초록·노랑 대신 한 가지 색으로 통일 */
+  .perm-chip.on,.rr-detail .perm-chip.on{background:var(--ts-blue-weak);border:1.5px solid var(--ts-blue);color:var(--ts-blue-deep)}
+  html[data-theme="dark"] .perm-chip.on,html[data-theme="dark"] .rr-detail .perm-chip.on{background:rgba(49,130,246,.2);border-color:#3f7fd0;color:#9cc6ff}
   .rr-save-big{width:100%;min-height:56px;margin-top:18px;border:0;border-radius:16px;background:#3182f6;
     color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
   .rr-save-big:disabled{opacity:.55;cursor:default}
