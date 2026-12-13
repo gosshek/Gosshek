@@ -2096,7 +2096,7 @@
   .mgp-th b{font-size:17px;font-weight:900;letter-spacing:-.03em;color:#111}
   .mgp-th .m{margin-left:auto;font-size:10px;font-weight:800;color:#4b5563;white-space:nowrap}
   .mgp-th .m i{font-style:normal;color:#0f4c81}
-  .mgp-table{width:100%;border-collapse:collapse;table-layout:fixed;margin:auto 0}
+  .mgp-table{width:100%;border-collapse:collapse;table-layout:fixed}
   .mgp-table td{font-size:16px;padding:3.2px 0;border-bottom:1px solid #f2f5f8;vertical-align:middle;line-height:1.2}
   .mgp-table tr:last-child td{border-bottom:0}
   .mgp-table .n{font-weight:800;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -4648,7 +4648,10 @@
       if (MG.filter === "g2" && i < MG.group1) return;
       list.push({ t: t, i: i });
     });
-    if (!list.length) { wrap.appendChild(el("div", "mg-empty", "표시할 팀이 없어요.")); return; }
+    if (!list.length) {
+      wrap.appendChild(el("div", "mg-empty", MG.loaded ? "표시할 팀이 없어요." : "조편성을 불러오는 중…"));
+      return;
+    }
     list.forEach(function (rec) {
       var t = rec.t, i = rec.i;
       var stat = mgStat(t);
