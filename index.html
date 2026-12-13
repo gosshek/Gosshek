@@ -5077,6 +5077,7 @@
       delGroup.style.marginLeft = "auto";
       delGroup.hidden = !canDelete() || (isCaptainScoped() && groupHasOthers);
       delGroup.addEventListener("click", function () {
+        if ((group.players || []).length && !window.confirm("에버 " + (group.avg || "미기재") + " 그룹과 선수 " + group.players.length + "명을 지울까요?\n‘저장’을 누르면 모든 사람 화면에서도 사라집니다.")) return;
         draft.mixed.splice(gi, 1);
         if (editFocus) { editFocus = null; editorChrome(); }
         renderEditor();
@@ -8148,6 +8149,8 @@
 
   startRealtime();
   startPolling();
+  /* 추가접수 신청분도 정원에서 차감되므로, 게시판 탭을 열기 전에도 미리 읽어 헤더 숫자를 맞춥니다 */
+  loadExtraApps().catch(function () {});
 
   /* 앱처럼 설치 (홈 화면에 추가) */
   if ("serviceWorker" in navigator) {
