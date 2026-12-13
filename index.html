@@ -1954,6 +1954,141 @@
     .sbp-table tr,.sbp-table td,.sbp-table th{page-break-inside:avoid;break-inside:avoid}
     .sbp-table thead{display:table-header-group}
   }
+  /* ================================================================
+     🎯 혼성 조편성 (관리자 전용) — 1조·2조 12팀, 화면에서 바로 드래그
+     · 혼성 탭의 세 번째 보기(조편성 🔒)에서만 쓰입니다
+     ================================================================ */
+  .mg-wrap{display:flex;flex-direction:column;gap:11px;padding-bottom:6px}
+  .mg-sum{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:13px 15px}
+  .mg-sum-main{min-width:0}
+  .mg-sum-label{font-size:11.5px;font-weight:800;color:var(--text-muted);letter-spacing:-.01em}
+  .mg-sum-range{font-size:23px;font-weight:900;letter-spacing:-.04em;line-height:1.15;margin-top:1px;white-space:nowrap}
+  .mg-sum-range small{font-size:12.5px;font-weight:800;color:var(--text-muted);margin:0 2px}
+  .mg-pill{display:inline-flex;align-items:center;gap:5px;flex:none;background:var(--t2-bg);color:var(--t2-ink);font-size:12px;font-weight:900;border-radius:999px;padding:7px 11px;white-space:nowrap}
+  .mg-pill.warn{background:var(--event-soft);color:var(--event)}
+  .mg-sum-side{margin-left:auto;display:flex;align-items:center;gap:14px}
+  .mg-cell{text-align:right}
+  .mg-cell .k{font-size:10.5px;font-weight:800;color:var(--text-muted)}
+  .mg-cell .v{font-size:13px;font-weight:900;letter-spacing:-.02em;white-space:nowrap}
+  @media(max-width:640px){
+    .mg-sum-side{gap:10px;width:100%;margin-left:0;justify-content:space-between;border-top:1px solid var(--border);padding-top:9px}
+    .mg-cell{text-align:left}
+    .mg-sum-range{font-size:21px}
+  }
+
+  .mg-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+  .mg-sec-head{display:flex;align-items:baseline;gap:8px;margin-bottom:9px;flex-wrap:wrap}
+  .mg-sec-title{font-size:14.5px;font-weight:900;letter-spacing:-.03em;color:var(--text)}
+  .mg-sec-hint{font-size:11px;font-weight:700;color:var(--text-muted)}
+  .mg-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .mg-presets button{min-height:50px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);font-family:inherit;font-size:12.5px;font-weight:900;color:var(--text-muted);letter-spacing:-.02em;line-height:1.2;padding:6px 2px;cursor:pointer}
+  .mg-presets button small{display:block;font-size:10px;font-weight:700;color:var(--text-muted);margin-top:2px}
+  .mg-presets button.active{background:var(--accent-soft);border-color:var(--accent-2);color:var(--accent-text)}
+  @media(max-width:430px){ .mg-presets{grid-template-columns:repeat(2,1fr)} }
+
+  .mg-direct{margin-top:9px;display:flex;gap:7px;flex-wrap:wrap;align-items:center;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:9px 11px}
+  .mg-direct .lbl{font-size:11.5px;font-weight:800;color:var(--text-muted)}
+  .mg-stepper{display:inline-flex;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:9px;overflow:hidden}
+  .mg-stepper button{width:32px;height:32px;font-size:15px;font-weight:900;color:var(--text-muted);display:grid;place-items:center;cursor:pointer;background:transparent;border:0;font-family:inherit}
+  .mg-stepper button:disabled{opacity:.35;cursor:default}
+  .mg-stepper .val{min-width:34px;text-align:center;font-size:13.5px;font-weight:900;color:var(--text)}
+  .mg-direct .sub{font-size:10.5px;font-weight:700;color:var(--text-muted);margin-left:auto}
+
+  .mg-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .mg-btn{flex:1;min-width:134px;min-height:46px;border-radius:12px;font-family:inherit;font-size:14px;font-weight:900;letter-spacing:-.02em;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;border:0}
+  .mg-btn.primary{background:var(--accent);color:#fff;box-shadow:0 6px 16px -10px rgba(15,76,129,.9)}
+  .mg-btn.ghost{background:var(--surface-2);border:1px solid var(--border);color:var(--text-muted)}
+  .mg-btn[disabled]{opacity:.5}
+  .mg-btn.sm{flex:0 0 auto;min-width:0;min-height:34px;padding:0 11px;font-size:11.5px;border-radius:9px}
+  .mg-status{margin:9px 2px 0;font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:-.01em;line-height:1.5}
+  .mg-status b{color:var(--text);font-weight:900}
+
+  .mg-viewbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .mg-viewseg{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);padding:4px;border-radius:12px;box-shadow:var(--shadow);flex:1;min-width:230px}
+  .mg-viewseg button{flex:1;min-height:34px;border-radius:9px;font-family:inherit;font-size:12px;font-weight:900;color:var(--text-muted);cursor:pointer;background:transparent;border:0}
+  .mg-viewseg button.active{background:var(--accent);color:#fff}
+  .mg-legend{margin-left:auto;display:flex;gap:9px;font-size:10.5px;font-weight:800;color:var(--text-muted)}
+  @media(max-width:640px){
+    .mg-viewseg{flex:1 1 100%;min-width:0}
+    .mg-legend{margin-left:2px;width:100%}
+  }
+  .mg-hint{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;font-weight:700;color:var(--text-muted);letter-spacing:-.01em;margin:0 2px;line-height:1.45}
+  .mg-hint b{color:var(--text);font-weight:900}
+  .mg-hint .mg-mini{min-height:29px;padding:0 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);font-family:inherit;font-size:11px;font-weight:800;color:var(--text-muted);cursor:pointer}
+
+  .mg-teams{display:grid;gap:9px}
+  @media(min-width:760px){ .mg-teams{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px} }
+  @media(min-width:1080px){ .mg-teams{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px} }
+  .mg-team{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:11px 11px 6px;transition:border-color .1s, box-shadow .1s}
+  .mg-team.drop-card{border-color:var(--accent-2);box-shadow:0 0 0 3px rgba(28,111,181,.14),var(--shadow)}
+  .mg-team-head{display:flex;align-items:center;gap:6px}
+  .mg-gbadge{font-size:10.5px;font-weight:900;border-radius:6px;padding:2px 6px;flex:none;color:#fff}
+  .mg-gbadge.g1{background:var(--t1-solid)}
+  .mg-gbadge.g2{background:var(--t2-solid)}
+  .mg-tno{font-size:13.5px;font-weight:900;letter-spacing:-.03em;color:var(--text)}
+  .mg-count{margin-left:auto;font-size:11px;font-weight:900;color:var(--text-muted);background:var(--surface-2);border-radius:999px;padding:3px 8px}
+  .mg-metrics{margin-top:6px;display:flex;align-items:baseline;gap:6px;font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:-.01em;flex-wrap:wrap}
+  .mg-metrics b{font-size:12.5px;font-weight:900;color:var(--text);letter-spacing:-.02em}
+  .mg-metrics .tavg b{color:var(--accent-text)}
+  .mg-metrics .ex{font-size:9.5px;font-weight:800;color:var(--text-muted);background:var(--surface-2);border-radius:5px;padding:1px 5px}
+  .mg-players{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+  .mg-player{display:grid;grid-template-columns:15px minmax(0,1fr) auto auto 20px;align-items:center;gap:6px;min-height:36px;padding:4px 5px;border-radius:8px;cursor:pointer;user-select:none;-webkit-user-select:none;border:1.5px solid transparent;transition:background .1s,border-color .1s}
+  .mg-player:hover{background:var(--surface-2)}
+  .mg-player.leader{background:var(--accent-soft);border-color:var(--accent-soft)}
+  .mg-player.leader .mg-pname{font-weight:900;color:var(--accent-text)}
+  .mg-player.drop-target{border-color:var(--accent-2);background:var(--accent-soft)}
+  .mg-player.selected{border-color:var(--accent-2);box-shadow:0 0 0 2px rgba(28,111,181,.18)}
+  .mg-player.is-dragging{opacity:.3}
+  .mg-crown{font-size:12px;text-align:center;line-height:1}
+  .mg-pname{font-size:13px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+  .mg-avg{font-size:11px;font-weight:900;color:var(--text-muted);background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:1px 5px;min-width:31px;text-align:center}
+  .mg-player.leader .mg-avg{background:var(--surface);border-color:var(--accent-2);color:var(--accent-text)}
+  .mg-avg.none{color:var(--text-muted);font-weight:800;background:transparent;border-style:dashed}
+  .mg-club{font-size:10px;font-weight:800;color:var(--text-muted);background:var(--chip);border-radius:999px;padding:2px 6px;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mg-grip{color:var(--text-muted);font-size:14px;line-height:1;text-align:center;cursor:grab;touch-action:none;opacity:.75}
+  .mg-grip:active{cursor:grabbing;opacity:1}
+  .mg-ghost{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;background:var(--surface);border:1.5px solid var(--accent-2);border-radius:9px;box-shadow:0 16px 32px -12px rgba(15,23,42,.5);opacity:.97}
+  body.mg-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
+
+  /* ── A4 조편성표 (.sbp-page 안에서만) ───────────────────────── */
+  .mgp-head{border-bottom:2.5px solid #0f4c81;padding-bottom:6px;margin-bottom:9px}
+  .mgp-eyebrow{font-size:9px;font-weight:800;color:#6b7a8c;letter-spacing:.02em}
+  .mgp-title{font-size:22px;font-weight:900;letter-spacing:-.045em;color:#0f4c81;margin-top:2px}
+  .mgp-meta{margin-top:3px;font-size:9.5px;font-weight:700;color:#374151;line-height:1.5}
+  .mgp-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px}
+  .mgp-gtitle{display:flex;align-items:center;gap:6px;font-size:12.8px;font-weight:900;margin:0 0 7px;color:#111}
+  .mgp-gtitle .b{color:#fff;background:#0f4c81;border-radius:3px;padding:1px 7px;font-size:10px;font-weight:900}
+  .mgp-gtitle .b.g2{background:#0b7a54}
+  .mgp-gtitle small{font-size:9px;font-weight:700;color:#6b7a8c}
+  .mgp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;grid-auto-rows:auto}
+  .mgp-team{border:1px solid #d8e0ea;border-radius:5px;padding:8px 9px;break-inside:avoid;background:#fff}
+  .mgp-th{display:flex;align-items:baseline;gap:5px;border-bottom:1px solid #eef1f4;padding-bottom:3px;margin-bottom:3px}
+  .mgp-th b{font-size:12.4px;font-weight:900;color:#111}
+  .mgp-th .g{font-size:8px;font-weight:900;color:#fff;background:#0f4c81;border-radius:2px;padding:1px 4px}
+  .mgp-th .g.g2{background:#0b7a54}
+  .mgp-th .m{margin-left:auto;font-size:8.5px;font-weight:800;color:#4b5563}
+  .mgp-th .m i{font-style:normal;color:#0f4c81}
+  .mgp-th .m em{font-style:normal;color:#9ca3af;font-size:7.5px;font-weight:700}
+  .mgp-table{width:100%;border-collapse:collapse}
+  .mgp-table td{font-size:11.3px;padding:2.8px 0;border-bottom:1px solid #f4f6f8;vertical-align:middle}
+  .mgp-table tr:last-child td{border-bottom:0}
+  .mgp-table .n{font-weight:800;color:#111;white-space:nowrap}
+  .mgp-table .lead .n{color:#0f4c81;font-weight:900}
+  .mgp-table .c{color:#6b7a8c;font-size:9.2px;text-align:right;white-space:nowrap;padding-right:4px}
+  .mgp-table .a{text-align:right;font-weight:900;color:#374151;font-size:10.5px;width:34px}
+  .mgp-table .a.none{color:#9ca3af;font-weight:700}
+  .mgp-sum{margin-top:0;background:#f6f9fc;border:1px solid #e1eaf2;border-radius:5px;padding:6px 8px;font-size:9.5px;font-weight:700;color:#374151;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .mgp-sum b{font-weight:900;color:#0f4c81;font-size:11px}
+  .mgp-sum .ch{color:#0b7a54;font-weight:900;background:#e6f6ef;border-radius:999px;padding:1px 7px;font-size:8.5px}
+  .mgp-sum .sp{margin-left:auto;color:#6b7a8c;font-size:8px;font-weight:700}
+  .mgp-foot{border-top:1px solid #e5e8eb;margin-top:8px;padding-top:4px;display:flex;justify-content:space-between;font-size:8px;color:#9ca3af;font-weight:700}
+
+  /* 혼성 탭 보기 버튼 3개(에버별·클럽별·조편성) — 좁은 화면에서 한 줄 3칸 */
+  @media(max-width:640px){
+    .mixed-seg.mg-3{grid-template-columns:repeat(3,1fr)}
+    .mixed-seg.mg-3 .mixed-seg-btn{font-size:12px;padding:8px 4px}
+  }
+  .mg-empty{padding:34px 16px;text-align:center;color:var(--text-muted);font-size:13px;font-weight:700}
 </style> 
 <script>
   (function () {
@@ -3583,6 +3718,22 @@
       b.addEventListener("click", function () { mixedView = pair[0]; render(); });
       seg.appendChild(b);
     });
+    /* 🎯 조편성 — 관리자에게만 보이는 세 번째 보기 (비로그인·일반·클럽장·상주임원은 DOM에도 없음) */
+    if (isAdmin()) {
+      seg.classList.add("mg-3");
+      var gb = el("button", "mixed-seg-btn" + (mixedView === "groups" ? " active" : ""), "조편성 🔒");
+      gb.type = "button";
+      gb.setAttribute("aria-pressed", mixedView === "groups" ? "true" : "false");
+      gb.title = "관리자 전용 — 1조·2조 팀 조편성 (화면에서 바로 드래그)";
+      gb.addEventListener("click", function () {
+        if (!isAdmin()) { toast("관리자만 볼 수 있어요"); return; }
+        mixedView = "groups";
+        render();
+      });
+      seg.appendChild(gb);
+    } else if (mixedView === "groups") {
+      mixedView = "avg";
+    }
     bar.appendChild(seg);
 
     if (mixedView === "club") {
@@ -3674,6 +3825,10 @@
   }
 
   function renderMixed(q) {
+    if (mixedView === "groups") {
+      if (isAdmin()) return mgRender();
+      mixedView = "avg";
+    }
     var wrap = el("div", "mixed-wrap");
     wrap.appendChild(mixedViewBar());
     if (mixedView === "club") {
@@ -3730,6 +3885,1118 @@
     if (!shown) wrap.appendChild(emptyState());
     else wrap.appendChild(grid);
     return wrap;
+  }
+
+  /* ================================================================
+     🎯 혼성 조편성 (관리자 전용) — 1조·2조 12팀을 화면에서 바로 드래그
+     · 하드코딩 명단이 아니라 지금 화면의 실시간 혼성 명단(MIXED)을 그대로 읽습니다
+     · 저장: roster_data id='mixed_groups' (혼성 명단 'mixed' 행은 절대 건드리지 않음)
+     · PDF: 사이트에 이미 있는 html2canvas + jsPDF(sbPdfRender)로 .pdf 파일 바로 저장
+     ================================================================ */
+  var MG_ROW = "mixed_groups";
+  var MG_MIN = 11, MG_MAX = 14;
+  var MG = {
+    teamCount: 12, group1: 6, filter: "all",
+    players: [], byPid: {}, teams: [], leaderKeys: {},
+    selected: null, undo: [], sig: "", loaded: false, loading: false,
+    savedAt: null, status: "", busy: false, ui: {}
+  };
+  var mgDrag = null, mgScrollRaf = null, mgWindowBound = false;
+
+  function mgPad(n) { return (n < 10 ? "0" : "") + n; }
+  function mgF1(n) { return (Math.round(n * 10) / 10).toFixed(1); }
+  function mgFmt(n) { return Math.round(n).toLocaleString("ko-KR"); }
+  function mgStamp(d) {
+    d = d || new Date();
+    return d.getFullYear() + "-" + mgPad(d.getMonth() + 1) + "-" + mgPad(d.getDate()) +
+      " " + mgPad(d.getHours()) + ":" + mgPad(d.getMinutes());
+  }
+  function mgWhen(iso) {
+    var d = iso ? new Date(iso) : null;
+    if (!d || isNaN(d)) return "";
+    return mgStamp(d);
+  }
+
+  /* ---------- 명단(실시간 MIXED) ---------- */
+  function mgBuildPlayers() {
+    var list = [], seen = {};
+    (MIXED || []).forEach(function (g) {
+      (g.players || []).forEach(function (p) {
+        var name = String(p.name || "").trim();
+        if (!name) return;
+        var club = String(p.club || "").trim() || "소속없음";
+        var avg = avgNum(g.avg);
+        var base = name + "|" + club + "|" + (avg == null ? "-" : avg);
+        var key = base;
+        if (seen[base]) { seen[base] += 1; key = base + "#" + seen[base]; }
+        else seen[base] = 1;
+        list.push({
+          pid: list.length, key: key, name: name, club: club, avg: avg,
+          note: String(p.note || "").trim()
+        });
+      });
+    });
+    MG.players = list;
+    MG.byPid = {};
+    list.forEach(function (p) { MG.byPid[p.pid] = p; });
+    MG.sig = list.map(function (p) { return p.key; }).join("~");
+  }
+
+  /* 명단이 바뀌었으면 지금 편성에 이어 붙입니다(새 선수 → 인원 적은 팀, 빠진 선수 → 제외) */
+  function mgSync() {
+    var prevSig = MG.sig;
+    var prev = MG.teams.map(function (t) { return t.map(function (p) { return p.key; }); });
+    mgBuildPlayers();
+    if (!prev.length || MG.sig === prevSig) return false;
+    var pool = {}, used = {};
+    MG.players.forEach(function (p) { if (!pool[p.key]) pool[p.key] = p; });
+    var teams = prev.map(function (keys) {
+      var out = [];
+      keys.forEach(function (k) {
+        var p = pool[k];
+        if (p && !used[p.key]) { used[p.key] = true; out.push(p); }
+      });
+      return out;
+    });
+    while (teams.length < MG.teamCount) teams.push([]);
+    MG.players.forEach(function (p) {
+      if (used[p.key]) return;
+      var best = 0;
+      for (var i = 1; i < teams.length; i++) if (teams[i].length < teams[best].length) best = i;
+      teams[best].push(p);
+      used[p.key] = true;
+    });
+    MG.teams = teams;
+    mgEnsureLeaders();
+    return true;
+  }
+
+  function mgSizes(n) {
+    var people = MG.players.length;
+    var base = Math.floor(people / n);
+    var extra = people - base * n;
+    var out = [];
+    for (var i = 0; i < n; i++) out.push(base + (Math.floor((i + 1) * extra / n) - Math.floor(i * extra / n)));
+    return out;
+  }
+  function mgStat(team) {
+    var sum = 0, n = 0;
+    for (var i = 0; i < team.length; i++) if (team[i].avg != null) { sum += team[i].avg; n++; }
+    return { sum: sum, n: n, size: team.length, avg: n ? sum / n : 0 };
+  }
+  function mgSummary(teams) {
+    var st = teams.map(mgStat);
+    var avgs = st.filter(function (s) { return s.n; }).map(function (s) { return s.avg; });
+    if (!avgs.length) return { st: st, min: 0, max: 0, spread: 0 };
+    var min = Math.min.apply(null, avgs), max = Math.max.apply(null, avgs);
+    return { st: st, min: min, max: max, spread: max - min };
+  }
+  function mgClubPen(teams) {
+    var pen = 0;
+    teams.forEach(function (t) {
+      var m = {};
+      t.forEach(function (p) { m[p.club] = (m[p.club] || 0) + 1; });
+      Object.keys(m).forEach(function (k) { if (m[k] > 1) pen += (m[k] - 1) * (m[k] - 1); });
+    });
+    return pen;
+  }
+
+  /* ---------- 자동 균형 배정 ---------- */
+  function mgRnd(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function mgPick(rnd, arr) { return arr[Math.floor(rnd() * arr.length)]; }
+
+  function mgBuildOnce(N, g1, seed) {
+    var rnd = mgRnd(seed);
+    var sizes = mgSizes(N);
+    var teams = [];
+    for (var z = 0; z < N; z++) teams.push([]);
+    var all = MG.players;
+
+    /* 1) 에버 200 리더 후보 — 특이사항 있는 선수 먼저, 클럽은 라운드로빈으로 분산 */
+    var big = all.filter(function (p) { return p.avg === 200; });
+    var clubCount = {};
+    big.forEach(function (p) { clubCount[p.club] = (clubCount[p.club] || 0) + 1; });
+    var leaders = big.filter(function (p) { return p.note; });
+    var byClub = {}, clubOrder = [];
+    big.filter(function (p) { return !p.note; })
+      .sort(function (a, b) {
+        var d = (clubCount[b.club] || 0) - (clubCount[a.club] || 0);
+        return d || a.name.localeCompare(b.name, "ko");
+      })
+      .forEach(function (p) {
+        if (!byClub[p.club]) { byClub[p.club] = []; clubOrder.push(p.club); }
+        byClub[p.club].push(p);
+      });
+    clubOrder.sort(function (a, b) { return byClub[b].length - byClub[a].length; });
+    var guard = 0;
+    while (leaders.length < N && guard++ < 200) {
+      for (var c = 0; c < clubOrder.length; c++) {
+        if (leaders.length >= N) break;
+        var arr = byClub[clubOrder[c]];
+        if (arr && arr.length) leaders.push(arr.shift());
+      }
+    }
+    leaders = leaders.slice(0, N);
+
+    /* 2) 리더 자리 배치 — 이승길(2조 희망) 우선 */
+    var order = [];
+    for (var k = 0; k < N; k++) order.push(k);
+    for (var i2 = order.length - 1; i2 > 0; i2--) {
+      var j2 = Math.floor(rnd() * (i2 + 1));
+      var tmp = order[i2]; order[i2] = order[j2]; order[j2] = tmp;
+    }
+    var wish2 = null;
+    leaders.forEach(function (p) { if (!wish2 && p.note.indexOf("2조") >= 0) wish2 = p; });
+    if (wish2) {
+      var cands = order.filter(function (i3) { return i3 >= g1; });
+      if (cands.length) {
+        var j3 = mgPick(rnd, cands);
+        teams[j3].push(wish2);
+        order.splice(order.indexOf(j3), 1);
+        leaders = leaders.filter(function (p) { return p !== wish2; });
+      }
+    }
+    leaders.forEach(function (p) {
+      var best = -1, bestKey = Infinity;
+      order.forEach(function (i4) {
+        var same = teams[i4].filter(function (q) { return q.club === p.club; }).length;
+        var key = same * 100 + rnd();
+        if (key < bestKey) { bestKey = key; best = i4; }
+      });
+      if (best < 0) best = order[0];
+      teams[best].push(p);
+      order.splice(order.indexOf(best), 1);
+    });
+
+    /* 팀마다 리더 1명 = 그 팀의 에버 200 (특이사항 있는 선수 우선) */
+    var leaderSet = {};
+    teams.forEach(function (t) {
+      var cand = null;
+      t.forEach(function (p) {
+        if (p.avg !== 200) return;
+        if (!cand || (p.note && !cand.note)) cand = p;
+      });
+      if (cand) leaderSet[cand.key] = true;
+    });
+
+    /* 3) 에버 미기재 선수는 인원이 많은 팀부터 (한 팀에 한 명까지만) */
+    var unknown = all.filter(function (p) { return p.avg == null; });
+    var bySize = [];
+    for (var i5 = 0; i5 < N; i5++) bySize.push(i5);
+    bySize.sort(function (a, b) { return sizes[b] - sizes[a] || rnd() - .5; });
+    unknown.forEach(function (p) {
+      var target = -1;
+      for (var i6 = 0; i6 < bySize.length; i6++) {
+        var t = teams[bySize[i6]];
+        if (t.length < sizes[bySize[i6]] && !t.some(function (q) { return q.avg == null; })) { target = bySize[i6]; break; }
+      }
+      if (target < 0) {
+        for (var i7 = 0; i7 < bySize.length; i7++) {
+          if (teams[bySize[i7]].length < sizes[bySize[i7]]) { target = bySize[i7]; break; }
+        }
+      }
+      if (target >= 0) teams[target].push(p);
+    });
+
+    /* 4) 팀별 목표 합계 = (에버 기재 인원 목표) × 전체 평균 */
+    var rated = all.filter(function (p) { return p.avg != null; });
+    var overall = rated.reduce(function (a, p) { return a + p.avg; }, 0) / (rated.length || 1);
+    var target = teams.map(function (t, i8) {
+      var unk = t.filter(function (q) { return q.avg == null; }).length;
+      return (sizes[i8] - unk) * overall;
+    });
+
+    /* 5) 에버 높은 순으로 목표에 가장 모자란 팀에 (같은 클럽 강하게 회피) */
+    var pool = rated.filter(function (p) {
+      return !teams.some(function (t) { return t.indexOf(p) >= 0; });
+    }).sort(function (a, b) { return (b.avg - a.avg) || (rnd() - .5); });
+    pool.forEach(function (p) {
+      var best = -1, bestKey = Infinity;
+      for (var i9 = 0; i9 < N; i9++) {
+        if (teams[i9].length >= sizes[i9]) continue;
+        var same = teams[i9].filter(function (q) { return q.club === p.club; }).length;
+        var cur = teams[i9].reduce(function (a, q) { return a + (q.avg || 0); }, 0);
+        var key = same * 1e6 + (target[i9] - cur) + rnd() * 0.001;
+        if (key < bestKey) { bestKey = key; best = i9; }
+      }
+      if (best < 0) {
+        for (var i10 = 0; i10 < N; i10++) if (teams[i10].length < sizes[i10]) { best = i10; break; }
+      }
+      if (best >= 0) teams[best].push(p);
+    });
+
+    /* 6) 담금질(스왑) — 평균 편차·클럽 중복 최소화 */
+    var cost = function (m) { return (m.max - m.min) * 1000 + mgClubPen(teams) * 3; };
+    var best = teams.map(function (t) { return t.slice(); });
+    var bestKey = cost(mgSummary(teams));
+    var movable = [];
+    teams.forEach(function (t, ti) {
+      t.forEach(function (p, pi) {
+        if (p.avg == null || leaderSet[p.key]) return;
+        movable.push([ti, pi]);
+      });
+    });
+    if (movable.length > 1) {
+      for (var it = 0; it < 9000; it++) {
+        var a = mgPick(rnd, movable), b = mgPick(rnd, movable);
+        if (a[0] === b[0]) continue;
+        var ia = a[0], ka = a[1], ib = b[0], kb = b[1];
+        var pa = teams[ia][ka], pb = teams[ib][kb];
+        teams[ia][ka] = pb; teams[ib][kb] = pa;
+        var key2 = cost(mgSummary(teams));
+        if (key2 <= bestKey + 0.0001) {
+          if (key2 < bestKey) {
+            bestKey = key2;
+            best = teams.map(function (t) { return t.slice(); });
+          }
+        } else {
+          teams[ia][ka] = pa; teams[ib][kb] = pb;
+        }
+      }
+    }
+    for (var z2 = 0; z2 < N; z2++) teams[z2] = best[z2].slice();
+    return { teams: teams, leaderSet: leaderSet, sizes: sizes };
+  }
+
+  /* 특이사항 반영: 이승길 2조 / 이형용 ↔ 정나루 서로 다른 조 */
+  function mgFixNotes(teams, leaderSet, g1) {
+    function find(name) {
+      for (var i = 0; i < teams.length; i++) {
+        for (var k = 0; k < teams[i].length; k++) if (teams[i][k].name === name) return { i: i, k: k };
+      }
+      return null;
+    }
+    var hy = find("이형용"), nr = find("정나루");
+    if (hy && nr && hy.i === nr.i) {
+      var cands = [];
+      teams.forEach(function (t, i12) {
+        if (i12 === nr.i) return;
+        var kk = -1;
+        for (var k2 = 0; k2 < t.length; k2++) {
+          if (t[k2].avg != null && !leaderSet[t[k2].key]) { kk = k2; break; }
+        }
+        if (kk >= 0) cands.push({ i: i12, k: kk, diff: Math.abs(mgStat(t).avg - mgStat(teams[nr.i]).avg) });
+      });
+      cands.sort(function (a, b) { return a.diff - b.diff; });
+      if (cands.length) {
+        var c0 = cands[0];
+        var pn = teams[nr.i][nr.k], pc = teams[c0.i][c0.k];
+        teams[nr.i][nr.k] = pc;
+        teams[c0.i][c0.k] = pn;
+      }
+    }
+    var ls = find("이승길");
+    if (ls && ls.i < g1) {
+      for (var i13 = g1; i13 < teams.length; i13++) {
+        var k3 = -1;
+        for (var k4 = 0; k4 < teams[i13].length; k4++) {
+          var q = teams[i13][k4];
+          if (q.avg === 200 && leaderSet[q.key] && q.name !== "이승길") { k3 = k4; break; }
+        }
+        if (k3 >= 0) {
+          var t2 = teams[i13][k3];
+          teams[i13][k3] = teams[ls.i][ls.k];
+          teams[ls.i][ls.k] = t2;
+          delete leaderSet[t2.key];
+          leaderSet[teams[i13][k3].key] = true;
+          break;
+        }
+      }
+    }
+  }
+
+  function mgAssign(seed) {
+    if (!MG.players.length) { MG.teams = []; return; }
+    var N = MG.teamCount, g1 = MG.group1;
+    var best = null;
+    for (var r = 0; r < 6; r++) {
+      var att = mgBuildOnce(N, g1, (seed || 1) + r * 7919);
+      mgFixNotes(att.teams, att.leaderSet, g1);
+      var m = mgSummary(att.teams);
+      var key = m.spread * 1000 + mgClubPen(att.teams) * 3;
+      if (!best || key < best.key) best = { teams: att.teams, leaderSet: att.leaderSet, key: key };
+    }
+    MG.teams = best.teams;
+    MG.leaderKeys = best.leaderSet;
+    mgEnsureLeaders();
+  }
+
+  function mgLeaderOf(team) {
+    for (var i = 0; i < team.length; i++) if (MG.leaderKeys[team[i].key]) return team[i];
+    return null;
+  }
+  function mgLeaderCount() {
+    var n = 0;
+    MG.teams.forEach(function (t) { if (mgLeaderOf(t)) n++; });
+    return n;
+  }
+  /* 팀마다 리더는 에버 200 한 명 — 옮기다 두 명이 되면 한 명만 남깁니다 */
+  function mgEnsureLeaders() {
+    var used = {};
+    MG.teams.forEach(function (t) {
+      var marks = t.filter(function (p) { return MG.leaderKeys[p.key]; });
+      if (marks.length > 1) {
+        marks.sort(function (a, b) { return (b.avg || 0) - (a.avg || 0); });
+        for (var i = 1; i < marks.length; i++) delete MG.leaderKeys[marks[i].key];
+      }
+      t.forEach(function (p) { if (MG.leaderKeys[p.key]) used[p.key] = true; });
+    });
+    MG.teams.forEach(function (t) {
+      if (t.some(function (p) { return MG.leaderKeys[p.key]; })) return;
+      var cand = null;
+      t.forEach(function (p) {
+        if (p.avg !== 200 || used[p.key] || MG.leaderKeys[p.key]) return;
+        if (!cand || p.avg > cand.avg) cand = p;
+      });
+      if (cand) { MG.leaderKeys[cand.key] = true; used[cand.key] = true; }
+    });
+    MG.players.forEach(function (p) { if (MG.leaderKeys[p.key] && p.avg !== 200) delete MG.leaderKeys[p.key]; });
+  }
+
+  /* ---------- 저장본 불러오기 / 저장 ---------- */
+  function mgLoad() {
+    return supaFetch("/rest/v1/roster_data?id=eq." + MG_ROW + "&select=data,updated_at", { auth: false })
+      .then(function (rows) {
+        var row = rows && rows[0];
+        if (!row || !row.data || !Array.isArray(row.data.teams) || !row.data.teams.length) return null;
+        var plan = row.data;
+        if (!plan.savedAt) plan.savedAt = row.updated_at || null;
+        return plan;
+      });
+  }
+
+  function mgApplyPlan(plan) {
+    var n = Number(plan.teamCount) || 12;
+    n = Math.max(MG_MIN, Math.min(MG_MAX, n));
+    MG.teamCount = n;
+    var g1 = Number(plan.group1) || Math.round(n / 2);
+    MG.group1 = Math.max(3, Math.min(n - 3, g1));
+    mgBuildPlayers();
+    var pool = {}, teams = [], leaderKeys = {}, used = {};
+    for (var i = 0; i < n; i++) teams.push([]);
+    MG.players.forEach(function (p) { if (!pool[p.key]) pool[p.key] = p; });
+    (plan.teams || []).forEach(function (t, idx) {
+      var gi = Number(t.group) === 2 ? MG.group1 : 0;
+      var no = Math.max(1, Number(t.no) || (idx + 1));
+      var ti = gi + no - 1;
+      if (!(ti >= 0 && ti < n)) ti = Math.min(n - 1, idx);
+      (t.players || []).forEach(function (rec) {
+        var avg = rec.avg == null || rec.avg === "" ? null : Number(rec.avg);
+        if (isNaN(avg)) avg = null;
+        var key = String(rec.name || "").trim() + "|" + (String(rec.club || "").trim() || "소속없음") + "|" + (avg == null ? "-" : avg);
+        var p = pool[key];
+        if (!p || used[p.key]) return;
+        used[p.key] = true;
+        teams[ti].push(p);
+        if (t.leader && rec.name === t.leader && p.avg === 200) leaderKeys[p.key] = true;
+      });
+    });
+    MG.players.forEach(function (p) {
+      if (used[p.key]) return;
+      var best = 0;
+      for (var j = 1; j < teams.length; j++) if (teams[j].length < teams[best].length) best = j;
+      teams[best].push(p);
+    });
+    MG.teams = teams;
+    MG.leaderKeys = leaderKeys;
+    mgEnsureLeaders();
+    MG.savedAt = plan.savedAt || null;
+  }
+
+  function mgPayload() {
+    var teams = [];
+    MG.teams.forEach(function (t, i) {
+      var g = i < MG.group1 ? 1 : 2;
+      var no = g === 1 ? i + 1 : i - MG.group1 + 1;
+      var lead = mgLeaderOf(t);
+      teams.push({
+        group: g, no: no,
+        leader: lead ? lead.name : "",
+        players: t.map(function (p) { return { name: p.name, club: p.club, avg: p.avg }; })
+      });
+    });
+    return {
+      v: 1, teamCount: MG.teamCount, group1: MG.group1,
+      savedAt: new Date().toISOString(), teams: teams
+    };
+  }
+
+  function mgEnsurePlan() {
+    if (!MG.players.length) mgBuildPlayers();
+    if (MG.loading) return;
+    if (MG.loaded) { if (mgSync() && mixedView === "groups" && MG.ui.teams) mgPaint(); return; }
+    MG.loading = true;
+    mgLoad().then(function (plan) {
+      if (plan) {
+        mgApplyPlan(plan);
+        MG.status = "저장본을 불러왔어요 · <b>" + mgWhen(plan.savedAt) + "</b>";
+      } else {
+        mgAssign(Date.now() % 100000);
+        MG.status = "아직 저장본이 없어 <b>자동 균형 배정</b>으로 시작했어요. 마음에 들면 💾 저장을 눌러 주세요.";
+      }
+      MG.loaded = true; MG.loading = false;
+      if (mixedView === "groups") render();
+    }).catch(function () {
+      if (!MG.teams.length) mgAssign(Date.now() % 100000);
+      MG.loaded = true; MG.loading = false;
+      MG.status = "저장본을 불러오지 못했어요. 지금 화면은 <b>자동 배정</b>이고, 저장은 그대로 할 수 있어요.";
+      if (mixedView === "groups") render();
+    });
+  }
+
+  function mgSave() {
+    if (!isAdmin()) { toast("관리자만 저장할 수 있어요"); return; }
+    if (MG.busy) return;
+    var btn = document.getElementById("mgSaveBtn");
+    MG.busy = true;
+    if (btn) { btn.disabled = true; btn.textContent = "저장 중…"; }
+    var payload = mgPayload();
+    var uid = currentUserId();
+    var author = (profile && profile.display_name) || "";
+    ensureFresh().then(function (s) {
+      if (!s) throw new Error("로그인이 만료됐어요. 다시 로그인해 주세요.");
+      return supaFetch("/rest/v1/roster_data", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify([{ id: MG_ROW, data: payload, updated_by: uid || null, author_name: author }])
+      });
+    }).then(function () {
+      MG.busy = false;
+      MG.savedAt = payload.savedAt;
+      MG.status = "💾 <b>" + mgStamp(new Date()) + "</b> 조편성을 저장했어요. 모든 화면에 그대로 보여요.";
+      if (btn) { btn.disabled = false; btn.textContent = "💾 조편성 저장"; }
+      toast("조편성을 저장했어요.", 3000);
+      mgPaint();
+    }).catch(function (err) {
+      MG.busy = false;
+      if (btn) { btn.disabled = false; btn.textContent = "💾 조편성 저장"; }
+      toast("저장하지 못했어요: " + (err && err.message ? err.message : ""), 4200);
+    });
+  }
+
+  /* ---------- 조작 ---------- */
+  function mgFind(pid) {
+    for (var i = 0; i < MG.teams.length; i++) {
+      for (var k = 0; k < MG.teams[i].length; k++) if (MG.teams[i][k].pid === pid) return { i: i, k: k };
+    }
+    return null;
+  }
+  function mgSnapshot() {
+    MG.undo.push({
+      teams: MG.teams.map(function (t) { return t.map(function (p) { return p.key; }); }),
+      leaders: Object.keys(MG.leaderKeys)
+    });
+    if (MG.undo.length > 24) MG.undo.shift();
+  }
+  function mgUndo() {
+    var snap = MG.undo.pop();
+    if (!snap) return;
+    var pool = {};
+    MG.players.forEach(function (p) { if (!pool[p.key]) pool[p.key] = p; });
+    MG.teams = snap.teams.map(function (keys) {
+      return keys.map(function (k) { return pool[k]; }).filter(Boolean);
+    });
+    MG.leaderKeys = {};
+    (snap.leaders || []).forEach(function (k) { MG.leaderKeys[k] = true; });
+    MG.selected = null;
+    mgPaint();
+    toast("되돌렸어요", 2200);
+  }
+  function mgTeamNo(i) {
+    return i < MG.group1 ? "1조 " + (i + 1) + "팀" : "2조 " + (i - MG.group1 + 1) + "팀";
+  }
+  function mgSwap(pidA, pidB) {
+    var a = mgFind(pidA), b = mgFind(pidB);
+    if (!a || !b || a.i === b.i) return false;
+    var pa = MG.teams[a.i][a.k], pb = MG.teams[b.i][b.k];
+    MG.teams[a.i][a.k] = pb;
+    MG.teams[b.i][b.k] = pa;
+    MG.selected = null;
+    mgEnsureLeaders();
+    mgPaint();
+    toast(pa.name + " ↔ " + pb.name + " 맞바꿨어요", 2600);
+    return true;
+  }
+  function mgMove(pid, toIdx) {
+    var a = mgFind(pid);
+    if (!a || a.i === toIdx || !MG.teams[toIdx]) return false;
+    var p = MG.teams[a.i][a.k];
+    var sizes = mgSizes(MG.teamCount);
+    if (MG.leaderKeys[p.key]) {
+      /* 리더는 그 자리를 지키고, 대상 팀의 마지막 비리더와 맞바꿉니다 */
+      var other = null;
+      for (var k = MG.teams[toIdx].length - 1; k >= 0; k--) {
+        if (!MG.leaderKeys[MG.teams[toIdx][k].key]) { other = MG.teams[toIdx][k]; break; }
+      }
+      if (!other) { toast("리더는 리더끼리 맞바꿀 수 없어요"); return false; }
+      return mgSwap(pid, other.pid);
+    }
+    MG.selected = null;
+    if (MG.teams[toIdx].length >= sizes[toIdx] && MG.teams[toIdx].length) {
+      /* 자리가 찬 팀이면 리더가 아닌 마지막 선수와 자리를 맞바꿉니다 */
+      var victim = null, vk = -1;
+      for (var kk = MG.teams[toIdx].length - 1; kk >= 0; kk--) {
+        if (!MG.leaderKeys[MG.teams[toIdx][kk].key]) { victim = MG.teams[toIdx][kk]; vk = kk; break; }
+      }
+      if (!victim) {
+        toast("그 팀은 리더뿐이라 옮길 수 없어요. 다른 팀을 골라 주세요");
+        return false;
+      }
+      MG.teams[a.i].splice(a.k, 1, victim);
+      MG.teams[toIdx][vk] = p;
+      mgPaint();
+      toast(p.name + " · " + sizes[toIdx] + "명이라 " + victim.name + "와 맞바꿨어요", 3000);
+      return true;
+    }
+    MG.teams[a.i].splice(a.k, 1);
+    MG.teams[toIdx].push(p);
+    mgPaint();
+    toast(p.name + " → " + mgTeamNo(toIdx) + "으로 옮겼어요", 2600);
+    return true;
+  }
+  function mgTap(pid) {
+    if (MG.selected == null) { MG.selected = pid; mgPaint(); return; }
+    if (MG.selected === pid) { MG.selected = null; mgPaint(); return; }
+    var a = mgFind(MG.selected), b = mgFind(pid);
+    if (a && b && a.i === b.i) { MG.selected = pid; mgPaint(); toast("같은 팀이에요. 다른 팀 선수를 눌러 주세요", 2600); return; }
+    mgSnapshot();
+    if (!mgSwap(MG.selected, pid)) MG.undo.pop();
+  }
+
+  /* ---------- 드래그(Pointer — 모바일 터치 + PC 마우스) ---------- */
+  function mgStartDrag(e) {
+    var r = mgDrag.row.getBoundingClientRect();
+    var g = mgDrag.row.cloneNode(true);
+    g.className = "mg-ghost";
+    g.style.width = r.width + "px";
+    g.style.transform = "translate3d(" + r.left + "px," + r.top + "px,0)";
+    document.body.appendChild(g);
+    mgDrag.ghost = g;
+    mgDrag.offX = e.clientX - r.left;
+    mgDrag.offY = e.clientY - r.top;
+    mgDrag.active = true;
+    mgDrag.lastY = e.clientY;
+    mgDrag.row.classList.add("is-dragging");
+    document.body.classList.add("mg-dragging");
+    mgScrollLoop();
+  }
+  function mgHighlight(x, y) {
+    document.querySelectorAll(".drop-target,.drop-card").forEach(function (n) {
+      n.classList.remove("drop-target", "drop-card");
+    });
+    var under = document.elementFromPoint(x, y);
+    var row = under && under.closest ? under.closest(".mg-player") : null;
+    var card = under && under.closest ? under.closest(".mg-team") : null;
+    if (row && Number(row.dataset.pid) !== mgDrag.pid) row.classList.add("drop-target");
+    else if (card) card.classList.add("drop-card");
+  }
+  function mgClearDrag() {
+    document.querySelectorAll(".drop-target,.drop-card").forEach(function (n) {
+      n.classList.remove("drop-target", "drop-card");
+    });
+    document.querySelectorAll(".mg-ghost").forEach(function (n) { n.remove(); });
+    document.querySelectorAll(".mg-player.is-dragging").forEach(function (n) { n.classList.remove("is-dragging"); });
+    document.body.classList.remove("mg-dragging");
+    if (mgScrollRaf) { cancelAnimationFrame(mgScrollRaf); mgScrollRaf = null; }
+  }
+  function mgScrollLoop() {
+    if (!mgDrag || !mgDrag.active) { mgScrollRaf = null; return; }
+    var y = mgDrag.lastY || 0, vh = window.innerHeight || 800, edge = 96, dy = 0;
+    if (y < edge) dy = -Math.ceil((edge - y) / 5);
+    else if (y > vh - edge) dy = Math.ceil((y - (vh - edge)) / 5);
+    if (dy) window.scrollBy(0, dy);
+    mgScrollRaf = requestAnimationFrame(mgScrollLoop);
+  }
+  function mgBindWindow() {
+    if (mgWindowBound) return;
+    mgWindowBound = true;
+    window.addEventListener("pointermove", function (e) {
+      if (!mgDrag) return;
+      var dx = e.clientX - mgDrag.x0, dy = e.clientY - mgDrag.y0;
+      if (!mgDrag.active) {
+        if (!mgDrag.canDrag) { if (Math.sqrt(dx * dx + dy * dy) > 10) mgDrag = null; return; }
+        if (Math.sqrt(dx * dx + dy * dy) < 7) return;
+        mgStartDrag(e);
+      }
+      if (e.cancelable) e.preventDefault();
+      mgDrag.lastY = e.clientY;
+      if (mgDrag.ghost) {
+        mgDrag.ghost.style.transform = "translate3d(" + (e.clientX - mgDrag.offX) + "px," + (e.clientY - mgDrag.offY) + "px,0)";
+      }
+      mgHighlight(e.clientX, e.clientY);
+    }, { passive: false });
+    window.addEventListener("pointerup", function (e) {
+      if (!mgDrag) return;
+      var d = mgDrag;
+      if (!d.active) {
+        mgDrag = null;
+        if (Math.sqrt(Math.pow(e.clientX - d.x0, 2) + Math.pow(e.clientY - d.y0, 2)) < 10) mgTap(d.pid);
+        return;
+      }
+      mgClearDrag();
+      var under = document.elementFromPoint(e.clientX, e.clientY);
+      var row = under && under.closest ? under.closest(".mg-player") : null;
+      var card = under && under.closest ? under.closest(".mg-team") : null;
+      mgDrag = null;
+      if (row && Number(row.dataset.pid) !== d.pid) {
+        mgSnapshot();
+        if (!mgSwap(d.pid, Number(row.dataset.pid))) MG.undo.pop();
+      } else if (card) {
+        mgSnapshot();
+        if (!mgMove(d.pid, Number(card.dataset.team))) MG.undo.pop();
+      } else {
+        mgPaint();
+      }
+    });
+    window.addEventListener("pointercancel", function () {
+      if (mgDrag) { mgClearDrag(); mgDrag = null; }
+    });
+  }
+  function mgBindDrag(container) {
+    mgBindWindow();
+    container.addEventListener("pointerdown", function (e) {
+      if (MG.busy) return;
+      var row = e.target.closest ? e.target.closest(".mg-player") : null;
+      if (!row || !container.contains(row)) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      var grip = e.target.closest(".mg-grip");
+      var canDrag = !!grip || e.pointerType === "mouse";
+      if (canDrag) { try { e.preventDefault(); } catch (err) {} }
+      mgDrag = {
+        row: row, pid: Number(row.dataset.pid), x0: e.clientX, y0: e.clientY,
+        active: false, canDrag: canDrag, ghost: null, lastY: e.clientY
+      };
+    });
+  }
+
+  /* ---------- 화면 ---------- */
+  function mgCell(k) {
+    var box = el("div", "mg-cell");
+    box.appendChild(el("div", "k", k));
+    var v = el("div", "v", "—");
+    box.appendChild(v);
+    return { node: box, v: v };
+  }
+
+  function mgPaint() {
+    if (!MG.ui.teams) return;
+    var s = mgSummary(MG.teams);
+    MG.ui.range.innerHTML = mgF1(s.min) + "<small>~</small>" + mgF1(s.max) + "<small>점</small>";
+    MG.ui.pill.textContent = "편차 " + mgF1(s.spread) + "점";
+    MG.ui.pill.classList.toggle("warn", s.spread > 3);
+    MG.ui.people.textContent = MG.players.length + "명";
+    MG.ui.compose.textContent = MG.teamCount + "팀 (1조 " + MG.group1 + " / 2조 " + (MG.teamCount - MG.group1) + ")";
+    MG.ui.leaders.textContent = mgLeaderCount() + "명";
+    var sizes = mgSizes(MG.teamCount), cnt = {};
+    sizes.forEach(function (n) { cnt[n] = (cnt[n] || 0) + 1; });
+    var parts = Object.keys(cnt).map(Number).sort(function (a, b) { return b - a; })
+      .map(function (n) { return cnt[n] + "팀 " + n + "명"; });
+    MG.ui.sizeHint.textContent = MG.players.length + "명 · " + parts.join(" + ");
+    MG.ui.nVal.textContent = MG.teamCount;
+    MG.ui.gVal.textContent = MG.group1;
+    MG.ui.gHint.textContent = "2조 " + (MG.teamCount - MG.group1) + "팀";
+    Array.prototype.forEach.call(MG.ui.presets.children, function (b) {
+      b.classList.toggle("active", b.dataset.n !== "direct" && Number(b.dataset.n) === MG.teamCount);
+    });
+    var anyPreset = !!MG.ui.presets.querySelector(".active");
+    var db = MG.ui.presets.querySelector('button[data-n="direct"]');
+    if (db) db.classList.toggle("active", !anyPreset);
+    MG.ui.directRow.hidden = anyPreset;
+    MG.ui.vAll.textContent = "전체 " + MG.teamCount + "팀";
+    MG.ui.v1.textContent = "1조 (" + MG.group1 + "팀)";
+    MG.ui.v2.textContent = "2조 (" + (MG.teamCount - MG.group1) + "팀)";
+    [MG.ui.vAll, MG.ui.v1, MG.ui.v2].forEach(function (b) {
+      b.classList.toggle("active", b.dataset.view === MG.filter);
+    });
+    MG.ui.undoBtn.disabled = !MG.undo.length;
+    MG.ui.status.innerHTML = MG.status || "";
+    mgPaintHint();
+    mgPaintTeams();
+  }
+
+  function mgPaintHint() {
+    var box = MG.ui.hint;
+    box.innerHTML = "";
+    var sel = MG.selected != null ? MG.byPid[MG.selected] : null;
+    if (sel) {
+      box.appendChild(el("span", null, "👉 "));
+      box.appendChild(el("b", null, sel.name));
+      box.appendChild(el("span", null, " 선택됨 · 바꿀 다른 팀 선수를 눌러 주세요"));
+      var c = el("button", "mg-mini", "취소");
+      c.type = "button";
+      c.addEventListener("click", function () { MG.selected = null; mgPaint(); });
+      box.appendChild(c);
+      return;
+    }
+    box.appendChild(el("span", null, "⠿ 손잡이를 끌어 다른 팀 카드에 놓으면 이동 · 다른 선수 위에 놓거나 두 번 누르면 맞바꿔요"));
+  }
+
+  function mgPaintTeams() {
+    var wrap = MG.ui.teams;
+    wrap.innerHTML = "";
+    var list = [];
+    MG.teams.forEach(function (t, i) {
+      if (MG.filter === "g1" && i >= MG.group1) return;
+      if (MG.filter === "g2" && i < MG.group1) return;
+      list.push({ t: t, i: i });
+    });
+    if (!list.length) { wrap.appendChild(el("div", "mg-empty", "표시할 팀이 없어요.")); return; }
+    list.forEach(function (rec) {
+      var t = rec.t, i = rec.i;
+      var stat = mgStat(t);
+      var g = i < MG.group1 ? 1 : 2;
+      var no = g === 1 ? i + 1 : i - MG.group1 + 1;
+      var card = el("article", "mg-team");
+      card.dataset.team = i;
+      var head = el("div", "mg-team-head");
+      head.appendChild(el("span", "mg-gbadge " + (g === 1 ? "g1" : "g2"), g + "조"));
+      head.appendChild(el("span", "mg-tno", no + "팀"));
+      head.appendChild(el("span", "mg-count", stat.size + "명"));
+      card.appendChild(head);
+      var met = el("div", "mg-metrics");
+      met.innerHTML = "총 에버 <b>" + mgFmt(stat.sum) + "</b><span class=\"sep\">·</span><span class=\"tavg\">평균 <b>" + mgF1(stat.avg) + "</b></span>";
+      if (stat.n !== stat.size) met.appendChild(el("span", "ex", "미기재 " + (stat.size - stat.n) + "명 제외"));
+      card.appendChild(met);
+
+      var ul = el("ul", "mg-players");
+      t.slice().sort(function (a, b) {
+        return (MG.leaderKeys[b.key] ? 1 : 0) - (MG.leaderKeys[a.key] ? 1 : 0);
+      }).forEach(function (p) {
+        var li = el("li", "mg-player" + (MG.leaderKeys[p.key] ? " leader" : "") + (MG.selected === p.pid ? " selected" : ""));
+        li.dataset.pid = p.pid;
+        li.dataset.team = i;
+        li.appendChild(el("span", "mg-crown", MG.leaderKeys[p.key] ? "👑" : ""));
+        li.appendChild(el("span", "mg-pname", p.name));
+        li.appendChild(el("span", "mg-avg" + (p.avg == null ? " none" : ""), p.avg == null ? "미기재" : String(p.avg)));
+        li.appendChild(el("span", "mg-club", p.club));
+        var grip = el("span", "mg-grip", "⠿");
+        grip.title = p.name + " 끌어서 옮기기";
+        li.appendChild(grip);
+        ul.appendChild(li);
+      });
+      card.appendChild(ul);
+      wrap.appendChild(card);
+    });
+  }
+
+  function mgRender() {
+    mgEnsurePlan();
+    var wrap = el("div", "mg-wrap");
+    /* 위쪽 보기 전환(에버별·클럽별·조편성)은 조편성 화면에서도 그대로 보여야 돌아갈 수 있습니다 */
+    wrap.appendChild(mixedViewBar());
+
+    /* 요약 */
+    var sum = el("section", "mg-sum");
+    var main = el("div", "mg-sum-main");
+    main.appendChild(el("div", "mg-sum-label", "조별 평균 에버"));
+    var range = el("div", "mg-sum-range", "—");
+    main.appendChild(range);
+    sum.appendChild(main);
+    var pill = el("span", "mg-pill", "편차 —");
+    sum.appendChild(pill);
+    var side = el("div", "mg-sum-side");
+    var c1 = mgCell("총 인원"), c2 = mgCell("팀 구성"), c3 = mgCell("리더");
+    side.appendChild(c1.node); side.appendChild(c2.node); side.appendChild(c3.node);
+    sum.appendChild(side);
+    wrap.appendChild(sum);
+
+    /* 설정 */
+    var card = el("section", "mg-card");
+    var head = el("div", "mg-sec-head");
+    head.appendChild(el("div", "mg-sec-title", "조 편성 설정"));
+    var sizeHint = el("div", "mg-sec-hint", "");
+    head.appendChild(sizeHint);
+    card.appendChild(head);
+
+    var presets = el("div", "mg-presets");
+    [[11, "11팀", "7인조"], [12, "12팀", "6~7인조"], [13, "13팀", "6인조"], ["direct", "직접 조절", "11~14팀"]].forEach(function (row) {
+      var b = el("button", null, row[1]);
+      b.type = "button";
+      b.dataset.n = String(row[0]);
+      b.appendChild(el("small", null, row[2]));
+      b.addEventListener("click", function () {
+        if (row[0] === "direct") {
+          MG.ui.directRow.hidden = false;
+          Array.prototype.forEach.call(presets.children, function (x) { x.classList.remove("active"); });
+          b.classList.add("active");
+          return;
+        }
+        MG.teamCount = Number(row[0]);
+        MG.group1 = Math.round(MG.teamCount / 2);
+        MG.ui.directRow.hidden = true;
+        MG.filter = "all";
+        MG.selected = null; MG.undo = [];
+        mgAssign(Date.now() % 100000);
+        MG.status = MG.teamCount + "팀으로 <b>자동 균형 배정</b>했어요. 손으로 고쳐도 돼요.";
+        toast(MG.teamCount + "팀으로 자동 배정했어요", 2600);
+        mgPaint();
+      });
+      presets.appendChild(b);
+    });
+    card.appendChild(presets);
+
+    var direct = el("div", "mg-direct");
+    direct.hidden = true;
+    direct.appendChild(el("span", "lbl", "팀 수"));
+    var st1 = el("div", "mg-stepper");
+    var nMinus = el("button", null, "−"); nMinus.type = "button"; nMinus.setAttribute("aria-label", "팀 수 줄이기");
+    var nVal = el("span", "val", "12");
+    var nPlus = el("button", null, "+"); nPlus.type = "button"; nPlus.setAttribute("aria-label", "팀 수 늘리기");
+    st1.appendChild(nMinus); st1.appendChild(nVal); st1.appendChild(nPlus);
+    direct.appendChild(st1);
+    direct.appendChild(el("span", "lbl", "1조"));
+    var st2 = el("div", "mg-stepper");
+    var gMinus = el("button", null, "−"); gMinus.type = "button"; gMinus.setAttribute("aria-label", "1조 팀 수 줄이기");
+    var gVal = el("span", "val", "6");
+    var gPlus = el("button", null, "+"); gPlus.type = "button"; gPlus.setAttribute("aria-label", "1조 팀 수 늘리기");
+    st2.appendChild(gMinus); st2.appendChild(gVal); st2.appendChild(gPlus);
+    direct.appendChild(st2);
+    var gHint = el("span", "sub", "2조 6팀");
+    direct.appendChild(gHint);
+    card.appendChild(direct);
+
+    function reassign() {
+      MG.selected = null; MG.undo = [];
+      mgAssign(Date.now() % 100000);
+      mgPaint();
+    }
+    nMinus.addEventListener("click", function () {
+      if (MG.teamCount <= MG_MIN) return;
+      MG.teamCount -= 1;
+      MG.group1 = Math.min(MG.teamCount - 3, Math.max(3, MG.group1));
+      reassign();
+    });
+    nPlus.addEventListener("click", function () {
+      if (MG.teamCount >= MG_MAX) return;
+      MG.teamCount += 1;
+      MG.group1 = Math.min(MG.teamCount - 3, Math.max(3, MG.group1));
+      reassign();
+    });
+    gMinus.addEventListener("click", function () {
+      if (MG.group1 <= 3) return;
+      MG.group1 -= 1;
+      reassign();
+    });
+    gPlus.addEventListener("click", function () {
+      if (MG.group1 >= MG.teamCount - 3) return;
+      MG.group1 += 1;
+      reassign();
+    });
+
+    var acts = el("div", "mg-actions");
+    var autoBtn = el("button", "mg-btn primary", "🎯 자동 균형 배정");
+    autoBtn.type = "button";
+    autoBtn.addEventListener("click", function () {
+      autoBtn.disabled = true;
+      autoBtn.textContent = "배정 중…";
+      setTimeout(function () {
+        MG.selected = null; MG.undo = [];
+        mgAssign(Date.now() % 100000);
+        MG.status = "에버 균형에 맞춰 <b>다시 배정</b>했어요.";
+        autoBtn.disabled = false;
+        autoBtn.textContent = "🎯 자동 균형 배정";
+        mgPaint();
+        toast("에버 균형에 맞춰 다시 배정했어요", 2600);
+      }, 30);
+    });
+    var resetBtn = el("button", "mg-btn ghost", "초기화");
+    resetBtn.type = "button";
+    resetBtn.addEventListener("click", function () {
+      MG.teamCount = 12; MG.group1 = 6; MG.filter = "all";
+      MG.selected = null; MG.undo = [];
+      mgAssign(20261213);
+      MG.status = "처음 배정(1조 6팀 · 2조 6팀)으로 돌렸어요.";
+      mgPaint();
+      toast("처음 배정으로 돌렸어요", 2400);
+    });
+    acts.appendChild(autoBtn);
+    acts.appendChild(resetBtn);
+    card.appendChild(acts);
+
+    var status = el("p", "mg-status", "");
+    card.appendChild(status);
+    wrap.appendChild(card);
+
+    /* 보기 필터 */
+    var bar = el("div", "mg-viewbar");
+    var seg = el("div", "mg-viewseg");
+    function viewBtn(key, label) {
+      var b = el("button", null, label);
+      b.type = "button";
+      b.dataset.view = key;
+      b.addEventListener("click", function () { MG.filter = key; mgPaint(); });
+      seg.appendChild(b);
+      return b;
+    }
+    var vAll = viewBtn("all", "전체 12팀");
+    var v1 = viewBtn("g1", "1조 (6팀)");
+    var v2 = viewBtn("g2", "2조 (6팀)");
+    bar.appendChild(seg);
+    var legend = el("div", "mg-legend");
+    legend.innerHTML = "<span>1조</span><span>2조</span><span>👑 리더</span>";
+    bar.appendChild(legend);
+    wrap.appendChild(bar);
+
+    var hint = el("p", "mg-hint", "");
+    wrap.appendChild(hint);
+
+    var teams = el("div", "mg-teams");
+    wrap.appendChild(teams);
+
+    /* 저장 · PDF */
+    var foot = el("div", "mg-actions");
+    var saveBtn = el("button", "mg-btn primary", "💾 조편성 저장");
+    saveBtn.type = "button";
+    saveBtn.id = "mgSaveBtn";
+    saveBtn.addEventListener("click", mgSave);
+    var pdfBtn = el("button", "mg-btn primary", "📄 조편성 PDF 저장");
+    pdfBtn.type = "button";
+    pdfBtn.id = "mgPdfBtn";
+    pdfBtn.addEventListener("click", mgPdfDownload);
+    var undoBtn = el("button", "mg-btn ghost", "↩︎ 되돌리기");
+    undoBtn.type = "button";
+    undoBtn.id = "mgUndoBtn";
+    undoBtn.addEventListener("click", mgUndo);
+    var reloadBtn = el("button", "mg-btn ghost", "↻ 저장본 다시 열기");
+    reloadBtn.type = "button";
+    reloadBtn.addEventListener("click", function () {
+      MG.loaded = false; MG.loading = false;
+      MG.teams = []; MG.undo = []; MG.selected = null;
+      MG.status = "저장본을 다시 불러오는 중…";
+      mgPaint();
+      mgEnsurePlan();
+    });
+    foot.appendChild(saveBtn);
+    foot.appendChild(pdfBtn);
+    foot.appendChild(undoBtn);
+    foot.appendChild(reloadBtn);
+    wrap.appendChild(foot);
+
+    MG.ui = {
+      range: range, pill: pill,
+      people: c1.v, compose: c2.v, leaders: c3.v,
+      sizeHint: sizeHint, presets: presets, directRow: direct,
+      nVal: nVal, gVal: gVal, gHint: gHint,
+      status: status, hint: hint, teams: teams,
+      vAll: vAll, v1: v1, v2: v2, undoBtn: undoBtn
+    };
+    mgBindDrag(teams);
+    mgPaint();
+    return wrap;
+  }
+
+  /* ---------- PDF (html2canvas + jsPDF) ---------- */
+  function mgPdfName() {
+    var d = new Date();
+    return "진우볼링_혼성조편성_" + d.getFullYear() + mgPad(d.getMonth() + 1) + mgPad(d.getDate()) + ".pdf";
+  }
+  function mgPdfPage(gr, idxs, s, pageNo, pageTotal) {
+    var page = el("div", "sbp-page");
+    var head = el("div", "mgp-head");
+    head.appendChild(el("div", "mgp-eyebrow", sbPrintTitleText()));
+    head.appendChild(el("div", "mgp-title", "혼성 조편성"));
+    head.appendChild(el("div", "mgp-meta",
+      "총 " + MG.players.length + "명 · " + MG.teamCount + "팀 (1조 " + MG.group1 + "팀 / 2조 " + (MG.teamCount - MG.group1) + "팀) · " +
+      "조별 평균 " + mgF1(s.min) + "~" + mgF1(s.max) + "점 (편차 " + mgF1(s.spread) + "점) · 리더 " + mgLeaderCount() + "명"));
+    page.appendChild(head);
+
+    var body = el("div", "mgp-body");
+    var gtitle = el("div", "mgp-gtitle");
+    gtitle.innerHTML = "<span class=\"b " + (gr.g === 2 ? "g2" : "") + "\">" + gr.g + "조</span> " +
+      (gr.g === 1 ? MG.group1 : MG.teamCount - MG.group1) + "팀 <small>👑 리더 1명 + 팀원 · 총 에버·평균은 에버 미기재 선수를 뺀 값</small>";
+    body.appendChild(gtitle);
+
+    var grid = el("div", "mgp-grid");
+    idxs.forEach(function (i) {
+      var t = MG.teams[i];
+      var stat = mgStat(t);
+      var no = gr.g === 1 ? i + 1 : i - MG.group1 + 1;
+      var box = el("div", "mgp-team");
+      var th = el("div", "mgp-th");
+      th.innerHTML = "<span class=\"g " + (gr.g === 2 ? "g2" : "") + "\">" + gr.g + "조</span><b>" + no + "팀</b>" +
+        "<span class=\"m\">" + stat.size + "명 · 총 <i>" + mgFmt(stat.sum) + "</i> · 평균 <i>" + mgF1(stat.avg) + "</i>" +
+        (stat.n !== stat.size ? " <em>(에버 " + stat.n + "명)</em>" : "") + "</span>";
+      box.appendChild(th);
+      var table = el("table", "mgp-table");
+      t.slice().sort(function (a, b) {
+        return (MG.leaderKeys[b.key] ? 1 : 0) - (MG.leaderKeys[a.key] ? 1 : 0);
+      }).forEach(function (p) {
+        var tr = el("tr", MG.leaderKeys[p.key] ? "lead" : "");
+        tr.innerHTML = "<td class=\"n\">" + (MG.leaderKeys[p.key] ? "👑 " : "") + p.name + "</td>" +
+          "<td class=\"c\">" + p.club + "</td>" +
+          "<td class=\"a" + (p.avg == null ? " none" : "") + "\">" + (p.avg == null ? "미기재" : p.avg) + "</td>";
+        table.appendChild(tr);
+      });
+      box.appendChild(table);
+      grid.appendChild(box);
+    });
+    body.appendChild(grid);
+
+    var st = idxs.map(function (i) { return mgStat(MG.teams[i]); });
+    var sum = st.reduce(function (a, x) { return a + x.sum; }, 0);
+    var rated = st.reduce(function (a, x) { return a + x.n; }, 0);
+    var people = st.reduce(function (a, x) { return a + x.size; }, 0);
+    var avgs = st.filter(function (x) { return x.n; }).map(function (x) { return x.avg; });
+    var sEl = el("div", "mgp-sum");
+    sEl.innerHTML = "<b>" + gr.g + "조 " + idxs.length + "팀</b> " + people + "명 · 합계 에버 " + mgFmt(sum) +
+      " · 평균 " + mgF1(rated ? sum / rated : 0) + "점" +
+      (avgs.length ? "<span class=\"ch\">최고 " + mgF1(Math.max.apply(null, avgs)) + " / 최저 " + mgF1(Math.min.apply(null, avgs)) + "</span>" : "") +
+      "<span class=\"sp\">※ 에버 미기재 선수는 총 에버·평균에서 제외</span>";
+    body.appendChild(sEl);
+    page.appendChild(body);
+
+    var foot = el("div", "mgp-foot");
+    foot.innerHTML = "<span>" + mgStamp(new Date()) + " · 진우볼링 상주클럽대회</span><span>" + pageNo + " / " + pageTotal + "쪽</span>";
+    page.appendChild(foot);
+    return page;
+  }
+  function mgPdfBuild() {
+    var stage = sbPdfStage();
+    stage.innerHTML = "";
+    var s = mgSummary(MG.teams);
+    var plan = [];
+    [{ g: 1, from: 0, to: MG.group1 }, { g: 2, from: MG.group1, to: MG.teamCount }].forEach(function (gr) {
+      var idxs = [];
+      for (var i = gr.from; i < gr.to; i++) idxs.push(i);
+      for (var c = 0; c < idxs.length; c += 8) plan.push({ gr: gr, chunk: idxs.slice(c, c + 8) });
+    });
+    return plan.map(function (p, i) {
+      var pg = mgPdfPage(p.gr, p.chunk, s, i + 1, plan.length);
+      stage.appendChild(pg);
+      return { page: pg };   /* sbPdfRender 는 {page} 묶음을 받습니다 */
+    });
+  }
+  function mgPdfDownload() {
+    if (MG.busy) return;
+    var btn = document.getElementById("mgPdfBtn");
+    MG.busy = true;
+    if (btn) { btn.disabled = true; btn.textContent = "PDF 만드는 중…"; }
+    function done() {
+      MG.busy = false;
+      if (btn) { btn.disabled = false; btn.textContent = "📄 조편성 PDF 저장"; }
+    }
+    sbEnsurePdfLibs().then(function () {
+      var pages = mgPdfBuild();
+      if (!pages.length) throw new Error("페이지 없음");
+      return sbPdfRender(pages);
+    }).then(function (pdf) {
+      var name = mgPdfName();
+      if (!sbPdfSave(pdf, name)) throw new Error("저장이 막혔어요");
+      toast("📄 " + name + " 다운로드를 시작했어요", 3800);
+      sbPdfClearLater();
+      done();
+    }).catch(function (err) {
+      if (window.console && console.error) console.error("[혼성 조편성 PDF]", err);
+      toast("PDF를 만들지 못했어요: " + (err && err.message ? err.message : ""), 4200);
+      done();
+    });
   }
 
   /* ---------- 🧩 관리자가 추가한 메뉴(탭) ---------- */
@@ -4485,7 +5752,8 @@
     var photos = kind === "photos";
     var page = kind === "custom-page";
     var scoreboard = kind === "scoreboard";
-    searchBox.hidden = guide || photos || page || scoreboard;
+    var mgView = kind === "mixed" && mixedView === "groups" && isAdmin();
+    searchBox.hidden = guide || photos || page || scoreboard || mgView;
     if (document.body) document.body.classList.toggle("sb-mode", scoreboard);
     /* 좁은 화면에서 탭이 가로로 넘칠 때 지금 탭이 보이게 (레이아웃이 바뀐 뒤 한 번 더) */
     setTimeout(revealActiveTab, 40);
