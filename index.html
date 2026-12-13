@@ -2706,8 +2706,10 @@
     if (!permAllows("trio")) return;
     var cap = captainClub();
     var defKey = currentTab === "trio3" ? "g3" : "g1";
+    if (!teamAddAllowed(defKey)) defKey = teamAddAllowed("g1") ? "g1" : "g2";
     teamAddDraft = { club: teamAddNextName(), scrollLocked: !!cap };
     if (defKey === "g1" && teamCountsLive(TRIO).g1 >= capOf("g1")) defKey = "g2";
+    if (!teamAddAllowed(defKey)) defKey = "g1";
     teamAddDraft.key = defKey;
     var input = document.getElementById("teamAddClub");
     if (input) {
@@ -2730,7 +2732,7 @@
     var counts = teamCountsLive(TRIO);
     pick.innerHTML = "";
     var anyLeft = false;
-    XA_TEAMS.forEach(function (t) {
+    XA_TEAMS.filter(function (t) { return teamAddAllowed(t.key); }).forEach(function (t) {
       var cap = capOf(t.key);
       var left = Math.max(0, cap - (counts[t.key] || 0));
       if (left > 0) anyLeft = true;
@@ -2762,6 +2764,7 @@
   function submitTeamAdd() {
     var d = teamAddDraft;
     if (!d) return;
+    if (!teamAddAllowed(d.key)) { toast("이 조를 편집할 권한이 없어요", 3200); return; }
     var input = document.getElementById("teamAddClub");
     var name = (input && input.value || "").trim();
     if (!name) { toast("클럽명을 넣어 주세요"); if (input) input.focus(); return; }
@@ -4115,7 +4118,17 @@
   function scopeBar() {
     var bar = el("div", "scope-bar");
     bar.appendChild(el("span", "scope-label", "입력 범위"));
-    [["g12", "1·2조"], ["g3", "3조"], ["all", "전체"]].forEach(function (p) {
+    var can12 = isStaff() || permAllows("trio12");
+    var can3 = isStaff() || permAllows("trio3");
+    if (!can12) editScope = "g3";
+    else if (!can3 && editScope !== "g3") editScope = "g12";
+    if (editScope === "all" && !(can12 && can3)) editScope = can12 ? "g12" : "g3";
+    var pairs = [["g12", "1·2조"], ["g3", "3조"], ["all", "전체"]].filter(function (p) {
+      if (p[0] === "g12") return can12;
+      if (p[0] === "g3") return can3;
+      return can12 && can3;
+    });
+    pairs.forEach(function (p) {
       var b = el("button", "scope-chip" + (editScope === p[0] ? " active" : ""), p[1]);
       b.type = "button";
       b.setAttribute("aria-pressed", editScope === p[0] ? "true" : "false");
@@ -4399,6 +4412,12 @@
       var last = inputs[inputs.length - 1];
       if (last) { last.focus(); if (last.select) last.select(); }
     }
+  }
+
+  /* 1·2조는 trio12 권한, 3조는 trio3 권한이 있어야 추가할 수 있습니다 */
+  function teamAddAllowed(key) {
+    if (key === "g3") return permAllows("trio3");
+    return permAllows("trio12");
   }
 
   /* 새 팀의 기본 조 상태: 지금 편집 중인 범위의 조만 ‘미정’(참가)으로 두고,
