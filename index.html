@@ -2355,16 +2355,19 @@
   }
   .tab-btn{
     grid-column:span var(--tab-span,4)!important;white-space:normal!important;word-break:keep-all;
-    min-height:44px;padding:9px 5px!important;font-size:13.5px!important;line-height:1.2;
-    border:0;border-radius:11px;background:transparent;color:var(--ts-sub);text-align:center;
+    min-height:44px;padding:8px 4px!important;font-size:13px!important;line-height:1.2;letter-spacing:-.02em;
+    border:1px solid var(--ts-line);border-radius:11px;background:var(--surface);color:var(--ts-sub);text-align:center;
     display:inline-flex;align-items:center;justify-content:center;
+    transition:background .15s,color .15s,border-color .15s;
   }
-  .tab-btn:hover{background:var(--ts-fill);color:var(--ts-ink)}
+  .tab-btn:hover{background:var(--ts-fill);color:var(--ts-ink);border-color:#d7dce2}
+  html[data-theme="dark"] .tab-btn{background:var(--surface);border-color:var(--ts-line);color:var(--ts-sub)}
+  html[data-theme="dark"] .tab-btn:hover{background:var(--surface-2);color:var(--ts-ink);border-color:#3a4557}
   .tab-btn.active{
-    background:var(--ts-blue)!important;color:#fff!important;border-color:transparent!important;
+    background:var(--ts-blue)!important;color:#fff!important;border-color:var(--ts-blue)!important;
     box-shadow:0 6px 14px -10px rgba(49,130,246,.95);
   }
-  html[data-theme="dark"] .tab-btn.active{background:var(--ts-blue-deep)!important;color:#fff!important}
+  html[data-theme="dark"] .tab-btn.active{background:var(--ts-blue-deep)!important;color:#fff!important;border-color:var(--ts-blue-deep)!important}
   /* 넓은 화면에서는 한 줄에 들어가는 만큼 한 줄로 */
   @media(min-width:641px){
     .tabs{grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:6px;padding:5px}
