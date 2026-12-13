@@ -5837,6 +5837,14 @@
     node.classList.remove("open");
     node.setAttribute("aria-hidden", "true");
     if (openModalEl === node) openModalEl = null;
+    /* 점수 입력창을 저장 없이 닫으면, 화면에 남아 있던 ‘입력 중인 점수’를 버리고
+       DB에 저장된 순위로 돌아갑니다 (저장 안 한 값이 순위표에 보이던 문제) */
+    if (node && node.id === "scoreModal" && SB_SHEET_MODE === "input") {
+      SB_DRAFT_PLAYERS = null;
+      SB_EDIT_KEY = "";
+      SB_SHEET_MODE = "";
+      try { render(); } catch (e) {}
+    }
     if (node === editModal) {
       editFocus = null;
       var qa = document.getElementById("mixedQuickAdd");
