@@ -866,6 +866,7 @@
   .role-row .rr-sub{font-size:11.5px;font-weight:700;color:var(--text-muted);margin-top:3px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;line-height:1.4}
   .role-row .rr-sub b{color:var(--text);font-weight:800}
   .rr-me{font-size:9.5px;font-weight:900;padding:2px 6px;border-radius:999px;background:var(--accent);color:#fff;letter-spacing:0}
+  .rr-lock{margin-top:9px;padding:8px 10px;border-radius:10px;background:var(--surface-2);border:1px dashed var(--border);font-size:11.5px;font-weight:800;color:var(--text-muted);text-align:center;line-height:1.4}
   .rr-save{flex:0 0 auto;min-height:32px;padding:6px 12px;font-size:11.5px;font-weight:800}
   .rr-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
   .rr-field{display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -2141,7 +2142,7 @@
     <div class="sheet-head">
       <div>
         <div class="sheet-title" id="rolesTitle">👥 권한 관리</div>
-        <div class="sheet-sub">클럽장은 자기 클럽 명단, 상주임원·관리자는 전체 명단까지 관리합니다. 오른쪽 🗑 삭제는 계정 자체를 지웁니다.</div>
+        <div class="sheet-sub">관리자는 모든 계정을, 상주임원은 회원·클럽장 계정만 역할(클럽장·일반 회원)·소속 클럽·편집 메뉴를 바꿀 수 있어요. 오른쪽 🗑 삭제(관리자 전용)는 계정 자체를 지웁니다.</div>
       </div>
       <button type="button" class="icon-btn" data-close="rolesModal" aria-label="닫기">✕</button>
     </div>
@@ -6027,6 +6028,8 @@
 
   function isAdmin() { return !!(profile && profile.role === "admin"); }
   function isStaff() { return !!(profile && (profile.role === "admin" || profile.role === "officer")); }
+  /* 상주임원이 연 화면인가 — 관리자는 전체, 상주임원은 회원·클럽장 계정만 고칠 수 있습니다 */
+  function isOfficerOnly() { return !!(profile && profile.role === "officer"); }
 
   /* ---------- 메뉴별 편집 권한 (profiles.perms) ----------
      키는 ⚙️ 대회설정의 탭 목록에서 그때그때 만듭니다(메뉴를 늘리거나 이름을 바꾸면 권한 칩도 같이 바뀝니다):
@@ -6159,7 +6162,7 @@
     var editBtn = document.getElementById("openEditBtn");
     if (editBtn) editBtn.hidden = !(isStaff() || allowedMenus().length > 0);
     var rolesBtn = document.getElementById("rolesBtn");
-    if (rolesBtn) rolesBtn.hidden = !isAdmin();
+    if (rolesBtn) rolesBtn.hidden = !isStaff();
     var configBtn = document.getElementById("configBtn");
     if (configBtn) configBtn.hidden = !isAdmin();
     var logBtn = document.getElementById("logBtn");
@@ -6821,9 +6824,9 @@
     });
   }
 
-  /* ---------- 👥 권한 관리 (관리자) ---------- */
+  /* ---------- 👥 권한 관리 (관리자 · 상주임원) ---------- */
   function openRoles() {
-    if (!isAdmin()) { toast("관리자만 열 수 있어요"); return; }
+    if (!isStaff()) { toast("관리자·상주임원만 열 수 있어요"); return; }
     fillClubOptions();
     openModal(document.getElementById("rolesModal"));
     loadRoles();
@@ -6851,6 +6854,9 @@
     var row = el("div", "role-row");
     var curRole0 = p.role || "member";
     row.setAttribute("data-role", curRole0);
+    /* 상주임원(관리자 아님)이 연 화면 — 회원·클럽장 계정만 고칠 수 있고, 관리자·임원 계정은 잠깁니다 */
+    var officerOnly = isOfficerOnly();
+    var staffTarget = curRole0 === "admin" || curRole0 === "officer";
 
     /* 상단: 이름 + 현재 역할 배지 + 소속 클럽명 (+ 저장) */
     var head = el("div", "rr-head");
@@ -6865,6 +6871,15 @@
     idBox.appendChild(sub);
     head.appendChild(idBox);
 
+    /* 상주임원 화면: 관리자·임원 계정은 보기만 — DB 트리거·RLS 도 같은 규칙으로 막습니다 */
+    if (officerOnly && staffTarget) {
+      sub.appendChild(el("b", null, (p.club_name || "").trim() || "클럽 미지정"));
+      sub.appendChild(el("span", null, "· 가입 " + String(p.created_at || "").slice(0, 10)));
+      row.appendChild(head);
+      row.appendChild(el("div", "rr-lock", "🔒 관리자·임원은 변경할 수 없어요"));
+      return row;
+    }
+
     var save = el("button", "mini-btn rr-save", "저장");
     save.type = "button";
     save.setAttribute("aria-label", (p.display_name || "회원") + " 권한 저장");
@@ -6876,7 +6891,7 @@
     del.type = "button";
     del.setAttribute("aria-label", (p.display_name || "회원") + " 계정 삭제");
     del.title = isSelf ? "지금 로그인한 내 계정은 지울 수 없어요" : "이 계정을 로그인까지 완전히 삭제합니다";
-    del.hidden = isSelf || !canDelete();
+    del.hidden = isSelf || officerOnly || !canDelete();
     del.addEventListener("click", function () { deleteMember(p, del); });
     head.appendChild(del);
     row.appendChild(head);
@@ -6893,7 +6908,11 @@
     var sel = document.createElement("select");
     sel.className = "te-select rr-role";
     sel.setAttribute("aria-label", (p.display_name || "회원") + " 역할");
-    [["admin", "관리자"], ["officer", "상주임원"], ["captain", "클럽장"], ["member", "회원"]].forEach(function (pair) {
+    /* 상주임원 화면에서는 클럽장·일반 회원 두 가지만 (관리자·상주임원 선택지 없음) */
+    (officerOnly
+      ? [["captain", "클럽장"], ["member", "일반 회원"]]
+      : [["admin", "관리자"], ["officer", "상주임원"], ["captain", "클럽장"], ["member", "회원"]]
+    ).forEach(function (pair) {
       var o = document.createElement("option");
       o.value = pair[0];
       o.textContent = pair[1];
@@ -6993,6 +7012,11 @@
 
     save.addEventListener("click", function () {
       var role = sel.value;
+      /* 상주임원은 회원·클럽장으로만 바꿀 수 있습니다 (DB 도 같은 규칙으로 막음) */
+      if (officerOnly && role !== "captain" && role !== "member") {
+        toast("상주임원은 회원·클럽장으로만 바꿀 수 있어요");
+        return;
+      }
       var staffRole = role === "admin" || role === "officer";
       save.disabled = true;
       /* 지금 화면에 있는 메뉴 +예전에 저장된 다른 메뉴 키까지 함께 저장합니다 */
@@ -7058,6 +7082,10 @@
       });
     }).then(function (rows) {
       if (btn) btn.disabled = false;
+      /* RLS 가 막은 행은 조용히 0건으로 돌아옵니다 — 성공으로 보이지 않게 알립니다 */
+      if (!rows || !rows.length) {
+        throw new Error("바꿀 수 없는 계정이에요 (관리자·상주임원 계정은 관리자만 바꿀 수 있어요).");
+      }
       toast((p.display_name || "회원") + " 님을 " + rolePhrase(changes.role) + " 바꿨어요.");
       writeAudit([{
         action: "권한 변경",
@@ -7077,6 +7105,8 @@
       if (btn) btn.disabled = false;
       var msg = e && e.message ? e.message : "";
       if (/last admin/.test(msg)) msg = "마지막 관리자는 강등할 수 없어요.";
+      else if (/row-level security|policy/i.test(msg)) msg = "이 계정은 바꿀 수 없어요 (관리자만 가능).";
+      else if (/only admin/i.test(msg)) msg = "관리자만 바꿀 수 있어요.";
       toast("변경하지 못했어요: " + msg, 3600);
     });
   }
