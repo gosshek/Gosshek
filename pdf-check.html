@@ -10674,7 +10674,23 @@
       draft: function () { return SB_DRAFT_PLAYERS; },
       pdf: sbPdfDownload,
       pages: sbPdfBuild,
-      fileName: sbPdfFileName
+      fileName: sbPdfFileName,
+      fill: function (ev) {
+        var games = (ev === "scotch") ? 2 : 3;
+        sbTeamList(ev).forEach(function (t, i) {
+          var n = (ev === "trio") ? 3 : 2, players = [];
+          for (var pi = 0; pi < n; pi++) {
+            var base = 150 + ((i * 17 + pi * 23) % 90);
+            var p = { name: t.rosterNames[pi] || ("선수 " + (pi + 1)), handicap: (pi === 2 && ev === "trio") ? 15 : 0 };
+            for (var gi = 1; gi <= games; gi++) p["g" + gi] = base + ((gi * 11 + i * 7 + pi * 5) % 40);
+            players.push(p);
+          }
+          SCORES[t.key] = { team_key: t.key, players: players, updated_at: new Date().toISOString() };
+        });
+        render();
+        return sbTeamList(ev).length;
+      },
+      openTab: function (k) { currentTab = k; renderTabs(); render(); }
     };
   }
   startRealtime();
@@ -10703,36 +10719,6 @@
       } catch (e) {}
     });
   }
-})();
-</script>
-
-<script>
-/* PDF 확인용 임시 페이지 — 화면 메모리에만 시험 점수를 넣습니다(DB 쓰기 0) */
-(function(){
-  function fill(ev){
-    var games = (ev === "scotch") ? 2 : 3;
-    sbTeamList(ev).forEach(function(t,i){
-      var n = (ev === "trio") ? 3 : 2, players = [];
-      for (var pi = 0; pi < n; pi++){
-        var base = 150 + ((i*17 + pi*23) % 90);
-        var p = { name: t.rosterNames[pi] || ("선수 " + (pi+1)), handicap: (pi === 2 && ev === "trio") ? 15 : 0 };
-        for (var gi = 1; gi <= games; gi++) p["g" + gi] = base + ((gi*11 + i*7 + pi*5) % 40);
-        players.push(p);
-      }
-      SCORES[t.key] = { team_key: t.key, players: players, updated_at: new Date().toISOString() };
-    });
-  }
-  var tries = 0, iv = setInterval(function(){
-    tries++;
-    if (!(window.__sbT && document.querySelector('.tab-btn[data-tab="scoreboard"]'))) { if (tries > 80) clearInterval(iv); return; }
-    clearInterval(iv);
-    try {
-      fill("trio"); fill("scotch");
-      var tab = document.querySelector('.tab-btn[data-tab="scoreboard"]');
-      if (tab) tab.click();
-      window.__fixtureDone = true;
-    } catch(e) { window.__fixtureErr = String(e); }
-  }, 200);
 })();
 </script>
 </body>
