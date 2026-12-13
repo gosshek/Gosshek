@@ -2051,19 +2051,21 @@
   .mgpick-title{font-size:15.5px;font-weight:900;letter-spacing:-.03em;color:var(--text)}
   .mgpick-sub{margin-top:2px;font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:-.01em}
   .mgpick-x{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-muted);font-family:inherit;font-size:13px;font-weight:900;cursor:pointer}
-  .mgpick-tabs{display:flex;gap:5px;overflow-x:auto;padding:9px 12px;border-bottom:1px solid var(--border);scrollbar-width:none}
-  .mgpick-tabs::-webkit-scrollbar{display:none}
-  .mgpick-tab{flex:none;min-height:40px;padding:0 12px;border-radius:11px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-muted);font-family:inherit;font-size:13px;font-weight:900;letter-spacing:-.02em;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+  /* 에버 구간 탭 — 가로 스크롤 없이 4열 × 2줄로 한눈에 (200·190·180·170 / 160·150·140·미기재) */
+  .mgpick-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:10px 12px;border-bottom:1px solid var(--border)}
+  .mgpick-tab{min-height:42px;padding:0 4px;border-radius:11px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-muted);font-family:inherit;font-size:13.5px;font-weight:900;letter-spacing:-.02em;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
   .mgpick-tab small{font-size:10.5px;font-weight:800;opacity:.85}
   .mgpick-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
   .mgpick-tab[disabled]{opacity:.4;cursor:default}
-  .mgpick-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:9px 10px;display:flex;flex-direction:column;gap:5px}
-  .mgpick-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:7px;min-height:48px;padding:0 10px;border-radius:11px;border:1px solid var(--border);background:var(--surface);font-family:inherit;text-align:left;cursor:pointer}
-  .mgpick-row:active{background:var(--accent-soft);border-color:var(--accent-2)}
-  .mgpick-row .n{font-size:14.5px;font-weight:900;letter-spacing:-.02em;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mgpick-row .c{font-size:10.5px;font-weight:800;color:var(--text-muted);background:var(--chip);border-radius:999px;padding:2px 7px;max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .mgpick-row .a{font-size:12px;font-weight:900;color:var(--text-muted);min-width:38px;text-align:right}
-  .mgpick-row .p{width:26px;height:26px;display:grid;place-items:center;border-radius:8px;background:var(--accent-soft);color:var(--accent-text);font-size:15px;font-weight:900}
+  /* 선수 목록 — 한 줄에 3명(좁으면 2명, 넓으면 4명) 콤팩트 카드 */
+  .mgpick-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;align-content:start}
+  @media(max-width:356px){ .mgpick-list{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media(min-width:470px){ .mgpick-list{grid-template-columns:repeat(4,minmax(0,1fr))} }
+  .mgpick-row{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-height:54px;padding:6px 8px;border-radius:10px;border:1px solid var(--border);background:var(--surface);font-family:inherit;text-align:left;cursor:pointer}
+  .mgpick-row:active,.mgpick-row:hover{background:var(--accent-soft);border-color:var(--accent-2)}
+  .mgpick-row .n{width:100%;font-size:13.5px;font-weight:900;letter-spacing:-.02em;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+  .mgpick-row .c{max-width:100%;font-size:10px;font-weight:800;color:var(--text-muted);background:var(--chip);border-radius:999px;padding:1px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mgpick-none{grid-column:1 / -1}
   .mgpick-none{padding:28px 10px;text-align:center;font-size:12.5px;font-weight:700;color:var(--text-muted);line-height:1.6;white-space:pre-line}
   .mgpick-foot{display:flex;align-items:center;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--surface-2)}
   .mgpick-foot .cnt{flex:1;min-width:0;font-size:11.5px;font-weight:700;color:var(--text-muted);letter-spacing:-.01em;line-height:1.4}
@@ -4372,10 +4374,10 @@
       var row = el("button", "mgpick-row");
       row.type = "button";
       row.dataset.pid = p.pid;
+      row.title = p.name + " · " + p.club + " · " + (p.avg == null ? "미기재" : p.avg + "에버");
+      row.setAttribute("aria-label", p.name + " " + p.club + " 추가");
       row.appendChild(el("span", "n", p.name));
       row.appendChild(el("span", "c", p.club));
-      row.appendChild(el("span", "a", p.avg == null ? "미기재" : String(p.avg)));
-      row.appendChild(el("span", "p", "＋"));
       row.addEventListener("click", function () { mgPickAdd(p.pid); });
       MG.ui.pickList.appendChild(row);
     });
