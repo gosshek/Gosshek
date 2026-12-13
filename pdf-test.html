@@ -10663,11 +10663,10 @@
     var pages = sbPdfBuild();
     return sbEnsurePdfLibs().then(function () { return sbPdfRender(pages); }).then(function (pdf) {
       window.__pdf = pdf;
-      window.__pdfb64 = pdf.output("datauristring");
       return { pages: pages.length, bytes: pdf.output("arraybuffer").byteLength };
     });
   };
-  window.__pdfSlice = function (start, len) { return (window.__pdfb64 || "").substr(start, len); };
+  window.__pdfSave = function (name) { return sbPdfSave(window.__pdf, name || "pdf-test.pdf"); };
   window.__pdfInfo = function (seg) {
     if (seg) SB_SEG.trio = seg;
     return sbPdfBuild().map(function (info) {
