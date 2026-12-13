@@ -570,8 +570,8 @@
   .del-btn:hover{background:rgba(248,113,113,.14);color:#ef4444}
   .edit-group{display:grid;grid-template-columns:32px 1fr auto;gap:7px;align-items:start;padding:7px 0}
   .edit-group+.edit-group{border-top:1px dashed var(--border)}
-  /* 방금 '팀 추가'에서 고른 조를 살짝 표시 */
-  .edit-group.pick-me{background:var(--accent-soft);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 22%,transparent);border-radius:9px;padding:7px 6px}
+  /* 방금 '팀 추가'에서 고른 조를 살짝 표시 (칸 너비는 그대로) */
+  .edit-group.pick-me{background:var(--accent-soft);border-radius:9px;outline:2px solid var(--accent);outline-offset:2px}
   .edit-group.pick-me .g-label{background:var(--accent);color:#fff}
   .g-label{font-size:11px;font-weight:800;color:var(--text-muted);text-align:center;background:var(--surface-2);border-radius:7px;padding:7px 0;margin-top:1px}
   .names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
@@ -4639,7 +4639,8 @@
 
         function paintAbsent() {
           var noNames = !inputs.some(function (i) { return i.value.trim(); });
-          var on = noNames && isAbsentText(state.value);
+          /* '미접수'는 불참과 다른 상태라 불참 버튼을 켜지 않습니다 */
+          var on = noNames && /(불참|미출전|미참|안\s*나옴|노쇼)/.test(String(state.value || "")) && !/미접수/.test(String(state.value || ""));
           absentBtn.classList.toggle("active", on);
           absentBtn.classList.toggle("absent-on", on);
           absentBtn.setAttribute("aria-pressed", on ? "true" : "false");
