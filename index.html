@@ -4336,7 +4336,15 @@
     }
   }
 
-  document.getElementById("openEditBtn").addEventListener("click", function () { openEditor(null); });
+  document.getElementById("openEditBtn").addEventListener("click", function () {
+    if (!allowedMenus().length) {
+      toast(profile
+        ? "편집 권한이 없어요 — 관리자에게 권한을 요청해 주세요"
+        : "로그인하면 명단을 고칠 수 있어요 — 상단 🔐 로그인을 눌러 주세요", 3600);
+      return;
+    }
+    openEditor(null);
+  });
 
   document.querySelectorAll(".edit-tab").forEach(function (btn) {
     btn.addEventListener("click", function () {
