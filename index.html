@@ -2179,6 +2179,55 @@
   .sb-footsum b{font-size:19px;color:var(--accent-text)}
   .sb-tie{font-style:normal;font-size:10.5px;font-weight:900;color:#8a4b00;background:#fff2d9;border-radius:5px;padding:1px 5px}
   html[data-theme="dark"] .sb-tie{background:rgba(251,191,36,.18);color:#fcd34d}
+  /* ================================================================
+     👥 권한 관리 · 토스 느낌 심플 디자인
+     목록은 이름·클럽·역할 배지만, 누르면 상세(역할·클럽·편집 메뉴)가 펼쳐집니다.
+     ================================================================ */
+  #rolesModal .sheet{background:#f2f4f6}
+  html[data-theme="dark"] #rolesModal .sheet{background:var(--bg)}
+  #rolesModal .sheet-sub{font-size:13px;line-height:1.55}
+  .roles-tools{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+  .roles-search{width:100%;min-height:50px;border:0;border-radius:14px;background:var(--surface);
+    padding:0 16px;font:inherit;font-size:15px;color:var(--text);outline:none;
+    box-shadow:0 1px 2px rgba(15,23,42,.05)}
+  .roles-search:focus{box-shadow:0 0 0 2px #3182f6}
+  .roles-chips{display:flex;gap:6px;flex-wrap:wrap}
+  .roles-chip{min-height:40px;padding:0 15px;border:0;border-radius:999px;background:var(--surface);
+    font:inherit;font-size:13.5px;font-weight:700;color:var(--text-muted);cursor:pointer}
+  .roles-chip.on{background:#3182f6;color:#fff;font-weight:800}
+  .roles-rows{display:flex;flex-direction:column;gap:10px}
+  .roles-empty{padding:34px 16px;text-align:center;color:var(--text-muted);font-size:14px;font-weight:700}
+  .role-row{border:0;border-left:0;border-radius:18px;padding:0;overflow:hidden;background:var(--surface);
+    box-shadow:0 1px 3px rgba(15,23,42,.06)}
+  .rr-summary{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:13px 16px;
+    border:0;background:transparent;font:inherit;text-align:left;cursor:pointer;color:var(--text)}
+  .rr-avatar{flex:0 0 auto;width:44px;height:44px;border-radius:50%;background:#e8f3ff;color:#3182f6;
+    display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800}
+  html[data-theme="dark"] .rr-avatar{background:rgba(49,130,246,.18)}
+  .role-row .rr-name{font-size:16px;font-weight:800}
+  .role-row .rr-sub{font-size:12.5px;font-weight:600;margin-top:2px}
+  .role-row .rr-sub b{color:var(--text-muted);font-weight:600}
+  .rr-new{font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;background:#f04452;color:#fff}
+  .rr-summary .role-badge{font-size:12px;font-weight:800;padding:6px 11px;border:0}
+  .role-badge.member{background:var(--surface-2);color:var(--text-muted)}
+  .role-badge.captain{background:#e8f3ff;color:#3182f6}
+  .role-badge.officer{background:#fff3d6;color:#b7791f}
+  .role-badge.admin{background:#fde68a;color:#78350f}
+  .rr-chev{flex:0 0 auto;color:var(--text-muted);font-size:18px;font-weight:700;transition:transform .18s}
+  .role-row.open .rr-chev{transform:rotate(90deg)}
+  .rr-lock{margin:0 16px 14px;border:0;border-radius:12px;font-size:12.5px;padding:10px 12px}
+  .rr-detail{padding:2px 16px 16px;border-top:1px solid var(--border)}
+  .rr-detail .rr-grid{grid-template-columns:1fr;gap:12px;margin-top:14px}
+  .rr-detail .rr-label{font-size:13px;font-weight:800;color:var(--text)}
+  .rr-detail .te-input,.rr-detail .te-select{min-height:52px;font-size:15px;padding:0 14px;
+    border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text)}
+  .rr-detail .rr-perms-wrap{margin-top:16px;padding-top:14px;border-top:1px solid var(--border);gap:8px}
+  .rr-detail .perm-chip{min-height:44px;font-size:13.5px;padding:0 14px}
+  .rr-save-big{width:100%;min-height:56px;margin-top:18px;border:0;border-radius:16px;background:#3182f6;
+    color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+  .rr-save-big:disabled{opacity:.55;cursor:default}
+  .rr-del-text{display:block;margin:6px auto 0;min-height:48px;padding:0 16px;border:0;background:transparent;
+    color:#f04452;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 </style> 
 <script>
   (function () {
@@ -2528,7 +2577,7 @@
     <div class="sheet-head">
       <div>
         <div class="sheet-title" id="rolesTitle">👥 권한 관리</div>
-        <div class="sheet-sub">관리자는 모든 계정을, 상주임원은 회원·클럽장 계정만 역할(클럽장·일반 회원)·소속 클럽·편집 메뉴를 바꿀 수 있어요. 오른쪽 🗑 삭제(관리자 전용)는 계정 자체를 지웁니다.</div>
+        <div class="sheet-sub">이름을 눌러서 역할을 바꿀 수 있어요.</div>
       </div>
       <button type="button" class="icon-btn" data-close="rolesModal" aria-label="닫기">✕</button>
     </div>
@@ -8548,7 +8597,51 @@
     }).then(function (rows) {
       list.innerHTML = "";
       if (!rows || !rows.length) { list.appendChild(el("div", "photos-empty", "아직 가입한 회원이 없어요.")); return; }
-      rows.forEach(function (p) { list.appendChild(roleRow(p)); });
+      /* 검색 + 역할 필터 */
+      var tools = el("div", "roles-tools");
+      var search = document.createElement("input");
+      search.type = "search";
+      search.className = "roles-search";
+      search.placeholder = "🔍 이름이나 클럽으로 검색";
+      search.setAttribute("aria-label", "회원 검색");
+      tools.appendChild(search);
+      var chips = el("div", "roles-chips");
+      var filterRole = "all";
+      [["all", "전체"], ["captain", "클럽장"], ["officer", "상주임원"], ["member", "회원"]].forEach(function (pair) {
+        var chip = el("button", "roles-chip" + (pair[0] === "all" ? " on" : ""), pair[1]);
+        chip.type = "button";
+        chip.setAttribute("aria-pressed", pair[0] === "all" ? "true" : "false");
+        chip.addEventListener("click", function () {
+          filterRole = pair[0];
+          Array.prototype.forEach.call(chips.children, function (c) {
+            var on = c === chip;
+            c.classList.toggle("on", on);
+            c.setAttribute("aria-pressed", on ? "true" : "false");
+          });
+          applyFilter();
+        });
+        chips.appendChild(chip);
+      });
+      tools.appendChild(chips);
+      list.appendChild(tools);
+      var rowsBox = el("div", "roles-rows");
+      list.appendChild(rowsBox);
+      var empty = el("div", "roles-empty", "찾는 회원이 없어요.");
+      empty.hidden = true;
+      list.appendChild(empty);
+      rows.forEach(function (p) { rowsBox.appendChild(roleRow(p)); });
+      function applyFilter() {
+        var q = (search.value || "").trim().toLowerCase();
+        var shown = 0;
+        Array.prototype.forEach.call(rowsBox.children, function (r) {
+          var ok = (filterRole === "all" || r.getAttribute("data-role") === filterRole) &&
+            (!q || (r.getAttribute("data-search") || "").indexOf(q) !== -1);
+          r.hidden = !ok;
+          if (ok) shown++;
+        });
+        empty.hidden = shown > 0;
+      }
+      search.addEventListener("input", applyFilter);
     }).catch(function (e) {
       list.innerHTML = "";
       list.appendChild(el("div", "auth-error show", "회원 목록을 불러오지 못했어요: " + (e && e.message ? e.message : "")));
@@ -8563,18 +8656,32 @@
     var officerOnly = isOfficerOnly();
     var staffTarget = curRole0 === "admin" || curRole0 === "officer";
 
-    /* 상단: 이름 + 현재 역할 배지 + 소속 클럽명 (+ 저장) */
-    var head = el("div", "rr-head");
+    row.setAttribute("data-search", ((p.display_name || "") + " " + (p.club_name || "")).toLowerCase());
+    /* 요약 행: 아바타 + 이름(신규 배지) + 클럽·가입일 + 역할 배지. 누르면 상세가 펼쳐집니다 */
+    var head = el("button", "rr-summary");
+    head.type = "button";
+    head.setAttribute("aria-expanded", "false");
+    head.setAttribute("aria-label", (p.display_name || "회원") + " 권한 열기");
+    var avatar = el("span", "rr-avatar", (p.display_name || "?").trim().charAt(0) || "?");
+    avatar.setAttribute("aria-hidden", "true");
+    head.appendChild(avatar);
     var idBox = el("div", "rr-id");
     var nm = el("div", "rr-name");
     nm.appendChild(el("span", "rr-nm-text", p.display_name || "(이름 없음)"));
-    var badge = el("span", "role-badge " + curRole0, roleLabel(curRole0));
-    nm.appendChild(badge);
+    var joinedMs = Date.parse(p.created_at || "");
+    if (!isNaN(joinedMs) && Date.now() - joinedMs < 7 * 24 * 60 * 60 * 1000) {
+      nm.appendChild(el("span", "rr-new", "신규"));
+    }
     if (p.id === currentUserId()) nm.appendChild(el("span", "rr-me", "나"));
     idBox.appendChild(nm);
     var sub = el("div", "rr-sub");
     idBox.appendChild(sub);
     head.appendChild(idBox);
+    var badge = el("span", "role-badge " + curRole0, roleLabel(curRole0));
+    head.appendChild(badge);
+    var chev = el("span", "rr-chev", "›");
+    chev.setAttribute("aria-hidden", "true");
+    head.appendChild(chev);
 
     /* 상주임원 화면: 관리자·임원 계정은 보기만 — DB 트리거·RLS 도 같은 규칙으로 막습니다 */
     if (officerOnly && staffTarget) {
@@ -8585,20 +8692,25 @@
       return row;
     }
 
-    var save = el("button", "mini-btn rr-save", "저장");
+    var detail = el("div", "rr-detail");
+    detail.hidden = true;
+    head.addEventListener("click", function () {
+      detail.hidden = !detail.hidden;
+      row.classList.toggle("open", !detail.hidden);
+      head.setAttribute("aria-expanded", detail.hidden ? "false" : "true");
+    });
+    var save = el("button", "rr-save-big", "저장하기");
     save.type = "button";
     save.setAttribute("aria-label", (p.display_name || "회원") + " 권한 저장");
-    head.appendChild(save);
 
     /* 🗑 계정 삭제 — 자기 계정은 지울 수 없어 버튼을 숨깁니다 */
     var isSelf = p.id === currentUserId();
-    var del = el("button", "mini-btn rr-del", "🗑 삭제");
+    var del = el("button", "rr-del-text", "계정 삭제");
     del.type = "button";
     del.setAttribute("aria-label", (p.display_name || "회원") + " 계정 삭제");
     del.title = isSelf ? "지금 로그인한 내 계정은 지울 수 없어요" : "이 계정을 로그인까지 완전히 삭제합니다";
     del.hidden = isSelf || officerOnly || !canDelete();
     del.addEventListener("click", function () { deleteMember(p, del); });
-    head.appendChild(del);
     row.appendChild(head);
 
     /* 중단: 역할 · 소속 클럽 2열 그리드 */
@@ -8615,8 +8727,8 @@
     sel.setAttribute("aria-label", (p.display_name || "회원") + " 역할");
     /* 상주임원 화면에서는 클럽장·일반 회원 두 가지만 (관리자·상주임원 선택지 없음) */
     (officerOnly
-      ? [["captain", "클럽장"], ["member", "일반 회원"]]
-      : [["admin", "관리자"], ["officer", "상주임원"], ["captain", "클럽장"], ["member", "회원"]]
+      ? [["captain", "클럽장 · 자기 클럽만 수정"], ["member", "회원 · 보기만 가능"]]
+      : [["admin", "관리자 · 모든 권한"], ["officer", "상주임원 · 전체 클럽 수정"], ["captain", "클럽장 · 자기 클럽만 수정"], ["member", "회원 · 보기만 가능"]]
     ).forEach(function (pair) {
       var o = document.createElement("option");
       o.value = pair[0];
@@ -8673,11 +8785,14 @@
 
     grid.appendChild(field("역할", sel));
     grid.appendChild(field("소속 클럽", clubBox));
-    row.appendChild(grid);
+    detail.appendChild(grid);
 
     /* 하단: 편집 메뉴 칩 — ⚙️ 대회설정의 메뉴 수·이름 그대로 만들어집니다 */
     var permsWrap = el("div", "rr-perms-wrap");
-    row.appendChild(permsWrap);
+    detail.appendChild(permsWrap);
+    detail.appendChild(save);
+    detail.appendChild(del);
+    row.appendChild(detail);
 
     var menus = editableMenus();
     function roleDefaults(role) {
