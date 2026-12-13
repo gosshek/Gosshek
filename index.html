@@ -1481,6 +1481,7 @@
     .xa-join{width:100%;font-size:13.5px;padding:12px 10px}
   }
   .xa-list-head{display:flex;align-items:center;gap:6px;margin:14px 0 8px;font-size:12.5px;font-weight:900;color:var(--text)}
+  .xa-list-hint{font-size:10.5px;font-weight:700;color:var(--text-muted);line-height:1.5;margin:-2px 0 8px}
   .xa-list{display:flex;flex-direction:column;gap:8px}
   .xa-item{
     border:1px solid color-mix(in srgb, var(--accent) 24%, var(--border));
@@ -7314,6 +7315,9 @@
     head2.appendChild(el("span", null, "📋 추가접수 신청 현황"));
     head2.appendChild(el("span", "board-count", (EXTRA_APPS.length || 0) + "팀"));
     card.appendChild(head2);
+    if (EXTRA_APPS.length) {
+      card.appendChild(el("div", "xa-list-hint", "명단에 반영한 신청은 🗑 삭제로 지워 주세요 — 그대로 두면 자리가 두 번 차감돼요."));
+    }
 
     if (!boardLoaded.apps) {
       card.appendChild(el("div", "xa-empty", "불러오는 중…"));
