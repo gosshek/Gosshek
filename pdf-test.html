@@ -10656,26 +10656,25 @@
     });
   }
   /* ===== TEMP PDF TEST — 확인용, 배포 전 삭제 ===== */
+  window.__pdfSetScores = function (obj) { Object.keys(obj).forEach(function (k) { SCORES[k] = obj[k]; }); return Object.keys(SCORES).length; };
   window.__pdfMake = function (seg) {
     SB_EVENT = "trio";
     if (seg) SB_SEG.trio = seg;
-    return loadScores(true).then(function () {
-      var pages = sbPdfBuild();
-      return sbEnsurePdfLibs().then(function () { return sbPdfRender(pages); }).then(function (pdf) {
-        window.__pdf = pdf;
-        window.__pdfb64 = pdf.output("datauristring");
-        return { pages: pages.length, b64len: window.__pdfb64.length, bytes: pdf.output("arraybuffer").byteLength };
-      });
+    var pages = sbPdfBuild();
+    return sbEnsurePdfLibs().then(function () { return sbPdfRender(pages); }).then(function (pdf) {
+      window.__pdf = pdf;
+      window.__pdfb64 = pdf.output("datauristring");
+      return { pages: pages.length, bytes: pdf.output("arraybuffer").byteLength };
     });
   };
   window.__pdfSlice = function (start, len) { return (window.__pdfb64 || "").substr(start, len); };
   window.__pdfInfo = function (seg) {
     if (seg) SB_SEG.trio = seg;
     return sbPdfBuild().map(function (info) {
-      var rows = info.tbody.querySelectorAll('tr').length;
       var teams = info.tbody.querySelectorAll('tr.sbp-sum').length;
+      var rows = info.tbody.querySelectorAll('tr').length;
       var t = info.table.getBoundingClientRect(), p = info.page.getBoundingClientRect(), f = info.foot.getBoundingClientRect();
-      return { teams: teams, rows: rows, tableH: Math.round(t.height), tableBottom: Math.round(t.bottom - p.top), pageH: Math.round(p.height), footBottom: Math.round(f.bottom - p.top), pageno: info.pageno.textContent };
+      return { teams: teams, rows: rows, tableBottom: Math.round(t.bottom - p.top), pageH: Math.round(p.height), footBottom: Math.round(f.bottom - p.top), pageno: info.pageno.textContent };
     });
   };
 })();
