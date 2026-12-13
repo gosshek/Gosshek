@@ -2052,16 +2052,16 @@
   .mgpick-sub{margin-top:2px;font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:-.01em}
   .mgpick-x{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-muted);font-family:inherit;font-size:13px;font-weight:900;cursor:pointer}
   /* 에버 구간 탭 — 가로 스크롤 없이 4열 × 2줄로 한눈에 (200·190·180·170 / 160·150·140·미기재) */
-  .mgpick-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:10px 12px;border-bottom:1px solid var(--border)}
-  .mgpick-tab{min-height:42px;padding:0 4px;border-radius:11px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-muted);font-family:inherit;font-size:13.5px;font-weight:900;letter-spacing:-.02em;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+  .mgpick-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:9px 12px;border-bottom:1px solid var(--border)}
+  .mgpick-tab{min-height:40px;padding:0 4px;border-radius:11px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-muted);font-family:inherit;font-size:13.5px;font-weight:900;letter-spacing:-.02em;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
   .mgpick-tab small{font-size:10.5px;font-weight:800;opacity:.85}
   .mgpick-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
   .mgpick-tab[disabled]{opacity:.4;cursor:default}
   /* 선수 목록 — 한 줄에 3명(좁으면 2명, 넓으면 4명) 콤팩트 카드 */
-  .mgpick-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;align-content:start}
+  .mgpick-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-content:start}
   @media(max-width:356px){ .mgpick-list{grid-template-columns:repeat(2,minmax(0,1fr))} }
   @media(min-width:470px){ .mgpick-list{grid-template-columns:repeat(4,minmax(0,1fr))} }
-  .mgpick-row{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-height:54px;padding:6px 8px;border-radius:10px;border:1px solid var(--border);background:var(--surface);font-family:inherit;text-align:left;cursor:pointer}
+  .mgpick-row{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:50px;padding:5px 8px;border-radius:10px;border:1px solid var(--border);background:var(--surface);font-family:inherit;text-align:left;cursor:pointer}
   .mgpick-row:active,.mgpick-row:hover{background:var(--accent-soft);border-color:var(--accent-2)}
   .mgpick-row .n{width:100%;font-size:13.5px;font-weight:900;letter-spacing:-.02em;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
   .mgpick-row .c{max-width:100%;font-size:10px;font-weight:800;color:var(--text-muted);background:var(--chip);border-radius:999px;padding:1px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2147,9 +2147,13 @@
 <script>
 /* 🔍 검증용 임시 페이지 — 관리자 화면·PDF 확인 전용 (확인 후 바로 삭제)
    · 로그인 없이 isAdmin()만 참으로: profiles 읽기를 가짜 관리자로 응답
-   · 쓰기(POST/PATCH/DELETE)는 전부 403 — 실제 DB에는 아무것도 쓰지 않습니다 */
+   · 쓰기(POST/PATCH/DELETE)는 전부 403 — 실제 DB에는 아무것도 쓰지 않습니다
+   · ?plan=1 이면 실제 혼성 명단으로 12팀 저장본을 흉내냅니다(메모리에서만) */
 (function () {
   var ADMIN_ID = "00000000-0000-4000-8000-00000000c0de";
+  var SUPA = "https://xcfeppwchecuoemxngkv.supabase.co";
+  var KEY = "sb_publishable_rvyqDlExZgnxvEyNJm1X9w_AYrB2dpC";
+  var PLAN = /[?&]plan=1/.test(location.search);
   function b64(o) {
     return btoa(JSON.stringify(o)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
@@ -2168,6 +2172,36 @@
     window.__mgCheckErrors.push("rejection: " + ((e.reason && (e.reason.message || e.reason)) || "?"));
   });
   var origFetch = window.fetch.bind(window);
+
+  function anon(path) {
+    return origFetch(SUPA + path, { headers: { apikey: KEY, Accept: "application/json" }, cache: "no-store" })
+      .then(function (r) { return r.json(); });
+  }
+  function fakePlan() {
+    return anon("/rest/v1/roster_data?id=eq.mixed&select=data").then(function (rows) {
+      var groups = (rows && rows[0] && rows[0].data && rows[0].data.groups) || [];
+      var players = [];
+      groups.forEach(function (g) {
+        (g.players || []).forEach(function (p) {
+          var avg = String(g.avg || "").trim();
+          players.push({ name: String(p.name || "").trim(), club: String(p.club || "").trim() || "소속없음",
+            avg: (avg && isFinite(Number(avg))) ? Number(avg) : null, note: String(p.note || "") });
+        });
+      });
+      players.sort(function (a, b) { return (b.avg == null ? -1 : b.avg) - (a.avg == null ? -1 : a.avg); });
+      var teams = [];
+      for (var i = 0; i < 12; i++) teams.push([]);
+      players.forEach(function (p, i) { teams[i % 12].push(p); });
+      var out = teams.map(function (t, i) {
+        var g = i < 6 ? 1 : 2;
+        var lead = null;
+        t.forEach(function (p) { if (!lead && p.avg === 200) lead = p; });
+        return { group: g, no: g === 1 ? i + 1 : i - 5, leader: lead ? lead.name : "",
+          players: t.map(function (p) { return { name: p.name, club: p.club, avg: p.avg }; }) };
+      });
+      return { v: 2, teamCount: 12, group1: 6, savedAt: new Date().toISOString(), teams: out };
+    });
+  }
   window.fetch = function (url, opts) {
     var u = String(url);
     opts = opts || {};
@@ -2175,6 +2209,15 @@
       return Promise.resolve(new Response(JSON.stringify([
         { id: ADMIN_ID, display_name: "검증용 관리자", club_name: "임팩트", role: "admin", perms: null }
       ]), { status: 200, headers: { "Content-Type": "application/json" } }));
+    }
+    if (u.indexOf("/rest/v1/roster_data") >= 0 && u.indexOf("mixed_groups") >= 0) {
+      if (!PLAN) {
+        return Promise.resolve(new Response(JSON.stringify([]), { status: 200, headers: { "Content-Type": "application/json" } }));
+      }
+      return fakePlan().then(function (plan) {
+        return new Response(JSON.stringify([{ id: "mixed_groups", data: plan, updated_at: plan.savedAt }]),
+          { status: 200, headers: { "Content-Type": "application/json" } });
+      });
     }
     var m = String(opts.method || "GET").toUpperCase();
     if (m !== "GET" && m !== "HEAD") {
