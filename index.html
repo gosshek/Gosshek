@@ -2550,7 +2550,7 @@
     return !q || text.toLowerCase().indexOf(q.toLowerCase()) !== -1;
   }
 
-  function clubCard(item, rows, badgeText, badgeClass, onEdit, no) {
+  function clubCard(item, rows, badgeText, badgeClass, onEdit, no, allowed) {
     var card = el("section", "card");
     var head = el("div", "card-head");
     var left = el("div", "card-head-left");
@@ -2560,7 +2560,7 @@
 
     var right = el("div", "card-head-right");
     right.appendChild(el("span", "badge" + (badgeClass ? " " + badgeClass : ""), badgeText));
-    var editBtn = quickEditButton(item.club + " 바로 편집", onEdit, item.club);
+    var editBtn = quickEditButton(item.club + " 바로 편집", onEdit, item.club, allowed);
     if (editBtn) right.appendChild(editBtn);
     head.appendChild(right);
 
@@ -2985,7 +2985,8 @@
       grid.appendChild(clubCard(item,
         [groupRow(item.g1, "1조"), groupRow(item.g2, "2조")],
         any ? "명단 확정" : (noneIn ? "미접수" : "명단 미정"), any ? "" : (noneIn ? "absent" : "tbd"),
-        function () { openEditor({ tab: "trio", index: rec.idx }); }, rec.idx + 1));
+        function () { openEditor({ tab: "trio", index: rec.idx }); }, rec.idx + 1,
+        canEditClub(item.club) && permAllows("trio12")));
     });
     wrap.appendChild(grid);
     return wrap;
@@ -3007,7 +3008,8 @@
       var g3Absent = !has && statusKind(item.g3.label) === "absent";
       grid.appendChild(clubCard(item, [groupRow(item.g3, "3조")],
         has ? "3조 확정" : (g3Absent ? "불참" : "미정"), has ? "event" : "tbd",
-        function () { openEditor({ tab: "trio", index: rec.idx }); }, rec.idx + 1));
+        function () { openEditor({ tab: "trio", index: rec.idx }); }, rec.idx + 1,
+        canEditClub(item.club) && permAllows("trio3")));
     });
     wrap.appendChild(grid);
     return wrap;
