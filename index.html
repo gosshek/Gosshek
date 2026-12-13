@@ -904,7 +904,8 @@
   .perm-chip:hover{border-color:var(--accent-2);color:var(--text)}
   .perm-chip.on{background:#dcfce7;border:1px solid #86efac;color:#15803d}
   html[data-theme="dark"] .perm-chip.on{background:#0b3b23;border-color:#166534;color:#86efac}
-  .perm-chip:disabled{opacity:.9;cursor:default}
+  .perm-chip:disabled{opacity:.5;cursor:not-allowed;filter:grayscale(1)}
+  .perm-chip.locked{text-decoration:line-through}
   .photo-upload{margin-bottom:12px}
   .pu-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
   .pu-head>b{font-size:14px}
@@ -3967,33 +3968,38 @@
     if (tab.kind === "custom-avg") {
       (customDraft.data.players || []).forEach(function (p, i) {
         var row = customRow(customBodyEl, tab);
+        /* 클럽장: 다른 클럽 선수는 보기만 */
+        var playerLocked = isCaptainScoped() && !ownClubPlayer(p);
         var nm = document.createElement("input");
         nm.className = "p-name"; nm.placeholder = "이름"; nm.value = p.name || "";
-        nm.addEventListener("input", function () { p.name = nm.value; });
+        if (playerLocked) { nm.readOnly = true; nm.classList.add("readonly"); }
+        nm.addEventListener("input", function () { if (!playerLocked) p.name = nm.value; });
         row.appendChild(nm);
         var cl = document.createElement("input");
         cl.className = "p-club"; cl.placeholder = "클럽"; cl.value = p.club || "";
-        cl.addEventListener("input", function () { p.club = cl.value; });
+        if (playerLocked) { cl.readOnly = true; cl.classList.add("readonly"); }
+        cl.addEventListener("input", function () { if (!playerLocked) p.club = cl.value; });
         row.appendChild(cl);
         var av = document.createElement("input");
         av.className = "p-avg"; av.placeholder = "에버"; av.value = p.avg || "";
-        av.addEventListener("input", function () { p.avg = av.value; });
+        if (playerLocked) { av.readOnly = true; av.classList.add("readonly"); }
+        av.addEventListener("input", function () { if (!playerLocked) p.avg = av.value; });
         row.appendChild(av);
         var del = el("button", "del-btn", "×");
         del.type = "button";
         del.setAttribute("aria-label", "이 선수 삭제");
-        del.title = permAllows(customDraft.key) ? "이 선수 삭제" : "삭제 권한이 없어요";
-        del.hidden = !permAllows(customDraft.key);
+        del.title = playerLocked ? "다른 클럽 선수는 지울 수 없어요" : (permAllows(customDraft.key) ? "이 선수 삭제" : "삭제 권한이 없어요");
+        del.hidden = playerLocked || !permAllows(customDraft.key);
         del.addEventListener("click", function () {
-          if (!permAllows(customDraft.key)) return;
+          if (playerLocked || !permAllows(customDraft.key)) return;
           customDraft.data.players.splice(i, 1);
           renderCustomEditor();
         });
         row.appendChild(del);
       });
-      var addP = el("button", "mini-btn wide", "＋ 선수 추가");
+      var addP = el("button", "mini-btn wide", isCaptainScoped() ? "＋ 우리 클럽(" + captainClub() + ") 선수 추가" : "＋ 선수 추가");
       addP.type = "button";
-      addP.addEventListener("click", function () { customDraft.data.players.push({ name: "", club: "", avg: "" }); renderCustomEditor(); });
+      addP.addEventListener("click", function () { customDraft.data.players.push({ name: "", club: captainClub() || "", avg: "" }); renderCustomEditor(); });
       customBodyEl.appendChild(addP);
       return;
     }
@@ -4032,19 +4038,38 @@
     var tSize = tabFormat(tab).size || 3;
     (customDraft.data.teams || []).forEach(function (t, i) {
       var card = el("div", "cea-team");
+      /* 클럽장: 내 클럽 이름으로 시작하지 않는 팀은 보기만 — 이름·선수·비고 잠금, 삭제 버튼 숨김 */
+      var teamLocked = customTeamLocked(t.name);
+      if (teamLocked) card.classList.add("locked");
       var head = el("div", "cea-team-head");
       var nm = document.createElement("input");
       nm.className = "club-input"; nm.placeholder = "팀(클럽) 이름"; nm.value = t.name || "";
       nm.addEventListener("input", function () { t.name = nm.value; });
+      var teamNameBefore = t.name || "";
+      if (teamLocked) {
+        nm.readOnly = true;
+        nm.classList.add("readonly");
+        nm.title = "클럽장은 자기 클럽(" + captainClub() + ") 팀만 고칠 수 있어요";
+      } else if (isCaptainScoped()) {
+        /* 내가 추가한 팀은 이름 끝에 다른 클럽명이 붙지 않게 내 클럽명을 유지합니다 */
+        nm.addEventListener("blur", function () {
+          var v = (nm.value || "").trim();
+          if (!v) { nm.value = teamNameBefore; t.name = teamNameBefore; return; }
+          if (v.indexOf(captainClub()) !== 0) v = captainClub() + " " + v;
+          nm.value = v;
+          t.name = v;
+        });
+      }
       head.appendChild(nm);
+      if (teamLocked) head.appendChild(el("span", "cea-size", "🔒 다른 클럽"));
       head.appendChild(el("span", "cea-size", sizeText(tSize) || ""));
       var del = el("button", "del-btn", "×");
       del.type = "button";
       del.setAttribute("aria-label", "이 팀 삭제");
-      del.title = permAllows(customDraft.key) ? "이 팀 삭제" : "삭제 권한이 없어요";
-      del.hidden = !permAllows(customDraft.key);
+      del.title = teamLocked ? "다른 클럽 팀은 지울 수 없어요" : (permAllows(customDraft.key) ? "이 팀 삭제" : "삭제 권한이 없어요");
+      del.hidden = teamLocked || !permAllows(customDraft.key);
       del.addEventListener("click", function () {
-        if (!permAllows(customDraft.key)) return;
+        if (teamLocked || !permAllows(customDraft.key)) return;
         customDraft.data.teams.splice(i, 1);
         renderCustomEditor();
       });
@@ -4062,7 +4087,9 @@
         inp.placeholder = "선수 " + (k + 1);
         inp.value = members[k] || "";
         inp.setAttribute("aria-label", (t.name || "팀") + " 선수 " + (k + 1));
+        if (teamLocked) { inp.readOnly = true; inp.classList.add("readonly"); }
         inp.addEventListener("input", function () {
+          if (teamLocked) return;
           var vals = ins.map(function (x) { return String(x.value || "").trim(); });
           var rest = members.slice(tSize).filter(Boolean);
           t.members = vals.filter(Boolean).concat(rest);
@@ -4077,14 +4104,40 @@
       note.placeholder = "비고 (선택) 예: 2조는 추후 공지";
       note.value = t.note || "";
       note.maxLength = 60;
-      note.addEventListener("input", function () { t.note = note.value; });
+      if (teamLocked) { note.readOnly = true; note.classList.add("readonly"); }
+      note.addEventListener("input", function () { if (!teamLocked) t.note = note.value; });
       card.appendChild(note);
       customBodyEl.appendChild(card);
     });
-    var addTeam = el("button", "mini-btn wide", "＋ 팀 추가 (" + (sizeText(tSize) || "팀") + ")");
+    var addTeamLabel = isCaptainScoped()
+      ? "＋ 우리 클럽(" + captainClub() + ") 팀 추가"
+      : "＋ 팀 추가 (" + (sizeText(tSize) || "팀") + ")";
+    var addTeam = el("button", "mini-btn wide", addTeamLabel);
     addTeam.type = "button";
-    addTeam.addEventListener("click", function () { customDraft.data.teams.push({ name: "", members: [""], note: "" }); renderCustomEditor(); });
+    addTeam.addEventListener("click", function () {
+      customDraft.data.teams.push({ name: nextCustomTeamName(), members: [""], note: "" });
+      renderCustomEditor();
+    });
     customBodyEl.appendChild(addTeam);
+  }
+
+  /* 클럽장 커스텀 팀 저장: 최신 DB를 다시 읽어 다른 클럽 팀은 그대로 두고 내 클럽 팀만 바꿔 넣습니다 */
+  function mergeCaptainCustomTeams(key, data) {
+    return supaFetch("/rest/v1/roster_data?id=eq." + encodeURIComponent(key) + "&select=data", { auth: false }).then(function (rows) {
+      var latest = (rows && rows[0] && rows[0].data && rows[0].data.teams) || [];
+      var mine = (data.teams || []).filter(function (t) { return ownClubTeamName(t && t.name); });
+      var others = latest.filter(function (t) { return !ownClubTeamName(t && t.name); });
+      return { teams: others.concat(mine) };
+    });
+  }
+  /* 클럽장 커스텀 에버 명단 저장: 다른 클럽 선수는 최신 DB 값을 그대로 유지 */
+  function mergeCaptainCustomAvg(key, data) {
+    return supaFetch("/rest/v1/roster_data?id=eq." + encodeURIComponent(key) + "&select=data", { auth: false }).then(function (rows) {
+      var latest = (rows && rows[0] && rows[0].data && rows[0].data.players) || [];
+      var mine = (data.players || []).filter(function (p) { return ownClubPlayer(p); });
+      var others = latest.filter(function (p) { return !ownClubPlayer(p); });
+      return { players: others.concat(mine) };
+    });
   }
 
   function saveCustomTab() {
@@ -4092,6 +4145,7 @@
     if (!isStaff() && !permAllows(customDraft.key)) { toast("이 메뉴는 관리자가 권한을 준 사람만 저장할 수 있어요"); return; }
     var tab = tabByKey(customDraft.key);
     if (!tab) return;
+    var captainScoped = isCaptainScoped();
     var data = {};
     if (tab.kind === "custom-page") data = { body: String(customDraft.data.body || "") };
     else if (tab.kind === "custom-avg") {
@@ -4111,21 +4165,36 @@
           note: String(t.note || "").trim()
         };
       }).filter(function (t) { return t.name || t.members.length; }) };
+      /* 클럽장이 넣은 팀은 자기 클럽 이름으로 시작하게 이름을 맞춥니다 */
+      if (captainScoped) {
+        var capName = captainClub();
+        data.teams.forEach(function (t) {
+          var nm = String(t.name || "").trim();
+          if (nm && nm.indexOf(capName) !== 0) t.name = capName + " " + nm;
+        });
+      }
     }
     var btn = document.getElementById("customSaveBtn");
     var uid = currentUserId();
     var author = (profile && profile.display_name) || "";
+    var savedData = data;
     btn.disabled = true;
     ensureFresh().then(function (s) {
       if (!s) throw new Error("로그인이 만료됐어요. 다시 로그인해 주세요.");
-      return supaFetch("/rest/v1/roster_data", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" },
-        body: JSON.stringify([{ id: tab.key, data: data, updated_by: uid || null, author_name: author }])
+      var job = Promise.resolve(data);
+      if (captainScoped && tab.kind === "custom-team") job = mergeCaptainCustomTeams(tab.key, data);
+      else if (captainScoped && tab.kind === "custom-avg") job = mergeCaptainCustomAvg(tab.key, data);
+      return job.then(function (merged) {
+        savedData = merged;
+        return supaFetch("/rest/v1/roster_data", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify([{ id: tab.key, data: merged, updated_by: uid || null, author_name: author }])
+        });
       });
     }).then(function () {
       btn.disabled = false;
-      CUSTOM_DATA[tab.key] = data;
+      CUSTOM_DATA[tab.key] = savedData;
       closeModal(customModal);
       render();
       toast("‘" + tab.label + "’ 명단을 저장했어요. 모든 화면에 1초 안에 반영돼요.", 3600);
@@ -6215,15 +6284,16 @@
   function permAllows(menu) {
     if (!profile) return false;
     if (isAdmin()) return true;
+    /* 일반 회원 = 모니터링(보기) 전용 — 예전에 켜 둔 권한이 남아 있어도 화면에서는 편집을 열지 않습니다 */
+    if (profile.role === "member") return false;
+    /* 클럽장은 소속 클럽이 있어야 접수처 역할을 할 수 있습니다 */
+    if (profile.role === "captain" && !String(profile.club_name || "").trim()) return false;
     var staff = profile.role === "officer";
     if (menu === "trio") return permAllows("trio12") || permAllows("trio3");
     var v = permIn(profile.perms, menu);
-    if (menu === "trio12" || menu === "trio3") {
-      if (!staff && !profile.club_name) return false;
-      if (staff || profile.role === "captain") return v !== false;
-      return v === true;
-    }
-    if (staff) return v !== false;
+    /* 클럽장·상주임원: 접수 메뉴 전체가 기본 허용 — perms 에 false 로 끈 메뉴만 잠깁니다.
+       (클럽장의 클럽 범위 제한은 canEditClub·isCaptainScoped 가 따로 겁니다) */
+    if (staff || profile.role === "captain") return v !== false;
     return v === true;
   }
   function allowedMenus() {
@@ -6270,6 +6340,32 @@
   }
   /* 혼성 선수 줄을 잠가야 하는가 (클럽장이 보는 다른 클럽 선수) */
   function mixedPlayerLocked(p) { return isCaptainScoped() && !ownClubPlayer(p); }
+  /* 커스텀 팀(새 메뉴)에서 이 팀이 내(클럽장) 클럽 것인가 — 팀 이름이 내 클럽명으로 시작하면 내 것 */
+  function ownClubTeamName(name) {
+    var cap = captainClub();
+    return !!cap && String(name || "").trim().indexOf(cap) === 0;
+  }
+  /* 클럽장이 보는 다른 클럽 팀은 잠금 (관리자·상주임원은 해당 없음) */
+  function customTeamLocked(name) {
+    if (!isCaptainScoped()) return false;
+    return !ownClubTeamName(name);
+  }
+  /* 커스텀 팀 목록에 넣을 새 팀 이름 — 클럽장은 자기 클럽 이름으로 시작합니다 */
+  function nextCustomTeamName() {
+    var cap = captainClub();
+    var used = {};
+    ((customDraft && customDraft.data && customDraft.data.teams) || []).forEach(function (t) {
+      used[String((t && t.name) || "").trim()] = true;
+    });
+    if (!cap) {
+      var base = "새 팀", n0 = 2;
+      while (used[base]) { base = "새 팀 " + n0; n0++; }
+      return base;
+    }
+    var name = cap, n = 2;
+    while (used[name]) { name = cap + " " + n + "팀"; n++; }
+    return name;
+  }
 
   function roleLabel(role) {
     if (role === "admin") return "관리자";
@@ -7082,28 +7178,20 @@
     var menus = editableMenus();
     function roleDefaults(role) {
       var out = {};
+      /* 관리자·상주임원·클럽장 = 접수 메뉴 전체가 기본 선택. 일반 회원 = 모니터링 전용(전부 해제) */
       var on = role === "admin" || role === "officer" || role === "captain";
       menus.forEach(function (m) { out[m.key] = on; });
-      /* 클럽장은 3인조만 기본 허용 */
-      if (role === "captain") {
-        menus.forEach(function (m) {
-          if (m.key !== "trio12" && m.key !== "trio3") out[m.key] = false;
-        });
-      }
       return out;
     }
     var curRole = curRole0;
     var state = roleDefaults(curRole);
     var savedPerms = permsOf(p);
-    if (curRole !== "admin" && curRole !== "officer") {
-      /* 클럽장은 3인조 기본 허용(false로 끈 경우만 꺼짐), 일반 회원은 명시적으로 true일 때만 켜짐 */
-      menus.forEach(function (m) {
-        var v = permIn(savedPerms, m.key);
-        if (m.key === "trio12" || m.key === "trio3") state[m.key] = curRole === "captain" ? v !== false : v === true;
-        else state[m.key] = v === true;
-      });
-    } else {
+    if (curRole === "admin" || curRole === "officer" || curRole === "captain") {
+      /* 저장된 perms 에서 false 로 꺼 둔 메뉴만 꺼진 상태로 보여 줍니다 (클럽장도 접수 메뉴 전체) */
       menus.forEach(function (m) { state[m.key] = permIn(savedPerms, m.key) !== false; });
+    } else {
+      /* 일반 회원: 예전에 켜 둔 권한이 남아 있어도 모니터링 전용이라 전부 꺼짐 */
+      menus.forEach(function (m) { state[m.key] = false; });
     }
 
     function paintSub() {
@@ -7114,25 +7202,38 @@
     }
 
     function paintPerms() {
-      var staffRole = sel.value === "admin" || sel.value === "officer";
+      var role = sel.value || "member";
+      var staffRole = role === "admin" || role === "officer";
+      var memberRole = role === "member";
       permsWrap.innerHTML = "";
-      permsWrap.appendChild(el("span", "rr-label", "편집 메뉴" + (menus.length ? " (" + menus.length + ")" : "")));
+      permsWrap.appendChild(el("span", "rr-label", "편집 메뉴" + (memberRole || !menus.length ? "" : " (" + menus.length + ")")));
       var permRow = el("div", "rr-perms");
       permRow.setAttribute("role", "group");
       permRow.setAttribute("aria-label", (p.display_name || "회원") + " 편집 메뉴");
       menus.forEach(function (m) {
         var key = m.key, label = m.label;
-        var on = state[key] === true;
-        var chip = el("button", "perm-chip" + (on ? " on" : ""), (on ? "✓ " : "") + label);
+        var on = !memberRole && state[key] === true;
+        var chip = el("button", "perm-chip" + (on ? " on" : "") + (memberRole ? " locked" : ""), (on ? "✓ " : "") + label);
         chip.type = "button";
+        chip.disabled = memberRole;
         chip.setAttribute("aria-pressed", on ? "true" : "false");
         chip.setAttribute("aria-label", (p.display_name || "회원") + " " + label + " 편집 권한");
-        chip.title = on ? label + " 편집 허용 · 눌러서 끄기" : label + " 편집 미허용 · 눌러서 켜기";
-        chip.addEventListener("click", function () { state[key] = !state[key]; paintPerms(); });
+        chip.title = memberRole
+          ? "일반 회원은 모니터링(보기) 전용이라 편집 메뉴를 켤 수 없어요"
+          : (on ? label + " 편집 허용 · 눌러서 끄기" : label + " 편집 미허용 · 눌러서 켜기");
+        chip.addEventListener("click", function () {
+          if (memberRole) return;
+          state[key] = !state[key];
+          paintPerms();
+        });
         permRow.appendChild(chip);
       });
       permsWrap.appendChild(permRow);
-      if (staffRole) {
+      if (memberRole) {
+        permsWrap.appendChild(el("span", "cfg-help", "🔒 모니터링 전용 — 일반 회원은 명단을 볼 수만 있고 편집·추가·삭제는 안 됩니다. 클럽장으로 바꾸면 접수 메뉴가 전부 자동 선택됩니다."));
+      } else if (role === "captain") {
+        permsWrap.appendChild(el("span", "cfg-help", "클럽장을 고르면 위 접수 메뉴가 모두 자동 선택됩니다. 쓰지 않는 메뉴만 눌러 해제하세요. 3인조·커스텀 팀은 자기 클럽 명단만 고칠 수 있습니다."));
+      } else if (staffRole) {
         permsWrap.appendChild(el("span", "cfg-help", "관리자·상주임원은 기본으로 전체 메뉴가 켜져 있어요. 메뉴를 끄면 그 탭에서는 편집할 수 없습니다."));
       }
     }
@@ -7161,6 +7262,9 @@
         return;
       }
       var staffRole = role === "admin" || role === "officer";
+      if (role === "captain" && !(clubInput.value || "").trim()) {
+        toast("⚠️ 소속 클럽이 비어 있어요 — 클럽장은 소속 클럽을 넣어야 접수 메뉴가 열립니다", 4200);
+      }
       save.disabled = true;
       /* 지금 화면에 있는 메뉴 +예전에 저장된 다른 메뉴 키까지 함께 저장합니다 */
       var permsOut = {};
