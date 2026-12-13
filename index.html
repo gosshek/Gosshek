@@ -5,14 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="robots" content="noindex, nofollow" />
 <meta name="theme-color" content="#0f4c81" />
-<meta name="description" content="진우볼링센터 상주클럽 3인조·혼성 에버별 명단" />
+<meta name="description" content="26년 4분기 진우볼링 상주연합대회 · 명단 및 실시간 순위" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="진우볼링 명단" />
 <meta name="application-name" content="진우볼링 명단" />
 <meta name="format-detection" content="telephone=no" />
-<title>2026년 4분기 진우볼링 상주클럽 명단</title>
+<title>상주연합대회</title>
+<!-- 🔗 링크 공유(카카오톡·밴드) 미리보기 — 크롤러가 읽는 정적 메타 -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="상주연합대회" />
+<meta property="og:title" content="상주연합대회" />
+<meta property="og:description" content="26년 4분기 진우볼링 상주연합대회 · 명단 및 실시간 순위" />
+<meta property="og:url" content="https://gosshek.github.io/Gosshek/" />
+<meta property="og:image" content="https://gosshek.github.io/Gosshek/icon-512.png" />
+<meta property="og:image:width" content="512" />
+<meta property="og:image:height" content="512" />
+<meta property="og:locale" content="ko_KR" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="상주연합대회" />
+<meta name="twitter:description" content="26년 4분기 진우볼링 상주연합대회 · 명단 및 실시간 순위" />
+<meta name="twitter:image" content="https://gosshek.github.io/Gosshek/icon-512.png" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" type="image/svg+xml" href="icon.svg" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
@@ -3013,7 +3027,9 @@
     var subEl = document.getElementById("pageSub");
     if (h1) h1.textContent = title;
     if (subEl) subEl.textContent = sub;
-    document.title = title;
+    /* 🔗 링크를 복사·공유할 때 이름은 늘 ‘상주연합대회’로 (탭·공유 시트가 읽는 값).
+       화면 안의 큰 제목(h1)은 대회설정에서 정한 대회 이름 그대로 보여 줍니다. */
+    document.title = "상주연합대회";
     var badge = document.getElementById("deadlineBadge");
     if (badge) {
       var dt = (CONFIG && CONFIG.deadline ? String(CONFIG.deadline) : "").trim();
@@ -8913,9 +8929,9 @@
     { id: "mixed", label: "혼성" }
   ];
   var SB_SCOPES = [
-    { id: "12_3", label: "1·2조 통합 + 3조 따로", desc: "1·2조는 한 줄로, 3조는 따로 순위" },
-    { id: "each", label: "1조·2조·3조 각각", desc: "조마다 순위를 따로 냅니다" },
-    { id: "all", label: "전체 통합 (1·2·3조)", desc: "모든 조를 한 줄로 합쳐 순위" }
+    { id: "12_3", label: "1·2조 통합부터", desc: "화면을 열면 1·2조 통합 순위가 먼저 보입니다 (1조·2조·3조·전체는 위 버튼으로)" },
+    { id: "each", label: "1조부터 (조별)", desc: "1조 순위부터 보이고 2조·3조는 위 버튼으로 넘겨 봅니다" },
+    { id: "all", label: "전체 통합부터", desc: "1·2·3조를 한 줄로 합친 전체 순위부터 보입니다" }
   ];
   var SB_EVENT = "trio";
   var SCORES = {};
@@ -10155,7 +10171,7 @@
     scoreSaveEl.textContent = "이 설정 저장";
     scoreBodyEl.innerHTML = "";
 
-    var sec1 = el("div", "sb-sec", "3인조 · 순위 묶음");
+    var sec1 = el("div", "sb-sec", "3인조 · 처음 열 순위");
     scoreBodyEl.appendChild(sec1);
     SB_SCOPES.forEach(function (s) {
       var b = el("button", "sb-opt" + (d.scope === s.id ? " on" : ""));
