@@ -3623,9 +3623,10 @@
         var del = el("button", "del-btn", "×");
         del.type = "button";
         del.setAttribute("aria-label", "이 선수 삭제");
-        del.hidden = !canDelete();
+        del.title = permAllows(customDraft.key) ? "이 선수 삭제" : "삭제 권한이 없어요";
+        del.hidden = !permAllows(customDraft.key);
         del.addEventListener("click", function () {
-          if (!canDelete()) return;
+          if (!permAllows(customDraft.key)) return;
           customDraft.data.players.splice(i, 1);
           renderCustomEditor();
         });
@@ -3653,9 +3654,10 @@
         var del = el("button", "del-btn", "×");
         del.type = "button";
         del.setAttribute("aria-label", "이 팀 삭제");
-        del.hidden = !canDelete();
+        del.title = permAllows(customDraft.key) ? "이 팀 삭제" : "삭제 권한이 없어요";
+        del.hidden = !permAllows(customDraft.key);
         del.addEventListener("click", function () {
-          if (!canDelete()) return;
+          if (!permAllows(customDraft.key)) return;
           customDraft.data.teams.splice(i, 1);
           renderCustomEditor();
         });
@@ -3680,9 +3682,10 @@
       var del = el("button", "del-btn", "×");
       del.type = "button";
       del.setAttribute("aria-label", "이 팀 삭제");
-      del.hidden = !canDelete();
+      del.title = permAllows(customDraft.key) ? "이 팀 삭제" : "삭제 권한이 없어요";
+      del.hidden = !permAllows(customDraft.key);
       del.addEventListener("click", function () {
-        if (!canDelete()) return;
+        if (!permAllows(customDraft.key)) return;
         customDraft.data.teams.splice(i, 1);
         renderCustomEditor();
       });
@@ -4736,8 +4739,8 @@
       var capNow = captainClub();
       var isBaseClub = !!capNow && String(club.club || "").trim() === capNow;
       var nameBefore = club.club || "";
-      if (!isAdmin()) {
-        /* 관리자만 삭제할 수 있으므로, 이름 변경(옛 이름 행 삭제)도 관리자만 가능합니다 */
+      if (!isAdmin() && !isStaff() && !(capNow && !isBaseClub)) {
+        /* 이름 변경은 옛 이름 행을 지우는 일 — 지울 수 있는 사람(관리자·상주임원, 클럽장의 자기 클럽 팀)만 가능합니다 */
         nameInput.readOnly = true;
         nameInput.title = isBaseClub ? "클럽명은 관리자만 바꿀 수 있어요" : "팀 이름은 관리자만 바꿀 수 있어요";
         nameInput.classList.add("readonly");
@@ -4756,11 +4759,15 @@
 
       var delClub = el("button", "del-btn", "✕");
       delClub.type = "button";
-      delClub.title = "이 클럽(팀) 삭제 (관리자만)";
-      delClub.setAttribute("aria-label", "이 클럽 삭제");
-      /* 삭제는 관리자만 — 그 밖의 사람에게는 버튼 자체를 보여 주지 않습니다 */
-      delClub.hidden = !canDelete() || isBaseClub;
+      var canDelThisClub = canDeleteClub(club.club);
+      delClub.title = canDelThisClub
+        ? (isAdmin() || isStaff() ? "이 클럽(팀) 삭제" : "내 클럽 팀 삭제")
+        : "이 클럽은 삭제 권한이 없어요";
+      delClub.setAttribute("aria-label", (club.club || "이 클럽") + " 삭제");
+      /* 삭제: 관리자·상주임원은 모든 클럽, 클럽장은 자기 클럽 팀만 — 그 밖의 사람에게는 버튼 자체를 보여 주지 않습니다 */
+      delClub.hidden = !canDelThisClub;
       delClub.addEventListener("click", function () {
+        if (!canDeleteClub(club.club)) { toast("이 클럽은 삭제할 권한이 없어요"); return; }
         if (!window.confirm("‘" + (club.club || "이 클럽") + "’을(를) 명단에서 지울까요?\n‘저장’을 누르면 모든 사람 화면에서도 사라집니다.")) return;
         draft.trio.splice(ci, 1);
         if (editFocus) { editFocus = null; editorChrome(); }
@@ -5153,11 +5160,11 @@
 
       var del = el("button", "del-btn", "×");
       del.type = "button";
-      del.title = "이 여구함 빼기 (관리자만)";
+      del.title = canEditScotch() ? "이 여구함 빼기" : "삭제 권한이 없어요";
       del.setAttribute("aria-label", "여구함 " + (name || (mi + 1) + "번") + " 빼기");
-      del.hidden = !canDelete();
+      del.hidden = !canEditScotch();
       del.addEventListener("click", function () {
-        if (!canDelete()) return;
+        if (!canEditScotch()) return;
         sc.memoList.splice(mi, 1);
         renderEditor();
         toast("여구함에서 뺐어요. ‘저장’을 누르면 모든 화면에 반영됩니다.", 3200);
@@ -5294,11 +5301,12 @@
 
       var delGroup = el("button", "del-btn", "✕");
       delGroup.type = "button";
-      delGroup.title = "이 에버 그룹 삭제 (관리자만)";
+      delGroup.title = canEditMixed() ? "이 에버 그룹 삭제" : "삭제 권한이 없어요";
       delGroup.setAttribute("aria-label", "이 에버 그룹 삭제");
       delGroup.style.marginLeft = "auto";
-      delGroup.hidden = !canDelete() || (isCaptainScoped() && groupHasOthers);
+      delGroup.hidden = !canEditMixed() || (isCaptainScoped() && groupHasOthers);
       delGroup.addEventListener("click", function () {
+        if (!canEditMixed() || (isCaptainScoped() && groupHasOthers)) return;
         if ((group.players || []).length && !window.confirm("에버 " + (group.avg || "미기재") + " 그룹과 선수 " + group.players.length + "명을 지울까요?\n‘저장’을 누르면 모든 사람 화면에서도 사라집니다.")) return;
         draft.mixed.splice(gi, 1);
         if (editFocus) { editFocus = null; editorChrome(); }
@@ -5370,11 +5378,11 @@
 
         var del = el("button", "del-btn", "×");
         del.type = "button";
-        del.title = "이 선수 삭제 (관리자만)";
-        del.setAttribute("aria-label", "이 선수 삭제");
-        del.hidden = !canDelete();
+        del.title = canEditMixed() ? "이 선수 삭제" : "삭제 권한이 없어요";
+        del.setAttribute("aria-label", (p.name || "선수") + " 삭제");
+        del.hidden = !canEditMixed();
         del.addEventListener("click", function () {
-          if (!canDelete()) return;
+          if (!canEditMixed()) return;
           group.players.splice(pi, 1);
           renderEditor();
         });
@@ -5838,8 +5846,21 @@
   function allowedMenus() {
     return editableMenus().map(function (m) { return m.key; }).filter(permAllows);
   }
-  /* 삭제는 오직 관리자 */
+  /* 되돌리기 힘든 삭제(계정·사진 등)는 오직 관리자 */
   function canDelete() { return isAdmin(); }
+  /* 명단(3인조 팀) 삭제: 관리자·상주임원은 모든 클럽, 클럽장은 자기 클럽 팀만.
+     클럽장이 실수로 만든 팀(예: 임팩트 2팀)을 스스로 지울 수 있게 하되, 남의 클럽은 건드리지 못합니다. */
+  function canDeleteClub(club) {
+    if (!profile) return false;
+    if (isAdmin()) return true;
+    if (!permAllows("trio")) return false;
+    if (profile.role === "officer") return true;
+    if (profile.role === "captain") {
+      var mine = profile.club_name || "";
+      return !!mine && String(club || "").trim().indexOf(mine) === 0;
+    }
+    return false;
+  }
   function canEditScotch() { return permAllows("scotch"); }
   function captainClub() { return (profile && profile.role === "captain" && profile.club_name) ? profile.club_name : ""; }
   function canEditClub(club) {
@@ -6295,25 +6316,30 @@
         author_name: author
       });
     }
-    if (!rows.length) return Promise.reject(new Error("이 메뉴를 저장할 권한이 없어요"));
+    if (!rows.length) {
+      /* 클럽장이 자기 클럽 팀을 모두 지운 경우: 올릴 행은 없고 ‘지우기’만 남습니다 */
+      if (editTab === "trio" && captainClub() && canDeleteClub(captainClub())) return Promise.resolve({});
+      return Promise.reject(new Error("이 메뉴를 저장할 권한이 없어요"));
+    }
     return postRows(rows);
   }
 
   /* 저장할 때: 명단에서 빠진 클럽을 DB에서도 실제로 지웁니다.
      - 예전에는 저장이 UPSERT(추가·수정)만 해서, 지운 클럽의 club: 행이 DB에 남아 새로고침하면 되살아났습니다.
      - 기본 클럽(BASE_TRIO)은 행을 지워도 화면이 다시 만들어 내므로 del:<클럽> 표시를 남겨 ‘지움’을 기억합니다.
-     - 삭제는 관리자만 가능합니다(DB 정책) — 관리자가 아니면 여기서 아무것도 지우지 않고 끝냅니다. */
+     - 지울 수 있는 범위: 관리자·상주임원은 전체, 클럽장은 자기 클럽 팀만(나머지는 그대로 둡니다). */
   function syncRosterRemovals(payload) {
-    if (!isAdmin()) return Promise.resolve({ removed: 0, dead: [] });
+    var canDel = canDeleteClub(isAdmin() || isStaff() ? "" : captainClub());
+    if (!canDel) return Promise.resolve({ removed: 0, dead: [] });
     var keep = {};
     payload.trio.forEach(function (c) { keep["club:" + c.club] = true; });
     /* 편집창을 열 때 보였던 클럽 중에서 빠진 것만 지웁니다.
        (편집 중에 다른 사람이 새로 올린 팀을 내 저장이 지워 버리지 않도록) */
-    var removedNames = (draftClubNames || []).filter(function (n) { return !keep["club:" + n]; });
+    var removedNames = (draftClubNames || []).filter(function (n) { return !keep["club:" + n] && canDeleteClub(n); });
     /* 기본 클럽은 행을 지워도 화면이 다시 만들므로 del:<클럽> 표시로 ‘지움’을 기억합니다 */
     var deadNames = BASE_TRIO
       .map(function (c) { return c.club; })
-      .filter(function (n) { return !keep["club:" + n]; });
+      .filter(function (n) { return !keep["club:" + n] && canDeleteClub(n); });
     var removedCount = removedNames.length;
     return removedNames.reduce(function (p, name) {
       return p.then(function () {
@@ -8296,7 +8322,11 @@
   /* ---------- 클럽장 편집 범위 ---------- */
   function applyCaptainDraft(capClub, focusClubName) {
     var mine = draft.trio.filter(function (c) { return String(c.club || "").indexOf(capClub) === 0; });
-    if (!mine.length) mine = [{ club: capClub, g1: { label: "미정" }, g2: { label: "미정" }, g3: { label: "미정" } }];
+    if (!mine.length) {
+      /* 클럽장이 자기 클럽 팀을 직접 지웠으면(del: 표시) 빈 상태로 두고, 아니면 기본 카드를 하나 보여 줍니다 */
+      var delMine = (overrideRows || []).some(function (r) { return r && r.id === "del:" + capClub; });
+      if (!delMine) mine = [{ club: capClub, g1: { label: "미정" }, g2: { label: "미정" }, g3: { label: "미정" } }];
+    }
     draft.trio = mine;
     /* 혼성 권한이 없으면 혼성 편집은 빈 목록 */
     if (!permAllows("mixed")) draft.mixed = [];
