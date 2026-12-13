@@ -2047,7 +2047,9 @@
   .mg-club{font-size:10px;font-weight:800;color:var(--text-muted);background:var(--chip);border-radius:999px;padding:2px 6px;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .mg-grip{color:var(--text-muted);font-size:14px;line-height:1;text-align:center;cursor:grab;touch-action:none;opacity:.75}
   .mg-grip:active{cursor:grabbing;opacity:1}
-  .mg-ghost{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;background:var(--surface);border:1.5px solid var(--accent-2);border-radius:9px;box-shadow:0 16px 32px -12px rgba(15,23,42,.5);opacity:.97}
+  .mg-ghost{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;display:flex;align-items:center;gap:7px;padding:8px 12px;white-space:nowrap;background:var(--surface);border:1.5px solid var(--accent-2);border-radius:10px;box-shadow:0 16px 32px -12px rgba(15,23,42,.5);opacity:.98}
+  .mg-ghost .mg-crown{font-size:13px}
+  .mg-ghost .mg-pname{font-size:13.5px;max-width:190px}
   body.mg-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 
   /* ── A4 조편성표 (.sbp-page 안에서만) ───────────────────────── */
@@ -4472,15 +4474,17 @@
 
   /* ---------- 드래그(Pointer — 모바일 터치 + PC 마우스) ---------- */
   function mgStartDrag(e) {
-    var r = mgDrag.row.getBoundingClientRect();
-    var g = mgDrag.row.cloneNode(true);
-    g.className = "mg-ghost";
-    g.style.width = r.width + "px";
-    g.style.transform = "translate3d(" + r.left + "px," + r.top + "px,0)";
+    /* 손가락 밑에 붙는 작은 이름표 — 행 전체를 끌면 폰 화면 밖으로 삐져나갑니다 */
+    var p = MG.byPid[mgDrag.pid];
+    var g = el("div", "mg-ghost");
+    if (p && MG.leaderKeys[p.key]) g.appendChild(el("span", "mg-crown", "👑"));
+    g.appendChild(el("span", "mg-pname", p ? p.name : ""));
+    if (p) g.appendChild(el("span", "mg-avg" + (p.avg == null ? " none" : ""), p.avg == null ? "미기재" : String(p.avg)));
+    g.style.transform = "translate3d(" + e.clientX + "px," + e.clientY + "px,0)";
     document.body.appendChild(g);
     mgDrag.ghost = g;
-    mgDrag.offX = e.clientX - r.left;
-    mgDrag.offY = e.clientY - r.top;
+    mgDrag.offX = Math.round(g.offsetWidth / 2);
+    mgDrag.offY = Math.round(g.offsetHeight / 2);
     mgDrag.active = true;
     mgDrag.lastY = e.clientY;
     mgDrag.row.classList.add("is-dragging");
