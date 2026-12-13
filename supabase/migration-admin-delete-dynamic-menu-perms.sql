@@ -2,6 +2,8 @@
 -- 진우볼링 명단 사이트 · 5차 마이그레이션
 --   ⚠️ 6차(migration-captain-delete-own-club.sql)에서 삭제 정책이 바뀌었습니다.
 --      이 파일을 다시 실행하면 삭제가 관리자 전용으로 되돌아가니, 삭제 권한은 6차 파일을 쓰세요.
+--   ⚠️ 7차(migration-captain-default-trio-perms.sql)에서 menu_allowed() 가 바뀌었습니다.
+--      이 파일을 다시 실행하면 클럽장 3인조 권한이 다시 '기본 차단'으로 돌아가니, 함수는 7차 파일을 쓰세요.
 --   1) 삭제는 관리자(admin)만 — roster_data / photos / Storage(bowling-photos)
 --        · 상주임원(officer)·클럽장(captain)은 DELETE 불가
 --        · 클럽장이 팀 이름을 바꾸는 것(=옛 행 삭제)도 막히므로, 화면에서는
