@@ -2555,6 +2555,84 @@
     55%{filter:brightness(1.18);box-shadow:0 0 0 2px rgba(109,176,255,.45),0 0 22px rgba(90,160,255,.28)}
     100%{filter:none;box-shadow:none}}
   .dsp-row.dsp-flash{animation:dspFlash 2.6s ease-out both}
+  /* 🔑 잠금 화면 로그인 — 전광판에서 바로 관리자·임원 계정으로 로그인 */
+  .dsp-lock-btn{margin-top:4px;border:0;cursor:pointer;font-family:inherit;
+    font-size:clamp(15px,2.3vh,21px);font-weight:900;color:#04101f;
+    background:linear-gradient(180deg,#9cc8ff,#5fa4ff);padding:.62em 1.6em;border-radius:99px;
+    box-shadow:0 10px 30px rgba(95,164,255,.34);transition:transform .12s ease,filter .12s ease}
+  .dsp-lock-btn:hover{filter:brightness(1.05)}
+  .dsp-lock-btn:active{transform:translateY(1px)}
+  .dsp-lock-tip{font-size:clamp(11px,1.55vh,15px);color:#5f7089}
+  /* 전광판 위에 뜨는 로그인 창은 검은 배경에 맞춰 다크로 (일반 화면 로그인 창은 그대로) */
+  html.display-mode #authModal.open{display:flex !important;align-items:center;justify-content:center;padding:16px;
+    background:rgba(2,4,8,.84);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  html.display-mode #authModal .sheet{background:#0d131c;color:#e9eef7;border:1px solid #263241;border-radius:18px;
+    max-width:430px;box-shadow:0 24px 70px rgba(0,0,0,.66)}
+  html.display-mode #authModal .sheet-head{border-bottom-color:#1d2734}
+  html.display-mode #authModal .sheet-title{color:#fff}
+  html.display-mode #authModal .sheet-sub,html.display-mode #authModal .auth-note,html.display-mode #authModal .save-hint{color:#8ba0bd}
+  html.display-mode #authModal .icon-btn{background:#182231;color:#cfdcee}
+  html.display-mode #authModal .auth-tabs{background:#131b27}
+  html.display-mode #authModal .auth-tab{color:#8ba0bd}
+  html.display-mode #authModal .auth-tab.active{background:#1d2734;color:#fff;box-shadow:none}
+  html.display-mode #authModal .auth-label{color:#93a7c4}
+  html.display-mode #authModal .te-input,html.display-mode #authModal .te-select{background:#131b27;border-color:#263241;color:#fff}
+  html.display-mode #authModal .te-input::placeholder{color:#5f7089}
+  html.display-mode #authModal .sheet-body,html.display-mode #authModal .sheet-foot{background:#0d131c}
+  html.display-mode #authModal .sheet-foot{border-top-color:#1d2734}
+  html.display-mode #authModal .primary{background:#2f6fed;color:#fff;box-shadow:none}
+  html.display-mode #authModal .auth-error{background:rgba(248,113,113,.14);border-color:rgba(248,113,113,.4);color:#fca5a5}
+  /* ================================================================
+     📱 휴대폰 세로 화면(<=767px) — 다열(2·4열) 대신 1열 카드 리스트 + 세로 스크롤
+     · 위의 1920×1080 모니터 규칙은 그대로 두고, 이 폭에서만 아래가 더해집니다
+     ================================================================ */
+  @media (max-width:767px){
+    html.display-mode,html.display-mode body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
+    html.display-mode #content{height:auto;min-height:100dvh;padding:0}
+    .dsp-root{height:auto;min-height:100dvh;overflow:visible;background:radial-gradient(120% 55% at 50% 0%,#0d1420 0%,#05070a 52%)}
+    .dsp-head{position:sticky;top:0;z-index:6;flex-direction:column;align-items:stretch;gap:0;
+      padding:11px 14px 8px;background:rgba(5,7,10,.95);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid #131b27}
+    .dsp-title{font-size:11px;letter-spacing:0}
+    .dsp-evline{gap:7px;margin-top:1px;flex-wrap:wrap}
+    .dsp-ev{font-size:24px;line-height:1.16}
+    .dsp-evsub{font-size:11px;font-weight:800}
+    .dsp-legend{font-size:9.5px;margin-top:2px;white-space:normal;line-height:1.45}
+    .dsp-hr{flex-direction:row;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;text-align:left;margin-top:7px}
+    .dsp-next{font-size:11px;white-space:nowrap}
+    .dsp-live{font-size:9.5px;gap:5px;letter-spacing:.06em}
+    .dsp-clock{font-size:11.5px}
+    .dsp-bar{height:3px;margin:5px 14px 0;border-radius:0}
+    .dsp-body{display:block;padding:10px 12px 26px;flex:none;min-height:0}
+    .dsp-list{display:flex;flex-direction:column;gap:8px;width:100%}
+    .dsp-list .dsp-row{overflow:visible;border-radius:13px}
+    .dsp-card,.dsp-team{gap:3px;padding:10px 11px 11px}
+    .dpc-head{gap:.4em}
+    .dpc-name{font-size:19px}
+    .dpc-tag,.dpc-tie{font-size:9.5px;padding:.08em .45em}
+    .dpc-tot{font-size:23px}
+    .dpc-pl{font-size:13.5px;line-height:1.6}
+    .dsp-rk{min-width:21px;height:21px;font-size:12px;border-radius:7px}
+    .m-line{display:block;padding:9px 11px 10px}
+    .ml-top{display:flex;align-items:center;gap:8px;min-width:0}
+    .ml-nm{display:flex;align-items:baseline;gap:6px;min-width:0;flex:1 1 auto}
+    .ml-nm .dl-nm{font-size:17px}
+    .ml-nm .dl-club{font-size:10.5px;max-width:46%}
+    .ml-top .dl-sum{font-size:20px;font-weight:900}
+    .ml-bot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:6px}
+    .ml-cell{display:flex;align-items:baseline;justify-content:center;gap:3px;background:#131b27;border-radius:8px;padding:5px 4px;min-width:0}
+    .ml-cell i{font-style:normal;font-size:9px;font-weight:800;color:#7f8ea6}
+    .ml-cell b{font-size:14.5px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .ml-mem{font-size:11.5px;color:#8ba0bd;margin-top:6px;white-space:normal;line-height:1.45;padding-left:0}
+    .dt-head .dt-lead{font-size:17px}
+    .dt-head .dt-no{font-size:10px}
+    .dt-head .dt-sum{font-size:20px}
+    .dsp-empty{padding:44px 10px;font-size:15px}
+    .dsp-lock{min-height:calc(100dvh - 175px);padding:6px 16px;gap:14px}
+    .dsp-lock-ico{font-size:54px}
+    .dsp-lock h2{font-size:21px;line-height:1.32}
+    .dsp-lock p{font-size:12.5px;line-height:1.62}
+    .dsp-lock-btn{width:100%;max-width:290px;font-size:16.5px;padding:15px 20px}
+  }
 </style>
 <script>
   (function () {
@@ -8511,6 +8589,8 @@
     closeModal(document.getElementById("authModal"));
     renderAuthUI();
     render();
+    /* 🖥 전광판(?display=1)에서 로그인했으면 잠금이 풀린 순위 화면으로 바로 바꿉니다 */
+    if (DISPLAY_MODE) { try { dspRender(true); } catch (e) {} }
     loadOverrides(true);
     var msg = (profile.display_name || "회원") + " 님 환영해요 · " + roleLabel(profile.role);
     if (profile.role === "member") msg += " · 관리자 승인 후 명단 수정이 열립니다";
@@ -13220,6 +13300,16 @@
     slides: [], wake: null, flash: {}, sig: "", started: false
   };
 
+  /* 📱 휴대폰 세로 화면인가 — CSS의 @media (max-width:767px)와 같은 기준을 씁니다 */
+  function dspMobile() {
+    try { return !!(window.matchMedia && window.matchMedia("(max-width: 767px)").matches); }
+    catch (e) { return false; }
+  }
+  function dspScrollY() {
+    try { return window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0; }
+    catch (e) { return 0; }
+  }
+
   function dspTab() {
     var list = (CONFIG && CONFIG.tabs) || [];
     for (var i = 0; i < list.length; i++) if (list[i] && list[i].kind === "scoreboard") return list[i];
@@ -13284,6 +13374,12 @@
     var pages = 1;
     if (rows > allowed) { rows = allowed; pages = Math.max(1, Math.ceil(n / (rows * cols))); }
     return { kind: kind, cols: cols, rows: rows, pages: pages, perPage: Math.max(1, rows * cols), denom: denom, gap: gap };
+  }
+
+  /* 휴대폰: 1열, 페이지 나눔 없이 그 종목 전체를 위에서 아래로 (세로 스크롤) */
+  function dspPlanForMobile(kind, count) {
+    var n = Math.max(1, count || 1);
+    return { kind: kind, cols: 1, rows: n, pages: 1, perPage: n, denom: 1, gap: 8 };
   }
 
   function dspPlayerLine(p, ev, cols) {
@@ -13377,7 +13473,101 @@
     return row;
   }
 
+  /* ================================================================
+     📱 휴대폰 세로 화면(<=767px) — 1열 카드 리스트
+     · 데스크톱(1920×1080)은 위의 2·4열 규칙을 그대로 쓰고, 모바일에서만 이 노드를 씁니다
+     · 폰에서는 화면을 구겨 넣지 않고 카드 사이를 세로로 스크롤합니다
+     ================================================================ */
+  var DSP_MOBILE_COLS = "minmax(0,1.42fr) .52fr .8fr .8fr .8fr .9fr";
+
+  /* 순위·이름·(소속/조)·팀 총점 한 줄 */
+  function dspMHead(r, tag) {
+    var top = el("div", "ml-top");
+    top.appendChild(dspRankBadge(r));
+    var nm = el("div", "ml-nm");
+    nm.appendChild(el("b", "dl-nm", r.team ? r.team.name : (r.leader || "팀장 미정")));
+    if (tag) nm.appendChild(el("span", "dl-club", tag));
+    top.appendChild(nm);
+    return top;
+  }
+
+  function dspMCell(label, value, dim) {
+    var c = el("span", "ml-cell" + (dim ? " dsp-none" : ""));
+    c.appendChild(el("i", null, label));
+    c.appendChild(el("b", null, value));
+    return c;
+  }
+
+  function dspCardNodeMobile(r, ev) {
+    var card = el("div", "dsp-row dsp-card" + dspRankCls(r.rank));
+    card.setAttribute("data-key", r.team.key);
+    if (dspFlashOn(r.team.key)) card.classList.add("dsp-flash");
+    var top = dspMHead(r, ev === "trio" ? (r.team.group + "조") : r.team.tag);
+    if (r.tie && r.rank) top.appendChild(el("i", "dpc-tie", "공동"));
+    top.appendChild(el("b", "dpc-tot" + (r.entered ? "" : " dsp-none"), r.entered ? sbFmt(r.total) : "–"));
+    card.appendChild(top);
+    var lines = r.players.filter(function (p) {
+      return !!(p.name || p.handicap || p.g1 != null || p.g2 != null || p.g3 != null);
+    });
+    if (!lines.length) lines = [r.players[0] || {}];
+    lines.forEach(function (p) { card.appendChild(dspPlayerLine(p, ev, DSP_MOBILE_COLS)); });
+    return card;
+  }
+
+  /* 혼성 개인 순위: 위 줄에 순위·이름·소속·합계, 아래 줄에 핸디·1G·2G·3G 칸 */
+  function dspLineNodeMobile(r, ev) {
+    var row = el("div", "dsp-row dsp-line m-line" + dspRankCls(r.rank));
+    row.setAttribute("data-key", r.team.key);
+    if (dspFlashOn(r.team.key)) row.classList.add("dsp-flash");
+    var top = dspMHead(r, r.team.club || r.team.tag || "–");
+    top.appendChild(el("b", "dl-sum" + (r.entered ? "" : " dsp-none"), r.entered ? sbFmt(r.total) : "–"));
+    row.appendChild(top);
+    var bot = el("div", "ml-bot");
+    var p0 = r.players[0] || {};
+    var hc = Number(p0.handicap) || 0;
+    bot.appendChild(dspMCell("핸디", hc > 0 ? "+" + hc : "–", !(hc > 0)));
+    for (var gi = 0; gi < 3; gi++) {
+      var per = r.per[gi] || { n: 0 };
+      var has = gi + 1 <= sbGamesFor(ev) && per.n;
+      bot.appendChild(dspMCell((gi + 1) + "G", has ? sbFmt(per.raw) : "–", !has));
+    }
+    row.appendChild(bot);
+    return row;
+  }
+
+  /* 혼성 조편성 팀: 팀장 줄 + 1G·2G·3G 칸 + 팀원 이름 */
+  function dspTeamNodeMobile(r, ev) {
+    var key = "mixedteam:" + r.group + ":" + r.no;
+    var row = el("div", "dsp-row dsp-team" + dspRankCls(r.rank));
+    row.setAttribute("data-key", key);
+    if (dspFlashOn(key)) row.classList.add("dsp-flash");
+    var head = el("div", "dt-head");
+    head.style.display = "flex";
+    head.style.alignItems = "center";
+    head.style.gap = "8px";
+    head.appendChild(dspRankBadge(r));
+    head.appendChild(el("span", "dt-no", r.group + "조 " + r.no + "팀"));
+    var lead = el("span", "dt-lead", r.leader || "팀장 미정");
+    lead.style.flex = "1 1 auto";
+    lead.style.minWidth = "0";
+    head.appendChild(lead);
+    head.appendChild(el("span", "dt-sum" + (r.entered ? "" : " dsp-none"), r.entered ? sbFmt(r.total) : "–"));
+    row.appendChild(head);
+    var bot = el("div", "ml-bot");
+    for (var gi = 0; gi < 3; gi++) {
+      var per = r.per[gi] || { n: 0 };
+      var has = gi + 1 <= sbGamesFor(ev) && per.n;
+      bot.appendChild(dspMCell((gi + 1) + "G", has ? sbFmt(per.raw) : "–", !has));
+    }
+    row.appendChild(bot);
+    var names = dspMixedMembers(r);
+    if (names.length) row.appendChild(el("div", "dt-mem ml-mem", names.join(" · ")));
+    return row;
+  }
+
   function dspArea() {
+    /* 휴대폰은 본문 높이가 내용만큼 늘어나므로 화면 크기를 고정해서 씁니다(재렌더 무한반복 방지) */
+    if (dspMobile()) return { w: Math.max(280, window.innerWidth || 390), h: Math.max(360, window.innerHeight || 720) };
     var body = document.getElementById("dspBody");
     if (!body) return { w: 1800, h: 800 };
     var cs = null;
@@ -13457,7 +13647,19 @@
     } else {
       box.appendChild(el("div", "dsp-lock-ico", "🔒"));
       box.appendChild(el("h2", null, "실시간 순위가 관리자 전용으로 잠겨 있습니다"));
-      box.appendChild(el("p", null, "관리자로 로그인하거나 ⚙️ 대회설정에서 [🏆 실시간 순위]를 공개로 바꾸면 이 화면에 순위가 표시됩니다."));
+      var who = (profile && profile.display_name) ? (profile.display_name + " 님(" + roleLabel(profile.role) + ") 계정에는") : "";
+      box.appendChild(el("p", null, who
+        ? who + " 실시간 순위를 볼 권한이 없어요. 관리자·임원 계정으로 로그인해 주세요."
+        : "관리자·임원 계정으로 로그인하면 이 화면에 순위가 바로 표시됩니다."));
+      /* 🔑 로그인 — 일반 사이트와 같은 로그인 창이 이 화면 위에 뜹니다 */
+      var lbtn = el("button", "dsp-lock-btn", "🔑 로그인");
+      lbtn.type = "button";
+      lbtn.setAttribute("aria-label", "관리자·임원 계정으로 로그인");
+      lbtn.addEventListener("click", function () {
+        try { openAuth("club"); } catch (e) {}
+      });
+      box.appendChild(lbtn);
+      box.appendChild(el("p", "dsp-lock-tip", "⚙️ 대회설정에서 [🏆 실시간 순위]를 공개로 바꾸면 로그인 없이도 보입니다."));
     }
     body.appendChild(box);
     var ev = document.getElementById("dspEv");
@@ -13526,9 +13728,22 @@
     var body = document.getElementById("dspBody");
     if (!body) return;
     body.innerHTML = "";
-    var rows = (cur.board.rows || []).slice(cur.page * cur.plan.perPage, (cur.page + 1) * cur.plan.perPage);
+    var mobile = dspMobile();
+    var all = (cur.board.rows || []);
+    var rows = mobile ? all : all.slice(cur.page * cur.plan.perPage, (cur.page + 1) * cur.plan.perPage);
     if (!rows.length) {
       body.appendChild(el("div", "dsp-empty", "아직 이 종목 순위가 없습니다"));
+      return;
+    }
+    /* 📱 휴대폰: 1열 카드 리스트 (화면을 구기지 않고 세로로 스크롤) */
+    if (mobile) {
+      var list = el("div", "dsp-list");
+      rows.forEach(function (r) {
+        if (cur.plan.kind === "line") list.appendChild(dspLineNodeMobile(r, cur.item.ev));
+        else if (cur.plan.kind === "team") list.appendChild(dspTeamNodeMobile(r, cur.item.ev));
+        else list.appendChild(dspCardNodeMobile(r, cur.item.ev));
+      });
+      body.appendChild(list);
       return;
     }
     var plan = cur.plan;
@@ -13573,7 +13788,9 @@
         var n = (r.players ? r.players.length : 0) || (b.board.kind === "card" ? 3 : 1);
         if (n > maxP) maxP = n;
       });
-      var plan = dspPlanFor(b.board.kind, b.board.rows.length, area.h, maxP);
+      var plan = dspMobile()
+        ? dspPlanForMobile(b.board.kind, b.board.rows.length)
+        : dspPlanFor(b.board.kind, b.board.rows.length, area.h, maxP);
       for (var pi = 0; pi < plan.pages; pi++) {
         slides.push({
           id: b.item.id + (plan.pages > 1 ? ":" + (pi + 1) : ""),
@@ -13607,6 +13824,8 @@
       if (b0) b0.style.width = "0%";
       return;
     }
+    /* 📱 휴대폰에서 아래로 내려 순위를 보는 동안에는 10초 전환을 잠시 멈춥니다 */
+    if (dspMobile() && dspScrollY() > 24) DSP.until = Date.now() + DSP_MS;
     var left = DSP.until - Date.now();
     if (left < 0) left = 0;
     var sec = document.getElementById("dspSec");
@@ -13624,6 +13843,8 @@
     if (!DSP.slides.length) return;
     DSP.idx = (DSP.idx + 1) % DSP.slides.length;
     DSP.curId = DSP.slides[DSP.idx].id;
+    /* 📱 휴대폰은 1열로 길게 이어지므로, 종목이 바뀌면 맨 위부터 보여 줍니다 */
+    if (dspMobile()) { try { window.scrollTo(0, 0); } catch (e) {} }
     dspRender(true);
   }
   function dspStartTimer() {
@@ -13671,6 +13892,12 @@
       dspRender(true);
     });
     document.addEventListener("pointerdown", dspWake, { passive: true });
+    /* 폰을 돌리거나 창 크기가 바뀌면(모바일↔모니터) 바로 다시 그립니다 */
+    var rzTimer = null;
+    window.addEventListener("resize", function () {
+      if (rzTimer) clearTimeout(rzTimer);
+      rzTimer = setTimeout(function () { dspRender(true); }, 200);
+    });
     /* 혼성 조편성(mixed_groups)이 저장돼 있으면 팀 순위로 보여 줍니다 */
     if (!MG.loaded) { try { mgEnsurePlan(); } catch (e) {} }
     var n = 0;
