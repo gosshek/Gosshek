@@ -13650,6 +13650,7 @@
     if (dspMobile()) return { bp: n, pages: 1, rh: 28 };
     var rowsH = c.rowsEl ? c.rowsEl.clientHeight : 0;
     if (!rowsH || rowsH < 60) rowsH = 320;
+    rowsH -= 4;   /* 반올림·테두리 오차로 마지막 줄이 1~2px 잘리지 않게 여유 */
     var players = 0;
     if (c.board.kind !== "mixed") {
       rows.forEach(function (r) { var k = (r.players || []).length; if (k > players) players = k; });
