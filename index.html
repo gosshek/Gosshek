@@ -169,6 +169,54 @@
   .log-act.del{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
   .log-act.perm{background:#fef3c7;color:#92400e;border-color:#fcd34d}
   .log-empty{text-align:center;padding:28px 14px;color:var(--text-muted);font-size:13px}
+  /* 📜 로그 상단: 실시간 접속자 · 필터 */
+  .log-live{
+    display:flex;align-items:center;gap:7px;margin:0 0 9px;padding:9px 12px;border-radius:12px;
+    background:linear-gradient(135deg,rgba(34,197,94,.13),rgba(34,197,94,.05));
+    border:1px solid rgba(34,197,94,.35);font-size:12.5px;font-weight:800;color:#15803d;letter-spacing:-.01em;
+  }
+  .log-live .dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.18);flex:0 0 auto}
+  .log-live b{font-size:15px;font-variant-numeric:tabular-nums}
+  .log-live .who{margin-left:auto;font-size:11px;font-weight:700;color:#166534;opacity:.85;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html[data-theme="dark"] .log-live{color:#86efac}
+  html[data-theme="dark"] .log-live .who{color:#86efac}
+  .log-filters{display:flex;flex-direction:column;gap:6px;margin-bottom:9px}
+  .log-kinds{display:flex;gap:5px;flex-wrap:wrap}
+  .log-kind{
+    border:1px solid var(--border);background:var(--surface-2);color:var(--text-muted);
+    font-family:inherit;font-size:11.5px;font-weight:800;padding:6px 11px;border-radius:999px;cursor:pointer;
+  }
+  .log-kind.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .log-search-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px;align-items:center}
+  .log-search-row input[type="date"],.log-search-row input[type="search"]{
+    min-width:0;height:36px;padding:0 9px;border:1px solid var(--border);border-radius:9px;
+    background:var(--surface-2);color:var(--text);font-family:inherit;font-size:12.5px;font-weight:700;outline:none;
+  }
+  .log-search-row input[type="date"]{max-width:132px}
+  .log-search-row input:focus{border-color:var(--accent-2);box-shadow:0 0 0 2px var(--accent-soft)}
+  .log-quick{display:flex;gap:5px;flex-wrap:wrap}
+  .log-quick button{
+    border:1px dashed var(--border);background:transparent;color:var(--text-muted);
+    font-family:inherit;font-size:11px;font-weight:800;padding:5px 9px;border-radius:999px;cursor:pointer;
+  }
+  .log-quick button.on{background:var(--accent-soft);border-style:solid;border-color:var(--accent-2);color:var(--accent-text)}
+  .log-count{font-size:11px;font-weight:800;color:var(--text-muted);margin:0 0 6px 2px}
+  .log-row .lr-kind{font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;border:1px solid transparent}
+  .log-row .lr-kind.access{background:#dcfce7;color:#15803d;border-color:#86efac}
+  .log-row .lr-kind.edit{background:#e0e7ff;color:#1e3a8a;border-color:#c7d2fe}
+  .log-row .lr-kind.register{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+  html[data-theme="dark"] .log-row .lr-kind.access{background:#13351f;color:#86efac;border-color:#2f6b45}
+  html[data-theme="dark"] .log-row .lr-kind.edit{background:#1c2440;color:#c7d2fe;border-color:#3b4a78}
+  html[data-theme="dark"] .log-row .lr-kind.register{background:#3a2c10;color:#fcd34d;border-color:#7a5c1c}
+  .log-row .lr-sub{font-size:11px;font-weight:700;color:var(--text-muted)}
+  .presence-badge{
+    display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;
+    background:rgba(34,197,94,.18);border:1px solid rgba(34,197,94,.45);color:#fff;
+    font-size:11.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;
+  }
+  .presence-badge .dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.25)}
+  .presence-badge.off{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);opacity:.8}
+  .presence-badge.off .dot{background:#cbd5e1;box-shadow:none}
   html[data-theme="dark"] .rr-del{color:#fca5a5;border-color:#5b2020;background:#2a1414}
   .ep-locked{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;align-items:center;padding:7px 8px;border-radius:10px;background:var(--surface-2);border:1px dashed var(--border);color:var(--text-muted);font-size:12.5px}
   .ep-locked .ep-lock{font-size:12px;text-align:center;opacity:.8}
@@ -689,7 +737,7 @@
   html[data-theme="dark"] .unfav-btn.absent-on{background:#3b1618;color:#fca5a5;border-color:#7f2b2b}
   .avg-input{width:74px;text-align:center;font-weight:800;font-size:14px}
   .avg-unit{font-size:11.5px;font-weight:800;color:var(--text-muted);margin-left:-2px}
-  .edit-player{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;margin-bottom:6px;align-items:start;-webkit-touch-callout:none}
+  .edit-player{display:grid;grid-template-columns:26px minmax(0,1fr);gap:6px;margin-bottom:6px;align-items:start;-webkit-touch-callout:none}
   .ep-fields{display:grid;grid-template-columns:1.1fr 1fr auto 40px;gap:5px;align-items:end;min-width:0}
   /* 이름·클럽·에버 위의 작은 라벨 — 비어 있는 칸이 무엇인지 바로 보이게 */
   .ep-cell{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -721,6 +769,42 @@
   .drag-ghost .dg-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .drag-ghost .dg-club{font-size:10.5px;font-weight:800;color:var(--accent-text);background:var(--accent-soft);border-radius:999px;padding:1px 7px;white-space:nowrap}
   .drag-ghost .dg-avg{font-size:10.5px;font-weight:800;color:var(--text-muted);white-space:nowrap}
+  /* ---------- 🔀 순서 바꾸기 (⠿ 끌기 + ▲▼ 버튼) ---------- */
+  .nc-cell{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .nc-top{display:flex;align-items:center;gap:2px;min-width:0}
+  .name-grip{
+    flex:0 0 auto;width:15px;align-self:stretch;display:flex;align-items:center;justify-content:center;
+    border-radius:6px;color:#9aa4b2;font-size:11px;line-height:1;cursor:grab;
+    touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  }
+  .name-grip:active,.name-grip.dragging{background:var(--accent-soft);color:var(--accent-text);cursor:grabbing}
+  .nc-top .name-input{flex:1 1 auto;min-width:0}
+  .name-mv{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+  .mv-btn{
+    height:19px;padding:0;border:1px solid var(--border);border-radius:6px;background:var(--surface);
+    color:var(--text-muted);font-family:inherit;font-size:9px;font-weight:900;line-height:1;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;
+  }
+  .mv-btn:hover{background:var(--accent-soft);color:var(--accent-text)}
+  .mv-btn:active{background:var(--accent-soft);color:var(--accent-text)}
+  .mv-btn[disabled]{opacity:.3;cursor:default;background:var(--surface)}
+  .nc-cell.ord-drag-src{opacity:.55}
+  .nc-cell.ord-drop .name-input,.nc-cell.ord-drop .p-name{border-color:var(--accent-2);box-shadow:inset 0 0 0 2px var(--accent-soft)}
+  body.ord-dragging{cursor:grabbing}
+  body.ord-dragging *{-webkit-user-select:none!important;user-select:none!important}
+  .ep-rail{display:flex;flex-direction:column;align-items:center;gap:3px}
+  .ep-rail .drag-handle{width:100%;min-height:30px}
+  .ep-mv{
+    width:100%;height:19px;padding:0;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);
+    color:var(--text-muted);font-family:inherit;font-size:8.5px;font-weight:900;line-height:1;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;
+  }
+  .ep-mv:active{background:var(--accent-soft);color:var(--accent-text)}
+  .ep-mv[disabled]{opacity:.3;cursor:default}
+  .edit-player.ord-drag-src{opacity:.55;border-style:dashed}
+  .edit-player.ord-drop,.edit-player.ord-here{box-shadow:inset 0 0 0 2px var(--accent-soft);border-radius:11px}
+  .edit-player{position:relative}
+  .ord-insert-line{position:absolute;left:0;right:0;height:3px;border-radius:3px;background:var(--accent-2);opacity:.85;pointer-events:none}
   .mixed-drag-hint{
     display:flex;align-items:center;gap:6px;margin-bottom:8px;padding:7px 10px;border-radius:10px;
     background:var(--surface-2);border:1px dashed var(--border);
@@ -917,7 +1001,7 @@
     .edit-group{grid-template-columns:28px 1fr auto;gap:5px}
     .g-label{font-size:10.5px;padding:6px 0}
     .unfav-btn{font-size:10.5px;padding:6px 5px}
-    .edit-player{grid-template-columns:22px minmax(0,1fr);gap:4px}
+    .edit-player{grid-template-columns:26px minmax(0,1fr);gap:4px}
     .ep-fields{grid-template-columns:1fr 1fr auto 26px;gap:4px}
     .p-avg{font-size:11.5px;padding:7px 4px;max-width:72px}
   }
@@ -2826,6 +2910,7 @@
         <button type="button" class="edit-btn roles-btn" id="rolesBtn" hidden aria-label="회원 권한 관리">👥 권한</button>
         <button type="button" class="edit-btn config-btn" id="configBtn" hidden aria-label="대회 설정 (관리자)">⚙️ 대회설정</button>
         <button type="button" class="edit-btn log-btn" id="logBtn" hidden aria-label="수정 로그 보기">📜 로그</button>
+        <span class="presence-badge" id="presenceBadge" hidden title="지금 이 사이트에 접속해 있는 사람 수"><span class="dot" aria-hidden="true"></span><span id="presenceBadgeText">접속 확인 중</span></span>
         <button type="button" class="edit-btn display-btn" id="displayBtn" hidden aria-label="전광판 화면을 새 탭으로 열기">📺 전광판</button>
         <button type="button" id="themeBtn" class="theme-btn" aria-label="라이트/다크 모드 전환">🌙</button>
       </div>
@@ -3159,18 +3244,43 @@
   </div>
 </div>
 
-<!-- 📜 수정 로그 (관리자 전용) -->
+<!-- 📜 로그 (관리자 전용) — 접속 · 수정 · 등록 기록 + 실시간 접속자 + 날짜·이름 검색 -->
 <div class="modal" id="logModal" aria-hidden="true">
   <div class="sheet sheet-narrow" role="dialog" aria-modal="true" aria-labelledby="logTitle">
     <div class="sheet-head">
       <div>
-        <div class="sheet-title" id="logTitle">📜 수정 로그</div>
-        <div class="sheet-sub">누가 언제 무엇을 바꿨는지 최근 순서로 보여 줍니다.</div>
+        <div class="sheet-title" id="logTitle">📜 활동 로그</div>
+        <div class="sheet-sub">누가 접속하고 무엇을 바꿨는지 최근 순서로 보여 줍니다.</div>
       </div>
       <button type="button" class="icon-btn" data-close="logModal" aria-label="닫기">✕</button>
     </div>
     <div class="sheet-body">
+      <div class="log-live" id="logLive">
+        <span class="dot" aria-hidden="true"></span>
+        <span>지금 <b id="logLiveNum">0</b>명 접속 중</span>
+        <span class="who" id="logLiveWho"></span>
+      </div>
+      <div class="log-filters">
+        <div class="log-kinds" id="logKinds" role="group" aria-label="로그 종류">
+          <button type="button" class="log-kind on" data-kind="all">전체</button>
+          <button type="button" class="log-kind" data-kind="access">🔐 접속</button>
+          <button type="button" class="log-kind" data-kind="edit">✏️ 수정</button>
+          <button type="button" class="log-kind" data-kind="register">📝 등록</button>
+        </div>
+        <div class="log-search-row">
+          <input type="date" id="logDate" aria-label="날짜로 찾기" title="날짜로 찾기" />
+          <input type="search" id="logName" placeholder="🔍 이름 · 클럽 · 내용 검색" aria-label="이름이나 내용으로 검색" autocomplete="off" />
+        </div>
+        <div class="log-quick" id="logQuick" role="group" aria-label="기간">
+          <button type="button" data-range="today">오늘</button>
+          <button type="button" data-range="7">최근 7일</button>
+          <button type="button" data-range="30">최근 30일</button>
+          <button type="button" data-range="all" class="on">전체 기간</button>
+        </div>
+      </div>
+      <div class="log-count" id="logCount"></div>
       <div class="log-list" id="logList"></div>
+      <button type="button" class="mini-btn wide" id="logMore" hidden>＋ 더 보기</button>
     </div>
     <div class="sheet-foot">
       <button type="button" class="mini-btn" id="logReload">↻ 새로고침</button>
@@ -7535,6 +7645,136 @@
     box.appendChild(el("div", "dup-rule", "규칙: 1조·2조는 같이 대결하므로 같은 선수가 두 조에 들어갈 수 없어요(선수 2명 이상 교체 시 별개 조로 인정). 3조는 따로 경기합니다."));
   }
 
+  /* ================================================================
+     🔀 순서 바꾸기 도구 — 점수 입력 창과 같은 방식
+        · ⠿ 손잡이를 끌어서(PC 마우스 · 모바일 터치 Pointer) 순서 바꾸기
+        · ▲ / ▼ 버튼으로 한 칸씩 바꾸기
+     ================================================================ */
+  function listMove(arr, from, to) {
+    if (!arr) return false;
+    if (from === to) return false;
+    if (from < 0 || to < 0 || from >= arr.length || to >= arr.length) return false;
+    var item = arr.splice(from, 1)[0];
+    arr.splice(to, 0, item);
+    return true;
+  }
+
+  /* 끌고 있는 동안 화면 가장자리에서 편집창을 자동으로 스크롤합니다 */
+  var ordScrollRaf = 0, ordScrollXY = null;
+  function ordAutoScroll(step) {
+    ordScrollXY = step;
+    if (ordScrollRaf) return;
+    function tick() {
+      var body = document.querySelector("#editModal .sheet-body");
+      if (!body || !ordScrollXY) { ordScrollRaf = 0; return; }
+      var r = body.getBoundingClientRect(), edge = 64, s = 0;
+      if (ordScrollXY.y < r.top + edge) s = -Math.max(6, Math.min(22, (r.top + edge - ordScrollXY.y) / 2));
+      else if (ordScrollXY.y > r.bottom - edge) s = Math.max(6, Math.min(22, (ordScrollXY.y - (r.bottom - edge)) / 2));
+      if (s) body.scrollTop += s;
+      ordScrollRaf = s ? requestAnimationFrame(tick) : 0;
+    }
+    ordScrollRaf = requestAnimationFrame(tick);
+  }
+
+  /* 손잡이 하나로 같은 목록 안의 항목끼리 순서를 바꾸는 드래그 */
+  function orderDragBind(handle, box, opts) {
+    var active = false, target = opts.index;
+    function rowAt(x, y) {
+      var hit = document.elementFromPoint(x, y);
+      if (!hit || !hit.closest) return null;
+      var row = hit.closest(".nc-cell, .edit-player, .scotch-edit-row");
+      if (!row) return null;
+      var container = opts.container && opts.container();
+      if (container && !container.contains(row)) return null;
+      return row;
+    }
+    function mark(row) {
+      var rows = opts.rows ? opts.rows() : [];
+      rows.forEach(function (r) { r.classList.toggle("ord-drop", r === row && r !== box); });
+    }
+    function stop() {
+      active = false;
+      box.classList.remove("ord-drag-src");
+      handle.classList.remove("dragging");
+      document.body.classList.remove("ord-dragging");
+      ordScrollXY = null;
+      mark(null);
+    }
+    handle.addEventListener("pointerdown", function (e) {
+      if (e.button && e.button > 0) return;
+      active = true;
+      target = opts.index;
+      if (e.cancelable) e.preventDefault();
+      try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+      box.classList.add("ord-drag-src");
+      handle.classList.add("dragging");
+      document.body.classList.add("ord-dragging");
+    });
+    handle.addEventListener("pointermove", function (e) {
+      if (!active) return;
+      if (e.cancelable) e.preventDefault();
+      var row = rowAt(e.clientX, e.clientY);
+      if (row) {
+        var oi = Number(row.getAttribute("data-oi"));
+        if (isFinite(oi)) { target = oi; mark(row); }
+      }
+      ordAutoScroll({ y: e.clientY });
+    });
+    function finish(commit) {
+      if (!active) return;
+      var to = target;
+      stop();
+      if (commit && to >= 0 && to !== opts.index) opts.onMove(opts.index, to);
+    }
+    handle.addEventListener("pointerup", function () { finish(true); });
+    handle.addEventListener("pointercancel", function () { finish(false); });
+    handle.addEventListener("dragstart", function (e) { e.preventDefault(); });
+  }
+
+  /* 선수 한 칸 = [⠿ 이름칸] + [▲ ▼] — 3인조·2인조 편집창에서 같이 씁니다 */
+  function orderCell(input, index, opts) {
+    opts = opts || {};
+    var wrap = el("div", "nc-cell");
+    wrap.setAttribute("data-oi", String(index));
+    var top = el("div", "nc-top");
+    var grip = el("span", "name-grip", "⠿");
+    grip.setAttribute("role", "button");
+    grip.setAttribute("tabindex", "-1");
+    grip.setAttribute("aria-label", (opts.label || "선수") + " 끌어서 순서 바꾸기");
+    grip.title = "끌어서 순서 바꾸기";
+    top.appendChild(grip);
+    top.appendChild(input);
+    wrap.appendChild(top);
+
+    var mv = el("div", "name-mv");
+    var up = el("button", "mv-btn", "▲");
+    up.type = "button";
+    up.title = "앞으로(위로) 옮기기";
+    up.setAttribute("aria-label", (opts.label || "선수") + " 앞으로 옮기기");
+    var dn = el("button", "mv-btn", "▼");
+    dn.type = "button";
+    dn.title = "뒤로(아래로) 옮기기";
+    dn.setAttribute("aria-label", (opts.label || "선수") + " 뒤로 옮기기");
+    if (opts.upDisabled) up.disabled = true;
+    if (opts.downDisabled) dn.disabled = true;
+    up.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (opts.onMove) opts.onMove(index, index - 1);
+    });
+    dn.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (opts.onMove) opts.onMove(index, index + 1);
+    });
+    mv.appendChild(up);
+    mv.appendChild(dn);
+    wrap.appendChild(mv);
+
+    if (opts.onMove) orderDragBind(grip, wrap, { index: index, rows: opts.rows, container: opts.container, onMove: opts.onMove });
+    return wrap;
+  }
+
   function renderTrioEditor() {
     var shown = 0;
     var tSize = trioSize();
@@ -7646,6 +7886,26 @@
           else members.push(raw);
         });
         members = members.slice(0, tSize);
+
+        /* 🔀 순서 바꾸기: 칸 값끼리 자리를 바꿉니다 (저장하면 이 순서로 roster_data 에 남습니다) */
+        function trioCells() {
+          return Array.prototype.filter.call(names.children, function (n) {
+            return n.classList && n.classList.contains("nc-cell");
+          });
+        }
+        function trioOrderMove(from, to) {
+          if (from === to) return;
+          if (from < 0 || to < 0 || from >= inputs.length || to >= inputs.length) return;
+          var a = inputs[from], b = inputs[to];
+          if (!a || !b) return;
+          var tmp = a.value;
+          a.value = b.value;
+          b.value = tmp;
+          sync();
+          markNeedsSave();
+          queueUnsavedRefresh();
+        }
+
         for (var k = 0; k < tSize; k++) {
           var inp = document.createElement("input");
           inp.className = "name-input";
@@ -7653,7 +7913,15 @@
           inp.value = members[k] || "";
           inp.setAttribute("aria-label", (club.club || "클럽") + " " + label + " 선수 " + (k + 1));
           inp.addEventListener("input", sync);
-          names.appendChild(inp);
+          var cell = orderCell(inp, k, {
+            label: (club.club || "클럽") + " " + label + " 선수 " + (k + 1),
+            rows: trioCells,
+            container: function () { return names; },
+            onMove: trioOrderMove,
+            upDisabled: k === 0,
+            downDisabled: k === tSize - 1
+          });
+          names.appendChild(cell);
           inputs.push(inp);
         }
 
@@ -7845,6 +8113,28 @@
     toast((player.name ? player.name + " 님을 " : "선수를 ") + "에버 " + target + " 줄로 옮겼어요. ‘저장’을 누르면 반영됩니다.", 3400);
   }
 
+  /* 같은 에버 줄 안에서 선수 순서 바꾸기 (▲▼ 버튼) */
+  function mixedOrderMove(group, idx, dir) {
+    if (!group || !group.players) return;
+    var to = idx + dir;
+    if (to < 0 || to >= group.players.length) return;
+    var who = group.players[idx];
+    if (!listMove(group.players, idx, to)) return;
+    var gi = draft.mixed.indexOf(group);
+    renderEditor();
+    markNeedsSave();
+    queueUnsavedRefresh();
+    if (gi >= 0) {
+      setTimeout(function () {
+        var box = editBody.querySelector('.edit-avg[data-gi="' + gi + '"]');
+        var rows = box ? box.querySelectorAll(".edit-player") : [];
+        var target = rows[to];
+        if (target && target.scrollIntoView) target.scrollIntoView({ block: "nearest" });
+      }, 20);
+    }
+    toast(((who && who.name) ? who.name + " 님" : "선수") + " 순서를 " + (to + 1) + "번째로 바꿨어요 · ‘저장’을 누르면 반영됩니다", 2400);
+  }
+
   /* ---------- 혼성 선수 드래그 이동 ----------
      · PC(마우스) : 손잡이(⠿)를 HTML5 Drag & Drop 으로 끌기
      · 모바일(터치): 손잡이를 잡고 끌기 / 선수 줄을 길게 누르고 끌기 (Pointer Events)
@@ -7856,6 +8146,7 @@
       if (mixedDrag.ghost && mixedDrag.ghost.parentNode) mixedDrag.ghost.parentNode.removeChild(mixedDrag.ghost);
       if (mixedDrag.raf) cancelAnimationFrame(mixedDrag.raf);
       if (mixedDrag.handle) mixedDrag.handle.classList.remove("dragging");
+      if (mixedDrag.hoverRow) mixedDrag.hoverRow.classList.remove("ord-here");
     }
     mixedDrag = null;
     var sheet = document.querySelector("#editModal .sheet");
@@ -7863,6 +8154,16 @@
     Array.prototype.forEach.call(document.querySelectorAll("#editBody .edit-avg.drop-hover"), function (b) {
       b.classList.remove("drop-hover");
     });
+    Array.prototype.forEach.call(document.querySelectorAll("#editBody .edit-player.ord-here"), function (b) {
+      b.classList.remove("ord-here");
+    });
+  }
+
+  /* 화면 좌표 아래에 있는 선수 줄(같은 에버 안 순서 바꾸기용) */
+  function mixedDropRowAt(x, y) {
+    var hit = document.elementFromPoint(x, y);
+    if (!hit || !hit.closest) return null;
+    return hit.closest("#editBody .edit-player");
   }
 
   /* 화면 좌표 아래에 있는 ‘에버 줄’ 칸 */
@@ -7913,6 +8214,13 @@
     mixedDrag.x = x;
     mixedDrag.y = y;
     mixedDrag.ghost.style.transform = "translate3d(" + (x + 12) + "px," + (y - 20) + "px,0)";
+    /* 같은 에버 줄 안의 다른 선수 위에 오면 그 자리로 순서를 바꿀 준비 */
+    var row = mixedDropRowAt(x, y);
+    if (row !== mixedDrag.hoverRow) {
+      if (mixedDrag.hoverRow) mixedDrag.hoverRow.classList.remove("ord-here");
+      mixedDrag.hoverRow = row;
+      if (row) row.classList.add("ord-here");
+    }
     var box = mixedDropBoxAt(x, y);
     if (box === mixedDrag.hover) return;
     if (mixedDrag.hover) mixedDrag.hover.classList.remove("drop-hover");
@@ -7941,11 +8249,28 @@
   function mixedDragEnd(commit) {
     if (!mixedDrag) return;
     var st = mixedDrag;
+    var rowEl = commit ? st.hoverRow : null;
     var box = commit ? st.hover : null;
+    var src = st.group, player = st.player;
+    var rowGi = rowEl ? Number(rowEl.getAttribute("data-gi")) : -1;
+    var rowPi = rowEl ? Number(rowEl.getAttribute("data-pi")) : -1;
+    mixedDragStop();
+    if (!commit) return;
+    /* ① 같은 에버 줄 안의 다른 선수 위에 놓았으면 그 자리로 순서 바꾸기 */
+    var srcGi = draft.mixed.indexOf(src);
+    var from = (src.players || []).indexOf(player);
+    if (rowEl && rowGi === srcGi && rowPi >= 0 && from >= 0 && rowPi !== from) {
+      if (listMove(src.players, from, rowPi)) {
+        renderEditor();
+        markNeedsSave();
+        queueUnsavedRefresh();
+        toast(((player && player.name) ? player.name + " 님" : "선수") + " 순서를 " + (rowPi + 1) + "번째로 바꿨어요 · ‘저장’을 누르면 반영됩니다", 2600);
+      }
+      return;
+    }
+    /* ② 다른 에버 줄에 놓았으면 그 에버로 옮기기 (기존 동작) */
     var gi = box ? Number(box.getAttribute("data-gi")) : -1;
     var dest = (gi >= 0 && draft.mixed[gi]) ? draft.mixed[gi] : null;
-    var src = st.group, player = st.player;
-    mixedDragStop();
     if (!dest || dest === src) return;
     var cur = String(src.avg || "미기재").trim() || "미기재";
     var target = String(dest.avg || "미기재").trim() || "미기재";
@@ -8046,7 +8371,7 @@
     memoBox.appendChild(memoAdd);
     head.appendChild(memoBox);
 
-    head.appendChild(el("div", "scotch-edit-hint", "비운 칸은 화면에서 ‘미정’(선수 2) · ‘접수 가능’(팀 전체)으로 보입니다. 저장을 누르면 모든 사람 화면에 1초 안에 반영됩니다."));
+    head.appendChild(el("div", "scotch-edit-hint", "⠿ 손잡이를 끌거나 ▲▼ 를 눌러 두 선수의 순서를 바꿀 수 있어요. 비운 칸은 화면에서 ‘미정’(선수 2) · ‘접수 가능’(팀 전체)으로 보입니다. 저장을 누르면 모든 사람 화면에 1초 안에 반영됩니다."));
 
     function updateCount() {
       var cap = Number(sc.capacity) > 0 ? Number(sc.capacity) : 36;
@@ -8059,11 +8384,40 @@
     updateCount();
 
     var list = el("div", "scotch-edit-list");
+    /* 🔀 선수 순서 바꾸기 — 화면에 보이는 칸을 팀1 p1, 팀1 p2, 팀2 p1 … 순서로 다룹니다.
+       팀 번호(1~36)는 그대로 두고 두 선수의 자리만 바뀝니다. */
+    var slotInputs = [];
+    var slotOwners = [];
+    function scotchCells() {
+      return Array.prototype.slice.call(list.querySelectorAll(".nc-cell"));
+    }
+    function scotchSyncAll() {
+      slotOwners.forEach(function (o, n) {
+        var inp = slotInputs[n];
+        if (inp) o.t[o.key] = String(inp.value || "");
+      });
+      Array.prototype.forEach.call(list.children, function (rowEl) {
+        if (rowEl.__team) rowEl.classList.toggle("filled", scotchTeamFilled(rowEl.__team));
+      });
+      updateCount();
+    }
+    function scotchOrderMove(from, to) {
+      if (from === to) return;
+      var a = slotInputs[from], b = slotInputs[to];
+      if (!a || !b) return;
+      var tmp = a.value;
+      a.value = b.value;
+      b.value = tmp;
+      scotchSyncAll();
+      markNeedsSave();
+      queueUnsavedRefresh();
+    }
     (sc.teams || []).forEach(function (t, i) {
       if (!t) return;
       if (!t.no) t.no = i + 1;
       if (!matches([String(t.no), t.p1 || "", t.p2 || ""].join(" "), editFilter)) return;
       var row = el("div", "scotch-edit-row" + (scotchTeamFilled(t) ? " filled" : ""));
+      row.__team = t;
       row.appendChild(el("span", "scotch-edit-no", String(t.no)));
       [["p1", "선수 1"], ["p2", "선수 2"]].forEach(function (pair) {
         var key = pair[0];
@@ -8078,7 +8432,16 @@
           row.classList.toggle("filled", scotchTeamFilled(t));
           updateCount();
         });
-        row.appendChild(inp);
+        var slotIdx = slotInputs.length;
+        slotInputs.push(inp);
+        slotOwners.push({ t: t, key: key });
+        row.appendChild(orderCell(inp, slotIdx, {
+          label: "2인조 스카치 " + t.no + "번 " + pair[1],
+          rows: scotchCells,
+          container: function () { return list; },
+          onMove: scotchOrderMove,
+          upDisabled: slotIdx === 0
+        }));
       });
       list.appendChild(row);
     });
@@ -8102,7 +8465,7 @@
     var shown = 0;
     if (!editFocus) {
       editBody.appendChild(el("div", "mixed-drag-hint",
-        "⠿ 손잡이를 끌어 다른 에버 줄에 놓으면 그 에버로 옮겨져요. 모바일은 손잡이를 잡거나 선수 줄을 길게 눌러 끌어 주세요."));
+        "⠿ 손잡이를 끌어 같은 에버 줄 안에서 순서를 바꾸고, 다른 에버 줄에 놓으면 그 에버로 옮겨져요. ▲▼ 는 한 칸씩 옮기기, 모바일은 선수 줄을 길게 눌러도 끌 수 있어요."));
     }
     draft.mixed.forEach(function (group, gi) {
       if (editFocus && (editFocus.tab !== "mixed" || editFocus.index !== gi)) return;
@@ -8189,16 +8552,42 @@
         /* 클럽장이 보는 다른 클럽 선수는 잠금(이동·수정·삭제 불가) */
         if (mixedPlayerLocked(p)) { box.appendChild(lockedMixedRow(p, group)); return; }
         var row = el("div", "edit-player");
+        row.setAttribute("data-pi", String(pi));
+        row.setAttribute("data-gi", String(gi));
         var fields = el("div", "ep-fields");
 
-        /* ⠿ 드래그 손잡이: 모바일은 잡으면 바로, 선수 줄은 길게 누르면 드래그 */
+        /* ⠿ 드래그 손잡이 + ▲▼ 순서 버튼 (한 줄 = 선수 한 명) */
+        var rail = el("div", "ep-rail");
         var handle = el("span", "drag-handle", "⠿");
         handle.setAttribute("role", "button");
         handle.setAttribute("tabindex", "-1");
         handle.setAttribute("draggable", "true");
-        handle.setAttribute("aria-label", (p.name || "선수") + " 끌어서 다른 에버 줄로 옮기기");
-        handle.title = "끌어서 다른 에버 줄로 옮기기";
-        row.appendChild(handle);
+        handle.setAttribute("aria-label", (p.name || "선수") + " 끌어서 순서 바꾸기 · 다른 에버 줄로 옮기기");
+        handle.title = "끌어서 순서 바꾸기 · 다른 에버 줄로 옮기기";
+        var upBtn = el("button", "ep-mv", "▲");
+        upBtn.type = "button";
+        upBtn.title = "위로 올리기";
+        upBtn.setAttribute("aria-label", (p.name || "선수") + " 위로 올리기");
+        upBtn.disabled = pi === 0;
+        var dnBtn = el("button", "ep-mv", "▼");
+        dnBtn.type = "button";
+        dnBtn.title = "아래로 내리기";
+        dnBtn.setAttribute("aria-label", (p.name || "선수") + " 아래로 내리기");
+        dnBtn.disabled = pi >= group.players.length - 1;
+        upBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          mixedOrderMove(group, pi, -1);
+        });
+        dnBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          mixedOrderMove(group, pi, 1);
+        });
+        rail.appendChild(handle);
+        rail.appendChild(upBtn);
+        rail.appendChild(dnBtn);
+        row.appendChild(rail);
 
         var nameInp = document.createElement("input");
         nameInp.className = "p-name";
@@ -8890,6 +9279,16 @@
     var hasFinal = code >= 0xac00 && code <= 0xd7a3 && ((code - 0xac00) % 28) !== 0;
     return label + (hasFinal ? "으로" : "로");
   }
+  /* 📜 로그: 메뉴별 권한 키를 사람이 읽는 이름으로 */
+  function permLabelOf(k) {
+    if (k === "trio12") return "3인조 1·2조";
+    if (k === "trio3") return "3인조 3조";
+    if (k === "trio") return "3인조";
+    if (k === "mixed") return "혼성";
+    if (k === "scotch") return "2인조 스카치";
+    if (k === "scoreboard") return "실시간 순위";
+    return String(k || "").indexOf("custom_") === 0 ? "새 메뉴" : String(k || "");
+  }
 
   function renderAuthUI() {
     var btn = document.getElementById("authBtn");
@@ -8919,6 +9318,8 @@
     if (configBtn) configBtn.hidden = !isAdmin();
     var logBtn = document.getElementById("logBtn");
     if (logBtn) logBtn.hidden = !isAdmin();
+    /* 🟢 실시간 접속자 배지 — 관리자·상주임원에게만 */
+    try { paintPresenceBadge(); } catch (e) {}
     /* 📺 전광판: 관리자 + 👥 권한에서 ‘실시간 순위’를 받은 계정 */
     renderDisplayBtn();
     /* 관리자 전용 탭(🏆 실시간 순위 등)은 로그인·로그아웃 즉시 메뉴에 반영 */
@@ -9103,6 +9504,10 @@
     var msg = (profile.display_name || "회원") + " 님 환영해요 · " + roleLabel(profile.role);
     if (profile.role === "member") msg += " · 관리자 승인 후 명단 수정이 열립니다";
     toast(msg, 4200);
+    /* 📜 로그: 로그인 기록 + 접속자 표시 갱신 */
+    logAccess("login");
+    try { trackPresence(); } catch (e) {}
+    paintPresenceBadge();
   }
 
   function submitClubAuth() {
@@ -9160,6 +9565,8 @@
     forgetSession();
     renderAuthUI();
     render();
+    /* 🟢 접속자 표시: 이름을 빼고 다시 알립니다 */
+    try { trackPresence(); paintPresence(); } catch (e) {}
     toast("로그아웃했어요");
     if (tok) {
       fetch(supaUrl("/auth/v1/logout"), {
@@ -9471,8 +9878,9 @@
       closeModal(editModal);
       /* 📜 수정 로그: 바뀐 내용만 요약해 남깁니다 */
       var auditEntries = auditRosterEntries(payload, auditBase);
-      if (auditEntries.length) writeAudit(auditEntries);
-      auditBase = null;
+      if (auditEntries.length) writeAudit(auditEntries, "edit");
+      /* 🔁 저장 뒤에도 같은 편집창에서 또 저장할 수 있으니, 지금 상태를 새 기준으로 둡니다 */
+      auditBase = clone(draft);
       toast((saveTab === "trio" && captainClub()
         ? captainClub() + " 명단을 저장했어요. 모든 사람 화면에 1초 안에 반영돼요."
         : "저장 완료! 모든 사람 화면에 1초 안에 반영돼요.") +
@@ -9489,10 +9897,31 @@
     });
   }
 
-  /* ---------- 📜 수정 로그 (audit_logs) ---------- */
+  /* ---------- 📜 활동 로그 (audit_logs) : 접속 · 수정 · 등록 ---------- */
   var auditBase = null;
+  var LOG_PAGE = 50;
+  var logFilter = { kind: "all", date: "", range: "all", name: "" };
+  var logRows = [];
+  var logLoading = false;
 
-  function writeAudit(entries) {
+  function deviceText() {
+    var ua = navigator.userAgent || "";
+    var mobile = /Mobi|Android|iPhone|iPad|iPod/i.test(ua);
+    var inApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
+    return (mobile ? "📱 모바일" : "💻 PC") + (inApp ? " 앱" : "");
+  }
+
+  function roleText(role) {
+    if (role === "admin") return "관리자";
+    if (role === "captain") return "클럽장";
+    if (role === "officer") return "상주임원";
+    if (role === "guest") return "비회원";
+    return "회원";
+  }
+
+  /* 로그 한 줄 남기기 — kind: access(접속) / edit(수정) / register(등록)
+     · 실패해도 원래 하던 저장을 막지 않습니다(콘솔에만 남김) */
+  function writeAudit(entries, kind) {
     if (!session || !entries || !entries.length) return Promise.resolve(null);
     var who = {
       user_id: currentUserId() || null,
@@ -9502,6 +9931,7 @@
     };
     var rows = entries.slice(0, 30).filter(function (e) { return e && e.summary; }).map(function (e) {
       return {
+        kind: e.kind || kind || "edit",
         user_id: who.user_id,
         user_name: who.user_name,
         user_club: who.user_club,
@@ -9512,12 +9942,31 @@
       };
     });
     if (!rows.length) return Promise.resolve(null);
-    /* 로그 기록 실패가 원래 저장 자체를 막지 않도록 합니다 */
     return supaFetch("/rest/v1/audit_logs", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Prefer": "return=minimal" },
       body: JSON.stringify(rows)
-    }).catch(function () { return null; });
+    }).then(function () { return rows.length; })
+      .catch(function (err) {
+        try { console.warn("[audit] 기록 실패:", (err && err.message) || err); } catch (e) {}
+        return null;
+      });
+  }
+
+  /* 🔐 접속 로그 — 로그인할 때마다, 그리고 새로 연 화면마다 한 번 */
+  function logAccess(how) {
+    if (!session || !profile) return;
+    try {
+      if (how === "open" && sessionStorage.getItem("jinwoo-access-logged")) return;
+      sessionStorage.setItem("jinwoo-access-logged", "1");
+    } catch (e) {}
+    writeAudit([{
+      kind: "access",
+      action: how === "login" ? "로그인" : "접속",
+      target: "",
+      summary: "[" + (how === "login" ? "로그인" : "접속") + "] " + deviceText() + " · " + roleText(profile.role) +
+        (profile.club_name ? " · " + profile.club_name : "")
+    }], "access");
   }
 
   function trioGroupSig(g) {
@@ -9602,10 +10051,115 @@
     return out;
   }
 
+  /* ---------- 로그 화면: 필터 · 검색 · 더 보기 ---------- */
+  function logKindOf(r) {
+    var k = String((r && r.kind) || "").toLowerCase();
+    if (k === "access" || k === "edit" || k === "register") return k;
+    var a = String((r && r.action) || "");
+    if (/접속|로그인/.test(a)) return "access";
+    if (/가입|접수|등록/.test(a)) return "register";
+    return "edit";
+  }
+
+  function logRangeBounds() {
+    if (logFilter.date) {
+      var s = new Date(logFilter.date + "T00:00:00");
+      if (!isNaN(s.getTime())) {
+        return { from: s.toISOString(), to: new Date(s.getTime() + 86400000).toISOString() };
+      }
+    }
+    if (logFilter.range !== "all") {
+      var now = new Date();
+      var base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      if (logFilter.range === "today") return { from: base.toISOString(), to: "" };
+      var days = Number(logFilter.range);
+      if (isFinite(days) && days > 0) return { from: new Date(base.getTime() - (days - 1) * 86400000).toISOString(), to: "" };
+    }
+    return { from: "", to: "" };
+  }
+
+  function logQuery(offset) {
+    var parts = [
+      "select=id,created_at,user_name,user_club,user_role,kind,action,target,summary",
+      "order=created_at.desc",
+      "limit=" + LOG_PAGE,
+      "offset=" + (offset || 0)
+    ];
+    if (logFilter.kind !== "all") parts.push("kind=eq." + encodeURIComponent(logFilter.kind));
+    var b = logRangeBounds();
+    if (b.from) parts.push("created_at=gte." + encodeURIComponent(b.from));
+    if (b.to) parts.push("created_at=lt." + encodeURIComponent(b.to));
+    var q = String(logFilter.name || "").replace(/[*,()]/g, " ").trim();
+    if (q) {
+      var pat = "*" + encodeURIComponent(q) + "*";
+      parts.push("or=(" + ["user_name", "summary", "user_club", "action", "target"].map(function (c) {
+        return c + ".ilike." + pat;
+      }).join(",") + ")");
+    }
+    return "/rest/v1/audit_logs?" + parts.join("&");
+  }
+
   function openLogs() {
     if (!isAdmin()) { toast("관리자만 볼 수 있어요"); return; }
     openModal(document.getElementById("logModal"));
-    loadLogs();
+    ensurePresenceStarted();
+    paintPresence();
+    reloadLogs();
+  }
+
+  function reloadLogs() {
+    logRows = [];
+    loadLogs(false);
+  }
+
+  function loadLogs(more) {
+    var list = document.getElementById("logList");
+    if (!list || logLoading) return;
+    logLoading = true;
+    if (!more) {
+      list.innerHTML = "";
+      list.appendChild(el("div", "log-empty", "불러오는 중…"));
+      var cnt0 = document.getElementById("logCount");
+      if (cnt0) cnt0.textContent = "";
+      var more0 = document.getElementById("logMore");
+      if (more0) more0.hidden = true;
+    }
+    var offset = more ? logRows.length : 0;
+    ensureFresh().then(function (s) {
+      if (!s) throw new Error("로그인이 만료됐어요. 다시 로그인해 주세요.");
+      return supaFetch(logQuery(offset));
+    }).then(function (rows) {
+      logLoading = false;
+      var got = rows || [];
+      if (!more) logRows = [];
+      logRows = logRows.concat(got);
+      paintLogList(got.length);
+    }).catch(function (e) {
+      logLoading = false;
+      list.innerHTML = "";
+      list.appendChild(el("div", "auth-error show", "로그를 불러오지 못했어요: " + (e && e.message ? e.message : "")));
+    });
+  }
+
+  function paintLogList(lastCount) {
+    var list = document.getElementById("logList");
+    if (!list) return;
+    list.innerHTML = "";
+    if (!logRows.length) {
+      list.appendChild(el("div", "log-empty", logFilter.kind !== "all" || logFilter.date || logFilter.name || logFilter.range !== "all"
+        ? "이 조건에 맞는 기록이 없어요. 기간이나 검색어를 바꿔 보세요."
+        : "아직 기록이 없어요."));
+    } else {
+      logRows.forEach(function (r) { list.appendChild(logRow(r)); });
+    }
+    var cnt = document.getElementById("logCount");
+    if (cnt) {
+      var n = { access: 0, edit: 0, register: 0 };
+      logRows.forEach(function (r) { n[logKindOf(r)] += 1; });
+      cnt.textContent = "총 " + logRows.length + "건 · 접속 " + n.access + " · 수정 " + n.edit + " · 등록 " + n.register;
+    }
+    var more = document.getElementById("logMore");
+    if (more) more.hidden = !(lastCount >= LOG_PAGE);
   }
 
   function fmtLogTime(iso) {
@@ -9619,8 +10173,11 @@
   }
 
   function logRow(r) {
+    var kind = logKindOf(r);
     var row = el("div", "log-row");
+    row.setAttribute("data-kind", kind);
     var top = el("div", "lr-top");
+    top.appendChild(el("span", "lr-kind " + kind, kind === "access" ? "접속" : kind === "register" ? "등록" : "수정"));
     top.appendChild(el("span", "lr-who", (r.user_name || "알 수 없음") + (r.user_club ? " · " + r.user_club : "")));
     var cls = "log-act";
     if (r.action === "계정 삭제") cls += " del";
@@ -9629,25 +10186,107 @@
     top.appendChild(el("span", "lr-when", fmtLogTime(r.created_at)));
     row.appendChild(top);
     row.appendChild(el("div", "lr-what", r.summary || ""));
+    if (r.user_role) row.appendChild(el("div", "lr-sub", roleText(r.user_role) + (r.target ? " · " + r.target : "")));
     return row;
   }
 
-  function loadLogs() {
-    var list = document.getElementById("logList");
-    if (!list) return;
-    list.innerHTML = "";
-    list.appendChild(el("div", "log-empty", "불러오는 중…"));
-    ensureFresh().then(function (s) {
-      if (!s) throw new Error("로그인이 만료됐어요.");
-      return supaFetch("/rest/v1/audit_logs?select=id,created_at,user_name,user_club,user_role,action,target,summary&order=created_at.desc&limit=100");
-    }).then(function (rows) {
-      list.innerHTML = "";
-      if (!rows || !rows.length) { list.appendChild(el("div", "log-empty", "아직 기록된 수정이 없어요.")); return; }
-      rows.forEach(function (r) { list.appendChild(logRow(r)); });
-    }).catch(function (e) {
-      list.innerHTML = "";
-      list.appendChild(el("div", "auth-error show", "로그를 불러오지 못했어요: " + (e && e.message ? e.message : "")));
+  /* ---------- 🟢 실시간 접속자 (Supabase Realtime Presence) ---------- */
+  var presenceChannel = null;
+  var presenceCount = 0;
+  var presenceList = [];
+  var PRESENCE_KEY = (function () {
+    try {
+      var k = sessionStorage.getItem("jinwoo-presence-key");
+      if (!k) {
+        k = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        sessionStorage.setItem("jinwoo-presence-key", k);
+      }
+      return k;
+    } catch (e) { return "p" + Math.random().toString(36).slice(2); }
+  })();
+
+  function ensureRtClient() {
+    if (rtClient) return rtClient;
+    if (!rtLibReady()) return null;
+    try {
+      rtClient = window.supabase.createClient(SUPA_URL, SUPA_KEY, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+      });
+    } catch (e) { rtClient = null; }
+    return rtClient;
+  }
+
+  function ensurePresenceStarted() {
+    if (presenceChannel) return;
+    if (!ensureRtClient()) { setTimeout(ensurePresenceStarted, 2500); return; }
+    try {
+      presenceChannel = rtClient.channel("jinwoo-presence", { config: { presence: { key: PRESENCE_KEY } } });
+      presenceChannel
+        .on("presence", { event: "sync" }, function () { paintPresence(); })
+        .on("presence", { event: "join" }, function () { paintPresence(); })
+        .on("presence", { event: "leave" }, function () { paintPresence(); })
+        .subscribe(function (status) {
+          if (status === "SUBSCRIBED") { trackPresence(); }
+          else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+            try { rtClient.removeChannel(presenceChannel); } catch (e) {}
+            presenceChannel = null;
+            setTimeout(ensurePresenceStarted, 5000);
+          }
+        });
+    } catch (e) {
+      presenceChannel = null;
+      setTimeout(ensurePresenceStarted, 6000);
+    }
+  }
+
+  function trackPresence() {
+    if (!presenceChannel) return;
+    try {
+      presenceChannel.track({
+        name: (profile && profile.display_name) || "",
+        role: (profile && profile.role) || "guest",
+        club: (profile && profile.club_name) || "",
+        device: deviceText(),
+        at: new Date().toISOString()
+      });
+    } catch (e) {}
+  }
+
+  function paintPresence() {
+    var st = {};
+    try { st = (presenceChannel && typeof presenceChannel.presenceState === "function") ? (presenceChannel.presenceState() || {}) : {}; } catch (e) { st = {}; }
+    var keys = Object.keys(st);
+    presenceCount = keys.length;
+    presenceList = keys.map(function (k) {
+      var arr = st[k] || [];
+      var m = arr[arr.length - 1] || {};
+      return { name: m.name || "", role: m.role || "guest", club: m.club || "" };
     });
+    paintPresenceBadge();
+    paintLogLive();
+  }
+
+  function paintPresenceBadge() {
+    var badge = document.getElementById("presenceBadge");
+    if (!badge) return;
+    if (!isStaff()) { badge.hidden = true; return; }
+    badge.hidden = false;
+    var txt = document.getElementById("presenceBadgeText");
+    if (txt) txt.textContent = presenceCount > 0 ? presenceCount + "명 접속" : "접속 확인 중";
+    badge.classList.toggle("off", presenceCount <= 0);
+    var names = presenceList.map(function (p) { return p.name; }).filter(Boolean);
+    badge.title = presenceCount > 0
+      ? "지금 " + presenceCount + "명 접속 중" + (names.length ? ": " + names.join(", ") : "")
+      : "지금 접속해 있는 사람 수(실시간)";
+  }
+
+  function paintLogLive() {
+    var n = document.getElementById("logLiveNum");
+    if (n) n.textContent = String(presenceCount);
+    var who = document.getElementById("logLiveWho");
+    if (!who) return;
+    var names = presenceList.map(function (p) { return p.name || "이름 없음"; });
+    who.textContent = names.length ? names.slice(0, 3).join(", ") + (names.length > 3 ? " 외 " + (names.length - 3) + "명" : "") : "";
   }
 
   /* ---------- 👥 권한 관리 (관리자 · 상주임원) ---------- */
@@ -10090,12 +10729,25 @@
       }
       toast((p.display_name || "회원") + " 님을 " + rolePhrase(changes.role) + " 바꿨어요.");
       if (typeof onSaved === "function") { try { onSaved(rows[0] || null); } catch (e) {} }
+      var permNote = "";
+      if (changes.perms) {
+        var changedKeys = Object.keys(changes.perms).filter(function (k) {
+          var before = (p.perms && p.perms[k]) === true;
+          var after = changes.perms[k] === true;
+          return before !== after;
+        });
+        if (changedKeys.length) {
+          permNote = " · 메뉴 권한 " + changedKeys.map(function (k) {
+            return permLabelOf(k) + (changes.perms[k] === true ? " 켬" : " 끔");
+          }).join(", ");
+        }
+      }
       writeAudit([{
         action: "권한 변경",
         target: p.display_name || "",
         summary: "[권한] " + (p.display_name || "회원") + "→ " + roleLabel(changes.role) +
-          (changes.club_name ? "(" + changes.club_name + ")" : "") + " 변경"
-      }]);
+          (changes.club_name ? "(" + changes.club_name + ")" : "") + " 변경" + permNote
+      }], "edit");
       if (p.id === currentUserId() && rows && rows[0]) {
         profile.role = rows[0].role;
         profile.club_name = rows[0].club_name;
@@ -10696,9 +11348,29 @@
     });
   }
 
+  /* 📜 로그용: 대회설정에서 무엇이 바뀌었는지 짧게 */
+  function cfgDiffSummary(prev, next) {
+    if (!prev || !next) return "대회설정 저장";
+    var parts = [];
+    if ((prev.title || "") !== (next.title || "")) parts.push("제목");
+    if ((prev.subtitle || "") !== (next.subtitle || "")) parts.push("부제");
+    if (String(prev.deadline || "") !== String(next.deadline || "")) parts.push("마감 안내");
+    if (String(prev.baseDate || "") !== String(next.baseDate || "")) parts.push("기준일");
+    if (JSON.stringify(prev.caps || {}) !== JSON.stringify(next.caps || {})) parts.push("조별 정원");
+    if (String(prev.scotchDeadline || "") !== String(next.scotchDeadline || "")) parts.push("스카치 마감");
+    if (JSON.stringify(prev.extra || {}) !== JSON.stringify(next.extra || {})) parts.push("추가접수 기간");
+    if (String(prev.rosterLocked) !== String(next.rosterLocked)) parts.push("명단 잠금");
+    if (JSON.stringify(prev.tabs || []) !== JSON.stringify(next.tabs || [])) parts.push("탭·메뉴 구성");
+    if (JSON.stringify(prev.guide || {}) !== JSON.stringify(next.guide || {})) parts.push("경기요강");
+    if (JSON.stringify(prev.scoreboard || {}) !== JSON.stringify(next.scoreboard || {})) parts.push("순위 설정");
+    if (JSON.stringify(prev.display || {}) !== JSON.stringify(next.display || {})) parts.push("전광판 설정");
+    return parts.length ? parts.join(" · ") : "저장(값 변경 없음)";
+  }
+
   function saveConfigAll() {
     if (!isAdmin()) { toast("관리자만 저장할 수 있어요"); return; }
     var btn = document.getElementById("configSaveBtn");
+    var changed = cfgDiffSummary(CONFIG, normalizeConfig(cfgDraft));
     btn.disabled = true;
     btn.textContent = "저장 중…";
     saveSiteConfig(cfgDraft, { meta: true }).then(function () {
@@ -10706,6 +11378,7 @@
       btn.textContent = "💾 설정 저장";
       closeModal(configModal);
       toast("대회설정을 저장했어요. 모든 사람 화면에 1초 안에 반영돼요.", 4200);
+      writeAudit([{ action: "대회설정", target: "대회설정", summary: "[설정] " + changed + " 저장" }], "edit");
     }).catch(function (err) {
       btn.disabled = false;
       btn.textContent = "💾 설정 저장";
@@ -10853,6 +11526,7 @@
       if (typeof onSaved === "function") onSaved(savedFormat);
       closeModal(formatModalEl);
       toast("‘" + tab.label + "’ 경기 방식을 저장했어요.", 3600);
+      writeAudit([{ action: "대회설정", target: tab.label, summary: "[설정] ‘" + tab.label + "’ 경기 방식 저장" }], "edit");
     }).catch(function (err) {
       if (btn) { btn.disabled = false; btn.textContent = "💾 저장"; }
       toast("저장하지 못했어요: " + (err && err.message ? err.message : "알 수 없는 오류"), 4200);
@@ -10937,6 +11611,7 @@
       fileInput.value = "";
       photosLoaded = false;
       toast("사진을 올렸어요!");
+      writeAudit([{ action: "사진첩", target: cat || "", summary: "[사진첩] 사진 올림 — " + (title || f.name || "사진") + (cat ? " (" + cat + ")" : "") }], "edit");
       loadPhotos();
     }).catch(function (err) {
       btn.disabled = false;
@@ -10970,6 +11645,7 @@
       }
     }).then(function () {
       toast("사진을 삭제했어요");
+      writeAudit([{ action: "사진첩", target: p.category || "", summary: "[사진첩] 사진 삭제 — " + (p.title || "사진") }], "edit");
       photosLoaded = false;
       loadPhotos();
     }).catch(function (err) {
@@ -12008,6 +12684,10 @@
       });
     }).then(function () {
       toast(label + "을(를) 삭제했어요", 3000);
+      var kind = "edit";
+      var what = "[" + (table === "extra_applications" ? "추가접수" : table === "guestbook" ? "방명록" : table === "notices" ? "공지" : table) + "] " + label + " 삭제";
+      if (table === "extra_applications") what = "[추가접수] " + label + " 신청 삭제";
+      if (table !== "notices") writeAudit([{ action: "삭제", target: label, summary: what }], kind);
       if (typeof reload === "function") reload();
     }).catch(function (err) {
       toast("삭제하지 못했어요: " + (err && err.message ? err.message : ""), 4200);
@@ -12110,10 +12790,11 @@
     rtState = "connecting";
     setRealtimePill();
     try {
-      if (!rtClient) {
-        rtClient = window.supabase.createClient(SUPA_URL, SUPA_KEY, {
-          auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
-        });
+      if (!ensureRtClient()) {
+        rtState = "off";
+        setRealtimePill();
+        scheduleRtRetry();
+        return;
       }
       stopRealtime();
       rtChannel = rtClient.channel("jinwoo-live")
@@ -13718,6 +14399,8 @@
       .then(function () {
         SB_DRAFT_PLAYERS = null;
         closeModal(scoreModalEl);
+        /* 📜 로그: 점수 삭제 */
+        writeAudit([{ action: "점수 삭제", target: team.name || "", summary: "[순위] " + (team.name || "팀") + " 점수·핸디 삭제" }], "edit");
         return loadScores(true);
       })
       .then(function () { toast("점수를 지웠어요", 2600); })
@@ -13808,6 +14491,11 @@
     }).then(function () {
       closeModal(scoreModalEl);
       toast("순위 설정을 저장했어요. 모든 화면에 바로 반영돼요.", 3200);
+      writeAudit([{
+        action: "순위 설정",
+        target: "실시간 순위",
+        summary: "[순위] 합산 범위 " + d.scope + " · 2게임 고정"
+      }], "edit");
       return loadOverrides(true).then(function () { renderTabs(); render(); });
     }).catch(function (err) {
       btn.disabled = false;
@@ -13827,12 +14515,14 @@
   }
 
   function clearAllScoresNow() {
+    var n = Object.keys(SCORES || {}).length;
     supaFetch("/rest/v1/score_entries?group_no=in.(1,2,3)", { method: "DELETE" })
       .then(function () {
         SCORES = {};
         SCORES_LOADED = true;
         closeModal(scoreModalEl);
         render();
+        writeAudit([{ action: "점수 삭제", target: "전체", summary: "[순위] 3종목 점수 모두 삭제 (" + n + "팀)" }], "edit");
         toast("3종목 점수를 모두 지웠어요", 3000);
       })
       .catch(function (err) { toast("지우지 못했어요: " + sbErrText(err), 3600); });
@@ -13989,7 +14679,56 @@
     var db = document.getElementById("displayBtn");
     if (db) db.addEventListener("click", openDisplay);
     var lr = document.getElementById("logReload");
-    if (lr) lr.addEventListener("click", loadLogs);
+    if (lr) lr.addEventListener("click", function () { reloadLogs(); });
+    /* 📜 로그 필터: 종류 · 기간 · 날짜 · 이름 검색 */
+    var logKinds = document.getElementById("logKinds");
+    if (logKinds) logKinds.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest(".log-kind") : null;
+      if (!b) return;
+      logFilter.kind = b.getAttribute("data-kind") || "all";
+      Array.prototype.forEach.call(logKinds.querySelectorAll(".log-kind"), function (x) {
+        x.classList.toggle("on", x === b);
+      });
+      reloadLogs();
+    });
+    var logQuick = document.getElementById("logQuick");
+    if (logQuick) logQuick.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("button[data-range]") : null;
+      if (!b) return;
+      logFilter.range = b.getAttribute("data-range") || "all";
+      logFilter.date = "";
+      var dInp = document.getElementById("logDate");
+      if (dInp) dInp.value = "";
+      Array.prototype.forEach.call(logQuick.querySelectorAll("button"), function (x) {
+        x.classList.toggle("on", x === b);
+      });
+      reloadLogs();
+    });
+    var logDate = document.getElementById("logDate");
+    if (logDate) logDate.addEventListener("change", function () {
+      logFilter.date = logDate.value || "";
+      if (logFilter.date) {
+        logFilter.range = "all";
+        Array.prototype.forEach.call((logQuick || document).querySelectorAll("button[data-range]"), function (x) {
+          x.classList.toggle("on", x.getAttribute("data-range") === "all");
+        });
+      }
+      reloadLogs();
+    });
+    var logName = document.getElementById("logName");
+    if (logName) {
+      var logTimer = null;
+      logName.addEventListener("input", function () {
+        if (logTimer) clearTimeout(logTimer);
+        logTimer = setTimeout(function () {
+          logTimer = null;
+          logFilter.name = logName.value || "";
+          reloadLogs();
+        }, 320);
+      });
+    }
+    var logMore = document.getElementById("logMore");
+    if (logMore) logMore.addEventListener("click", function () { loadLogs(true); });
     var tc = document.getElementById("authTabClub");
     var ta = document.getElementById("authTabAdmin");
     if (tc) tc.addEventListener("click", function () { authPanel = "club"; syncAuthUI(); });
@@ -14842,6 +15581,9 @@
       return loadProfile().then(function () {
         renderAuthUI();
         render();
+        /* 📜 로그: 이 화면에 들어온 것도 접속 기록으로 남깁니다(화면마다 한 번) */
+        logAccess("open");
+        try { trackPresence(); paintPresence(); } catch (e) {}
       });
     }).then(bootTick, bootTick);
   } else {
@@ -14849,6 +15591,8 @@
   }
 
   startRealtime();
+  /* 🟢 실시간 접속자(Presence) — 로그인하지 않아도 익명으로 셉니다 */
+  setTimeout(ensurePresenceStarted, 400);
   startPolling();
   loadScores(true);
   /* 📺 전광판 모드: 일반 화면 대신 큰 순위 전광판만 그립니다 */
