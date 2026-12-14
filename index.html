@@ -2508,7 +2508,7 @@
   .dsp-rk.r1{background:linear-gradient(160deg,#ffe9a3,#e0a92a);color:#2a1d00}
   .dsp-rk.r2{background:linear-gradient(160deg,#f7faff,#a9b6c7);color:#1b2432}
   .dsp-rk.r3{background:linear-gradient(160deg,#ffd0a3,#c07a35);color:#2a1500}
-  .dpc-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.5em;min-width:0}
+  .dpc-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.5em;min-width:0;line-height:1.15}
   .dpc-nm{display:flex;align-items:baseline;gap:.45em;min-width:0}
   .dpc-name{font-size:1.5em;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em;color:#fff}
   .dpc-tag{font-style:normal;font-size:.66em;font-weight:800;color:#93a7c4;border:1px solid #2a3648;border-radius:99px;padding:.06em .5em;white-space:nowrap;flex:none}
@@ -2523,11 +2523,11 @@
   .p-hc{color:#9fd8b4}
   .p-sum{color:#fff;font-weight:900}
   .p-g.extra{color:#7f8ea6}
-  .dsp-line{display:grid;align-items:center;gap:.5em;padding:0 .8em;font-size:1em;font-weight:700}
+  .dsp-line{display:grid;align-items:center;gap:.5em;padding:0 .8em;font-size:1em;font-weight:700;line-height:1.3}
   .dsp-line.r1{border-color:rgba(245,196,81,.7);background:linear-gradient(90deg,rgba(245,196,81,.14),#0b1119 60%)}
   .dsp-line.r2{border-color:rgba(205,216,230,.55);background:linear-gradient(90deg,rgba(205,216,230,.1),#0b1119 60%)}
   .dsp-line.r3{border-color:rgba(229,154,88,.6);background:linear-gradient(90deg,rgba(229,154,88,.11),#0b1119 60%)}
-  .dsp-line .dsp-rk{font-size:.92em;min-width:1.7em;height:1.7em}
+  .dsp-line .dsp-rk{font-size:.8em;min-width:1.5em;height:1.5em;padding:0 .25em}
   .dl-nm{font-size:1.12em;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
   .dl-club{font-size:.9em;color:#93a7c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dl-hc{color:#9fd8b4;text-align:right;white-space:nowrap}
@@ -2536,7 +2536,7 @@
   .dsp-line.r1 .dl-sum{color:var(--gold)}
   .dsp-line.r2 .dl-sum{color:var(--silver)}
   .dsp-line.r3 .dl-sum{color:var(--bronze)}
-  .dt-head{display:grid;align-items:center;gap:.5em;font-size:1.05em;font-weight:800;min-width:0}
+  .dt-head{display:grid;align-items:center;gap:.5em;font-size:1.05em;font-weight:800;min-width:0;line-height:1.2}
   .dt-no{font-size:.8em;color:#93a7c4;font-weight:800;white-space:nowrap}
   .dt-lead{font-size:1.15em;font-weight:900;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .dt-g{text-align:right;color:#dbe5f2;white-space:nowrap}
@@ -13269,17 +13269,21 @@
     });
   }
 
-  /* 한 페이지에 들어가는 열·행 수 — 화면 높이에 맞춰 잘리지 않게 계산합니다 */
-  function dspPlanFor(kind, count, h) {
-    var minRow = kind === "card" ? 116 : kind === "team" ? 92 : 42;
+  /* 한 페이지에 들어가는 열·행 수 — 화면 높이에 맞춰 잘리지 않고, 글자가 너무 작아지면 페이지를 나눕니다 */
+  function dspPlanFor(kind, count, h, maxPlayers) {
+    var gap = Math.max(7, Math.min(18, Math.round(h * 0.012)));
     var maxRows = kind === "card" ? 8 : kind === "team" ? 7 : 18;
+    var denom = kind === "line" ? 1.5 : kind === "team" ? 3.6
+      : (2.92 + Math.max(2, maxPlayers || 3) * 1.386);
+    var minFs = kind === "line" ? 16 : 14;
     var n = Math.max(0, count || 0);
     var cols = Math.min(4, Math.max(1, Math.ceil((n || 1) / maxRows)));
     var rows = Math.max(1, Math.ceil(n / cols));
-    var fit = Math.max(1, Math.floor((h + 6) / minRow));
+    var rowMin = minFs * denom;
+    var allowed = Math.max(1, Math.floor((h + gap) / (rowMin + gap)));
     var pages = 1;
-    if (rows > fit) { rows = fit; pages = Math.max(1, Math.ceil(n / (rows * cols))); }
-    return { kind: kind, cols: cols, rows: rows, pages: pages, perPage: Math.max(1, rows * cols) };
+    if (rows > allowed) { rows = allowed; pages = Math.max(1, Math.ceil(n / (rows * cols))); }
+    return { kind: kind, cols: cols, rows: rows, pages: pages, perPage: Math.max(1, rows * cols), denom: denom, gap: gap };
   }
 
   function dspPlayerLine(p, ev, cols) {
@@ -13463,7 +13467,7 @@
     var fill = document.getElementById("dspBar");
     if (fill) fill.style.width = "0%";
     var live = document.getElementById("dspLive");
-    if (live) live.classList.toggle("off", rtState !== "on");
+    if (live) { live.classList.toggle("off", rtState !== "on"); live.style.display = "none"; }
   }
 
   function dspSigOf(cur) {
@@ -13495,7 +13499,7 @@
           : "선수 · 핸디 · 1G · 2G · 3G · 합계";
     }
     var live = document.getElementById("dspLive");
-    if (live) live.classList.toggle("off", rtState !== "on");
+    if (live) { live.classList.toggle("off", rtState !== "on"); live.style.display = ""; }
     var next = document.getElementById("dspNext");
     if (next) {
       next.textContent = "";
@@ -13524,10 +13528,10 @@
       return;
     }
     var plan = cur.plan;
-    var gap = Math.max(7, Math.min(18, Math.round(area.h * 0.012)));
+    var gap = plan.gap;
     var rowH = (area.h - (plan.rows - 1) * gap) / plan.rows;
-    var fs = plan.kind === "line" ? rowH * 0.42 : plan.kind === "team" ? rowH * 0.15 : rowH * 0.128;
-    fs = Math.max(9, Math.min(plan.kind === "line" ? 30 : 26, fs));
+    var fs = Math.min(plan.kind === "line" ? 28 : 26, rowH / plan.denom);
+    fs = Math.max(9, fs);
     var grid = el("div", "dsp-grid");
     grid.style.setProperty("--cols", String(plan.cols));
     grid.style.setProperty("--rows", String(plan.rows));
@@ -13545,6 +13549,7 @@
 
   function dspRender(force) {
     if (!DISPLAY_MODE || !contentEl) return;
+    try { if (document.title !== "진우볼링 상주클럽 · 전광판") document.title = "진우볼링 상주클럽 · 전광판"; } catch (e) {}
     var lock = dspLock();
     var root = document.getElementById("dspRoot");
     if (!root || DSP.lock !== lock) {
@@ -13559,12 +13564,17 @@
     var boards = dspBoards();
     var slides = [];
     boards.forEach(function (b) {
-      var plan = dspPlanFor(b.board.kind, b.board.rows.length, area.h);
+      var maxP = 1;
+      (b.board.rows || []).forEach(function (r) {
+        var n = (r.players ? r.players.length : 0) || (b.board.kind === "card" ? 3 : 1);
+        if (n > maxP) maxP = n;
+      });
+      var plan = dspPlanFor(b.board.kind, b.board.rows.length, area.h, maxP);
       for (var pi = 0; pi < plan.pages; pi++) {
         slides.push({
           id: b.item.id + (plan.pages > 1 ? ":" + (pi + 1) : ""),
           item: b.item, board: b.board, page: pi,
-          plan: { kind: plan.kind, cols: plan.cols, rows: plan.rows, pages: plan.pages, perPage: plan.perPage }
+          plan: { kind: plan.kind, cols: plan.cols, rows: plan.rows, pages: plan.pages, perPage: plan.perPage, denom: plan.denom, gap: plan.gap }
         });
       }
     });
