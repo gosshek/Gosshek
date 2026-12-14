@@ -2870,6 +2870,25 @@
     .dsp-body[data-cols="4"] .dsp-table thead th:nth-child(n+4){padding-right:5px}
     .dsp-body[data-cols="4"] .dsp-table td.cpl,.dsp-body[data-cols="4"] .dsp-table td.ctm{padding-left:5px}
   }
+  /* ---------- 메뉴(종목 제목·머리글·설정) 다듬기 ---------- */
+  .dsp-cell-head{position:relative;padding-left:12px}
+  .dsp-cell-head::before{content:"";position:absolute;left:0;top:2px;bottom:10px;width:4px;border-radius:99px;
+    background:linear-gradient(180deg,#3182f6,#1b64da)}
+  .dsp-cell-title{font-weight:900}
+  .dsp-cell-meta{color:#6b7684;font-weight:800}
+  .dsp-table thead th{background:linear-gradient(180deg,#f7f9fc,#eef2f7);color:#4e5968;
+    box-shadow:inset 0 -1px 0 #dfe3e8}
+  .dsp-table thead th:nth-child(4){color:#1b64da}
+  .dsp-table thead th:nth-child(7){color:#191f28}
+  .dsp-set-btn{border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(25,31,40,.06)}
+  .dsp-live{background:#e6f7ef;border-radius:999px;padding:.32em .7em}
+  .dsp-live.off{background:#eef1f4}
+  .dsp-clock{background:#fff;border:1px solid #e5e8eb;border-radius:999px;padding:.3em .7em}
+  @media (max-width:767px){
+    .dsp-head{box-shadow:0 6px 18px -12px rgba(25,31,40,.25)}
+    .dsp-cell-head{padding-left:11px}
+    .dsp-cell-head::before{bottom:8px}
+  }
   .off{color:#bcc3cb}
   .dsp-empty{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;
     font-size:clamp(13px,2vh,21px);color:#9aa3ad;font-weight:800;padding:12px}
@@ -15415,6 +15434,7 @@
     try { sig = JSON.stringify([b.games, b.kind, rh, rows.map(function (r) { return [r.team.key, r.rank, r.total, r.entered, (r.players || []).map(function (pp) { return [pp.name, pp.handicap, pp.g1, pp.g2]; })]; })]); } catch (e) { sig = ""; }
     if (sig && c.sig === sig && c.rowsEl.querySelector(".dsp-table")) return;
     c.sig = sig;
+    var keepPageY = window.scrollY || window.pageYOffset || 0;
     c.rowsEl.innerHTML = "";
     if (!rows.length) {
       c.rowsEl.appendChild(el("div", "dsp-empty",
@@ -15447,6 +15467,7 @@
     });
     c.rowsEl.appendChild(table);
     if (keepScroll) { c.rowsEl.scrollTop = keepScroll; try { requestAnimationFrame(function () { c.rowsEl.scrollTop = keepScroll; }); } catch (e) {} }
+    if (keepPageY > 4 && Math.abs((window.scrollY || 0) - keepPageY) > 4) window.scrollTo(0, keepPageY);
   }
 
   function dspFit() {
@@ -15533,6 +15554,9 @@
     var plan = dspGridPlan(list, cfg);
     var sig = dspCfgSig(cfg) + "|" + list.map(function (it) { return it.id; }).join(",") +
       "|" + (dspMobile() ? "m" : "d") + "|" + plan.cols + "x" + plan.rows + "|" + (plan.solo ? "s" + DSP.solo : "g");
+    var keepWinY = window.scrollY || window.pageYOffset || 0;
+    var keepCellY = {};
+    DSP.cells.forEach(function (c) { if (c.it) keepCellY[c.it.id] = c.rowsEl ? c.rowsEl.scrollTop : (c.scrollTop || 0); });
     if (sig !== DSP.key) { dspBuildCells(list); DSP.key = sig; force = true; }
     var rootEl = document.getElementById("dspRoot");
     if (rootEl) rootEl.setAttribute("data-glass", cfg.glass === false ? "0" : "1");
@@ -15540,7 +15564,14 @@
     DSP.cells.forEach(function (c) {
       c.board = dspBoardFor(c.it);
       dspFillCell(c);
+      var ky = c.it ? keepCellY[c.it.id] : 0;
+      if (ky && c.rowsEl && Math.abs(c.rowsEl.scrollTop - ky) > 2) c.rowsEl.scrollTop = ky;
     });
+    /* 다시 그리는 동안 페이지 높이가 줄었다 늘어도 보던 위치를 지킵니다 (폰 스크롤 맨 위 튐 방지) */
+    if (keepWinY > 4 && Math.abs((window.scrollY || 0) - keepWinY) > 4) {
+      window.scrollTo(0, keepWinY);
+      try { requestAnimationFrame(function () { if (Math.abs((window.scrollY || 0) - keepWinY) > 4) window.scrollTo(0, keepWinY); }); } catch (e) {}
+    }
     if (force) DSP.until = Date.now() + cfg.sec * 1000;
     if (!DSP.timer) dspStartTimer();
     try { requestAnimationFrame(function () { dspFit(); }); } catch (e) {}
@@ -15839,8 +15870,13 @@
       dspRender(true);
     });
     document.addEventListener("pointerdown", dspWake, { passive: true });
-    var rzTimer = null;
+    var rzTimer = null, rzW = window.innerWidth, rzMob = dspMobile();
     window.addEventListener("resize", function () {
+      /* 폰 주소창이 접혔다 펴질 때 높이만 바뀌는 resize는 무시합니다 —
+         칸을 전부 다시 만들면 페이지 높이가 순간 줄었다 늘어 스크롤이 맨 위로 튀었습니다 */
+      var w = window.innerWidth, mob = dspMobile();
+      if (mob === rzMob && Math.abs(w - rzW) < 2) return;
+      rzW = w; rzMob = mob;
       if (rzTimer) clearTimeout(rzTimer);
       rzTimer = setTimeout(function () { DSP.key = ""; dspRender(true); }, 200);
     });
