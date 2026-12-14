@@ -2819,6 +2819,55 @@
     background:radial-gradient(circle at 35% 30%,#d99a68,#a9552a 72%,transparent 73%) center/1.42em 1.42em no-repeat}
   .dsp-root[data-glass="0"] .dsp-table tbody.rk1 > tr > td,.dsp-root[data-glass="0"] .dsp-table tbody.rk2 > tr > td,.dsp-root[data-glass="0"] .dsp-table tbody.rk3 > tr > td{background:transparent}
   .dsp-root[data-glass="0"] .dsp-table tbody.rk1 > tr > td.ctm,.dsp-root[data-glass="0"] .dsp-table tbody.rk2 > tr > td.ctm,.dsp-root[data-glass="0"] .dsp-table tbody.rk3 > tr > td.ctm{background:transparent}
+  /* ---------- 전광판 디자인 다듬기: 팀 경계·머리글 위계 ---------- */
+  .dsp-cell{padding:12px 12px 10px;border-color:#e8ebee}
+  .dsp-cell-head{padding:1px 4px 10px;gap:8px}
+  .dsp-cell-title{letter-spacing:-.03em;line-height:1.1}
+  .dsp-cell-meta{background:#f2f4f6;border-radius:999px;padding:3px 8px;line-height:1.25}
+  .dsp-cell-pg{background:#e8f3ff;border-radius:999px;padding:3px 8px;line-height:1.25}
+  .dsp-table thead th{height:calc(var(--hh,22px) + 6px);background:#f7f8fa;color:#6b7684;
+    font-size:calc(var(--cm,11px) * .96);font-weight:900;letter-spacing:.015em;
+    border-bottom:1px solid #dfe3e8;padding-top:5px;padding-bottom:6px;vertical-align:middle}
+  .dsp-table thead th:first-child{border-radius:10px 0 0 10px}
+  .dsp-table thead th:last-child{border-radius:0 10px 10px 0}
+  .dsp-table thead th:nth-child(2),.dsp-table thead th:nth-child(3){padding-left:8px}
+  .dsp-table thead th:nth-child(n+4){padding-right:10px}
+  /* 선수 줄 사이는 아주 연하게, 팀과 팀 사이는 굵은 여백 띠로 확실히 구분 */
+  .dsp-table tbody tr.prow > td{border-top:1px solid rgba(229,232,235,.55)}
+  .dsp-table tbody tr.prow.t-first > td{border-top:7px solid #f2f4f6}
+  .dsp-table tbody:first-of-type tr.prow.t-first > td{border-top:2px solid transparent}
+  .dsp-table tbody.alt tr.prow > td,.dsp-table tbody.alt tr.tsum > td{background:#fcfcfd}
+  .dsp-table td.cpl{padding-left:8px}
+  .dsp-table td.ctm{padding-left:8px}
+  .dsp-table td.ctm .tnm{letter-spacing:-.02em}
+  .dsp-table td.ctm .ttg{margin-top:4px;padding:1px 7px;border-radius:999px;font-size:.62em}
+  .dsp-table tr.tsum > td{background:#f7f8fa;border-top:1px solid #dfe3e8;padding-top:3px;padding-bottom:4px}
+  .dsp-table tr.tsum > td.tslab{padding-left:8px;color:#6b7684;font-weight:900}
+  .dsp-table tr.tsum > td.csum{letter-spacing:-.03em}
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk1 tr.tsum > td,
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk2 tr.tsum > td,
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk3 tr.tsum > td{background:rgba(255,255,255,.28);border-top-color:rgba(25,31,40,.14)}
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk1 tr.prow > td,
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk2 tr.prow > td,
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk3 tr.prow > td{border-top-color:rgba(255,255,255,.45)}
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk1 tr.prow.t-first > td,
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk2 tr.prow.t-first > td,
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk3 tr.prow.t-first > td{border-top:7px solid #f2f4f6}
+  .dsp-table td.crk{background-size:1.46em 1.46em}
+  @media (max-width:767px){
+    .dsp-cell{padding:10px 7px 9px}
+    .dsp-cell-head{padding:1px 3px 8px}
+    .dsp-table thead th{height:25px;padding-top:4px;padding-bottom:5px}
+    .dsp-table thead th:nth-child(n+4){padding-right:5px}
+    .dsp-table tbody tr.prow.t-first > td{border-top-width:6px}
+    .dsp-table td.cpl,.dsp-table td.ctm,.dsp-table tr.tsum > td.tslab{padding-left:5px}
+  }
+  @media (min-width:768px){
+    .dsp-body[data-cols="4"] .dsp-cell{padding:9px 8px 8px}
+    .dsp-body[data-cols="4"] .dsp-cell-head{padding-bottom:8px}
+    .dsp-body[data-cols="4"] .dsp-table thead th:nth-child(n+4){padding-right:5px}
+    .dsp-body[data-cols="4"] .dsp-table td.cpl,.dsp-body[data-cols="4"] .dsp-table td.ctm{padding-left:5px}
+  }
   .off{color:#bcc3cb}
   .dsp-empty{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;
     font-size:clamp(13px,2vh,21px);color:#9aa3ad;font-weight:800;padding:12px}
