@@ -2678,8 +2678,8 @@
     background:#f2f4f6;color:#191f28;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;
     font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
   /* ---------- 상단 바 ---------- */
-  .dsp-head{flex:none;display:flex;align-items:center;gap:10px;padding:9px 16px 5px;min-width:0}
-  .dsp-title{font-size:clamp(12px,1.5vh,18px);font-weight:800;color:#191f28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .dsp-head{flex:none;display:flex;align-items:center;gap:10px;padding:5px 14px 3px;min-width:0}
+  .dsp-title{font-size:clamp(12px,1.45vh,17px);font-weight:800;color:#191f28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .dsp-live{display:inline-flex;align-items:center;gap:6px;font-size:clamp(9px,1.25vh,13px);font-weight:900;letter-spacing:.06em;color:#0c9c62;flex:none}
   .dsp-live i{width:.62em;height:.62em;border-radius:50%;background:#12b76a;animation:dspPulse 2.4s infinite}
   .dsp-live.off{color:#b0b8c1}
@@ -2690,59 +2690,68 @@
     font-size:clamp(10px,1.4vh,14.5px);font-weight:800;padding:.42em .8em;border-radius:10px;transition:background .12s ease}
   .dsp-set-btn:hover{background:#f7f9fb}
   /* ---------- 세로 3등분 컬럼(설정으로 2열·1열) ---------- */
-  .dsp-body{flex:1;min-height:0;display:grid;gap:8px;padding:0 12px 10px;
+  .dsp-body{flex:1;min-height:0;display:grid;gap:8px;padding:0 12px 8px;
     grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));grid-template-rows:repeat(var(--rows,1),minmax(0,1fr))}
   .dsp-body > .dsp-empty{grid-column:1/-1;grid-row:1/-1}
   /* 1열(한 종목 크게)일 때는 표를 가운데로 모아 너무 넓게 퍼지지 않게 */
-  .dsp-body[data-solo="1"] .dsp-cols,.dsp-body[data-solo="1"] .dsp-rows{max-width:1260px;width:100%;margin-left:auto;margin-right:auto}
-  .dsp-cell{background:#fff;border-radius:16px;padding:8px 11px 8px;display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  .dsp-body[data-solo="1"] .dsp-rows{max-width:1320px;width:100%;margin-left:auto;margin-right:auto}
+  .dsp-cell{background:#fff;border-radius:14px;padding:4px 6px 5px;display:flex;flex-direction:column;min-height:0;overflow:hidden;
     box-shadow:0 1px 2px rgba(25,31,40,.05),0 0 0 1px rgba(25,31,40,.045)}
   .dsp-cell-head{flex:none;display:flex;align-items:baseline;gap:7px;min-width:0;margin-bottom:2px}
-  .dsp-cell-title{font-size:var(--ct,19px);font-weight:900;color:#3182f6;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dsp-cell-title{font-size:var(--ct,19px);font-weight:900;color:#1b64da;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dsp-cell-meta{font-size:var(--cm,11.5px);font-weight:800;color:#8b95a1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .dsp-cell-pg{margin-left:auto;font-size:var(--cm,11.5px);font-weight:900;color:#3182f6;white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
-  /* 머리글과 점수 줄이 1px도 어긋나지 않게 같은 열 템플릿(--gcols)·같은 좌우 여백을 씁니다 */
-  .dsp-cols,.dsp-trow,.dsp-prow,.dsp-mrow{display:grid;align-items:center;gap:4px;
-    grid-template-columns:var(--gcols,minmax(0,1.62fr) .6fr 1fr 1fr 1.14fr);font-variant-numeric:tabular-nums}
-  .dsp-cols{flex:none;height:22px;margin-bottom:4px;border-bottom:1px solid var(--line);padding:0 6px;
-    font-size:var(--cm,11px);font-weight:800;color:#8b95a1;text-align:center;letter-spacing:-.01em}
-  .dsp-cols span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .dsp-rows{flex:1;min-height:0;display:flex;flex-direction:column;gap:var(--gap,6px);overflow:hidden}
-  .dsp-block{flex:none;border-radius:12px;background:#f7f8fa;overflow:hidden}
-  .dsp-block.r1{background:#fff8e6;box-shadow:inset 0 0 0 1.5px #f0cf86}
-  .dsp-block.r2{background:#f2f5f8;box-shadow:inset 0 0 0 1.5px #ccd4dd}
-  .dsp-block.r3{background:#fdf2e8;box-shadow:inset 0 0 0 1.5px #e6bb96}
-  .dsp-trow{height:var(--th);padding:0 6px;font-size:var(--fs);font-weight:800;color:#191f28;border-bottom:1px dashed #e5e8eb}
-  .dsp-trow > span,.dsp-trow > div{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-  .dsp-trow .c-name{display:flex;align-items:center;justify-content:center;gap:6px}
-  .t-nm{font-size:1.06em;font-weight:900;color:#191f28;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .t-tag{font-style:normal;font-size:.55em;font-weight:800;color:#8b95a1;background:rgba(255,255,255,.85);
-    border-radius:99px;padding:.08em .3em;white-space:nowrap;flex:none}
-  .dsp-prow{height:var(--rh);padding:0 6px;font-size:var(--fs);font-weight:700;color:#4e5968}
-  .dsp-prow > span{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-  .dsp-prow .c-sum{color:#191f28;font-weight:900}
-  .dsp-mrow{height:var(--th);padding:0 6px;font-size:var(--fs);font-weight:800;color:#191f28;border-radius:10px;background:#f7f8fa}
-  .dsp-mrow.r1{background:#fff8e6;box-shadow:inset 0 0 0 1.5px #f0cf86}
-  .dsp-mrow.r2{background:#f2f5f8;box-shadow:inset 0 0 0 1.5px #ccd4dd}
-  .dsp-mrow.r3{background:#fdf2e8;box-shadow:inset 0 0 0 1.5px #e6bb96}
-  .dsp-mrow > span,.dsp-mrow > div{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-  .dsp-mrow .c-name{display:flex;align-items:center;justify-content:center;gap:6px}
-  .c-sum{font-weight:900;color:#191f28}
-  .dsp-block.r1 .c-sum,.dsp-mrow.r1 .c-sum{color:#b47b00}
-  .dsp-block.r2 .c-sum,.dsp-mrow.r2 .c-sum{color:#5b6673}
-  .dsp-block.r3 .c-sum,.dsp-mrow.r3 .c-sum{color:#934f1c}
+  /* ---------- 순위표: A4 PDF 순위표 같은 7열 정식 표 ----------
+     · table-layout:fixed + colgroup — 머리글과 점수 칸의 열 선이 1px도 어긋나지 않습니다
+     · 열 순서: 순위 | 소속(팀) | 선수 | 핸디 | 1게임 | 2게임 | 총점 (이름·숫자 모두 가운데 정렬) */
+  .dsp-rows{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  .dsp-table{width:100%;height:100%;border-collapse:collapse;table-layout:fixed;
+    border:1.5px solid #7c8b9c;color:#191f28;font-variant-numeric:tabular-nums;background:#fff}
+  .dsp-table th,.dsp-table td{padding:0 3px;text-align:center;vertical-align:middle;line-height:1.15;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid #b6c2ce}
+  .dsp-table thead th{height:var(--hh,22px);background:#e6ecf3;color:#22334a;border:1.5px solid #7c8b9c;
+    font-size:var(--cm,11px);font-weight:900;letter-spacing:-.01em}
+  /* 열 너비 합계 100% */
+  .dsp-table col.crk{width:8.4%}
+  .dsp-table col.ctm{width:19.6%}
+  .dsp-table col.cpl{width:21%}
+  .dsp-table col.chc{width:9.5%}
+  .dsp-table col.cg{width:13.3%}
+  .dsp-table col.csm{width:14.9%}
+  .dsp-table tbody tr{height:var(--rh,22px)}
+  /* 팀과 팀 사이는 굵은 선(2.5px)으로 확실히 구분 */
+  .dsp-table tbody tr.t-first > td{border-top:2.5px solid #2f3f52}
+  .dsp-table td.cpl{font-size:var(--fs);font-weight:800;color:#141c26}
+  .dsp-table td.numv{font-size:var(--fs);font-weight:800;color:#2b3a4d}
+  .dsp-table td.numv.off{color:#c3cbd4;font-weight:700}
+  .dsp-table td.csum{font-weight:900;color:#0d141d}
+  .dsp-table tbody.alt tr.prow > td{background:#f8fafc}
+  /* 순위 — 멀리서도 보이게 크고 굵게, 1~3위는 금·은·동 */
+  .dsp-table td.crk{font-size:var(--rk,32px);font-weight:900;letter-spacing:-.035em;color:#465464;
+    background:#f2f5f9;padding:0 1px;line-height:1}
+  .dsp-table tbody.rk1 > tr > td.crk{color:#4a3000;background:linear-gradient(155deg,#ffe68c,#e0a405);border-color:#c08f00}
+  .dsp-table tbody.rk2 > tr > td.crk{color:#26303a;background:linear-gradient(155deg,#f3f6fa,#a9b4c0);border-color:#94a1af}
+  .dsp-table tbody.rk3 > tr > td.crk{color:#3d1e06;background:linear-gradient(155deg,#f7cfaa,#b4682c);border-color:#a05720}
+  .dsp-table td.crk.none{color:#b5bec8}
+  /* 소속(팀) — 팀 이름 + 조/번호 */
+  .dsp-table td.ctm{font-size:var(--fs);font-weight:900;color:#141c26;background:#f4f7fa;line-height:1.1;white-space:normal}
+  .dsp-table td.ctm .tnm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dsp-table td.ctm .ttg{display:block;font-style:normal;font-size:.64em;font-weight:800;color:#7d8996;margin-top:1px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dsp-table tbody.rk1 > tr > td.ctm{background:#fdf7e6}
+  .dsp-table tbody.rk2 > tr > td.ctm{background:#f5f7fa}
+  .dsp-table tbody.rk3 > tr > td.ctm{background:#fdf5ee}
+  /* 합계 줄 — 선수 줄 바로 아래, 배경을 살짝 구분 */
+  .dsp-table tr.tsum > td{background:#e4eaf1;font-weight:900;color:#0d141d;border-top:1.5px solid #8d9bab}
+  .dsp-table tr.tsum > td.tslab{color:#54616f;font-weight:900;letter-spacing:.14em;font-size:.92em}
+  .dsp-table tbody.alt tr.tsum > td{background:#e4eaf1}
   .off{color:#bcc3cb}
-  .dsp-rk{display:inline-flex;align-items:center;justify-content:center;min-width:1.62em;height:1.62em;padding:0 .3em;
-    border-radius:.42em;font-size:.92em;font-weight:900;background:#eceff3;color:#4e5968;flex:none}
-  .dsp-rk.r1{background:linear-gradient(160deg,#ffd76a,#de9c00);color:#3a2600;box-shadow:0 1px 3px rgba(222,156,0,.45)}
-  .dsp-rk.r2{background:linear-gradient(160deg,#eef2f7,#a7b2be);color:#2a3138;box-shadow:0 1px 3px rgba(120,132,146,.28)}
-  .dsp-rk.r3{background:linear-gradient(160deg,#f1c5a0,#b4652b);color:#3a1d06;box-shadow:0 1px 3px rgba(180,101,43,.32)}
-  .dsp-rk.none{background:#f2f4f6;color:#b6bec7}
   .dsp-empty{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;
     font-size:clamp(13px,2vh,21px);color:#9aa3ad;font-weight:800;padding:12px}
   @keyframes dspFlash{0%{box-shadow:0 0 0 3px #3182f6,0 0 22px rgba(49,130,246,.5)}
     60%{box-shadow:0 0 0 2px rgba(49,130,246,.45)}100%{box-shadow:none}}
   .dsp-flash{animation:dspFlash 2.6s ease-out both}
+  .dsp-table tbody.dsp-flash > tr > td.cpl,.dsp-table tbody.dsp-flash > tr > td.numv{animation:dspFlash 2.6s ease-out both}
   /* ---------- 잠금 화면 ---------- */
   .dsp-lock{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:0 40px}
   .dsp-lock-ico{font-size:clamp(44px,8vh,84px);line-height:1}
@@ -2802,21 +2811,17 @@
     .dsp-clock{font-size:12px}
     .dsp-set-btn{font-size:11.5px;padding:.45em .8em}
     .dsp-body{display:block;padding:10px 10px 26px;flex:none;min-height:0}
-    .dsp-cell{margin-bottom:10px;border-radius:16px;padding:10px 10px 12px}
-    .dsp-cols,.dsp-trow,.dsp-prow,.dsp-mrow{grid-template-columns:minmax(0,2.05fr) .52fr .74fr .74fr .9fr}
-    .dsp-cols{padding:0 6px}
+    .dsp-cell{margin-bottom:10px;border-radius:14px;padding:9px 8px 10px}
     .dsp-cell-head{gap:6px;margin-bottom:3px}
     .dsp-cell-title{font-size:17px}
     .dsp-cell-meta{font-size:10px}
     .dsp-cell-pg{font-size:10px}
-    .dsp-cols{height:22px;font-size:9.5px;margin-bottom:5px;gap:2px}
-    .dsp-rows{overflow:visible;gap:7px}
-    .dsp-block{border-radius:12px}
-    .dsp-trow{height:30px;font-size:13.5px;gap:2px;padding:0 6px}
-    .dsp-prow{height:27px;font-size:12.5px;gap:2px;padding:0 6px}
-    .dsp-mrow{height:36px;font-size:13px;gap:2px;padding:0 6px}
-    .dsp-rk{min-width:19px;height:19px;font-size:10.5px;border-radius:6px}
-    .t-tag{font-size:.55em;padding:.1em .35em}
+    /* 휴대폰은 표가 페이지로 나뉘지 않고 아래로 이어집니다 */
+    .dsp-rows{overflow:visible}
+    .dsp-table{height:auto}
+    .dsp-table thead th{height:25px;font-size:10px}
+    .dsp-table th,.dsp-table td{padding:5px 2px}
+    .dsp-table tbody tr{height:auto}
     .dsp-empty{font-size:14px;padding:22px 8px}
     .dsp-lock{min-height:calc(100dvh - 150px);padding:10px 16px;gap:12px}
     .dsp-lock-ico{font-size:52px}
@@ -14931,11 +14936,19 @@
     return b;
   }
 
-  function dspRankCls(rank) { return rank === 1 ? " r1" : rank === 2 ? " r2" : rank === 3 ? " r3" : ""; }
-  function dspRankBadge(r) {
-    var b = el("span", "dsp-rk" + dspRankCls(r.rank) + (r.rank ? "" : " none"), r.rank ? String(r.rank) : "–");
-    if (r.tie && r.rank) b.title = "공동 " + r.rank + "위";
-    return b;
+  function dspRankCls(rank) { return rank === 1 ? " rk1" : rank === 2 ? " rk2" : rank === 3 ? " rk3" : ""; }
+  /* 표 칸(td) 하나 — 이름·숫자 모두 가운데 정렬은 CSS 가 맡습니다 */
+  function dspTd(cls, txt) {
+    var td = document.createElement("td");
+    if (cls) td.className = cls;
+    if (txt !== undefined && txt !== null) td.textContent = txt;
+    return td;
+  }
+  /* 순위 칸 — 크고 굵은 숫자, 1~3위는 금·은·동 배경 */
+  function dspRankCell(r) {
+    var td = dspTd("crk" + (r.rank ? "" : " none"), r.rank ? String(r.rank) : "–");
+    if (r.tie && r.rank) td.title = "공동 " + r.rank + "위";
+    return td;
   }
   function dspFlashOn(key) {
     var t = DSP.flash[key];
@@ -14944,68 +14957,89 @@
     return true;
   }
 
-  function dspPlayerRow(p, games) {
-    var row = el("div", "dsp-prow");
-    row.appendChild(el("span", "c-nm", p.name || "–"));
-    var hc = Number(p.handicap) || 0;
-    row.appendChild(el("span", "c-hc" + (hc > 0 ? "" : " off"), hc > 0 ? "+" + hc : "–"));
-    for (var gi = 0; gi < games; gi++) {
-      var v = p["g" + (gi + 1)];
-      var has = (v !== null && v !== undefined && v !== "");
-      row.appendChild(el("span", "c-g" + (has ? "" : " off"), has ? sbFmt(v) : "–"));
-    }
-    var pt = sbPlayerTotal(p, games);
-    row.appendChild(el("span", "c-sum" + (pt.entered ? "" : " off"), pt.entered ? sbFmt(pt.total) : "–"));
-    return row;
-  }
-
-  /* 3인조·2인조 스카치: 팀 한 덩어리 = 팀 줄(순위·이름·팀 게임합계·팀 총점) + 선수 3(2)줄 */
-  function dspTeamBlock(r, games) {
-    var block = el("div", "dsp-block" + dspRankCls(r.rank));
-    block.setAttribute("data-key", r.team.key);
-    if (dspFlashOn(r.team.key)) block.classList.add("dsp-flash");
-    var head = el("div", "dsp-trow");
-    var nm = el("div", "c-name");
-    nm.appendChild(dspRankBadge(r));
-    nm.appendChild(el("b", "t-nm", sbCleanName(r.team.name) || "팀"));
-    var tag = r.team.event === "trio" ? (r.team.group + "조") : (r.team.tag || "");
-    if (tag) nm.appendChild(el("i", "t-tag", tag));
-    head.appendChild(nm);
+  /* 3인조·2인조 스카치: 팀 하나 = 한 덩어리(tbody)
+     · 순위·소속(팀) 칸은 [선수 줄 + 합계 줄] 전체를 rowspan 으로 묶습니다
+     · 선수 줄 바로 아래에 별도의 [합계] 줄 — 핸디/1게임/2게임/총점 합계 */
+  function dspTeamBody(r, games, idx) {
+    var tb = document.createElement("tbody");
+    tb.className = "dsp-team" + dspRankCls(r.rank) + (idx % 2 ? " alt" : "");
+    tb.setAttribute("data-key", r.team.key);
+    if (dspFlashOn(r.team.key)) tb.classList.add("dsp-flash");
+    var players = (r.players || []).slice();
+    if (!players.length) players = [{ name: "", handicap: null, g1: null, g2: null }];
+    var span = players.length + 1;   /* 선수 줄 + 합계 줄 */
+    var teamName = r.team.event === "scotch"
+      ? ((r.team.sortNo || r.team.tag || "") + "번 팀")
+      : (sbCleanName(r.team.name) || "팀");
+    var teamTag = r.team.event === "trio" ? (r.team.group + "조")
+      : (r.team.event === "scotch" ? "" : (r.team.tag || ""));
+    players.forEach(function (p, pi) {
+      var tr = document.createElement("tr");
+      tr.className = "prow" + (pi === 0 ? " t-first" : "");
+      if (pi === 0) {
+        var rc = dspRankCell(r);
+        rc.rowSpan = span;
+        tr.appendChild(rc);
+        var tm = dspTd("ctm");
+        tm.rowSpan = span;
+        tm.title = teamName + (teamTag ? " · " + teamTag : "");
+        tm.appendChild(el("b", "tnm", teamName));
+        if (teamTag) tm.appendChild(el("em", "ttg", teamTag));
+        tr.appendChild(tm);
+      }
+      tr.appendChild(dspTd("cpl", p.name || "–"));
+      var hc = Number(p.handicap) || 0;
+      tr.appendChild(dspTd("numv hcv" + (hc > 0 ? "" : " off"), hc > 0 ? "+" + hc : "–"));
+      for (var gi = 0; gi < games; gi++) {
+        var v = p["g" + (gi + 1)];
+        var has = (v !== null && v !== undefined && v !== "");
+        tr.appendChild(dspTd("numv gv" + (has ? "" : " off"), has ? sbFmt(v) : "–"));
+      }
+      var pt = sbPlayerTotal(p, games);
+      tr.appendChild(dspTd("numv csum" + (pt.entered ? "" : " off"), pt.entered ? sbFmt(pt.total) : "–"));
+      tb.appendChild(tr);
+    });
+    var sr = document.createElement("tr");
+    sr.className = "tsum";
+    sr.appendChild(dspTd("tslab", "합계"));
     var hcSum = 0;
     for (var hi = 0; hi < games; hi++) hcSum += (r.per[hi] || {}).hc || 0;
-    head.appendChild(el("span", "c-hc" + (hcSum > 0 ? "" : " off"), hcSum > 0 ? "+" + hcSum : "–"));
-    for (var gi = 0; gi < games; gi++) {
-      var per = r.per[gi] || { n: 0, total: 0 };
-      var has = !!per.n;
-      head.appendChild(el("span", "c-g" + (has ? "" : " off"), has ? sbFmt(per.total) : "–"));
+    sr.appendChild(dspTd("numv hcv" + (hcSum > 0 ? "" : " off"), hcSum > 0 ? "+" + hcSum : "–"));
+    for (var gj = 0; gj < games; gj++) {
+      var per = r.per[gj] || { n: 0, total: 0 };
+      sr.appendChild(dspTd("numv gv" + (per.n ? "" : " off"), per.n ? sbFmt(per.total) : "–"));
     }
-    head.appendChild(el("span", "c-sum" + (r.entered ? "" : " off"), r.entered ? sbFmt(r.total) : "–"));
-    block.appendChild(head);
-    (r.players || []).forEach(function (p) { block.appendChild(dspPlayerRow(p, games)); });
-    return block;
+    sr.appendChild(dspTd("numv csum" + (r.entered ? "" : " off"), r.entered ? sbFmt(r.total) : "–"));
+    tb.appendChild(sr);
+    return tb;
   }
 
-  /* 혼성 나인핀: 대표 한 명 = 한 줄(순위·이름·조/팀·핸디·게임별·총점) */
-  function dspMixedRow(r, games, teamMode) {
-    var row = el("div", "dsp-mrow" + dspRankCls(r.rank));
-    row.setAttribute("data-key", r.team.key);
-    if (dspFlashOn(r.team.key)) row.classList.add("dsp-flash");
-    var nm = el("div", "c-name");
-    nm.appendChild(dspRankBadge(r));
-    nm.appendChild(el("b", "t-nm", sbCleanName(r.team.name) || "–"));
-    var tag = teamMode ? (r.team.group + "조 " + r.team.no + "팀") : (r.team.club || "");
-    if (tag) nm.appendChild(el("i", "t-tag", tag));
-    row.appendChild(nm);
+  /* 혼성 나인핀: 대표 한 명 = 한 줄(순위·소속·선수·핸디·게임별·총점) — 합계 줄 없음 */
+  function dspMixedBody(r, games, teamMode, idx) {
+    var tb = document.createElement("tbody");
+    tb.className = "dsp-team" + dspRankCls(r.rank) + (idx % 2 ? " alt" : "");
+    tb.setAttribute("data-key", r.team.key);
+    if (dspFlashOn(r.team.key)) tb.classList.add("dsp-flash");
+    var tr = document.createElement("tr");
+    tr.className = "prow t-first";
+    tr.appendChild(dspRankCell(r));
+    var club = sbCleanName(r.team.club) || "";
+    var tm = dspTd("ctm");
+    tm.appendChild(el("b", "tnm", club || (teamMode ? (r.team.group + "조 " + r.team.no + "팀") : "–")));
+    var tag = teamMode ? (r.team.group + "조 " + r.team.no + "팀") : (r.team.avg ? ("에버 " + r.team.avg) : "");
+    if (tag && club) tm.appendChild(el("em", "ttg", tag));
+    tr.appendChild(tm);
+    tr.appendChild(dspTd("cpl", sbCleanName(r.team.name) || "–"));
     var p0 = (r.players || [])[0] || {};
     var hc = Number(p0.handicap) || 0;
-    row.appendChild(el("span", "c-hc" + (hc > 0 ? "" : " off"), hc > 0 ? "+" + hc : "–"));
+    tr.appendChild(dspTd("numv hcv" + (hc > 0 ? "" : " off"), hc > 0 ? "+" + hc : "–"));
     for (var gi = 0; gi < games; gi++) {
       var per = r.per[gi] || { n: 0, total: 0 };
-      var has = !!per.n;
-      row.appendChild(el("span", "c-g" + (has ? "" : " off"), has ? sbFmt(per.total) : "–"));
+      tr.appendChild(dspTd("numv gv" + (per.n ? "" : " off"), per.n ? sbFmt(per.total) : "–"));
     }
-    row.appendChild(el("span", "c-sum" + (r.entered ? "" : " off"), r.entered ? sbFmt(r.total) : "–"));
-    return row;
+    tr.appendChild(dspTd("numv csum" + (r.entered ? "" : " off"), r.entered ? sbFmt(r.total) : "–"));
+    tb.appendChild(tr);
+    return tb;
   }
 
   /* ---------- 화면 뼈대 ---------- */
@@ -15093,12 +15127,6 @@
   function dspAddCell(body, it) {
     var cell = el("section", "dsp-cell");
     cell.setAttribute("data-id", it.id);
-    /* 종목별 열 너비 — 스카치·혼성은 이름 칸을 더 넓혀 ‘이름 · 이름’이 잘리지 않게 */
-    cell.style.setProperty("--gcols", it.ev === "scotch"
-      ? "minmax(0,2.55fr) .48fr .84fr .84fr .94fr"
-      : (it.ev === "mixed"
-        ? "minmax(0,2.55fr) .48fr .84fr .84fr .94fr"
-        : "minmax(0,1.82fr) .52fr .9fr .9fr 1fr"));
     var hd = el("div", "dsp-cell-head");
     hd.appendChild(el("div", "dsp-cell-title", it.label));
     var meta = el("div", "dsp-cell-meta", "");
@@ -15106,52 +15134,55 @@
     var pg = el("div", "dsp-cell-pg", "");
     hd.appendChild(pg);
     cell.appendChild(hd);
-    var colsEl = el("div", "dsp-cols");
-    ["선수", "핸디", "1게임", "2게임", "총점"].forEach(function (x) {
-      colsEl.appendChild(el("span", null, x));
-    });
-    cell.appendChild(colsEl);
+    /* 머리글(순위·소속·선수… )은 표 안 thead 로 들어갑니다 — 열 선이 점수 칸과 정확히 맞습니다 */
     var rows = el("div", "dsp-rows");
     cell.appendChild(rows);
     body.appendChild(cell);
     DSP.cells.push({ it: it, el: cell, metaEl: meta, pgEl: pg, rowsEl: rows, board: null, page: 0, pages: 1, bp: 1, rh: 24 });
   }
 
-  /* 칸 안 페이지 나누기 — 칸 높이에 맞춰 한 페이지에 들어갈 팀 덩어리 수를 정합니다
-     · 멀리서도 읽히는 최소 줄 높이(27px)를 지키고, 그래도 넘치면 페이지를 나눕니다(잘림 없음)
-     · 전광판을 조금 더 조밀하게(위아래 여백·줄 높이 축소) 만들어 한 화면에 순위가 더 많이 보입니다 */
-  var DSP_GAP = 6;     /* 팀 덩어리 사이 간격(px) — .dsp-rows 의 --gap 기본값과 같습니다 */
-  var DSP_TH = 1.12;   /* 팀 줄 높이 ÷ 선수 줄 높이 */
+  /* 칸 안 페이지 나누기 — 표 한 줄 높이와 한 페이지에 올릴 팀 수를 정합니다
+     · 1920×1080 세 칸 기준: 3인조(선수 3명 + 합계 = 4행) 12팀 = 48행 + 머리글이 한 칸에 그대로 들어갑니다
+     · 12팀을 넘는 칸(1·2조 합산 등)만 같은 칸 안에서 페이지를 넘깁니다 (잘림 없음)
+     · 팀이 적으면 줄이 그만큼 두꺼워져 멀리서도 잘 읽힙니다 */
+  var DSP_MIN_RH = 19;     /* 멀리서도 읽히는 최소 줄 높이(px) */
+  var DSP_HEAD_H = 22;     /* 표 머리글(순위·소속·선수…) 줄 높이(px) */
+  var DSP_MAX_RH = 58;     /* 팀이 적을 때 한 줄이 너무 두꺼워지지 않게 */
+  var DSP_MAX_ROWS = 48;   /* 한 페이지에 올리는 최대 점수 줄 수(12팀 × 4행) */
+
+  function dspRowsPerTeam(c) {
+    var rows = (c.board && c.board.rows) || [];
+    if (c.board && c.board.kind === "mixed") return 1;
+    var k = 0;
+    rows.forEach(function (r) { var n = (r.players || []).length; if (n > k) k = n; });
+    if (k < 1) k = 1;
+    return k + 1;   /* 선수 줄 + 합계 줄 */
+  }
   function dspCellPlan(c) {
     var rows = (c.board && c.board.rows) || [];
     var n = rows.length;
-    if (!n) return { bp: 1, pages: 1, rh: 24 };
-    if (dspMobile()) return { bp: n, pages: 1, rh: 28 };
+    var rpt = dspRowsPerTeam(c);
+    if (!n) return { bp: 1, pages: 1, rh: 24, hh: DSP_HEAD_H };
+    if (dspMobile()) return { bp: n, pages: 1, rh: 30, hh: 25 };
     var rowsH = c.rowsEl ? c.rowsEl.clientHeight : 0;
-    if (!rowsH || rowsH < 60) rowsH = 320;
-    rowsH -= 4;   /* 반올림·테두리 오차로 마지막 줄이 1~2px 잘리지 않게 여유 */
-    var mixed = c.board && c.board.kind === "mixed";
-    var players = 0;
-    if (!mixed) {
-      rows.forEach(function (r) { var k = (r.players || []).length; if (k > players) players = k; });
-      if (players < 1) players = 1;
-    }
-    var gap = DSP_GAP;
-    var unit = DSP_TH + players;     /* 팀 줄(1.12) + 선수 줄 수 */
-    var minRh = mixed ? 24 : 27;     /* 멀리서도 읽히는 최소 줄 높이 */
-    var cap = mixed ? 16 : 10;       /* 한 페이지에 올릴 수 있는 최대 팀 수 */
-    /* 계산한 줄 높이로 실제 높이를 더해 보고, 넘치면 1px씩 줄입니다(마지막 줄 잘림 방지) */
-    function fits(bp, rh) {
-      var th = Math.round(rh * DSP_TH);
-      return bp * (th + players * rh) + (bp - 1) * gap <= rowsH;
-    }
-    var bp = Math.min(n, cap);
-    while (bp > 1 && ((rowsH - (bp - 1) * gap) / (bp * unit)) < minRh) bp--;
-    var rh = Math.floor((rowsH - (bp - 1) * gap) / (bp * unit));
+    if (!rowsH || rowsH < 90) rowsH = 900;
+    /* 칸 높이가 바뀌었으면(창 크기 변경·모니터 교체) 다시 계산합니다 */
+    if (c.lastH && Math.abs(rowsH - c.lastH) > 2) c.rhm = 0;
+    c.lastH = rowsH;
+    var body = rowsH - DSP_HEAD_H - 4;   /* 머리글 줄 + 표 테두리 여유 */
+    var minRh = (c.board && c.board.kind === "mixed") ? 21 : DSP_MIN_RH;
+    var hard = Math.max(1, Math.floor(DSP_MAX_ROWS / rpt));
+    var cap = Math.max(1, Math.floor(body / (rpt * minRh)));
+    if (cap > hard) cap = hard;
+    var pages = Math.max(1, Math.ceil(n / cap));
+    var bp = Math.ceil(n / pages);        /* 페이지마다 팀 수를 고르게 나눕니다 */
+    /* 팀 구분 두꺼운 선(2.5px)은 줄 높이 밖으로도 1~1.5px씩 더 차지합니다 */
+    var extra = Math.ceil(bp * 1.8) + 6;
+    var rh = Math.floor((body - extra) / (bp * rpt));
     if (!isFinite(rh) || rh < 12) rh = 12;
-    if (rh > 34) rh = 34;
-    while (rh > 12 && !fits(bp, rh)) rh--;
-    return { bp: bp, pages: Math.max(1, Math.ceil(n / bp)), rh: rh };
+    if (rh > DSP_MAX_RH) rh = DSP_MAX_RH;
+    if (c.rhm && rh > c.rhm) rh = c.rhm;   /* 실제로 넘쳤던 칸은 그만큼 줄여 둡니다 */
+    return { bp: bp, pages: pages, rh: rh, hh: DSP_HEAD_H };
   }
 
   function dspFillCell(c) {
@@ -15164,11 +15195,19 @@
     var entered = rows.filter(function (r) { return r.entered; }).length;
     c.metaEl.textContent = b.games + "게임 · " + rows.length + "팀" + (entered ? " · " + entered + "팀 입력" : " · 입력 전");
     c.pgEl.textContent = c.pages > 1 ? (c.page + 1) + "/" + c.pages : "";
-    c.el.style.setProperty("--rh", plan.rh + "px");
-    c.el.style.setProperty("--th", Math.round(plan.rh * DSP_TH) + "px");
-    c.el.style.setProperty("--fs", Math.max(11, Math.min(22, plan.rh * 0.56)).toFixed(1) + "px");
-    c.el.style.setProperty("--ct", Math.max(14, Math.min(26, plan.rh * 0.72)).toFixed(0) + "px");
-    c.el.style.setProperty("--cm", Math.max(9.5, Math.min(14, plan.rh * 0.42)).toFixed(1) + "px");
+    /* 줄 높이에 맞춰 글자 크기를 같이 키우고 줄입니다 (멀리서도 읽히는 크기 유지) */
+    var rh = plan.rh;
+    var mob = dspMobile();
+    var fs = mob ? 12.5 : Math.max(11.5, Math.min(30, rh * 0.72));
+    var rk = mob ? 21 : Math.max(22, Math.min(46, rh * 1.9));
+    var ct = mob ? 17 : Math.max(14, Math.min(26, rh * 0.6));
+    var cm = mob ? 10 : Math.max(10, Math.min(15, rh * 0.55));
+    c.el.style.setProperty("--rh", rh + "px");
+    c.el.style.setProperty("--hh", plan.hh + "px");
+    c.el.style.setProperty("--fs", fs.toFixed(1) + "px");
+    c.el.style.setProperty("--rk", rk.toFixed(0) + "px");
+    c.el.style.setProperty("--ct", ct.toFixed(0) + "px");
+    c.el.style.setProperty("--cm", cm.toFixed(1) + "px");
     c.rowsEl.innerHTML = "";
     if (!rows.length) {
       c.rowsEl.appendChild(el("div", "dsp-empty",
@@ -15176,17 +15215,50 @@
       return;
     }
     var slice = dspMobile() ? rows : rows.slice(c.page * c.bp, c.page * c.bp + c.bp);
-    slice.forEach(function (r) {
-      if (b.kind === "mixed") c.rowsEl.appendChild(dspMixedRow(r, b.games, !b.fallback));
-      else c.rowsEl.appendChild(dspTeamBlock(r, b.games));
+    var table = document.createElement("table");
+    table.className = "dsp-table";
+    var cg = document.createElement("colgroup");
+    ["crk", "ctm", "cpl", "chc", "cg", "cg", "csm"].forEach(function (k) {
+      var col = document.createElement("col");
+      col.className = k;
+      cg.appendChild(col);
     });
+    table.appendChild(cg);
+    var thead = document.createElement("thead");
+    var htr = document.createElement("tr");
+    ["순위", "소속(팀)", "선수", "핸디", "1게임", "2게임", "총점"].forEach(function (t) {
+      var th = document.createElement("th");
+      th.textContent = t;
+      htr.appendChild(th);
+    });
+    thead.appendChild(htr);
+    table.appendChild(thead);
+    slice.forEach(function (r, i) {
+      table.appendChild(b.kind === "mixed"
+        ? dspMixedBody(r, b.games, !b.fallback, i)
+        : dspTeamBody(r, b.games, i));
+    });
+    c.rowsEl.appendChild(table);
   }
 
   function dspFit() {
     DSP.cells.forEach(function (c) {
       if (!c.rowsEl || !c.board) return;
       var plan = dspCellPlan(c);
-      if (plan.bp !== c.bp || plan.pages !== c.pages || plan.rh !== c.rh) dspFillCell(c);
+      if (plan.bp !== c.bp || plan.pages !== c.pages || plan.rh !== c.rh) { dspFillCell(c); return; }
+      /* 표가 칸보다 조금이라도 길어졌으면(글꼴·테두리 오차) 줄 높이를 줄여 끝줄 잘림을 막습니다 */
+      var t = c.rowsEl.querySelector(".dsp-table");
+      if (!t) return;
+      var avail = c.rowsEl.clientHeight, guard = 0;
+      while (t.offsetHeight > avail + 1 && c.rh > 13 && guard++ < 24) {
+        var over = t.offsetHeight - avail;
+        var per = Math.max(1, c.bp * dspRowsPerTeam(c));
+        var cut = Math.max(1, Math.ceil(over / per));
+        c.rh = Math.max(13, c.rh - cut);
+        c.rhm = c.rh;
+        c.el.style.setProperty("--rh", c.rh + "px");
+        c.el.style.setProperty("--fs", Math.max(10.5, Math.min(30, c.rh * 0.72)).toFixed(1) + "px");
+      }
     });
   }
 
@@ -15261,6 +15333,8 @@
     if (force) DSP.until = Date.now() + cfg.sec * 1000;
     if (!DSP.timer) dspStartTimer();
     try { requestAnimationFrame(function () { dspFit(); }); } catch (e) {}
+    /* 글꼴·이미지가 늦게 준비되면 줄 높이가 달라질 수 있어 한 번 더 맞춥니다 */
+    try { setTimeout(function () { if (DISPLAY_MODE) dspFit(); }, 500); } catch (e) {}
   }
 
   function dspAdvance() {
