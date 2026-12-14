@@ -770,23 +770,23 @@
   .drag-ghost .dg-club{font-size:10.5px;font-weight:800;color:var(--accent-text);background:var(--accent-soft);border-radius:999px;padding:1px 7px;white-space:nowrap}
   .drag-ghost .dg-avg{font-size:10.5px;font-weight:800;color:var(--text-muted);white-space:nowrap}
   /* ---------- 🔀 순서 바꾸기 (⠿ 끌기 + ▲▼ 버튼) ---------- */
+  /* 선수 한 칸 = 이름칸 + 그 아래 [⠿ ▲ ▼] — 이름칸 너비는 예전 그대로 둡니다 */
   .nc-cell{display:flex;flex-direction:column;gap:2px;min-width:0}
-  .nc-top{display:flex;align-items:center;gap:2px;min-width:0}
+  .nc-cell>.name-input{width:100%;min-width:0;padding-left:5px;padding-right:5px;text-align:center}
+  .nc-ctl{display:grid;grid-template-columns:1fr 1.35fr 1.35fr;gap:2px;margin-top:1px}
   .name-grip{
-    flex:0 0 auto;width:15px;align-self:stretch;display:flex;align-items:center;justify-content:center;
-    border-radius:6px;color:#9aa4b2;font-size:11px;line-height:1;cursor:grab;
+    min-height:18px;display:flex;align-items:center;justify-content:center;
+    border:1px solid var(--border);border-radius:6px;background:var(--surface);color:#9aa4b2;
+    font-size:10px;line-height:1;cursor:grab;padding:0;
     touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
   }
-  .name-grip:active,.name-grip.dragging{background:var(--accent-soft);color:var(--accent-text);cursor:grabbing}
-  .nc-top .name-input{flex:1 1 auto;min-width:0}
-  .name-mv{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+  .name-grip:active,.name-grip.dragging{background:var(--accent-soft);border-color:var(--accent-2);color:var(--accent-text);cursor:grabbing}
   .mv-btn{
-    height:19px;padding:0;border:1px solid var(--border);border-radius:6px;background:var(--surface);
-    color:var(--text-muted);font-family:inherit;font-size:9px;font-weight:900;line-height:1;
+    height:18px;min-height:18px;padding:0;border:1px solid var(--border);border-radius:6px;background:var(--surface);
+    color:var(--text-muted);font-family:inherit;font-size:8px;font-weight:900;line-height:1;
     display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;
   }
-  .mv-btn:hover{background:var(--accent-soft);color:var(--accent-text)}
-  .mv-btn:active{background:var(--accent-soft);color:var(--accent-text)}
+  .mv-btn:hover,.mv-btn:active{background:var(--accent-soft);color:var(--accent-text)}
   .mv-btn[disabled]{opacity:.3;cursor:default;background:var(--surface)}
   .nc-cell.ord-drag-src{opacity:.55}
   .nc-cell.ord-drop .name-input,.nc-cell.ord-drop .p-name{border-color:var(--accent-2);box-shadow:inset 0 0 0 2px var(--accent-soft)}
@@ -7736,17 +7736,15 @@
     opts = opts || {};
     var wrap = el("div", "nc-cell");
     wrap.setAttribute("data-oi", String(index));
-    var top = el("div", "nc-top");
+    wrap.appendChild(input);
+
+    var mv = el("div", "nc-ctl");
     var grip = el("span", "name-grip", "⠿");
     grip.setAttribute("role", "button");
     grip.setAttribute("tabindex", "-1");
     grip.setAttribute("aria-label", (opts.label || "선수") + " 끌어서 순서 바꾸기");
     grip.title = "끌어서 순서 바꾸기";
-    top.appendChild(grip);
-    top.appendChild(input);
-    wrap.appendChild(top);
-
-    var mv = el("div", "name-mv");
+    mv.appendChild(grip);
     var up = el("button", "mv-btn", "▲");
     up.type = "button";
     up.title = "앞으로(위로) 옮기기";
@@ -10137,7 +10135,10 @@
     }).catch(function (e) {
       logLoading = false;
       list.innerHTML = "";
-      list.appendChild(el("div", "auth-error show", "로그를 불러오지 못했어요: " + (e && e.message ? e.message : "")));
+      var hint = (e && (e.status === 401 || e.status === 403))
+        ? "관리자 계정으로 다시 로그인해야 로그가 보입니다."
+        : "잠시 뒤 ‘새로고침’을 눌러 주세요.";
+      list.appendChild(el("div", "auth-error show", "로그를 불러오지 못했어요: " + (e && e.message ? e.message : "") + " — " + hint));
     });
   }
 
@@ -10286,7 +10287,9 @@
     var who = document.getElementById("logLiveWho");
     if (!who) return;
     var names = presenceList.map(function (p) { return p.name || "이름 없음"; });
-    who.textContent = names.length ? names.slice(0, 3).join(", ") + (names.length > 3 ? " 외 " + (names.length - 3) + "명" : "") : "";
+    var uniq = [];
+    names.forEach(function (n) { if (uniq.indexOf(n) === -1) uniq.push(n); });
+    who.textContent = uniq.length ? uniq.slice(0, 3).join(", ") + (uniq.length > 3 ? " 외 " + (uniq.length - 3) + "명" : "") : "";
   }
 
   /* ---------- 👥 권한 관리 (관리자 · 상주임원) ---------- */
