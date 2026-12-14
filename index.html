@@ -2827,8 +2827,8 @@
     .dsp-live{font-size:9.5px}
     .dsp-clock{font-size:12px}
     .dsp-set-btn{font-size:11.5px;padding:.45em .8em}
-    .dsp-body{display:block;padding:10px 10px 26px;flex:none;min-height:0}
-    .dsp-cell{margin-bottom:10px;border-radius:14px;padding:9px 8px 10px}
+    .dsp-body{display:block;padding:8px 8px 26px;flex:none;min-height:0}
+    .dsp-cell{margin-bottom:10px;border-radius:14px;padding:8px 6px 9px}
     .dsp-cell-head{gap:6px;margin-bottom:3px}
     .dsp-cell-title{font-size:17px}
     .dsp-cell-meta{font-size:10px}
@@ -2839,6 +2839,20 @@
     .dsp-table thead th{height:25px;font-size:10px}
     .dsp-table th,.dsp-table td{padding:5px 2px}
     .dsp-table tbody tr{height:auto}
+    /* 폰 좁은 화면 열 너비 — 핸디·게임·총점 숫자는 잘리지 않게 넓히고, 이름 칸에서 줄입니다
+       (모니터용 기본 열 너비는 그대로 두고 767px 이하에서만 바꿉니다) */
+    .dsp-table col.crk{width:8%}
+    .dsp-table col.ctm{width:18%}
+    .dsp-table col.cpl{width:19%}
+    .dsp-table col.chc{width:11%}
+    .dsp-table col.cg{width:13.5%}
+    .dsp-table col.csm{width:17%}
+    /* 숫자 칸 오른쪽 여백 9px가 핸디(+10)를 밀어내 ...으로 만들던 것을 폰에서만 줄입니다 */
+    .dsp-table td.numv{padding-left:1px;padding-right:5px;letter-spacing:-.02em;text-overflow:clip}
+    .dsp-table thead th:nth-child(n+4){padding-left:1px;padding-right:5px;text-overflow:clip}
+    /* 긴 선수·팀 이름은 ... 대신 줄바꿈으로 보여줍니다 */
+    .dsp-table td.cpl{white-space:normal;overflow-wrap:anywhere;line-height:1.1;text-overflow:clip}
+    .dsp-table td.ctm .tnm{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
     .dsp-empty{font-size:14px;padding:22px 8px}
     .dsp-lock{min-height:calc(100dvh - 150px);padding:10px 16px;gap:12px}
     .dsp-lock-ico{font-size:52px}
@@ -2847,6 +2861,13 @@
     .dsp-lock-btn{width:100%;max-width:290px;font-size:16.5px;padding:14px 20px}
     .mixed-add-person{width:100%;font-size:15.5px;padding:13px 16px}
     .mixed-addbar .mixed-add-hint{display:none}
+  }
+  /* 아주 좁은 폰(<=380px)은 글자를 한 단계 줄여 숫자가 끝까지 들어가게 합니다 */
+  @media (max-width:380px){
+    .dsp-table td.cpl,.dsp-table td.ctm,.dsp-table td.numv{font-size:12px}
+    .dsp-table td.crk{font-size:19px}
+    .dsp-table td.numv{padding-right:4px}
+    .dsp-table thead th:nth-child(n+4){padding-right:4px}
   }
 
   /* ================================================================
