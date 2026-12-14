@@ -2494,6 +2494,8 @@
   .dsp-body{flex:1;min-height:0;display:grid;gap:12px;padding:0 20px 18px;
     grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));grid-template-rows:repeat(var(--rows,1),minmax(0,1fr))}
   .dsp-body > .dsp-empty{grid-column:1/-1;grid-row:1/-1}
+  /* 1열(한 종목 크게)일 때는 표를 가운데로 모아 너무 넓게 퍼지지 않게 */
+  .dsp-body[data-solo="1"] .dsp-cols,.dsp-body[data-solo="1"] .dsp-rows{max-width:1260px;width:100%;margin-left:auto;margin-right:auto}
   .dsp-cell{background:#fff;border-radius:22px;padding:12px 16px 14px;display:flex;flex-direction:column;min-height:0;overflow:hidden;
     box-shadow:0 1px 2px rgba(25,31,40,.05),0 0 0 1px rgba(25,31,40,.045)}
   .dsp-cell-head{flex:none;display:flex;align-items:baseline;gap:8px;min-width:0;margin-bottom:4px}
@@ -2515,8 +2517,8 @@
   .dsp-trow > span,.dsp-trow > div{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .dsp-trow .c-name{display:flex;align-items:center;justify-content:center;gap:6px}
   .t-nm{font-size:1.06em;font-weight:900;color:#191f28;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .t-tag{font-style:normal;font-size:.6em;font-weight:800;color:#8b95a1;background:rgba(255,255,255,.85);
-    border-radius:99px;padding:.1em .45em;white-space:nowrap;flex:none}
+  .t-tag{font-style:normal;font-size:.55em;font-weight:800;color:#8b95a1;background:rgba(255,255,255,.85);
+    border-radius:99px;padding:.08em .3em;white-space:nowrap;flex:none}
   .dsp-prow{height:var(--rh);padding:0 8px;font-size:var(--fs);font-weight:700;color:#4e5968}
   .dsp-prow > span{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .dsp-prow .c-sum{color:#191f28;font-weight:900}
@@ -13635,9 +13637,11 @@
       if (!(DSP.solo >= 0 && DSP.solo < list.length)) DSP.solo = 0;
       body.style.setProperty("--cols", "1");
       body.style.setProperty("--rows", "1");
+      body.setAttribute("data-solo", "1");
       dspAddCell(body, list[DSP.solo]);
       return;
     }
+    body.removeAttribute("data-solo");
     body.style.setProperty("--cols", String(plan.cols));
     body.style.setProperty("--rows", String(plan.rows));
     list.forEach(function (it) { dspAddCell(body, it); });
@@ -13649,10 +13653,10 @@
     cell.setAttribute("data-id", it.id);
     /* 종목별 열 너비 — 스카치·혼성은 이름 칸을 더 넓혀 ‘이름 · 이름’이 잘리지 않게 */
     cell.style.setProperty("--gcols", it.ev === "scotch"
-      ? "minmax(0,1.92fr) .54fr .94fr .94fr 1.02fr"
+      ? "minmax(0,2.55fr) .48fr .84fr .84fr .94fr"
       : (it.ev === "mixed"
-        ? "minmax(0,2.05fr) .54fr .94fr .94fr 1.02fr"
-        : "minmax(0,1.62fr) .62fr 1fr 1fr 1.12fr"));
+        ? "minmax(0,2.55fr) .48fr .84fr .84fr .94fr"
+        : "minmax(0,1.82fr) .52fr .9fr .9fr 1fr"));
     var hd = el("div", "dsp-cell-head");
     hd.appendChild(el("div", "dsp-cell-title", it.label));
     var meta = el("div", "dsp-cell-meta", "");
@@ -13925,7 +13929,7 @@
     var head = el("div", "sheet-head");
     var tw = el("div");
     tw.appendChild(el("div", "sheet-title", "⚙️ 전광판 설정"));
-    tw.appendChild(el("div", "sheet-sub", "보여줄 칸과 순서, 칸 안 자동 넘김을 정합니다 · 저장하면 site_config에 들어가 다른 모니터에도 그대로 유지돼요"));
+    tw.appendChild(el("div", "sheet-sub", "보여줄 칸·순서·화면 배치·자동 넘김을 정합니다 · 저장하면 site_config에 들어가 다른 모니터에도 그대로 유지돼요"));
     head.appendChild(tw);
     var x = el("button", "icon-btn", "✕");
     x.type = "button";
