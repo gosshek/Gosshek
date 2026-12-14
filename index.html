@@ -2528,8 +2528,8 @@
   .dsp-line.r2{border-color:rgba(205,216,230,.55);background:linear-gradient(90deg,rgba(205,216,230,.1),#0b1119 60%)}
   .dsp-line.r3{border-color:rgba(229,154,88,.6);background:linear-gradient(90deg,rgba(229,154,88,.11),#0b1119 60%)}
   .dsp-line .dsp-rk{font-size:.8em;min-width:1.5em;height:1.5em;padding:0 .25em}
-  .dl-nm{font-size:1.12em;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
-  .dl-club{font-size:.68em;color:#93a7c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dl-nm{font-size:1.08em;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+  .dl-club{font-size:.64em;color:#93a7c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dl-hc{color:#9fd8b4;text-align:right;white-space:nowrap}
   .dl-g{text-align:right;color:#dbe5f2;white-space:nowrap}
   .dl-sum{text-align:right;font-weight:900;color:#fff;white-space:nowrap;font-size:1.06em}
@@ -13331,7 +13331,7 @@
     var row = el("div", "dsp-row dsp-line" + dspRankCls(r.rank));
     row.setAttribute("data-key", r.team.key);
     if (dspFlashOn(r.team.key)) row.classList.add("dsp-flash");
-    row.style.gridTemplateColumns = "auto minmax(0,1.6fr) minmax(0,1.02fr) .42fr .68fr .68fr .68fr .84fr";
+    row.style.gridTemplateColumns = "auto minmax(0,1.45fr) minmax(0,1.1fr) .44fr .7fr .7fr .7fr .84fr";
     row.appendChild(dspRankBadge(r));
     row.appendChild(el("span", "dl-nm", r.team.name));
     row.appendChild(el("span", "dl-club", r.team.club || r.team.tag || "–"));
