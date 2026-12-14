@@ -2462,7 +2462,109 @@
   .cfg-field textarea{min-height:58px;line-height:1.5;resize:vertical;font-size:14.5px;font-weight:600;padding:11px 13px}
   .cfg-tab-card{background:var(--ts-fill);border-color:transparent;border-radius:14px}
   html[data-theme="dark"] .cfg-field input,html[data-theme="dark"] .cfg-field select,html[data-theme="dark"] .cfg-field textarea{background:var(--surface-2);color:var(--ts-ink)}
+  /* ================================================================
+     📺 모니터용 전광판 모드 (?display=1) — 일반 화면은 한 줄도 건드리지 않습니다
+     · html.display-mode 일 때만 아래 규칙이 살아납니다 (일반 화면은 그대로)
+     ================================================================ */
+  html.display-mode,html.display-mode body{background:#05070a !important;color:#e9eef7;height:100%;overflow:hidden}
+  html.display-mode .wrap{max-width:none;width:auto;margin:0;padding:0}
+  html.display-mode header.hero,html.display-mode .top-strip,html.display-mode .controls,html.display-mode #footer{display:none !important}
+  html.display-mode .modal,html.display-mode .lightbox,html.display-mode .toast{display:none !important}
+  html.display-mode #content{display:block;max-width:none;margin:0;padding:0;height:100vh;height:100dvh}
+  .dsp-root{--gold:#f5c451;--silver:#cdd8e6;--bronze:#e59a58;--dsp-line:#1d2734;
+    display:flex;flex-direction:column;height:100%;width:100%;background:radial-gradient(120% 90% at 50% 0%,#0d1420 0%,#05070a 62%);color:#eef3fb;overflow:hidden;font-variant-numeric:tabular-nums}
+  .dsp-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:18px 34px 8px}
+  .dsp-hl{min-width:0}
+  .dsp-title{font-size:clamp(13px,1.5vh,21px);font-weight:700;color:#7f8ea6;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dsp-evline{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-top:2px}
+  .dsp-ev{font-size:clamp(28px,5.4vh,60px);font-weight:900;line-height:1.06;letter-spacing:-.02em;color:#fff}
+  .dsp-evsub{font-size:clamp(12px,2vh,21px);font-weight:700;color:#8ba0bd}
+  .dsp-legend{font-size:clamp(10px,1.45vh,15px);color:#5f7089;margin-top:4px;letter-spacing:.02em}
+  .dsp-hr{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
+  .dsp-next{font-size:clamp(12px,2vh,21px);font-weight:700;color:#8ba0bd;white-space:nowrap}
+  .dsp-next b{color:#fff}
+  .dsp-live{display:inline-flex;align-items:center;gap:8px;font-size:clamp(11px,1.7vh,17px);font-weight:900;letter-spacing:.08em;color:#41e08a}
+  .dsp-live i{width:.72em;height:.72em;border-radius:50%;background:#22d47a;box-shadow:0 0 12px #22d47a;animation:dspPulse 2.4s infinite}
+  .dsp-live.off{color:#5f7089}
+  .dsp-live.off i{background:#3d4a5e;box-shadow:none;animation:none}
+  .dsp-clock{font-size:clamp(11px,1.7vh,17px);font-weight:800;color:#7f8ea6;letter-spacing:.04em}
+  @keyframes dspPulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .dsp-bar{height:6px;margin:6px 34px 0;border-radius:99px;background:#131b27;overflow:hidden;flex:none}
+  .dsp-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#1f5fd0,#6fb0ff)}
+  .dsp-body{flex:1;min-height:0;padding:14px 34px 22px;display:flex}
+  .dsp-grid{display:grid;height:100%;width:100%;grid-auto-flow:column;
+    grid-template-rows:repeat(var(--rows,6),minmax(0,1fr));grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));
+    gap:var(--gap,12px);font-size:var(--fs,18px)}
+  .dsp-row{min-width:0;min-height:0;overflow:hidden;position:relative;border-radius:.55em;border:1px solid var(--dsp-line);background:#0b1119}
+  .dsp-card,.dsp-team{display:flex;flex-direction:column;justify-content:center;padding:.34em .72em;gap:.08em}
+  .dsp-card.r1,.dsp-team.r1{border-color:rgba(245,196,81,.75);background:linear-gradient(180deg,rgba(245,196,81,.16),#0b1119 72%)}
+  .dsp-card.r2,.dsp-team.r2{border-color:rgba(205,216,230,.6);background:linear-gradient(180deg,rgba(205,216,230,.12),#0b1119 72%)}
+  .dsp-card.r3,.dsp-team.r3{border-color:rgba(229,154,88,.65);background:linear-gradient(180deg,rgba(229,154,88,.13),#0b1119 72%)}
+  .dsp-row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:.2em;background:transparent}
+  .dsp-row.r1::before{background:linear-gradient(180deg,#ffe6a2,#e0a92a)}
+  .dsp-row.r2::before{background:linear-gradient(180deg,#f3f7ff,#a9b6c7)}
+  .dsp-row.r3::before{background:linear-gradient(180deg,#ffcda1,#c07a35)}
+  .dsp-rk{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;padding:0 .3em;border-radius:.42em;font-size:.95em;font-weight:900;background:#1b2432;color:#c8d4e6}
+  .dsp-rk.r1{background:linear-gradient(160deg,#ffe9a3,#e0a92a);color:#2a1d00}
+  .dsp-rk.r2{background:linear-gradient(160deg,#f7faff,#a9b6c7);color:#1b2432}
+  .dsp-rk.r3{background:linear-gradient(160deg,#ffd0a3,#c07a35);color:#2a1500}
+  .dpc-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.5em;min-width:0}
+  .dpc-nm{display:flex;align-items:baseline;gap:.45em;min-width:0}
+  .dpc-name{font-size:1.5em;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em;color:#fff}
+  .dpc-tag{font-style:normal;font-size:.66em;font-weight:800;color:#93a7c4;border:1px solid #2a3648;border-radius:99px;padding:.06em .5em;white-space:nowrap;flex:none}
+  .dpc-tie{font-style:normal;font-size:.6em;font-weight:800;color:#8aa4c8;border:1px solid #2a3648;border-radius:99px;padding:.04em .4em;flex:none}
+  .dpc-tot{font-size:1.95em;font-weight:900;color:#fff;letter-spacing:-.02em;white-space:nowrap}
+  .dsp-card.r1 .dpc-tot{color:var(--gold)}
+  .dsp-card.r2 .dpc-tot{color:var(--silver)}
+  .dsp-card.r3 .dpc-tot{color:var(--bronze)}
+  .dpc-pl{display:grid;align-items:center;gap:.3em;font-size:1.02em;font-weight:700;color:#dbe5f2;min-width:0;line-height:1.28}
+  .dpc-pl span{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dpc-pl .p-nm{text-align:left;padding-left:.2em;color:#c9d6e7}
+  .p-hc{color:#9fd8b4}
+  .p-sum{color:#fff;font-weight:900}
+  .p-g.extra{color:#7f8ea6}
+  .dsp-line{display:grid;align-items:center;gap:.5em;padding:0 .8em;font-size:1em;font-weight:700}
+  .dsp-line.r1{border-color:rgba(245,196,81,.7);background:linear-gradient(90deg,rgba(245,196,81,.14),#0b1119 60%)}
+  .dsp-line.r2{border-color:rgba(205,216,230,.55);background:linear-gradient(90deg,rgba(205,216,230,.1),#0b1119 60%)}
+  .dsp-line.r3{border-color:rgba(229,154,88,.6);background:linear-gradient(90deg,rgba(229,154,88,.11),#0b1119 60%)}
+  .dsp-line .dsp-rk{font-size:.92em;min-width:1.7em;height:1.7em}
+  .dl-nm{font-size:1.12em;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+  .dl-club{font-size:.9em;color:#93a7c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dl-hc{color:#9fd8b4;text-align:right;white-space:nowrap}
+  .dl-g{text-align:right;color:#dbe5f2;white-space:nowrap}
+  .dl-sum{text-align:right;font-weight:900;color:#fff;white-space:nowrap;font-size:1.06em}
+  .dsp-line.r1 .dl-sum{color:var(--gold)}
+  .dsp-line.r2 .dl-sum{color:var(--silver)}
+  .dsp-line.r3 .dl-sum{color:var(--bronze)}
+  .dt-head{display:grid;align-items:center;gap:.5em;font-size:1.05em;font-weight:800;min-width:0}
+  .dt-no{font-size:.8em;color:#93a7c4;font-weight:800;white-space:nowrap}
+  .dt-lead{font-size:1.15em;font-weight:900;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dt-g{text-align:right;color:#dbe5f2;white-space:nowrap}
+  .dt-sum{text-align:right;font-weight:900;color:#fff;white-space:nowrap;font-size:1.12em}
+  .dsp-team.r1 .dt-sum{color:var(--gold)}
+  .dsp-team.r2 .dt-sum{color:var(--silver)}
+  .dsp-team.r3 .dt-sum{color:var(--bronze)}
+  .dt-mem{font-size:.76em;color:#8ba0bd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:.2em}
+  .dsp-none{color:#4a586e}
+  .dsp-empty{flex:1;display:flex;align-items:center;justify-content:center;font-size:clamp(16px,2.6vh,28px);color:#8ba0bd;font-weight:700}
+  .dsp-lock{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:0 40px}
+  .dsp-lock-ico{font-size:clamp(48px,9vh,96px);line-height:1}
+  .dsp-lock h2{margin:0;font-size:clamp(22px,4.2vh,46px);font-weight:900;letter-spacing:-.01em;color:#fff}
+  .dsp-lock p{margin:0;font-size:clamp(13px,2vh,21px);color:#8ba0bd;line-height:1.65;max-width:1100px}
+  @keyframes dspFlash{0%{box-shadow:0 0 0 3px #6db0ff,0 0 44px rgba(90,160,255,.6);background-color:#123258}
+    55%{box-shadow:0 0 0 2px rgba(109,176,255,.45),0 0 26px rgba(90,160,255,.3)}
+    100%{box-shadow:none}}
+  .dsp-row.dsp-flash{animation:dspFlash 2.6s ease-out both}
 </style>
+<script>
+  (function () {
+    /* 📺 전광판 모드(?display=1)는 화면이 그려지기 전에 먼저 표시해 두어
+       헤더·메뉴가 한 번 깜빡이는 일이 없게 합니다 */
+    try {
+      if (/[?&]display=1(&|#|$)/.test(location.search)) document.documentElement.classList.add("display-mode");
+    } catch (e) {}
+  })();
+</script>
 <script>
   (function () {
     try {
@@ -2898,6 +3000,11 @@
 <script>
 (function () {
   "use strict";
+
+  /* 📺 주소에 ?display=1 이 있으면 모니터용 전광판으로만 그립니다 (일반 화면은 그대로) */
+  var DISPLAY_MODE = (function () {
+    try { return /[?&]display=1(&|#|$)/.test(location.search); } catch (e) { return false; }
+  })();
 
   /* ---------- 공개 명단 (data.json) ---------- */
   var DATA_URL = "data.json";
@@ -6075,6 +6182,7 @@
   });
 
   function render() {
+    if (DISPLAY_MODE) { dspRender(false); return; }
     contentEl.innerHTML = "";
     var tab = tabByKey(currentTab);
     var kind = tab ? tab.kind : "guide";
@@ -11286,7 +11394,7 @@
         else if (rtState === "off") markDbState();
       });
       /* 실시간이 끊겨도 게시판·공지는 15초마다 조용히 새로 읽습니다 (입력 중이면 건드리지 않음) */
-      if (currentTab === "scoreboard") loadScores(true);
+      if (currentTab === "scoreboard" || DISPLAY_MODE) loadScores(true);
       if (!boardEditing()) {
         if (boardTabActive()) { loadExtraApps(); loadGuestbook(); }
         else if (guideTabActive()) loadNotices();
@@ -12326,8 +12434,10 @@
       .then(function (rows) {
         var map = {};
         (rows || []).forEach(function (r) { if (r && r.team_key) map[r.team_key] = r; });
+        var prev = SCORES;
         SCORES = map;
         SCORES_LOADED = true;
+        if (DISPLAY_MODE) dspScoreChanged(prev);
         if (currentTab === "scoreboard") render();
         return SCORES;
       })
@@ -13089,6 +13199,475 @@
     }, true);
   })();
 
+  /* ================================================================
+     📺 모니터용 전광판 모드 (?display=1)
+     · 주소에 ?display=1 이 붙으면 일반 화면(헤더·탭·푸터) 대신 순위만 크게 보여 줍니다.
+     · 데이터·권한은 🏆 실시간 순위와 똑같습니다: roster_data · score_entries · site_config
+       → 실시간 순위가 관리자 전용(adminOnly)으로 잠겨 있으면 이 화면도 같이 잠깁니다.
+     · 10초마다 3인조 1조 → 2조 → 3조 → 혼성(나인핀) → 2인조 스카치 → 다시 1조
+     · 점수가 바뀐 팀은 2.6초 반짝이고(Realtime), 화면은 꺼지지 않습니다(Wake Lock).
+     ================================================================ */
+  var DSP_MS = 10000;
+  var DSP_ITEMS = [
+    { id: "trio1", ev: "trio", group: 1, label: "3인조 1조" },
+    { id: "trio2", ev: "trio", group: 2, label: "3인조 2조" },
+    { id: "trio3", ev: "trio", group: 3, label: "3인조 3조" },
+    { id: "mixed", ev: "mixed", label: "혼성(나인핀)" },
+    { id: "scotch", ev: "scotch", label: "2인조 스카치" }
+  ];
+  var DSP = {
+    lock: null, t0: 0, idx: 0, curId: "", until: 0, timer: null, poll: null,
+    slides: [], wake: null, flash: {}, sig: "", started: false
+  };
+
+  function dspTab() {
+    var list = (CONFIG && CONFIG.tabs) || [];
+    for (var i = 0; i < list.length; i++) if (list[i] && list[i].kind === "scoreboard") return list[i];
+    return null;
+  }
+  /* 🔒 잠금 판정 — 실시간 순위 탭이 ‘관리자 전용’이면 관리자·권한 받은 사람만 열립니다.
+     권한 확인 중(로그인 세션이 있고 프로필을 읽는 중)에는 잠금 화면 대신 확인 문구를 띄웁니다. */
+  function dspLock() {
+    var t = dspTab();
+    var adminOnly = !t || t.adminOnly !== false;
+    if (!adminOnly) return "";
+    if (canEditScoreboard()) return "";
+    if (session && !profile && Date.now() - (DSP.t0 || Date.now()) < 8000) return "checking";
+    return "locked";
+  }
+
+  function dspRankCls(rank) {
+    return rank === 1 ? " r1" : rank === 2 ? " r2" : rank === 3 ? " r3" : "";
+  }
+  function dspRankBadge(r) {
+    var b = el("span", "dsp-rk" + dspRankCls(r.rank) + (r.rank ? "" : " dsp-none"), r.rank ? String(r.rank) : "–");
+    if (r.tie && r.rank) b.title = "공동 " + r.rank + "위";
+    return b;
+  }
+  function dspFlashOn(key) {
+    var t = DSP.flash[key];
+    if (!t) return false;
+    if (Date.now() - t > 2600) { delete DSP.flash[key]; return false; }
+    return true;
+  }
+
+  /* 종목별 순위 자료 — 실시간 순위판(sbRanked · sbMixedTeamList)을 그대로 씁니다 */
+  function dspBoards() {
+    return DSP_ITEMS.map(function (it) {
+      var games = sbGamesFor(it.ev);
+      var board = { kind: "card", games: games, unit: "팀", rows: [], label: it.label };
+      if (it.ev === "trio") {
+        board.rows = sbRanked(sbTeamList("trio").filter(function (t) { return t.group === it.group; }));
+      } else if (it.ev === "scotch") {
+        board.rows = sbRanked(sbTeamList("scotch"));
+      } else {
+        var teams = sbMixedTeamList(games);
+        if (teams) { board.kind = "team"; board.rows = teams; }
+        else { board.kind = "line"; board.unit = "명"; board.rows = sbRanked(sbTeamList("mixed")); }
+      }
+      return { item: it, board: board };
+    });
+  }
+
+  /* 한 페이지에 들어가는 열·행 수 — 화면 높이에 맞춰 잘리지 않게 계산합니다 */
+  function dspPlanFor(kind, count, h) {
+    var minRow = kind === "card" ? 116 : kind === "team" ? 92 : 42;
+    var maxRows = kind === "card" ? 8 : kind === "team" ? 7 : 18;
+    var n = Math.max(0, count || 0);
+    var cols = Math.min(4, Math.max(1, Math.ceil((n || 1) / maxRows)));
+    var rows = Math.max(1, Math.ceil(n / cols));
+    var fit = Math.max(1, Math.floor((h + 6) / minRow));
+    var pages = 1;
+    if (rows > fit) { rows = fit; pages = Math.max(1, Math.ceil(n / (rows * cols))); }
+    return { kind: kind, cols: cols, rows: rows, pages: pages, perPage: Math.max(1, rows * cols) };
+  }
+
+  function dspPlayerLine(p, ev, cols) {
+    var line = el("div", "dpc-pl");
+    line.style.gridTemplateColumns = cols;
+    line.appendChild(el("span", "p-nm", p.name || "–"));
+    var hc = Number(p.handicap) || 0;
+    line.appendChild(el("span", "p-hc" + (hc > 0 ? "" : " dsp-none"), hc > 0 ? "+" + hc : "–"));
+    var games = sbGamesFor(ev);
+    for (var gi = 0; gi < 3; gi++) {
+      var v = p["g" + (gi + 1)];
+      var has = (v !== null && v !== undefined && v !== "");
+      line.appendChild(el("span", "p-g" + (has ? (gi + 1 <= games ? "" : " extra") : " dsp-none"), has ? sbFmt(v) : "–"));
+    }
+    var pt = sbPlayerTotal(p, games);
+    line.appendChild(el("span", "p-sum" + (pt.entered ? "" : " dsp-none"), pt.entered ? sbFmt(pt.total) : "–"));
+    return line;
+  }
+
+  /* 3인조·2인조 스카치: 팀 카드 한 장에 선수 3(2)명의 이름·핸디·1G·2G·3G·개인 합계 + 팀 합계 */
+  function dspCardNode(r, ev) {
+    var card = el("div", "dsp-row dsp-card" + dspRankCls(r.rank));
+    card.setAttribute("data-key", r.team.key);
+    if (dspFlashOn(r.team.key)) card.classList.add("dsp-flash");
+    var head = el("div", "dpc-head");
+    head.appendChild(dspRankBadge(r));
+    var nm = el("div", "dpc-nm");
+    nm.appendChild(el("b", "dpc-name", r.team.name));
+    nm.appendChild(el("i", "dpc-tag", ev === "trio" ? (r.team.group + "조") : r.team.tag));
+    if (r.tie && r.rank) nm.appendChild(el("i", "dpc-tie", "공동"));
+    head.appendChild(nm);
+    head.appendChild(el("b", "dpc-tot" + (r.entered ? "" : " dsp-none"), r.entered ? sbFmt(r.total) : "–"));
+    card.appendChild(head);
+    var cols = "minmax(0,1.55fr) .6fr .86fr .86fr .86fr .96fr";
+    r.players.forEach(function (p) { card.appendChild(dspPlayerLine(p, ev, cols)); });
+    return card;
+  }
+
+  /* 혼성(나인핀) 개인 순위: 한 줄에 이름·소속·핸디·1G·2G·3G·개인 합계 */
+  function dspLineNode(r, ev) {
+    var row = el("div", "dsp-row dsp-line" + dspRankCls(r.rank));
+    row.setAttribute("data-key", r.team.key);
+    if (dspFlashOn(r.team.key)) row.classList.add("dsp-flash");
+    row.style.gridTemplateColumns = "auto minmax(0,1.5fr) minmax(0,1fr) .58fr .8fr .8fr .8fr .98fr";
+    row.appendChild(dspRankBadge(r));
+    row.appendChild(el("span", "dl-nm", r.team.name));
+    row.appendChild(el("span", "dl-club", r.team.club || r.team.tag || "–"));
+    var p0 = r.players[0] || {};
+    var hc = Number(p0.handicap) || 0;
+    row.appendChild(el("span", "dl-hc" + (hc > 0 ? "" : " dsp-none"), hc > 0 ? "+" + hc : "–"));
+    for (var gi = 0; gi < 3; gi++) {
+      var per = r.per[gi] || { n: 0 };
+      var has = gi + 1 <= sbGamesFor(ev) && per.n;
+      row.appendChild(el("span", "dl-g" + (has ? "" : " dsp-none"), has ? sbFmt(per.raw) : "–"));
+    }
+    row.appendChild(el("span", "dl-sum" + (r.entered ? "" : " dsp-none"), r.entered ? sbFmt(r.total) : "–"));
+    return row;
+  }
+
+  /* 혼성 조편성(mixed_groups)이 있을 때: 팀장 한 줄 + 팀원 이름 줄 */
+  function dspMixedMembers(r) {
+    try {
+      var idx = r.group === 1 ? (r.no - 1) : (MG.group1 + r.no - 1);
+      var t = (MG.teams || [])[idx] || [];
+      return t.map(function (p) { return p.name; }).filter(Boolean);
+    } catch (e) { return []; }
+  }
+  function dspTeamNode(r, ev) {
+    var key = "mixedteam:" + r.group + ":" + r.no;
+    var row = el("div", "dsp-row dsp-team" + dspRankCls(r.rank));
+    row.setAttribute("data-key", key);
+    if (dspFlashOn(key)) row.classList.add("dsp-flash");
+    var head = el("div", "dt-head");
+    head.style.gridTemplateColumns = "auto auto minmax(0,1.5fr) .8fr .8fr .8fr 1fr";
+    head.appendChild(dspRankBadge(r));
+    head.appendChild(el("span", "dt-no", r.group + "조 " + r.no + "팀"));
+    head.appendChild(el("span", "dt-lead", r.leader || "팀장 미정"));
+    for (var gi = 0; gi < 3; gi++) {
+      var per = r.per[gi] || { n: 0 };
+      var has = gi + 1 <= sbGamesFor(ev) && per.n;
+      head.appendChild(el("span", "dt-g" + (has ? "" : " dsp-none"), has ? sbFmt(per.raw) : "–"));
+    }
+    head.appendChild(el("span", "dt-sum" + (r.entered ? "" : " dsp-none"), r.entered ? sbFmt(r.total) : "–"));
+    row.appendChild(head);
+    var names = dspMixedMembers(r);
+    if (names.length) row.appendChild(el("div", "dt-mem", names.join(" · ")));
+    return row;
+  }
+
+  function dspArea() {
+    var body = document.getElementById("dspBody");
+    if (!body) return { w: 1800, h: 800 };
+    var cs = null;
+    try { cs = window.getComputedStyle(body); } catch (e) {}
+    var px = cs ? (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) : 0;
+    var py = cs ? (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) : 0;
+    return { w: Math.max(240, body.clientWidth - px), h: Math.max(240, body.clientHeight - py) };
+  }
+
+  function dspTitleText() {
+    var g = (CONFIG && CONFIG.guide) || {};
+    var t = String(g.heroTitle || "").trim();
+    if (t) return t;
+    var p = document.getElementById("pageTitle");
+    t = p && p.textContent ? p.textContent.trim() : "";
+    return t || "진우볼링 상주클럽대회";
+  }
+
+  function dspSkeleton() {
+    var root = el("div", "dsp-root");
+    root.id = "dspRoot";
+    var head = el("div", "dsp-head");
+    var hl = el("div", "dsp-hl");
+    hl.appendChild(el("div", "dsp-title", dspTitleText()));
+    var evl = el("div", "dsp-evline");
+    var ev = el("span", "dsp-ev", "");
+    ev.id = "dspEv";
+    evl.appendChild(ev);
+    var sub = el("span", "dsp-evsub", "");
+    sub.id = "dspSub";
+    evl.appendChild(sub);
+    hl.appendChild(evl);
+    var leg = el("div", "dsp-legend", "");
+    leg.id = "dspLegend";
+    hl.appendChild(leg);
+    head.appendChild(hl);
+    var hr = el("div", "dsp-hr");
+    var next = el("div", "dsp-next", "");
+    next.id = "dspNext";
+    hr.appendChild(next);
+    var live = el("div", "dsp-live", "");
+    live.id = "dspLive";
+    live.appendChild(el("i"));
+    live.appendChild(el("span", null, "LIVE"));
+    hr.appendChild(live);
+    var clk = el("div", "dsp-clock", "");
+    clk.id = "dspClock";
+    hr.appendChild(clk);
+    head.appendChild(hr);
+    root.appendChild(head);
+    var bar = el("div", "dsp-bar");
+    var fill = document.createElement("i");
+    fill.id = "dspBar";
+    bar.appendChild(fill);
+    root.appendChild(bar);
+    var body = el("div", "dsp-body");
+    body.id = "dspBody";
+    root.appendChild(body);
+    return root;
+  }
+
+  function dspClockText() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+
+  function dspPaintLock(lock) {
+    var body = document.getElementById("dspBody");
+    if (!body) return;
+    body.innerHTML = "";
+    var box = el("div", "dsp-lock");
+    if (lock === "checking") {
+      box.appendChild(el("div", "dsp-lock-ico", "🔎"));
+      box.appendChild(el("h2", null, "순위 권한을 확인하는 중입니다"));
+      box.appendChild(el("p", null, "잠시만 기다려 주세요."));
+    } else {
+      box.appendChild(el("div", "dsp-lock-ico", "🔒"));
+      box.appendChild(el("h2", null, "실시간 순위가 관리자 전용으로 잠겨 있습니다"));
+      box.appendChild(el("p", null, "관리자로 로그인하거나 ⚙️ 대회설정에서 [🏆 실시간 순위]를 공개로 바꾸면 이 화면에 순위가 표시됩니다."));
+    }
+    body.appendChild(box);
+    var ev = document.getElementById("dspEv");
+    if (ev) ev.textContent = "전광판 대기";
+    var sub = document.getElementById("dspSub");
+    if (sub) sub.textContent = "";
+    var leg = document.getElementById("dspLegend");
+    if (leg) leg.textContent = "";
+    var next = document.getElementById("dspNext");
+    if (next) next.textContent = "";
+    var fill = document.getElementById("dspBar");
+    if (fill) fill.style.width = "0%";
+    var live = document.getElementById("dspLive");
+    if (live) live.classList.toggle("off", rtState !== "on");
+  }
+
+  function dspSigOf(cur) {
+    if (!cur) return "";
+    var b = cur.board;
+    return cur.id + "|" + b.kind + "|" + (b.rows || []).map(function (r) {
+      var keys = r.team ? (r.team.key + ":" + r.team.name) : (r.group + ":" + r.no);
+      var pls = (r.players || []).map(function (p) { return [p.name, p.handicap, p.g1, p.g2, p.g3].join(","); }).join(";");
+      return keys + "|" + (r.rank || "") + "|" + r.total + "|" + pls;
+    }).join("*");
+  }
+
+  function dspPaintChrome(cur, area) {
+    var ev = document.getElementById("dspEv");
+    if (ev) ev.textContent = cur.item.label + (cur.plan.pages > 1 ? " " + (cur.page + 1) + "/" + cur.plan.pages : "");
+    var rows = cur.board.rows || [];
+    var entered = rows.filter(function (r) { return r.entered; }).length;
+    var sub = document.getElementById("dspSub");
+    if (sub) {
+      sub.textContent = sbGamesFor(cur.item.ev) + "G 집계 · " + rows.length + cur.board.unit +
+        (entered ? " · " + entered + cur.board.unit + " 입력" : " · 입력 전");
+    }
+    var leg = document.getElementById("dspLegend");
+    if (leg) {
+      leg.textContent = cur.board.kind === "line"
+        ? "선수 · 소속 · 핸디 · 1G · 2G · 3G · 합계"
+        : cur.board.kind === "team"
+          ? "조/팀 · 팀장 · 1G · 2G · 3G · 팀 합계"
+          : "선수 · 핸디 · 1G · 2G · 3G · 합계";
+    }
+    var live = document.getElementById("dspLive");
+    if (live) live.classList.toggle("off", rtState !== "on");
+    var next = document.getElementById("dspNext");
+    if (next) {
+      next.textContent = "";
+      var nx = DSP.slides.length > 1 ? DSP.slides[(DSP.idx + 1) % DSP.slides.length] : null;
+      next.appendChild(document.createTextNode(nx ? "다음 " : ""));
+      if (nx) {
+        next.appendChild(el("b", null, nx.item.label + (nx.plan.pages > 1 ? " " + (nx.page + 1) + "/" + nx.plan.pages : "")));
+        next.appendChild(document.createTextNode(" 까지 "));
+      }
+      var sec = el("span", null, "10");
+      sec.id = "dspSec";
+      next.appendChild(sec);
+      next.appendChild(document.createTextNode("초"));
+    }
+    var clk = document.getElementById("dspClock");
+    if (clk) clk.textContent = dspClockText();
+  }
+
+  function dspPaintBody(cur, area) {
+    var body = document.getElementById("dspBody");
+    if (!body) return;
+    body.innerHTML = "";
+    var rows = (cur.board.rows || []).slice(cur.page * cur.plan.perPage, (cur.page + 1) * cur.plan.perPage);
+    if (!rows.length) {
+      body.appendChild(el("div", "dsp-empty", "아직 이 종목 순위가 없습니다"));
+      return;
+    }
+    var plan = cur.plan;
+    var gap = Math.max(7, Math.min(18, Math.round(area.h * 0.012)));
+    var rowH = (area.h - (plan.rows - 1) * gap) / plan.rows;
+    var fs = plan.kind === "line" ? rowH * 0.42 : plan.kind === "team" ? rowH * 0.15 : rowH * 0.128;
+    fs = Math.max(9, Math.min(plan.kind === "line" ? 30 : 26, fs));
+    var grid = el("div", "dsp-grid");
+    grid.style.setProperty("--cols", String(plan.cols));
+    grid.style.setProperty("--rows", String(plan.rows));
+    grid.style.setProperty("--gap", gap + "px");
+    grid.style.setProperty("--fs", fs.toFixed(2) + "px");
+    rows.forEach(function (r) {
+      var node;
+      if (plan.kind === "line") node = dspLineNode(r, cur.item.ev);
+      else if (plan.kind === "team") node = dspTeamNode(r, cur.item.ev);
+      else node = dspCardNode(r, cur.item.ev);
+      grid.appendChild(node);
+    });
+    body.appendChild(grid);
+  }
+
+  function dspRender(force) {
+    if (!DISPLAY_MODE || !contentEl) return;
+    var lock = dspLock();
+    var root = document.getElementById("dspRoot");
+    if (!root || DSP.lock !== lock) {
+      contentEl.innerHTML = "";
+      contentEl.appendChild(dspSkeleton());
+      DSP.lock = lock;
+      force = true;
+      DSP.sig = "";
+    }
+    if (lock) { dspPaintLock(lock); return; }
+    var area = dspArea();
+    var boards = dspBoards();
+    var slides = [];
+    boards.forEach(function (b) {
+      var plan = dspPlanFor(b.board.kind, b.board.rows.length, area.h);
+      for (var pi = 0; pi < plan.pages; pi++) {
+        slides.push({
+          id: b.item.id + (plan.pages > 1 ? ":" + (pi + 1) : ""),
+          item: b.item, board: b.board, page: pi,
+          plan: { kind: plan.kind, cols: plan.cols, rows: plan.rows, pages: plan.pages, perPage: plan.perPage }
+        });
+      }
+    });
+    var cur = null;
+    for (var i = 0; i < slides.length; i++) if (slides[i].id === DSP.curId) cur = slides[i];
+    if (!cur) { cur = slides[0]; DSP.curId = cur ? cur.id : ""; }
+    DSP.slides = slides;
+    DSP.idx = cur ? slides.indexOf(cur) : 0;
+    if (!cur) {
+      var body = document.getElementById("dspBody");
+      if (body) { body.innerHTML = ""; body.appendChild(el("div", "dsp-empty", "아직 순위 자료가 없습니다")); }
+      return;
+    }
+    var sig = dspSigOf(cur) + "|" + Math.round(area.w) + "x" + Math.round(area.h);
+    if (!force && sig === DSP.sig) { dspPaintChrome(cur, area); return; }
+    DSP.sig = sig;
+    dspPaintBody(cur, area);
+    dspPaintChrome(cur, area);
+  }
+
+  function dspTick() {
+    var clk0 = document.getElementById("dspClock");
+    if (clk0) clk0.textContent = dspClockText();
+    if (DSP.lock) {
+      var b0 = document.getElementById("dspBar");
+      if (b0) b0.style.width = "0%";
+      return;
+    }
+    var left = DSP.until - Date.now();
+    if (left < 0) left = 0;
+    var sec = document.getElementById("dspSec");
+    if (sec) sec.textContent = String(Math.max(0, Math.ceil(left / 1000)));
+    var bar = document.getElementById("dspBar");
+    if (bar) bar.style.width = Math.min(100, Math.max(0, (1 - left / DSP_MS) * 100)).toFixed(2) + "%";
+    var clk = document.getElementById("dspClock");
+    if (clk) clk.textContent = dspClockText();
+    if (left <= 0) {
+      DSP.until = Date.now() + DSP_MS;
+      dspNext();
+    }
+  }
+  function dspNext() {
+    if (!DSP.slides.length) return;
+    DSP.idx = (DSP.idx + 1) % DSP.slides.length;
+    DSP.curId = DSP.slides[DSP.idx].id;
+    dspRender(true);
+  }
+  function dspStartTimer() {
+    if (DSP.timer) clearInterval(DSP.timer);
+    DSP.until = Date.now() + DSP_MS;
+    DSP.timer = setInterval(dspTick, 100);
+  }
+
+  /* 점수 저장(Realtime·폴링)으로 값이 바뀐 팀은 잠깐 반짝입니다 */
+  function dspScoreChanged(prev) {
+    var now = Date.now(), changed = false;
+    Object.keys(SCORES || {}).forEach(function (k) {
+      var a = prev && prev[k] ? JSON.stringify(prev[k].players || []) : "";
+      var b = SCORES[k] ? JSON.stringify(SCORES[k].players || []) : "";
+      if (a && b && a !== b) { DSP.flash[k] = now; changed = true; }
+    });
+    dspRender(changed);
+  }
+
+  /* 화면 꺼짐 방지 (지원하지 않는 브라우저에서는 조용히 넘어갑니다) */
+  function dspWake() {
+    try {
+      if (!navigator.wakeLock || typeof navigator.wakeLock.request !== "function") return;
+      if (DSP.wake) return;
+      navigator.wakeLock.request("screen").then(function (w) {
+        DSP.wake = w;
+        try { w.addEventListener("release", function () { DSP.wake = null; }); } catch (e) {}
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function dspStart() {
+    if (DSP.started) return;
+    DSP.started = true;
+    DSP.t0 = Date.now();
+    try { document.body.classList.add("display-mode"); } catch (e) {}
+    try { document.title = "진우볼링 상주클럽 · 전광판"; } catch (e) {}
+    dspWake();
+    dspRender(true);
+    dspStartTimer();
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) return;
+      dspWake();
+      loadScores(true);
+      dspRender(true);
+    });
+    document.addEventListener("pointerdown", dspWake, { passive: true });
+    /* 혼성 조편성(mixed_groups)이 저장돼 있으면 팀 순위로 보여 줍니다 */
+    if (!MG.loaded) { try { mgEnsurePlan(); } catch (e) {} }
+    var n = 0;
+    var wait = setInterval(function () {
+      n++;
+      if (MG.loaded || n > 40) { clearInterval(wait); dspRender(true); }
+    }, 250);
+    /* 실시간이 끊겨도 조용히 다시 읽어 둡니다 */
+    DSP.poll = setInterval(function () { if (!document.hidden) loadScores(true); }, 12000);
+  }
+
   /* ---------- 시작 ---------- */
   bindTeamAddSheet();
   applyHeader();
@@ -13120,6 +13699,8 @@
   startRealtime();
   startPolling();
   loadScores(true);
+  /* 📺 전광판 모드: 일반 화면 대신 큰 순위 전광판만 그립니다 */
+  if (DISPLAY_MODE) dspStart();
 
   /* ⏰ 추가접수 오픈·마감 시간이 되면 새로고침 없이 자동으로 상태를 바꿉니다 */
   var lastXaPhase = xaPhase();
