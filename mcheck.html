@@ -13685,8 +13685,8 @@
     var players = 0;
     if (c.board.kind !== "mixed") {
       rows.forEach(function (r) { var k = (r.players || []).length; if (k > players) players = k; });
+      if (players < 1) players = 1;
     }
-    if (players < 1) players = 1;
     var gap = 8;
     var unit = 1.15 + players;
     var bp = Math.min(n, 8);
