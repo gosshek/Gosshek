@@ -10685,8 +10685,10 @@
   function openDisplay() {
     if (!canOpenDisplay()) { toast("관리자만 전광판을 열 수 있어요"); return; }
     var w = null;
-    try { w = window.open(displayUrl(), "_blank", "noopener"); } catch (e) { w = null; }
-    if (!w) toast("새 탭이 막혔어요 — 브라우저에서 이 사이트의 팝업을 허용해 주세요", 4200);
+    /* noopener 를 기능값으로 주면 새 탭이 열려도 null 이 와서 ‘차단’으로 잘못 알립니다 — 연 뒤에 opener 만 끊습니다 */
+    try { w = window.open(displayUrl(), "_blank"); } catch (e) { w = null; }
+    if (w) { try { w.opener = null; } catch (e) {} }
+    else toast("새 탭이 막혔어요 — 브라우저에서 이 사이트의 팝업을 허용해 주세요", 4200);
   }
   function renderDisplayBtn() {
     var b = document.getElementById("displayBtn");
