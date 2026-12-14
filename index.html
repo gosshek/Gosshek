@@ -518,10 +518,16 @@
     body.unsaved-on .modal.open{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
     body.unsaved-on .modal.open .sheet{max-height:calc(88vh - 62px)}
   }
-  @media(max-width:420px){
-    .unsaved-msg{font-size:12px;gap:6px}
-    .unsaved-save{padding:0 14px}
-    .unsaved-discard{padding:0 10px}
+  @media(max-width:480px){
+    /* 폰에서는 안내문 한 줄 + 버튼 줄로 나눔 (글자가 잘리지 않게) */
+    .unsaved-inner{flex-wrap:wrap;row-gap:8px}
+    .unsaved-msg{flex:1 1 100%;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .unsaved-btn{flex:1 1 0;min-height:42px}
+    .unsaved-save{flex:1.6 1 0;font-size:14.5px}
+    body.unsaved-on{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+    body.unsaved-on .modal.open{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+    body.unsaved-on .modal.open .sheet{max-height:calc(var(--app-vh,100dvh) - 104px - env(safe-area-inset-bottom))}
+    body.unsaved-on .toast{bottom:calc(110px + env(safe-area-inset-bottom))}
   }
 
   .token-box{border:1px solid var(--border);border-radius:12px;background:var(--surface-2);margin-bottom:10px;overflow:hidden}
@@ -778,6 +784,8 @@
     box-shadow:0 10px 30px rgba(0,0,0,.3);
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  /* 하단 저장 바가 떠 있을 때는 토스트가 바 위로 뜨게 */
+  body.unsaved-on .toast{bottom:calc(80px + env(safe-area-inset-bottom))}
 
   /* ---------- 📋 경기요강 ---------- */
   .guide-wrap{display:flex;flex-direction:column;gap:12px}
@@ -2925,7 +2933,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- 🛡️ 저장하지 않은 변경 — 화면 아래 고정 저장 바 (스크롤·탭 이동과 상관없이 계속 떠 있습니다) -->
-<div class="unsaved-bar" id="unsavedBar" aria-hidden="true">
+<div class="unsaved-bar" id="unsavedBar" aria-hidden="true" inert>
   <div class="unsaved-inner" role="region" aria-label="저장하지 않은 변경사항">
     <span class="unsaved-msg"><i aria-hidden="true"></i>저장되지 않은 변경사항이 있어요</span>
     <button type="button" class="unsaved-btn unsaved-discard" id="unsavedDiscard">버리기</button>
@@ -13949,7 +13957,7 @@
       askConfirm({
         title: "저장하지 않고 로그아웃할까요?",
         message: "아직 저장하지 않은 명단 수정이 있어요. 화면 아래 [지금 저장]을 먼저 누르면 그대로 저장됩니다.",
-        okText: "저장 안 하고 로그아웃",
+        okText: "그래도 로그아웃",
         danger: true,
         cancelText: "돌아가기"
       }).then(function (ok) {
