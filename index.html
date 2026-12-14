@@ -2749,16 +2749,14 @@
   .dsp-table tr.tsum > td{background:#e4eaf1;font-weight:900;color:#0d141d;border-top:1.5px solid #8d9bab}
   .dsp-table tr.tsum > td.tslab{color:#54616f;font-weight:900;letter-spacing:.14em;font-size:.92em}
   .dsp-table tbody.alt tr.tsum > td{background:#e4eaf1}
-  /* 1·2·3위 금·은·동 글라스(반투명 유리) 배경 — 팀 블록 전체, 설정에서 끄면 흰 배경 */
-  .dsp-root[data-glass="1"] .dsp-table tbody.rk1 > tr > td{background:linear-gradient(135deg,rgba(255,214,64,.42),rgba(255,255,255,.55));backdrop-filter:blur(6px)}
-  .dsp-root[data-glass="1"] .dsp-table tbody.rk2 > tr > td{background:linear-gradient(135deg,rgba(176,190,205,.45),rgba(255,255,255,.55));backdrop-filter:blur(6px)}
-  .dsp-root[data-glass="1"] .dsp-table tbody.rk3 > tr > td{background:linear-gradient(135deg,rgba(205,127,50,.38),rgba(255,255,255,.55));backdrop-filter:blur(6px)}
-  .dsp-root[data-glass="1"] .dsp-table tbody.rk1 > tr.tsum > td{background:linear-gradient(135deg,rgba(255,196,0,.55),rgba(255,255,255,.4))}
-  .dsp-root[data-glass="1"] .dsp-table tbody.rk2 > tr.tsum > td{background:linear-gradient(135deg,rgba(150,168,188,.55),rgba(255,255,255,.4))}
-  .dsp-root[data-glass="1"] .dsp-table tbody.rk3 > tr.tsum > td{background:linear-gradient(135deg,rgba(190,105,35,.5),rgba(255,255,255,.4))}
-  .dsp-root[data-glass="1"] .dsp-table tbody.rk1 > tr > td.crk{background:linear-gradient(155deg,rgba(255,230,140,.9),rgba(224,164,5,.85))}
-  .dsp-root[data-glass="1"] .dsp-table tbody.rk2 > tr > td.crk{background:linear-gradient(155deg,rgba(243,246,250,.9),rgba(169,180,192,.85))}
-  .dsp-root[data-glass="1"] .dsp-table tbody.rk3 > tr > td.crk{background:linear-gradient(155deg,rgba(247,207,170,.9),rgba(180,104,44,.85))}
+  /* 1·2·3위 금·은·동 글라스(반투명 유리) 배경 — 팀 블록(tbody) 전체에 한 번만, 설정에서 끄면 흰 배경
+     · 줄·칸마다 따로 칠하면 그라데이션이 줄마다 다시 시작돼 끊겨 보이므로, 배경은 블록 전체에 하나만 깔고 내부 칸은 투명하게 둔다 */
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk1{background:linear-gradient(135deg,rgba(255,214,64,.5),rgba(255,255,255,.55) 55%,rgba(224,164,5,.45))}
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk2{background:linear-gradient(135deg,rgba(176,190,205,.55),rgba(255,255,255,.55) 55%,rgba(140,158,178,.5))}
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk3{background:linear-gradient(135deg,rgba(205,127,50,.46),rgba(255,255,255,.55) 55%,rgba(180,104,44,.42))}
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk1 > tr > td,
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk2 > tr > td,
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk3 > tr > td{background:transparent;backdrop-filter:none}
   .dsp-root[data-glass="0"] .dsp-table tbody.rk1 > tr > td,.dsp-root[data-glass="0"] .dsp-table tbody.rk2 > tr > td,.dsp-root[data-glass="0"] .dsp-table tbody.rk3 > tr > td{background:#fff}
   .dsp-root[data-glass="0"] .dsp-table tbody.alt.rk1 > tr.prow > td,.dsp-root[data-glass="0"] .dsp-table tbody.alt.rk2 > tr.prow > td,.dsp-root[data-glass="0"] .dsp-table tbody.alt.rk3 > tr.prow > td{background:#f8fafc}
   .dsp-root[data-glass="0"] .dsp-table tbody.rk1 > tr.tsum > td,.dsp-root[data-glass="0"] .dsp-table tbody.rk2 > tr.tsum > td,.dsp-root[data-glass="0"] .dsp-table tbody.rk3 > tr.tsum > td{background:#e4eaf1}
