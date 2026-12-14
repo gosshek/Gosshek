@@ -2622,6 +2622,11 @@
   (function () {
     var UID = "00000000-0000-0000-0000-000000000001";
     var real = window.fetch ? window.fetch.bind(window) : null;
+    window.__errs = [];
+    window.addEventListener("error", function (e) { window.__errs.push(String((e && e.message) || e)); });
+    window.addEventListener("unhandledrejection", function (e) {
+      window.__errs.push("rejection: " + String((e && e.reason && e.reason.message) || (e && e.reason)));
+    });
     window.__posted = [];
     function json(obj, status) {
       return Promise.resolve(new Response(JSON.stringify(obj), {
