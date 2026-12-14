@@ -14087,6 +14087,17 @@
 
   /* ===== HARNESS (검증용 · 배포본에는 없음) ===== */
   var HARNESS = (function () { try { return /[?&]harness=1/.test(location.search); } catch (e) { return false; } })();
+  /* 콘솔 에러 수집 (검증용) */
+  window.__errs = [];
+  try {
+    window.addEventListener("error", function (e) { window.__errs.push("error: " + String(e.message || e)); });
+    window.addEventListener("unhandledrejection", function (e) { window.__errs.push("rejection: " + String(e.reason)); });
+    var __ce = console.error;
+    console.error = function () {
+      try { window.__errs.push("console.error: " + Array.prototype.map.call(arguments, function (x) { return String(x); }).join(" ")); } catch (e) {}
+      return __ce.apply(console, arguments);
+    };
+  } catch (e) {}
   function hDemo() {
     /* 점수·명단·조편성 전부 이 페이지 안에서만 만듭니다 (DB는 읽지도 쓰지도 않음) */
     try { localStorage.removeItem(DSP_LOCAL_KEY); } catch (e) {}
