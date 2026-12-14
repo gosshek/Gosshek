@@ -2606,9 +2606,9 @@
   .dsp-lock-ico{font-size:clamp(48px,9vh,96px);line-height:1}
   .dsp-lock h2{margin:0;font-size:clamp(22px,4.2vh,46px);font-weight:900;letter-spacing:-.01em;color:#fff}
   .dsp-lock p{margin:0;font-size:clamp(13px,2vh,21px);color:#8ba0bd;line-height:1.65;max-width:1100px}
-  @keyframes dspFlash{0%{box-shadow:0 0 0 3px #6db0ff,0 0 44px rgba(90,160,255,.6);background-color:#123258}
-    55%{box-shadow:0 0 0 2px rgba(109,176,255,.45),0 0 26px rgba(90,160,255,.3)}
-    100%{box-shadow:none}}
+  @keyframes dspFlash{0%{filter:brightness(1.85) saturate(1.15);box-shadow:0 0 0 3px #6db0ff,0 0 46px rgba(90,160,255,.7)}
+    55%{filter:brightness(1.18);box-shadow:0 0 0 2px rgba(109,176,255,.45),0 0 22px rgba(90,160,255,.28)}
+    100%{filter:none;box-shadow:none}}
   .dsp-row.dsp-flash{animation:dspFlash 2.6s ease-out both}
 </style>
 <script>
