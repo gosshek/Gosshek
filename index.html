@@ -2693,6 +2693,23 @@
   .dsp-body{flex:1;min-height:0;display:grid;gap:8px;padding:0 12px 8px;
     grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));grid-template-rows:repeat(var(--rows,1),minmax(0,1fr))}
   .dsp-body > .dsp-empty{grid-column:1/-1;grid-row:1/-1}
+  /* 모니터 네 칸 전용 — 칸이 좁아지니 여백·열 너비를 다듬어 핸디·점수가 잘리지 않게 합니다
+     (두·세 칸과 폰 화면은 아래 규칙의 영향을 받지 않습니다) */
+  @media (min-width:768px){
+    .dsp-body[data-cols="4"]{gap:6px;padding:0 8px 6px}
+    .dsp-body[data-cols="4"] .dsp-cell{padding:3px 4px 4px;border-radius:12px}
+    .dsp-body[data-cols="4"] .dsp-cell-head{gap:5px}
+    .dsp-body[data-cols="4"] .dsp-table col.crk{width:7.6%}
+    .dsp-body[data-cols="4"] .dsp-table col.ctm{width:18%}
+    .dsp-body[data-cols="4"] .dsp-table col.cpl{width:19.5%}
+    .dsp-body[data-cols="4"] .dsp-table col.chc{width:10.5%}
+    .dsp-body[data-cols="4"] .dsp-table col.cg{width:13.2%}
+    .dsp-body[data-cols="4"] .dsp-table col.csm{width:18%}
+    .dsp-body[data-cols="4"] .dsp-table td.numv{padding-left:1px;padding-right:5px;letter-spacing:-.02em;text-overflow:clip}
+    .dsp-body[data-cols="4"] .dsp-table thead th:nth-child(n+4){padding-left:1px;padding-right:5px;text-overflow:clip}
+    .dsp-body[data-cols="4"] .dsp-table th,.dsp-body[data-cols="4"] .dsp-table td{padding-left:2px;padding-right:2px}
+    .dsp-body[data-cols="4"] .dsp-table td.numv{padding-right:5px}
+  }
   /* 1열(한 종목 크게)일 때는 표를 가운데로 모아 너무 넓게 퍼지지 않게 */
   .dsp-body[data-solo="1"] .dsp-rows{max-width:1320px;width:100%;margin-left:auto;margin-right:auto}
   .dsp-cell{background:#fff;border-radius:14px;padding:4px 6px 5px;display:flex;flex-direction:column;min-height:0;min-width:0;height:100%;overflow:hidden;
@@ -2823,21 +2840,21 @@
     .dsp-root{height:auto;min-height:100dvh;overflow:visible}
     .dsp-head{position:sticky;top:0;z-index:6;flex-wrap:wrap;align-items:center;gap:7px;padding:10px 12px 8px;
       background:#f2f4f6;border-bottom:1px solid #e5e8eb}
-    .dsp-title{font-size:16px;flex:1 1 100%;letter-spacing:-.01em}
-    .dsp-live{font-size:9.5px}
-    .dsp-clock{font-size:12px}
-    .dsp-set-btn{font-size:11.5px;padding:.45em .8em}
+    .dsp-title{font-size:15px;flex:1 1 100%;letter-spacing:-.01em}
+    .dsp-live{font-size:9px}
+    .dsp-clock{font-size:11.5px}
+    .dsp-set-btn{font-size:11px;padding:.45em .8em}
     .dsp-body{display:block;padding:8px 8px 26px;flex:none;min-height:0}
     .dsp-cell{margin-bottom:10px;border-radius:14px;padding:8px 6px 9px}
     .dsp-cell-head{gap:6px;margin-bottom:3px}
-    .dsp-cell-title{font-size:17px}
-    .dsp-cell-meta{font-size:10px}
-    .dsp-cell-pg{font-size:10px}
+    .dsp-cell-title{font-size:15.5px}
+    .dsp-cell-meta{font-size:9.5px}
+    .dsp-cell-pg{font-size:9.5px}
     /* 휴대폰은 표가 페이지로 나뉘지 않고 아래로 이어집니다 */
     .dsp-rows{overflow:visible}
     .dsp-table{height:auto}
-    .dsp-table thead th{height:25px;font-size:10px}
-    .dsp-table th,.dsp-table td{padding:5px 2px}
+    .dsp-table thead th{height:23px;font-size:9.5px}
+    .dsp-table th,.dsp-table td{padding:4px 2px}
     .dsp-table tbody tr{height:auto}
     /* 폰 좁은 화면 열 너비 — 핸디·게임·총점 숫자는 잘리지 않게 넓히고, 이름 칸에서 줄입니다
        (모니터용 기본 열 너비는 그대로 두고 767px 이하에서만 바꿉니다) */
@@ -2864,8 +2881,8 @@
   }
   /* 아주 좁은 폰(<=380px)은 글자를 한 단계 줄여 숫자가 끝까지 들어가게 합니다 */
   @media (max-width:380px){
-    .dsp-table td.cpl,.dsp-table td.ctm,.dsp-table td.numv{font-size:12px}
-    .dsp-table td.crk{font-size:19px}
+    .dsp-table td.cpl,.dsp-table td.ctm,.dsp-table td.numv{font-size:11px}
+    .dsp-table td.crk{font-size:17.5px}
     .dsp-table td.numv{padding-right:4px}
     .dsp-table thead th:nth-child(n+4){padding-right:4px}
   }
@@ -15166,6 +15183,7 @@
     DSP.cells = [];
     var cfg = DSP.cfg || dspCfg();
     if (!list.length) {
+      body.setAttribute("data-cols", "1");
       body.style.setProperty("--cols", "1");
       body.style.setProperty("--rows", "1");
       body.appendChild(el("div", "dsp-empty", "⚙️ 설정에서 보여줄 칸을 하나 이상 켜 주세요"));
@@ -15176,11 +15194,13 @@
       if (!(DSP.solo >= 0 && DSP.solo < list.length)) DSP.solo = 0;
       body.style.setProperty("--cols", "1");
       body.style.setProperty("--rows", "1");
+      body.setAttribute("data-cols", "1");
       body.setAttribute("data-solo", "1");
       dspAddCell(body, list[DSP.solo]);
       return;
     }
     body.removeAttribute("data-solo");
+    body.setAttribute("data-cols", String(plan.cols));
     body.style.setProperty("--cols", String(plan.cols));
     body.style.setProperty("--rows", String(plan.rows));
     if (plan.limit && list.length > plan.limit) list = list.slice(0, plan.limit);
@@ -15267,6 +15287,13 @@
     return { bp: bp, pages: pages, rh: rh, hh: DSP_HEAD_H };
   }
 
+  /* 모니터 네 칸일 때만 글자를 조금 줄여 좁은 칸에서도 깔끔하게 맞춥니다 (두·세 칸·폰은 1배) */
+  function dspFontScale() {
+    if (dspMobile()) return 1;
+    var cfg = DSP.cfg || dspCfg();
+    return (cfg && cfg.layout === "4") ? 0.88 : 1;
+  }
+
   function dspFillCell(c) {
     if (!c || !c.rowsEl) return;
     var b = c.board || { rows: [], games: 2, kind: "card", fallback: true };
@@ -15280,10 +15307,11 @@
     /* 줄 높이에 맞춰 글자 크기를 같이 키우고 줄입니다 (멀리서도 읽히는 크기 유지) */
     var rh = plan.rh;
     var mob = dspMobile();
-    var fs = mob ? 12.5 : Math.max(11, Math.min(24, rh * 0.68));
-    var rk = mob ? 21 : Math.max(22, Math.min(46, rh * 1.9));
-    var ct = mob ? 17 : Math.max(14, Math.min(26, rh * 0.6));
-    var cm = mob ? 10 : Math.max(10, Math.min(15, rh * 0.55));
+    var fsc = dspFontScale();
+    var fs = mob ? 11.5 : Math.max(10.5, Math.min(24, rh * 0.68) * fsc);
+    var rk = mob ? 19 : Math.max(20, Math.min(46, rh * 1.9) * (fsc < 1 ? 0.85 : 1));
+    var ct = mob ? 15.5 : Math.max(13, Math.min(26, rh * 0.6) * fsc);
+    var cm = mob ? 9.5 : Math.max(9.5, Math.min(15, rh * 0.55) * (fsc < 1 ? 0.92 : 1));
     c.el.style.setProperty("--rh", rh + "px");
     c.el.style.setProperty("--hh", plan.hh + "px");
     c.el.style.setProperty("--fs", fs.toFixed(1) + "px");
@@ -15347,7 +15375,7 @@
         c.rh = Math.max(13, c.rh - cut);
         c.rhm = c.rh;
         c.el.style.setProperty("--rh", c.rh + "px");
-        c.el.style.setProperty("--fs", Math.max(10.5, Math.min(26, c.rh * 0.72)).toFixed(1) + "px");
+        c.el.style.setProperty("--fs", (dspMobile() ? 11.5 : Math.max(10, Math.min(26, c.rh * 0.72) * dspFontScale())).toFixed(1) + "px");
       }
     });
   }
