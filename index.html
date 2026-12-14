@@ -2409,88 +2409,6 @@
   html[data-theme="dark"] .ts-event .ts-txt b{color:var(--ts-ink)}
 
   /* ------------------------------------------------------------------
-     5-1) 🏆 대회 순위 배너 — 실시간 순위를 볼 수 있는 사람에게만 보입니다
-     (권한이 없거나 관리자 전용으로 잠겨 있으면 통째로 숨김 · 전광판 모드 제외)
-     ------------------------------------------------------------------ */
-  .rank-cta{
-    position:relative;display:flex;align-items:center;gap:13px;width:100%;
-    margin:0 0 10px;padding:15px 16px;border:0;border-radius:18px;
-    background:
-      radial-gradient(120% 140% at 86% -24%, rgba(255,208,112,.30), rgba(255,208,112,0) 56%),
-      radial-gradient(96% 130% at 4% 118%, rgba(86,158,255,.36), rgba(86,158,255,0) 62%),
-      linear-gradient(133deg,#071431 0%,#0c2350 44%,#123271 78%,#173f8d 100%);
-    color:#fff;font-family:inherit;text-align:left;cursor:pointer;overflow:hidden;
-    box-shadow:0 18px 34px -26px rgba(7,22,49,.98), inset 0 0 0 1px rgba(157,193,255,.20);
-    -webkit-tap-highlight-color:transparent;
-    transition:transform .14s ease, box-shadow .14s ease, filter .14s ease;
-  }
-  /* 은은한 골드 광택 (오른쪽 위) */
-  .rank-cta::before{
-    content:"";position:absolute;left:-20%;right:-20%;top:-70%;height:150%;pointer-events:none;
-    background:radial-gradient(52% 58% at 76% 18%, rgba(255,224,150,.26), rgba(255,224,150,0) 64%);
-  }
-  /* 테두리 대신 골드·블루 헤어라인 */
-  .rank-cta::after{
-    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-    box-shadow:inset 0 1px 0 rgba(255,226,160,.34), inset 0 -1px 0 rgba(120,176,255,.22);
-  }
-  .rank-cta:hover{transform:translateY(-1px);box-shadow:0 22px 38px -26px rgba(7,22,49,1), inset 0 0 0 1px rgba(157,193,255,.30)}
-  .rank-cta:active{transform:scale(.978);filter:brightness(1.09);box-shadow:0 10px 22px -20px rgba(7,22,49,.9), inset 0 0 0 1px rgba(157,193,255,.26)}
-  .rank-cta:focus-visible{outline:2px solid #ffd977;outline-offset:3px}
-  .rank-cta[hidden]{display:none !important}
-  .rank-cta-ico{
-    position:relative;z-index:1;flex:0 0 auto;width:50px;height:50px;border-radius:16px;
-    display:inline-flex;align-items:center;justify-content:center;font-size:26px;line-height:1;
-    background:linear-gradient(150deg,rgba(255,214,120,.26),rgba(255,214,120,.06) 58%,rgba(112,170,255,.16));
-    box-shadow:inset 0 0 0 1px rgba(255,214,120,.46), 0 10px 20px -14px rgba(255,192,74,.95);
-    text-shadow:0 2px 10px rgba(255,196,84,.55);
-  }
-  .rank-cta-body{position:relative;z-index:1;flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-  .rank-cta-kicker{display:flex;align-items:center;gap:7px}
-  .rank-cta-live{
-    display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:900;letter-spacing:.12em;
-    color:#2a1c05;background:linear-gradient(180deg,#ffe7ae,#f4c565);
-    padding:2.5px 8px 3px 7px;border-radius:999px;
-    box-shadow:0 6px 12px -8px rgba(255,192,74,.95);
-  }
-  .rank-cta-live i{width:5px;height:5px;border-radius:50%;background:#b1371f;animation:rankCtaPulse 1.8s ease-in-out infinite}
-  @keyframes rankCtaPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.78)}}
-  .rank-cta-title{font-size:19px;font-weight:900;letter-spacing:-.02em;line-height:1.18;color:#fff}
-  .rank-cta-sub{
-    font-size:12px;font-weight:700;letter-spacing:-.01em;color:rgba(203,222,255,.76);
-    max-width:100%;line-height:1.34;word-break:keep-all;
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-  }
-  .rank-cta-chev{
-    position:relative;z-index:1;flex:0 0 auto;width:31px;height:31px;border-radius:50%;
-    display:inline-flex;align-items:center;justify-content:center;padding-bottom:2px;
-    font-size:20px;font-weight:800;line-height:1;color:#e6eeff;
-    background:rgba(255,255,255,.11);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
-  }
-  /* 넓은 화면에서만 — 오른쪽 글자 한 줄로 너무 허전하지 않게 */
-  .rank-cta-hint{display:none}
-  @media(min-width:641px){
-    .rank-cta{gap:15px;padding:18px 20px;border-radius:20px}
-    .rank-cta-ico{width:54px;height:54px;font-size:28px;border-radius:17px}
-    .rank-cta-title{font-size:21px}
-    .rank-cta-sub{font-size:12.5px}
-    .rank-cta-hint{
-      position:relative;z-index:1;display:inline-flex;align-items:center;flex:0 0 auto;
-      font-size:12.5px;font-weight:800;letter-spacing:-.01em;color:rgba(214,230,255,.62);
-    }
-  }
-  html[data-theme="dark"] .rank-cta{
-    box-shadow:0 18px 34px -26px rgba(0,0,0,1), inset 0 0 0 1px rgba(140,180,255,.24);
-  }
-  @media(max-width:400px){
-    .rank-cta{gap:11px;padding:13px 14px;border-radius:16px}
-    .rank-cta-ico{width:46px;height:46px;border-radius:14px;font-size:24px}
-    .rank-cta-title{font-size:18px}
-    .rank-cta-sub{font-size:11.5px}
-    .rank-cta-chev{width:28px;height:28px;font-size:18px}
-  }
-
-  /* ------------------------------------------------------------------
      6) 시트(모달) 여백 — 하단 고정 저장 버튼이 막 입력칸을 가리지 않게
      ------------------------------------------------------------------ */
   .sheet{border-radius:20px 20px 0 0}
@@ -2551,7 +2469,7 @@
      ================================================================ */
   html.display-mode,html.display-mode body{background:#f2f4f6 !important;color:#191f28;height:100%;overflow:hidden}
   html.display-mode .wrap{max-width:none;width:auto;margin:0;padding:0}
-  html.display-mode header.hero,html.display-mode .top-strip,html.display-mode .rank-cta,html.display-mode .controls,html.display-mode #footer{display:none !important}
+  html.display-mode header.hero,html.display-mode .top-strip,html.display-mode .controls,html.display-mode #footer{display:none !important}
   html.display-mode .modal,html.display-mode .lightbox,html.display-mode .toast{display:none !important}
   html.display-mode #content{display:block;max-width:none;margin:0;padding:0;height:100vh;height:100dvh}
   .dsp-root{--ink:#191f28;--ink2:#4e5968;--sub:#8b95a1;--blue:#3182f6;--line:#e5e8eb;--soft:#f2f4f6;
@@ -2764,6 +2682,7 @@
         <button type="button" class="edit-btn roles-btn" id="rolesBtn" hidden aria-label="회원 권한 관리">👥 권한</button>
         <button type="button" class="edit-btn config-btn" id="configBtn" hidden aria-label="대회 설정 (관리자)">⚙️ 대회설정</button>
         <button type="button" class="edit-btn log-btn" id="logBtn" hidden aria-label="수정 로그 보기">📜 로그</button>
+        <button type="button" class="edit-btn display-btn" id="displayBtn" hidden aria-label="전광판 화면을 새 탭으로 열기">📺 전광판</button>
         <button type="button" id="themeBtn" class="theme-btn" aria-label="라이트/다크 모드 전환">🌙</button>
       </div>
     </div>
@@ -2772,18 +2691,6 @@
 
   <!-- 📢 최신 공지 1줄 + 대회 일시·장소 — 첫 화면 위쪽에 바로 보이게 -->
   <div class="top-strip" id="topStrip" hidden></div>
-
-  <!-- 🏆 대회 순위 배너 — 🏆 실시간 순위를 볼 수 있는 사람에게만 (renderRankCta) -->
-  <button type="button" class="rank-cta" id="rankCtaBtn" aria-label="대회 순위 — 실시간 순위 화면으로 이동" hidden>
-    <span class="rank-cta-ico" aria-hidden="true">🏆</span>
-    <span class="rank-cta-body">
-      <span class="rank-cta-kicker"><span class="rank-cta-live"><i aria-hidden="true"></i>LIVE</span></span>
-      <span class="rank-cta-title">대회 순위</span>
-      <span class="rank-cta-sub" id="rankCtaSub">실시간 3인조 · 2인조 스카치 · 혼성 순위</span>
-    </span>
-    <span class="rank-cta-hint" aria-hidden="true">전체 순위 보기</span>
-    <span class="rank-cta-chev" aria-hidden="true">›</span>
-  </button>
 
   <div class="controls">
     <div class="tabs" id="tabsBar" role="tablist" aria-label="경기요강 · 명단 구분 · 추가접수·게시판"></div>
@@ -6503,8 +6410,8 @@
       tabsBar.scrollLeft = Math.max(0, act.offsetLeft - 10);
     }
     updateTabsFade();
-    /* 로그인·로그아웃·권한·대회설정이 바뀌면 🏆 대회 순위 배너도 같이 맞춰 둡니다 */
-    renderRankCta();
+    /* 로그인·로그아웃·권한·대회설정이 바뀌면 📺 전광판 바로가기 버튼도 같이 맞춰 둡니다 */
+    renderDisplayBtn();
   }
 
   searchInput.addEventListener("input", function (e) {
@@ -8598,6 +8505,8 @@
     if (configBtn) configBtn.hidden = !isAdmin();
     var logBtn = document.getElementById("logBtn");
     if (logBtn) logBtn.hidden = !isAdmin();
+    /* 📺 전광판: 관리자 + 👥 권한에서 ‘실시간 순위’를 받은 계정 */
+    renderDisplayBtn();
     /* 관리자 전용 탭(🏆 실시간 순위 등)은 로그인·로그아웃 즉시 메뉴에 반영 */
     renderTabs();
   }
@@ -10765,13 +10674,24 @@
     render();
     try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
   }
-  /* ---------- 🏆 대회 순위 배너 ----------
-     🏆 실시간 순위 탭을 볼 수 있는 사람에게만 보입니다 (탭 목록과 똑같은 기준):
-       · 관리자 → 항상
-       · 👥 권한에서 ‘실시간 순위’를 받은 계정 → 보임
-       · ⚙️ 대회설정에서 [누구나 보기]로 켜 둔 경우 → 로그인 없이도 보임
-       · 그 외(클럽장·일반회원·비로그인 + 관리자 전용 상태) → 숨김 */
-  var rankCtaBtn = document.getElementById("rankCtaBtn");
+  /* ---------- 📺 전광판 바로가기 (?display=1) ----------
+     관리자에게는 항상, 그리고 👥 권한에서 ‘실시간 순위(🏆)’ 권한을 받은 임원·클럽장에게만 보입니다.
+     누르면 모니터용 전광판 화면이 새 탭으로 열립니다(메인 본문에는 배너를 두지 않습니다). */
+  function canOpenDisplay() { return isAdmin() || permAllows("scoreboard"); }
+  function displayUrl() {
+    try { return location.origin + location.pathname + "?display=1"; }
+    catch (e) { return "https://gosshek.github.io/Gosshek/?display=1"; }
+  }
+  function openDisplay() {
+    if (!canOpenDisplay()) { toast("관리자만 전광판을 열 수 있어요"); return; }
+    var w = null;
+    try { w = window.open(displayUrl(), "_blank", "noopener"); } catch (e) { w = null; }
+    if (!w) toast("새 탭이 막혔어요 — 브라우저에서 이 사이트의 팝업을 허용해 주세요", 4200);
+  }
+  function renderDisplayBtn() {
+    var b = document.getElementById("displayBtn");
+    if (b) b.hidden = !canOpenDisplay();
+  }
   function scoreboardTab() {
     var list = (CONFIG && CONFIG.tabs) || [];
     for (var i = 0; i < list.length; i++) {
@@ -10780,59 +10700,8 @@
     }
     return null;
   }
-  function canSeeScoreboardTab() {
-    var t = scoreboardTab();
-    if (!t || t.visible === false) return false;
-    if (!t.adminOnly) return true;          /* 공개로 켜 둔 경우 — 누구나 */
-    if (isAdmin()) return true;
-    return permAllows("scoreboard");
-  }
-  /* 부제: 실제로 켜 둔 종목만 — 예) 실시간 3인조 · 2인조 스카치 · 혼성 순위 */
-  function rankCtaSubText() {
-    var on = {};
-    ((CONFIG && CONFIG.tabs) || []).forEach(function (t) {
-      if (!t || t.visible === false) return;
-      if (t.kind === "trio12" || t.kind === "trio3") on.trio = true;
-      else if (t.kind === "scotch") on.scotch = true;
-      else if (t.kind === "mixed") on.mixed = true;
-    });
-    var parts = [];
-    if (on.trio) parts.push("3인조");
-    if (on.scotch) parts.push("2인조 스카치");
-    if (on.mixed) parts.push("혼성");
-    if (!parts.length) return "실시간 순위";
-    return "실시간 " + parts.join(" · ") + " 순위";
-  }
-  function renderRankCta() {
-    if (!rankCtaBtn) return;
-    var show = canSeeScoreboardTab();
-    rankCtaBtn.hidden = !show;
-    if (!show) return;
-    var sub = document.getElementById("rankCtaSub");
-    var txt = rankCtaSubText();
-    if (sub && sub.textContent !== txt) sub.textContent = txt;
-  }
-  /* 배너를 누르면 🏆 실시간 순위 탭으로 바로 가고, 맨 위 순위판이 화면 위쪽에 오도록 맞춥니다 */
-  function goScoreboardFromBanner() {
-    var t = scoreboardTab();
-    if (!t || !canSeeScoreboardTab()) return;
-    currentTab = t.key;
-    renderTabs();
-    render();
-    var bar = document.querySelector(".controls");
-    var anchor = document.getElementById("content");
-    var y = 0;
-    try {
-      var now = window.scrollY || window.pageYOffset || 0;
-      var top = anchor ? anchor.getBoundingClientRect().top + now : 0;
-      y = Math.max(0, top - ((bar && bar.offsetHeight) || 0) - 6);
-    } catch (e) { y = 0; }
-    try { window.scrollTo({ top: y, behavior: "smooth" }); } catch (e) { window.scrollTo(0, y); }
-  }
-  if (rankCtaBtn) rankCtaBtn.addEventListener("click", goScoreboardFromBanner);
-
   function renderTopStrip() {
-    if (!topStripEl) { renderRankCta(); return; }
+    if (!topStripEl) return;
     var g = (CONFIG && CONFIG.guide) || {};
     var dateText = String(g.dateText || "").trim();
     var venue = String(g.venue || "").trim();
@@ -10862,7 +10731,6 @@
       topStripEl.appendChild(eb);
     }
     topStripEl.hidden = !topStripEl.children.length;
-    renderRankCta();
   }
 
   function renderBoard() {
@@ -12506,6 +12374,14 @@
       set.addEventListener("click", openScoreSettings);
       tools.appendChild(set);
     }
+    /* 📺 전광판 모드: 관리자·‘실시간 순위’ 권한을 받은 임원 — 새 탭으로 ?display=1 열기 */
+    if (canOpenDisplay()) {
+      var dspBtn = el("button", "sb-set sb-display", "📺 전광판 모드");
+      dspBtn.type = "button";
+      dspBtn.setAttribute("aria-label", "모니터용 전광판 화면을 새 탭으로 열기");
+      dspBtn.addEventListener("click", openDisplay);
+      tools.appendChild(dspBtn);
+    }
     var pdfBtn = el("button", "sb-set sb-pdf", "📄 PDF 저장");
     pdfBtn.type = "button";
     pdfBtn.setAttribute("aria-label", "지금 보고 있는 순위표를 PDF 파일로 다운로드");
@@ -13448,6 +13324,8 @@
     if (rs) rs.addEventListener("click", loadRoles);
     var lb = document.getElementById("logBtn");
     if (lb) lb.addEventListener("click", openLogs);
+    var db = document.getElementById("displayBtn");
+    if (db) db.addEventListener("click", openDisplay);
     var lr = document.getElementById("logReload");
     if (lr) lr.addEventListener("click", loadLogs);
     var tc = document.getElementById("authTabClub");
