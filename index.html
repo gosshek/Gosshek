@@ -2523,13 +2523,13 @@
   .p-hc{color:#9fd8b4}
   .p-sum{color:#fff;font-weight:900}
   .p-g.extra{color:#7f8ea6}
-  .dsp-line{display:grid;align-items:center;gap:.5em;padding:0 .8em;font-size:1em;font-weight:700;line-height:1.3}
+  .dsp-line{display:grid;align-items:center;gap:.42em;padding:0 .72em;font-size:1em;font-weight:700;line-height:1.3}
   .dsp-line.r1{border-color:rgba(245,196,81,.7);background:linear-gradient(90deg,rgba(245,196,81,.14),#0b1119 60%)}
   .dsp-line.r2{border-color:rgba(205,216,230,.55);background:linear-gradient(90deg,rgba(205,216,230,.1),#0b1119 60%)}
   .dsp-line.r3{border-color:rgba(229,154,88,.6);background:linear-gradient(90deg,rgba(229,154,88,.11),#0b1119 60%)}
   .dsp-line .dsp-rk{font-size:.8em;min-width:1.5em;height:1.5em;padding:0 .25em}
   .dl-nm{font-size:1.12em;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
-  .dl-club{font-size:.82em;color:#93a7c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dl-club{font-size:.74em;color:#93a7c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dl-hc{color:#9fd8b4;text-align:right;white-space:nowrap}
   .dl-g{text-align:right;color:#dbe5f2;white-space:nowrap}
   .dl-sum{text-align:right;font-weight:900;color:#fff;white-space:nowrap;font-size:1.06em}
@@ -13331,7 +13331,7 @@
     var row = el("div", "dsp-row dsp-line" + dspRankCls(r.rank));
     row.setAttribute("data-key", r.team.key);
     if (dspFlashOn(r.team.key)) row.classList.add("dsp-flash");
-    row.style.gridTemplateColumns = "auto minmax(0,1.32fr) minmax(0,1.12fr) .52fr .74fr .74fr .74fr .94fr";
+    row.style.gridTemplateColumns = "auto minmax(0,1.3fr) minmax(0,1.25fr) .45fr .7fr .7fr .7fr .86fr";
     row.appendChild(dspRankBadge(r));
     row.appendChild(el("span", "dl-nm", r.team.name));
     row.appendChild(el("span", "dl-club", r.team.club || r.team.tag || "–"));
