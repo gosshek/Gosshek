@@ -518,10 +518,16 @@
     body.unsaved-on .modal.open{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
     body.unsaved-on .modal.open .sheet{max-height:calc(88vh - 62px)}
   }
-  @media(max-width:420px){
-    .unsaved-msg{font-size:12px;gap:6px}
-    .unsaved-save{padding:0 14px}
-    .unsaved-discard{padding:0 10px}
+  @media(max-width:480px){
+    /* 폰에서는 안내문 한 줄 + 버튼 줄로 나눔 (글자가 잘리지 않게) */
+    .unsaved-inner{flex-wrap:wrap;row-gap:8px}
+    .unsaved-msg{flex:1 1 100%;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .unsaved-btn{flex:1 1 0;min-height:42px}
+    .unsaved-save{flex:1.6 1 0;font-size:14.5px}
+    body.unsaved-on{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+    body.unsaved-on .modal.open{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+    body.unsaved-on .modal.open .sheet{max-height:calc(var(--app-vh,100dvh) - 104px - env(safe-area-inset-bottom))}
+    body.unsaved-on .toast{bottom:calc(110px + env(safe-area-inset-bottom))}
   }
 
   .token-box{border:1px solid var(--border);border-radius:12px;background:var(--surface-2);margin-bottom:10px;overflow:hidden}
