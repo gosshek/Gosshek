@@ -13458,7 +13458,6 @@
     return null;
   }
   function dspLock() {
-    if (typeof DEMO !== "undefined" && DEMO) return "";
     var t = dspTab();
     var adminOnly = !t || t.adminOnly !== false;
     if (!adminOnly) return "";
@@ -13999,7 +13998,7 @@
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) return;
       dspWake();
-      if (typeof DEMO === "undefined" || !DEMO) loadScores(true);
+      loadScores(true);
       dspRender(true);
     });
     document.addEventListener("pointerdown", dspWake, { passive: true });
@@ -14014,9 +14013,7 @@
       n++;
       if (MG.loaded || n > 40) { clearInterval(wait); DSP.key = ""; dspRender(true); }
     }, 250);
-    if (typeof DEMO === "undefined" || !DEMO) {
-      DSP.poll = setInterval(function () { if (!document.hidden) loadScores(true); }, 12000);
-    }
+    DSP.poll = setInterval(function () { if (!document.hidden) loadScores(true); }, 12000);
   }
 
   /* ---------- 시작 ---------- */

@@ -13491,7 +13491,6 @@
     return null;
   }
   function dspLock() {
-    if (typeof DEMO !== "undefined" && DEMO) return "";
     var t = dspTab();
     var adminOnly = !t || t.adminOnly !== false;
     if (!adminOnly) return "";
@@ -14032,7 +14031,7 @@
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) return;
       dspWake();
-      if (typeof DEMO === "undefined" || !DEMO) loadScores(true);
+      loadScores(true);
       dspRender(true);
     });
     document.addEventListener("pointerdown", dspWake, { passive: true });
@@ -14047,9 +14046,7 @@
       n++;
       if (MG.loaded || n > 40) { clearInterval(wait); DSP.key = ""; dspRender(true); }
     }, 250);
-    if (typeof DEMO === "undefined" || !DEMO) {
-      DSP.poll = setInterval(function () { if (!document.hidden) loadScores(true); }, 12000);
-    }
+    DSP.poll = setInterval(function () { if (!document.hidden) loadScores(true); }, 12000);
   }
 
   /* ===== HARNESS (검증용 · 배포본에는 없음) ===== */
@@ -14103,6 +14100,9 @@
         updated_at: new Date().toISOString() };
     });
     SCORES_LOADED = true;
+    /* 하네스: 실제 DB를 읽지 않도록 로더를 막아 둡니다 */
+    loadScores = function () { return Promise.resolve(SCORES); };
+    loadOverrides = function () { return Promise.resolve([]); };
   }
 
   /* ---------- 시작 ---------- */
