@@ -2775,7 +2775,9 @@
   .dsp-root[data-glass="1"] .dsp-table tbody.rk2 > tr > td,
   .dsp-root[data-glass="1"] .dsp-table tbody.rk3 > tr > td{background:transparent;backdrop-filter:none}
   .dsp-root[data-glass="0"] .dsp-table tbody.rk1 > tr > td,.dsp-root[data-glass="0"] .dsp-table tbody.rk2 > tr > td,.dsp-root[data-glass="0"] .dsp-table tbody.rk3 > tr > td{background:#fff}
-  .dsp-root[data-glass="0"] .dsp-table tbody.alt.rk1 > tr.prow > td,.dsp-root[data-glass="0"] .dsp-table tbody.alt.rk2 > tr.prow > td,.dsp-root[data-glass="0"] .dsp-table tbody.alt.rk3 > tr.prow > td{background:#f8fafc}
+  /* 짝수 팀(alt) 줄 배경은 순위 배지 칸(td.crk)을 빼고 칠합니다 —
+     빼지 않으면 원형 배지(radial-gradient)가 이 줄 배경에 덮여 1~3위 배지가 사라지고 흰 숫자만 남습니다 */
+  .dsp-root[data-glass="0"] .dsp-table tbody.alt.rk1 > tr.prow > td:not(.crk),.dsp-root[data-glass="0"] .dsp-table tbody.alt.rk2 > tr.prow > td:not(.crk),.dsp-root[data-glass="0"] .dsp-table tbody.alt.rk3 > tr.prow > td:not(.crk){background:#f8fafc}
   .dsp-root[data-glass="0"] .dsp-table tbody.rk1 > tr.tsum > td,.dsp-root[data-glass="0"] .dsp-table tbody.rk2 > tr.tsum > td,.dsp-root[data-glass="0"] .dsp-table tbody.rk3 > tr.tsum > td{background:#e4eaf1}
   .dsp-root[data-glass="0"] .dsp-table tbody.rk1 > tr > td.crk,.dsp-root[data-glass="0"] .dsp-table tbody.rk2 > tr > td.crk,.dsp-root[data-glass="0"] .dsp-table tbody.rk3 > tr > td.crk{color:#465464;background:#f2f5f9;border-color:#b6c2ce}
   .dsp-root[data-glass="0"] .dsp-table tbody.rk1 > tr > td.ctm,.dsp-root[data-glass="0"] .dsp-table tbody.rk2 > tr > td.ctm,.dsp-root[data-glass="0"] .dsp-table tbody.rk3 > tr > td.ctm{background:#f4f7fa}
