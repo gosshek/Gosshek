@@ -11344,6 +11344,9 @@
     if (!applicant) { toast("신청자 이름을 넣어 주세요", 2600); return; }
     var btn = document.getElementById("extraSubmit");
     if (btn) { btn.disabled = true; btn.textContent = "신청하는 중…"; }
+    /* 비고(note) 칸은 200자까지 — 연락처 머리말을 붙여도 넘지 않게 잘라 둡니다 */
+    var noteText = xaNoteWithPhone(phone, d.note);
+    if (noteText.length > 200) noteText = noteText.slice(0, 200);
     supaFetch("/rest/v1/extra_applications", {
       method: "POST",
       auth: false,
@@ -11355,7 +11358,7 @@
         p2: players[1] || "",
         p3: players[2] || "",
         applicant: applicant,
-        note: xaNoteWithPhone(phone, d.note)
+        note: noteText
       }])
     }).then(function (rows) {
       var row = (Array.isArray(rows) && rows[0]) ? rows[0] : null;
