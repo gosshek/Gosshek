@@ -7602,7 +7602,7 @@
         var nm = club.club || "이 클럽";
         askConfirm({
           title: "이 팀을 목록에서 뺄까요?",
-          message: "‘" + nm + "’ 팀을 지금 편집 창에서만 뺍니다.\n아직 저장 전이라 다른 사람 화면에는 그대로 보입니다 — 맨 아래 [💾 저장해서 전체 반영]을 눌러야 모두에게 반영돼요.\n그냥 창을 닫으면 원래대로 돌아갑니다.",
+          message: "‘" + nm + "’ 팀을 지금 편집 창에서만 뺍니다.\n아직 저장 전이라 다른 사람 화면에는 그대로 보입니다 — 화면 아래 [지금 저장]을 눌러야 모두에게 반영돼요.\n창을 닫아도 저장 전 내용은 남아 있으니 놓치지 마세요.",
           okText: "목록에서 빼기",
           danger: true
         }).then(function (okDel) {
@@ -7613,7 +7613,7 @@
           if (editFocus) { editFocus = null; editorChrome(); }
           renderEditor();
           markNeedsSave();
-          toast("‘" + nm + "’ 팀을 목록에서 뺐어요 · 맨 아래 [💾 저장해서 전체 반영]을 눌러야 모두에게 반영됩니다", 4600);
+          toast("‘" + nm + "’ 팀을 목록에서 뺐어요 · 화면 아래 [지금 저장]을 눌러야 모두에게 반영됩니다", 4600);
         });
       });
       head.appendChild(delClub);
@@ -8019,7 +8019,7 @@
           if (!okDel) return;
           sc.memoList.splice(mi, 1);
           renderEditor();
-          toast("여구함에서 뺐어요 · 맨 아래 [💾 저장해서 전체 반영]을 눌러야 모두에게 반영됩니다", 4200);
+          toast("여구함에서 뺐어요 · 화면 아래 [지금 저장]을 눌러야 모두에게 반영됩니다", 4200);
           markNeedsSave();
         });
       });
@@ -8166,7 +8166,7 @@
         var nP = (group.players || []).length;
         askConfirm({
           title: "이 에버 그룹을 목록에서 뺄까요?",
-          message: "에버 " + (group.avg || "미기재") + " 그룹" + (nP ? "과 선수 " + nP + "명" : "") + "을 지금 편집 창에서만 뺍니다.\n아직 저장 전이라 다른 사람 화면에는 그대로 보입니다 — 맨 아래 [💾 저장해서 전체 반영]을 눌러야 모두에게 반영돼요.\n그냥 창을 닫으면 원래대로 돌아갑니다.",
+          message: "에버 " + (group.avg || "미기재") + " 그룹" + (nP ? "과 선수 " + nP + "명" : "") + "을 지금 편집 창에서만 뺍니다.\n아직 저장 전이라 다른 사람 화면에는 그대로 보입니다 — 화면 아래 [지금 저장]을 눌러야 모두에게 반영돼요.\n창을 닫아도 저장 전 내용은 남아 있으니 놓치지 마세요.",
           okText: "목록에서 빼기",
           danger: true
         }).then(function (okDel) {
@@ -8178,7 +8178,7 @@
           renderEditor();
           fillQaAvg();
           markNeedsSave();
-          toast("에버 " + (group.avg || "미기재") + " 그룹을 목록에서 뺐어요 · 맨 아래 [💾 저장해서 전체 반영]을 눌러야 모두에게 반영됩니다", 4600);
+          toast("에버 " + (group.avg || "미기재") + " 그룹을 목록에서 뺐어요 · 화면 아래 [지금 저장]을 눌러야 모두에게 반영됩니다", 4600);
         });
       });
       head.appendChild(delGroup);
@@ -8273,7 +8273,7 @@
           var pName = p.name || "이 선수";
           askConfirm({
             title: "이 선수를 목록에서 뺄까요?",
-            message: pName + " 님을 혼성 명단에서 뺍니다.\n아직 저장 전이라 다른 사람 화면에는 그대로 보입니다 — 맨 아래 [💾 저장해서 전체 반영]을 눌러야 모두에게 반영돼요.\n그냥 창을 닫으면 원래대로 돌아갑니다.",
+            message: pName + " 님을 혼성 명단에서 뺍니다.\n아직 저장 전이라 다른 사람 화면에는 그대로 보입니다 — 화면 아래 [지금 저장]을 눌러야 모두에게 반영돼요.\n창을 닫아도 저장 전 내용은 남아 있으니 놓치지 마세요.",
             okText: "목록에서 빼기",
             danger: true
           }).then(function (okDel) {
@@ -8283,7 +8283,7 @@
             group.players.splice(idx, 1);
             renderEditor();
             markNeedsSave();
-            toast(pName + " 님을 목록에서 뺐어요 · 맨 아래 [💾 저장해서 전체 반영]을 눌러야 모두에게 반영됩니다", 4400);
+            toast(pName + " 님을 목록에서 뺐어요 · 화면 아래 [지금 저장]을 눌러야 모두에게 반영됩니다", 4400);
           });
         });
         fields.appendChild(del);
