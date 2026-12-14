@@ -13606,18 +13606,19 @@
     return root;
   }
 
-  /* 화면 배치 계산 — 3열(세 칸 동시) / 2열(두 칸) / 1열(한 종목씩 크게) / 휴대폰은 늘 1열 */
+  /* 화면 배치 계산 — 3열(세 칸 동시) / 2열(두 칸만) / 1열(한 종목씩 크게) / 휴대폰은 늘 1열 */
   function dspGridPlan(list, cfg) {
     var n = list.length;
-    if (dspMobile()) return { cols: 1, rows: n, solo: false };
+    if (dspMobile()) return { cols: 1, rows: n, solo: false, limit: 0 };
     var lay = (cfg && cfg.layout) || "auto";
-    if (lay === "1" && n > 1) return { cols: 1, rows: 1, solo: true };
-    if (lay === "2") return { cols: Math.min(2, n), rows: Math.ceil(n / Math.min(2, n)), solo: false };
-    if (lay === "3") return { cols: Math.min(3, n), rows: Math.ceil(n / Math.min(3, n)), solo: false };
+    if (lay === "1" && n > 1) return { cols: 1, rows: 1, solo: true, limit: 0 };
+    /* 두 칸: 순서상 앞의 두 칸만 나란히(화면을 꽉 채우게) */
+    if (lay === "2") return { cols: Math.min(2, n), rows: 1, solo: false, limit: 2 };
+    if (lay === "3") return { cols: Math.min(3, n), rows: Math.ceil(n / Math.min(3, n)), solo: false, limit: 0 };
     /* auto: 켜진 칸 수에 맞춘다 (3칸까지는 한 줄, 4칸은 2×2) */
-    if (n <= 3) return { cols: n, rows: 1, solo: false };
-    if (n === 4) return { cols: 2, rows: 2, solo: false };
-    return { cols: 3, rows: Math.ceil(n / 3), solo: false };
+    if (n <= 3) return { cols: n, rows: 1, solo: false, limit: 0 };
+    if (n === 4) return { cols: 2, rows: 2, solo: false, limit: 0 };
+    return { cols: 3, rows: Math.ceil(n / 3), solo: false, limit: 0 };
   }
 
   function dspBuildCells(list) {
@@ -13644,6 +13645,7 @@
     body.removeAttribute("data-solo");
     body.style.setProperty("--cols", String(plan.cols));
     body.style.setProperty("--rows", String(plan.rows));
+    if (plan.limit && list.length > plan.limit) list = list.slice(0, plan.limit);
     list.forEach(function (it) { dspAddCell(body, it); });
   }
 
