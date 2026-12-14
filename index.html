@@ -2779,6 +2779,46 @@
   .dsp-root[data-glass="0"] .dsp-table tbody.rk1 > tr.tsum > td,.dsp-root[data-glass="0"] .dsp-table tbody.rk2 > tr.tsum > td,.dsp-root[data-glass="0"] .dsp-table tbody.rk3 > tr.tsum > td{background:#e4eaf1}
   .dsp-root[data-glass="0"] .dsp-table tbody.rk1 > tr > td.crk,.dsp-root[data-glass="0"] .dsp-table tbody.rk2 > tr > td.crk,.dsp-root[data-glass="0"] .dsp-table tbody.rk3 > tr > td.crk{color:#465464;background:#f2f5f9;border-color:#b6c2ce}
   .dsp-root[data-glass="0"] .dsp-table tbody.rk1 > tr > td.ctm,.dsp-root[data-glass="0"] .dsp-table tbody.rk2 > tr > td.ctm,.dsp-root[data-glass="0"] .dsp-table tbody.rk3 > tr > td.ctm{background:#f4f7fa}
+  /* ---------- 실시간 점수 화면(sb-card·sb-ptable) 양식으로 ----------
+     엑셀식 격자선·진한 머리글을 없애고, 흰 카드 + 연한 가로선 + 원형 순위 배지 +
+     왼쪽 정렬 이름 + 파란 핸디 + 굵은 합계 줄로 맞춥니다. */
+  .dsp-cell{background:#fff;border:1px solid #e5e8eb;border-radius:18px;padding:10px 12px 9px;
+    box-shadow:0 1px 2px rgba(25,31,40,.04),0 8px 24px -18px rgba(25,31,40,.25)}
+  .dsp-cell-head{padding:2px 2px 7px;margin-bottom:0;align-items:center}
+  .dsp-cell-title{color:#191f28}
+  .dsp-table{border:0;background:transparent}
+  .dsp-table th,.dsp-table td{border:0}
+  .dsp-table thead th{position:sticky;top:0;z-index:3;background:#fff;color:#8b95a1;font-weight:800;
+    border-bottom:1px solid #e5e8eb}
+  .dsp-table thead th:nth-child(2),.dsp-table thead th:nth-child(3){text-align:left;padding-left:6px}
+  .dsp-table tbody tr.prow > td{border-top:1px solid rgba(229,232,235,.75)}
+  .dsp-table tbody tr.prow.t-first > td{border-top:1px solid #e5e8eb}
+  .dsp-table tbody:first-of-type tr.prow.t-first > td{border-top:0}
+  .dsp-table tbody.alt tr.prow > td{background:transparent}
+  .dsp-table td.cpl{text-align:left;padding-left:6px;color:#191f28}
+  .dsp-table td.ctm{text-align:left;padding-left:6px;background:transparent;color:#191f28;vertical-align:middle}
+  .dsp-table td.ctm .ttg{display:inline-block;background:#f2f4f6;color:#6b7684;border-radius:5px;
+    padding:0 6px;line-height:1.5;margin-top:3px}
+  .dsp-table td.numv{color:#191f28}
+  .dsp-table td.numv.hcv{color:#1b64da;font-size:calc(var(--fs) * .88)}
+  .dsp-table td.numv.hcv.off{color:#b9c0ca}
+  .dsp-table td.numv.off{color:#b9c0ca}
+  .dsp-table tr.tsum > td{background:transparent;border-top:2px solid #e5e8eb;color:#4e5968}
+  .dsp-table tbody.alt tr.tsum > td{background:transparent}
+  .dsp-table tr.tsum > td.tslab{text-align:left;padding-left:6px;color:#8b95a1;letter-spacing:-.01em}
+  .dsp-table tr.tsum > td.csum{color:#191f28;font-size:calc(var(--fs) * 1.18)}
+  /* 순위는 실시간 화면처럼 원형 배지 — 숫자는 크게 유지 */
+  .dsp-table td.crk{color:#5b6675;background:radial-gradient(circle,#e4e8ed 0 68%,transparent 69%) center/1.42em 1.42em no-repeat}
+  .dsp-table td.crk.none{color:#b5bec8;background:radial-gradient(circle,#f2f4f6 0 68%,transparent 69%) center/1.42em 1.42em no-repeat}
+  .dsp-root[data-glass] .dsp-table tbody.rk1 > tr > td.crk{color:#fff;
+    background:radial-gradient(circle at 35% 30%,#ffd35c,#e89310 72%,transparent 73%) center/1.42em 1.42em no-repeat;
+    filter:drop-shadow(0 4px 6px rgba(232,147,16,.45))}
+  .dsp-root[data-glass] .dsp-table tbody.rk2 > tr > td.crk{color:#fff;
+    background:radial-gradient(circle at 35% 30%,#c3ccd8,#8a94a6 72%,transparent 73%) center/1.42em 1.42em no-repeat}
+  .dsp-root[data-glass] .dsp-table tbody.rk3 > tr > td.crk{color:#fff;
+    background:radial-gradient(circle at 35% 30%,#d99a68,#a9552a 72%,transparent 73%) center/1.42em 1.42em no-repeat}
+  .dsp-root[data-glass="0"] .dsp-table tbody.rk1 > tr > td,.dsp-root[data-glass="0"] .dsp-table tbody.rk2 > tr > td,.dsp-root[data-glass="0"] .dsp-table tbody.rk3 > tr > td{background:transparent}
+  .dsp-root[data-glass="0"] .dsp-table tbody.rk1 > tr > td.ctm,.dsp-root[data-glass="0"] .dsp-table tbody.rk2 > tr > td.ctm,.dsp-root[data-glass="0"] .dsp-table tbody.rk3 > tr > td.ctm{background:transparent}
   .off{color:#bcc3cb}
   .dsp-empty{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;
     font-size:clamp(13px,2vh,21px);color:#9aa3ad;font-weight:800;padding:12px}
