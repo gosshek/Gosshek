@@ -2467,6 +2467,18 @@
     font-size:20px;font-weight:800;line-height:1;color:#e6eeff;
     background:rgba(255,255,255,.11);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
   }
+  /* 넓은 화면에서만 — 오른쪽 글자 한 줄로 너무 허전하지 않게 */
+  .rank-cta-hint{display:none}
+  @media(min-width:641px){
+    .rank-cta{gap:15px;padding:18px 20px;border-radius:20px}
+    .rank-cta-ico{width:54px;height:54px;font-size:28px;border-radius:17px}
+    .rank-cta-title{font-size:21px}
+    .rank-cta-sub{font-size:12.5px}
+    .rank-cta-hint{
+      position:relative;z-index:1;display:inline-flex;align-items:center;flex:0 0 auto;
+      font-size:12.5px;font-weight:800;letter-spacing:-.01em;color:rgba(214,230,255,.62);
+    }
+  }
   html[data-theme="dark"] .rank-cta{
     box-shadow:0 18px 34px -26px rgba(0,0,0,1), inset 0 0 0 1px rgba(140,180,255,.24);
   }
@@ -2769,6 +2781,7 @@
       <span class="rank-cta-title">대회 순위</span>
       <span class="rank-cta-sub" id="rankCtaSub">실시간 3인조 · 2인조 스카치 · 혼성 순위</span>
     </span>
+    <span class="rank-cta-hint" aria-hidden="true">전체 순위 보기</span>
     <span class="rank-cta-chev" aria-hidden="true">›</span>
   </button>
 
