@@ -15147,7 +15147,7 @@
      · 팀이 적으면 줄이 그만큼 두꺼워져 멀리서도 잘 읽힙니다 */
   var DSP_MIN_RH = 19;     /* 멀리서도 읽히는 최소 줄 높이(px) */
   var DSP_HEAD_H = 22;     /* 표 머리글(순위·소속·선수…) 줄 높이(px) */
-  var DSP_MAX_RH = 58;     /* 팀이 적을 때 한 줄이 너무 두꺼워지지 않게 */
+  var DSP_MAX_RH = 44;     /* 팀이 적을 때 한 줄이 너무 두꺼워지지 않게 */
   var DSP_MAX_ROWS = 48;   /* 한 페이지에 올리는 최대 점수 줄 수(12팀 × 4행) */
 
   function dspRowsPerTeam(c) {
@@ -15198,7 +15198,7 @@
     /* 줄 높이에 맞춰 글자 크기를 같이 키우고 줄입니다 (멀리서도 읽히는 크기 유지) */
     var rh = plan.rh;
     var mob = dspMobile();
-    var fs = mob ? 12.5 : Math.max(11.5, Math.min(30, rh * 0.72));
+    var fs = mob ? 12.5 : Math.max(11.5, Math.min(26, rh * 0.72));
     var rk = mob ? 21 : Math.max(22, Math.min(46, rh * 1.9));
     var ct = mob ? 17 : Math.max(14, Math.min(26, rh * 0.6));
     var cm = mob ? 10 : Math.max(10, Math.min(15, rh * 0.55));
@@ -15257,7 +15257,7 @@
         c.rh = Math.max(13, c.rh - cut);
         c.rhm = c.rh;
         c.el.style.setProperty("--rh", c.rh + "px");
-        c.el.style.setProperty("--fs", Math.max(10.5, Math.min(30, c.rh * 0.72)).toFixed(1) + "px");
+        c.el.style.setProperty("--fs", Math.max(10.5, Math.min(26, c.rh * 0.72)).toFixed(1) + "px");
       }
     });
   }
