@@ -13275,7 +13275,7 @@
     var maxRows = kind === "card" ? 8 : kind === "team" ? 7 : 18;
     var denom = kind === "line" ? 1.5 : kind === "team" ? 3.6
       : (2.92 + Math.max(2, maxPlayers || 3) * 1.386);
-    var minFs = kind === "line" ? 16 : 14;
+    var minFs = kind === "line" ? 18 : kind === "card" ? 17 : 15;
     var n = Math.max(0, count || 0);
     var cols = Math.min(4, Math.max(1, Math.ceil((n || 1) / maxRows)));
     var rows = Math.max(1, Math.ceil(n / cols));
@@ -13331,7 +13331,7 @@
     var row = el("div", "dsp-row dsp-line" + dspRankCls(r.rank));
     row.setAttribute("data-key", r.team.key);
     if (dspFlashOn(r.team.key)) row.classList.add("dsp-flash");
-    row.style.gridTemplateColumns = "auto minmax(0,1.3fr) minmax(0,1.25fr) .45fr .7fr .7fr .7fr .86fr";
+    row.style.gridTemplateColumns = "auto minmax(0,1.45fr) minmax(0,1.05fr) .42fr .68fr .68fr .68fr .84fr";
     row.appendChild(dspRankBadge(r));
     row.appendChild(el("span", "dl-nm", r.team.name));
     row.appendChild(el("span", "dl-club", r.team.club || r.team.tag || "–"));
