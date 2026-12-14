@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>frame check</title>
+<style>html,body{margin:0;background:#1b1f24}#f{display:block;border:0;background:#000}</style>
+</head><body>
+<iframe id="f" src="./mcheck.html?display=1"></iframe>
+<script>
+var q = new URLSearchParams(location.search);
+var w = parseInt(q.get("w") || "390", 10), h = parseInt(q.get("h") || "844", 10);
+var f = document.getElementById("f");
+f.style.width = w + "px"; f.style.height = h + "px";
+var sc = parseFloat(q.get("sc") || "1");
+if (sc && sc !== 1) { f.style.transformOrigin = "0 0"; f.style.transform = "scale(" + sc + ")"; }
+var u = q.get("u"); if (u) f.src = /^https?:/.test(u) ? u : "./" + u;
+</script>
+</body></html>
