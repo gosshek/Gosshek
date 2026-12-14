@@ -2767,7 +2767,7 @@
     <span class="rank-cta-body">
       <span class="rank-cta-kicker"><span class="rank-cta-live"><i aria-hidden="true"></i>LIVE</span></span>
       <span class="rank-cta-title">대회 순위</span>
-      <span class="rank-cta-sub" id="rankCtaSub">실시간 3인조 · 2인조 스카치 · 혼성 순위 확인하기</span>
+      <span class="rank-cta-sub" id="rankCtaSub">실시간 3인조 · 2인조 스카치 · 혼성 순위</span>
     </span>
     <span class="rank-cta-chev" aria-hidden="true">›</span>
   </button>
@@ -10774,7 +10774,7 @@
     if (isAdmin()) return true;
     return permAllows("scoreboard");
   }
-  /* 부제: 실제로 켜 둔 종목만 — 예) 실시간 3인조 · 2인조 스카치 · 혼성 순위 확인하기 */
+  /* 부제: 실제로 켜 둔 종목만 — 예) 실시간 3인조 · 2인조 스카치 · 혼성 순위 */
   function rankCtaSubText() {
     var on = {};
     ((CONFIG && CONFIG.tabs) || []).forEach(function (t) {
@@ -10787,8 +10787,8 @@
     if (on.trio) parts.push("3인조");
     if (on.scotch) parts.push("2인조 스카치");
     if (on.mixed) parts.push("혼성");
-    if (!parts.length) return "실시간 순위 확인하기";
-    return "실시간 " + parts.join(" · ") + " 순위 확인하기";
+    if (!parts.length) return "실시간 순위";
+    return "실시간 " + parts.join(" · ") + " 순위";
   }
   function renderRankCta() {
     if (!rankCtaBtn) return;
