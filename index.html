@@ -2678,8 +2678,8 @@
     background:#f2f4f6;color:#191f28;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;
     font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
   /* ---------- 상단 바 ---------- */
-  .dsp-head{flex:none;display:flex;align-items:center;gap:10px;padding:5px 14px 3px;min-width:0}
-  .dsp-title{font-size:clamp(12px,1.45vh,17px);font-weight:800;color:#191f28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .dsp-head{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px 6px;min-width:0;background:#f2f4f6;position:relative;z-index:5}
+  .dsp-title{font-size:clamp(18px,2.7vh,30px);letter-spacing:-.02em;font-weight:800;color:#191f28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .dsp-live{display:inline-flex;align-items:center;gap:6px;font-size:clamp(9px,1.25vh,13px);font-weight:900;letter-spacing:.06em;color:#0c9c62;flex:none}
   .dsp-live i{width:.62em;height:.62em;border-radius:50%;background:#12b76a;animation:dspPulse 2.4s infinite}
   .dsp-live.off{color:#b0b8c1}
@@ -2704,12 +2704,14 @@
   /* ---------- 순위표: A4 PDF 순위표 같은 7열 정식 표 ----------
      · table-layout:fixed + colgroup — 머리글과 점수 칸의 열 선이 1px도 어긋나지 않습니다
      · 열 순서: 순위 | 소속(팀) | 선수 | 핸디 | 1게임 | 2게임 | 총점 (이름·숫자 모두 가운데 정렬) */
-  .dsp-rows{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
-  .dsp-table{width:100%;height:100%;border-collapse:collapse;table-layout:fixed;
+  .dsp-rows{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#c3cbd4 transparent}
+  .dsp-rows::-webkit-scrollbar{width:6px}
+  .dsp-rows::-webkit-scrollbar-thumb{background:#c3cbd4;border-radius:3px}
+  .dsp-table{flex:none;width:100%;height:auto;border-collapse:collapse;table-layout:fixed;
     border:1.5px solid #7c8b9c;color:#191f28;font-variant-numeric:tabular-nums;background:#fff}
   .dsp-table th,.dsp-table td{padding:0 3px;text-align:center;vertical-align:middle;line-height:1.15;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid #b6c2ce}
-  .dsp-table thead th{height:var(--hh,22px);background:#e6ecf3;color:#22334a;border:1.5px solid #7c8b9c;
+  .dsp-table thead th{position:sticky;top:0;z-index:3;height:var(--hh,22px);background:#e6ecf3;color:#22334a;border:1.5px solid #7c8b9c;
     font-size:var(--cm,11px);font-weight:900;letter-spacing:-.01em}
   /* 열 너비 합계 100% */
   .dsp-table col.crk{width:8.4%}
@@ -2725,6 +2727,8 @@
   .dsp-table td.numv{font-size:var(--fs);font-weight:800;color:#2b3a4d}
   .dsp-table td.numv.off{color:#c3cbd4;font-weight:700}
   .dsp-table td.csum{font-weight:900;color:#0d141d}
+  .dsp-table td.numv{text-align:right;padding-right:9px}
+  .dsp-table thead th:nth-child(n+4){text-align:right;padding-right:9px}
   .dsp-table tbody.alt tr.prow > td{background:#f8fafc}
   /* 순위 — 멀리서도 보이게 크고 굵게, 1~3위는 금·은·동 */
   .dsp-table td.crk{font-size:var(--rk,32px);font-weight:900;letter-spacing:-.035em;color:#465464;
@@ -2745,6 +2749,21 @@
   .dsp-table tr.tsum > td{background:#e4eaf1;font-weight:900;color:#0d141d;border-top:1.5px solid #8d9bab}
   .dsp-table tr.tsum > td.tslab{color:#54616f;font-weight:900;letter-spacing:.14em;font-size:.92em}
   .dsp-table tbody.alt tr.tsum > td{background:#e4eaf1}
+  /* 1·2·3위 금·은·동 글라스(반투명 유리) 배경 — 팀 블록 전체, 설정에서 끄면 흰 배경 */
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk1 > tr > td{background:linear-gradient(135deg,rgba(255,214,64,.42),rgba(255,255,255,.55));backdrop-filter:blur(6px)}
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk2 > tr > td{background:linear-gradient(135deg,rgba(176,190,205,.45),rgba(255,255,255,.55));backdrop-filter:blur(6px)}
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk3 > tr > td{background:linear-gradient(135deg,rgba(205,127,50,.38),rgba(255,255,255,.55));backdrop-filter:blur(6px)}
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk1 > tr.tsum > td{background:linear-gradient(135deg,rgba(255,196,0,.55),rgba(255,255,255,.4))}
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk2 > tr.tsum > td{background:linear-gradient(135deg,rgba(150,168,188,.55),rgba(255,255,255,.4))}
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk3 > tr.tsum > td{background:linear-gradient(135deg,rgba(190,105,35,.5),rgba(255,255,255,.4))}
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk1 > tr > td.crk{background:linear-gradient(155deg,rgba(255,230,140,.9),rgba(224,164,5,.85))}
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk2 > tr > td.crk{background:linear-gradient(155deg,rgba(243,246,250,.9),rgba(169,180,192,.85))}
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk3 > tr > td.crk{background:linear-gradient(155deg,rgba(247,207,170,.9),rgba(180,104,44,.85))}
+  .dsp-root[data-glass="0"] .dsp-table tbody.rk1 > tr > td,.dsp-root[data-glass="0"] .dsp-table tbody.rk2 > tr > td,.dsp-root[data-glass="0"] .dsp-table tbody.rk3 > tr > td{background:#fff}
+  .dsp-root[data-glass="0"] .dsp-table tbody.alt.rk1 > tr.prow > td,.dsp-root[data-glass="0"] .dsp-table tbody.alt.rk2 > tr.prow > td,.dsp-root[data-glass="0"] .dsp-table tbody.alt.rk3 > tr.prow > td{background:#f8fafc}
+  .dsp-root[data-glass="0"] .dsp-table tbody.rk1 > tr.tsum > td,.dsp-root[data-glass="0"] .dsp-table tbody.rk2 > tr.tsum > td,.dsp-root[data-glass="0"] .dsp-table tbody.rk3 > tr.tsum > td{background:#e4eaf1}
+  .dsp-root[data-glass="0"] .dsp-table tbody.rk1 > tr > td.crk,.dsp-root[data-glass="0"] .dsp-table tbody.rk2 > tr > td.crk,.dsp-root[data-glass="0"] .dsp-table tbody.rk3 > tr > td.crk{color:#465464;background:#f2f5f9;border-color:#b6c2ce}
+  .dsp-root[data-glass="0"] .dsp-table tbody.rk1 > tr > td.ctm,.dsp-root[data-glass="0"] .dsp-table tbody.rk2 > tr > td.ctm,.dsp-root[data-glass="0"] .dsp-table tbody.rk3 > tr > td.ctm{background:#f4f7fa}
   .off{color:#bcc3cb}
   .dsp-empty{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;
     font-size:clamp(13px,2vh,21px);color:#9aa3ad;font-weight:800;padding:12px}
@@ -2805,8 +2824,8 @@
     html.display-mode #content{height:auto;min-height:100dvh;padding:0}
     .dsp-root{height:auto;min-height:100dvh;overflow:visible}
     .dsp-head{position:sticky;top:0;z-index:6;flex-wrap:wrap;align-items:center;gap:7px;padding:10px 12px 8px;
-      background:rgba(242,244,246,.97);border-bottom:1px solid #e5e8eb}
-    .dsp-title{font-size:11.5px;flex:1 1 100%;letter-spacing:0}
+      background:#f2f4f6;border-bottom:1px solid #e5e8eb}
+    .dsp-title{font-size:16px;flex:1 1 100%;letter-spacing:-.01em}
     .dsp-live{font-size:9.5px}
     .dsp-clock{font-size:12px}
     .dsp-set-btn{font-size:11.5px;padding:.45em .8em}
@@ -10249,6 +10268,7 @@
     if (!presenceChannel) return;
     try {
       presenceChannel.track({
+        uid: (typeof currentUserId === "function" ? currentUserId() : "") || "",
         name: (profile && profile.display_name) || "",
         role: (profile && profile.role) || "guest",
         club: (profile && profile.club_name) || "",
@@ -10262,12 +10282,19 @@
     var st = {};
     try { st = (presenceChannel && typeof presenceChannel.presenceState === "function") ? (presenceChannel.presenceState() || {}) : {}; } catch (e) { st = {}; }
     var keys = Object.keys(st);
-    presenceCount = keys.length;
-    presenceList = keys.map(function (k) {
+    /* 같은 계정이 여러 탭·기기에서 접속해도 한 명으로 셉니다 */
+    var seen = {}, dedup = [];
+    keys.forEach(function (k) {
       var arr = st[k] || [];
       var m = arr[arr.length - 1] || {};
-      return { name: m.name || "", role: m.role || "guest", club: m.club || "" };
+      var id = m.uid ? ("u:" + m.uid)
+        : (m.name ? ("n:" + m.name + "|" + (m.club || "") + "|" + (m.role || "")) : ("k:" + k));
+      if (seen[id]) return;
+      seen[id] = true;
+      dedup.push({ name: m.name || "", role: m.role || "guest", club: m.club || "" });
     });
+    presenceList = dedup;
+    presenceCount = dedup.length;
     paintPresenceBadge();
     paintLogLive();
   }
@@ -10280,7 +10307,8 @@
     var txt = document.getElementById("presenceBadgeText");
     if (txt) txt.textContent = presenceCount > 0 ? presenceCount + "명 접속" : "접속 확인 중";
     badge.classList.toggle("off", presenceCount <= 0);
-    var names = presenceList.map(function (p) { return p.name; }).filter(Boolean);
+    var names = [];
+    presenceList.forEach(function (p) { if (p.name && names.indexOf(p.name) < 0) names.push(p.name); });
     badge.title = presenceCount > 0
       ? "지금 " + presenceCount + "명 접속 중" + (names.length ? ": " + names.join(", ") : "")
       : "지금 접속해 있는 사람 수(실시간)";
@@ -14844,7 +14872,7 @@
   var DSP_LOCAL_KEY = "jinwoo-dsp-cfg";
   var DSP = {
     lock: null, t0: 0, cfg: null, key: "", cells: [], timer: null, poll: null,
-    wake: null, flash: {}, until: 0, started: false, draft: null, solo: 0
+    wake: null, flash: {}, until: 0, started: false, draft: null, solo: 0, pauseUntil: 0
   };
 
   function dspMobile() {
@@ -14881,13 +14909,13 @@
     var sec = Math.round(Number(src.sec));
     if (!isFinite(sec) || sec < DSP_SEC_MIN) sec = DSP_SEC_DEF;
     if (sec > DSP_SEC_MAX) sec = DSP_SEC_MAX;
-    return { order: order, on: on, auto: src.auto !== false, sec: sec, layout: dspLayoutId(src.layout), saved: src.saved === true };
+    return { order: order, on: on, auto: src.auto !== false, sec: sec, layout: dspLayoutId(src.layout), glass: src.glass !== false, saved: src.saved === true };
   }
-  /* 화면 배치: "3"=세 칸 동시(기본) · "2"=두 칸 · "1"=한 종목씩 크게 · "auto"=켜진 칸 수에 맞춤 */
+  /* 화면 배치: "3"=세 칸 동시(기본) · "2"=두 칸 · "4"=네 칸 · "1"=한 종목씩 크게 · 옛 "auto"는 세 칸으로 */
   function dspLayoutId(v) {
     v = String(v === undefined || v === null ? "" : v).trim();
-    if (v === "1" || v === "2" || v === "3" || v === "auto") return v;
-    return "auto";
+    if (v === "1" || v === "2" || v === "3" || v === "4") return v;
+    return "3";
   }
   /* 저장 우선순위: 관리자가 site_config에 저장한 값 → 이 모니터의 localStorage → 기본값 */
   function dspCfg() {
@@ -14902,7 +14930,7 @@
   }
   function dspCfgSig(cfg) {
     cfg = cfg || dspCfg();
-    return JSON.stringify([cfg.order, cfg.on, cfg.auto, cfg.sec, cfg.layout]);
+    return JSON.stringify([cfg.order, cfg.on, cfg.auto, cfg.sec, cfg.layout, cfg.glass]);
   }
 
   /* ---------- 권한 잠금 (실시간 순위와 같은 기준) ---------- */
@@ -15055,6 +15083,7 @@
     contentEl.innerHTML = "";
     var root = el("div", "dsp-root");
     root.id = "dspRoot";
+    root.setAttribute("data-glass", (DSP.cfg && DSP.cfg.glass === false) ? "0" : "1");
     var head = el("div", "dsp-head");
     head.appendChild(el("div", "dsp-title", dspTitleText()));
     var live = el("div", "dsp-live" + (rtState === "on" ? "" : " off"));
@@ -15084,15 +15113,12 @@
   function dspGridPlan(list, cfg) {
     var n = list.length;
     if (dspMobile()) return { cols: 1, rows: n, solo: false, limit: 0 };
-    var lay = (cfg && cfg.layout) || "auto";
+    var lay = (cfg && cfg.layout) || "3";
     if (lay === "1" && n > 1) return { cols: 1, rows: 1, solo: true, limit: 0 };
-    /* 두 칸: 순서상 앞의 두 칸만 나란히(화면을 꽉 채우게) */
-    if (lay === "2") return { cols: Math.min(2, n), rows: 1, solo: false, limit: 2 };
-    if (lay === "3") return { cols: Math.min(3, n), rows: Math.ceil(n / Math.min(3, n)), solo: false, limit: 0 };
-    /* auto: 켜진 칸 수에 맞춘다 (3칸까지는 한 줄, 4칸은 2×2) */
-    if (n <= 3) return { cols: n, rows: 1, solo: false, limit: 0 };
-    if (n === 4) return { cols: 2, rows: 2, solo: false, limit: 0 };
-    return { cols: 3, rows: Math.ceil(n / 3), solo: false, limit: 0 };
+    /* 고른 칸 수만큼 순서상 앞 칸부터 세로로 길게 나란히 */
+    var want = (lay === "2" || lay === "4") ? Number(lay) : 3;
+    var cols = Math.min(want, n);
+    return { cols: cols, rows: 1, solo: false, limit: want };
   }
 
   function dspBuildCells(list) {
@@ -15136,6 +15162,24 @@
     cell.appendChild(hd);
     /* 머리글(순위·소속·선수… )은 표 안 thead 로 들어갑니다 — 열 선이 점수 칸과 정확히 맞습니다 */
     var rows = el("div", "dsp-rows");
+    /* 칸 안 스크롤(휠·터치) 중에는 자동 넘김을 잠시 멈춥니다 */
+    ["wheel", "touchstart", "pointerdown"].forEach(function (ev) {
+      rows.addEventListener(ev, function () {
+        var cfg2 = DSP.cfg || dspCfg();
+        DSP.pauseUntil = Date.now() + Math.max(5000, cfg2.sec * 1000);
+        DSP.until = DSP.pauseUntil;
+      }, { passive: true });
+    });
+    rows.addEventListener("scroll", function () {
+      var cellObj = null;
+      DSP.cells.forEach(function (cc) { if (cc.rowsEl === rows) cellObj = cc; });
+      if (!cellObj) return;
+      cellObj.scrollTop = rows.scrollTop;
+      if (cellObj.pages > 1 && rows.clientHeight > 0) {
+        var pgNow = Math.min(cellObj.pages, Math.floor(rows.scrollTop / rows.clientHeight) + 1);
+        cellObj.pgEl.textContent = pgNow + "/" + cellObj.pages;
+      }
+    }, { passive: true });
     cell.appendChild(rows);
     body.appendChild(cell);
     DSP.cells.push({ it: it, el: cell, metaEl: meta, pgEl: pg, rowsEl: rows, board: null, page: 0, pages: 1, bp: 1, rh: 24 });
@@ -15193,12 +15237,12 @@
     c.bp = plan.bp; c.pages = plan.pages; c.rh = plan.rh;
     if (c.page >= c.pages) c.page = 0;
     var entered = rows.filter(function (r) { return r.entered; }).length;
-    c.metaEl.textContent = b.games + "게임 · " + rows.length + "팀" + (entered ? " · " + entered + "팀 입력" : " · 입력 전");
+    c.metaEl.textContent = b.games + "게임 · " + (c.it.ev === "scotch" ? scotchCount() : rows.length) + "팀" + (entered ? " · " + entered + "팀 입력" : " · 입력 전");
     c.pgEl.textContent = c.pages > 1 ? (c.page + 1) + "/" + c.pages : "";
     /* 줄 높이에 맞춰 글자 크기를 같이 키우고 줄입니다 (멀리서도 읽히는 크기 유지) */
     var rh = plan.rh;
     var mob = dspMobile();
-    var fs = mob ? 12.5 : Math.max(11.5, Math.min(26, rh * 0.72));
+    var fs = mob ? 12.5 : Math.max(11, Math.min(24, rh * 0.68));
     var rk = mob ? 21 : Math.max(22, Math.min(46, rh * 1.9));
     var ct = mob ? 17 : Math.max(14, Math.min(26, rh * 0.6));
     var cm = mob ? 10 : Math.max(10, Math.min(15, rh * 0.55));
@@ -15208,13 +15252,14 @@
     c.el.style.setProperty("--rk", rk.toFixed(0) + "px");
     c.el.style.setProperty("--ct", ct.toFixed(0) + "px");
     c.el.style.setProperty("--cm", cm.toFixed(1) + "px");
+    var keepScroll = c.scrollTop || c.rowsEl.scrollTop || 0;
     c.rowsEl.innerHTML = "";
     if (!rows.length) {
       c.rowsEl.appendChild(el("div", "dsp-empty",
         b.kind === "mixed" ? "아직 혼성 순위가 없습니다" : "아직 이 종목 순위가 없습니다"));
       return;
     }
-    var slice = dspMobile() ? rows : rows.slice(c.page * c.bp, c.page * c.bp + c.bp);
+    var slice = rows;   /* 전 팀을 한 표에 넣고 칸 안에서 스크롤합니다 */
     var table = document.createElement("table");
     table.className = "dsp-table";
     var cg = document.createElement("colgroup");
@@ -15239,6 +15284,7 @@
         : dspTeamBody(r, b.games, i));
     });
     c.rowsEl.appendChild(table);
+    if (keepScroll) c.rowsEl.scrollTop = keepScroll;
   }
 
   function dspFit() {
@@ -15247,6 +15293,7 @@
       var plan = dspCellPlan(c);
       if (plan.bp !== c.bp || plan.pages !== c.pages || plan.rh !== c.rh) { dspFillCell(c); return; }
       /* 표가 칸보다 조금이라도 길어졌으면(글꼴·테두리 오차) 줄 높이를 줄여 끝줄 잘림을 막습니다 */
+      if (c.pages > 1) return;   /* 여러 페이지 분량은 스크롤로 봅니다 */
       var t = c.rowsEl.querySelector(".dsp-table");
       if (!t) return;
       var avail = c.rowsEl.clientHeight, guard = 0;
@@ -15325,6 +15372,8 @@
     var sig = dspCfgSig(cfg) + "|" + list.map(function (it) { return it.id; }).join(",") +
       "|" + (dspMobile() ? "m" : "d") + "|" + plan.cols + "x" + plan.rows + "|" + (plan.solo ? "s" + DSP.solo : "g");
     if (sig !== DSP.key) { dspBuildCells(list); DSP.key = sig; force = true; }
+    var rootEl = document.getElementById("dspRoot");
+    if (rootEl) rootEl.setAttribute("data-glass", cfg.glass === false ? "0" : "1");
     dspPaintChrome();
     DSP.cells.forEach(function (c) {
       c.board = dspBoardFor(c.it);
@@ -15341,17 +15390,24 @@
     var cfg = DSP.cfg || dspCfg();
     var list = dspOnList(cfg);
     var plan = dspGridPlan(list, cfg);
-    /* 1열(한 종목씩 크게): 그 칸의 순위를 끝까지 넘긴 뒤 다음 종목으로 */
+    function scrollNext(c) {
+      if (!c || !c.rowsEl) return false;
+      var max = c.rowsEl.scrollHeight - c.rowsEl.clientHeight;
+      if (max <= 4) return false;
+      if (c.rowsEl.scrollTop >= max - 4) { c.rowsEl.scrollTop = 0; c.scrollTop = 0; return true; }
+      c.rowsEl.scrollTop = Math.min(max, c.rowsEl.scrollTop + c.rowsEl.clientHeight);
+      c.scrollTop = c.rowsEl.scrollTop;
+      return true;
+    }
+    /* 1열(한 종목씩 크게): 그 칸을 끝까지 스크롤한 뒤 다음 종목으로 */
     if (plan.solo) {
       var c0 = DSP.cells[0];
-      if (c0 && c0.pages > 1 && c0.page < c0.pages - 1) { c0.page = c0.page + 1; dspFillCell(c0); return; }
+      if (c0 && c0.rowsEl && c0.rowsEl.scrollTop < c0.rowsEl.scrollHeight - c0.rowsEl.clientHeight - 4) { scrollNext(c0); return; }
       if (list.length > 1) { DSP.solo = (DSP.solo + 1) % list.length; DSP.key = ""; dspRender(true); return; }
-      if (c0 && c0.pages > 1) { c0.page = 0; dspFillCell(c0); }
+      if (c0) scrollNext(c0);
       return;
     }
-    DSP.cells.forEach(function (c) {
-      if (c.pages > 1) { c.page = (c.page + 1) % c.pages; dspFillCell(c); }
-    });
+    DSP.cells.forEach(scrollNext);
   }
 
   function dspTick() {
@@ -15364,6 +15420,7 @@
       DSP.until = Date.now() + span;
       return;
     }
+    if (Date.now() < (DSP.pauseUntil || 0)) { DSP.until = DSP.pauseUntil; return; }
     var left = DSP.until - Date.now();
     if (left <= 0) {
       DSP.until = Date.now() + span;
@@ -15414,7 +15471,8 @@
       on: JSON.parse(JSON.stringify(cfg.on)),
       auto: cfg.auto,
       sec: cfg.sec,
-      layout: cfg.layout
+      layout: cfg.layout,
+      glass: cfg.glass !== false
     };
     var m = document.getElementById("dspCfgModal");
     if (!m) {
@@ -15470,7 +15528,7 @@
       cb.checked = d.on[id] !== false;
       cb.addEventListener("change", function () { d.on[id] = cb.checked; });
       lab.appendChild(cb);
-      lab.appendChild(el("span", null, it.label));
+      lab.appendChild(el("span", null, it.label + " (" + (it.ev === "scotch" ? scotchCount() : dspBoardFor(it).rows.length) + "팀)"));
       row.appendChild(lab);
       var ord = el("div", "dsc-ord");
       var up = el("button", "dsc-btn", "▲");
@@ -15492,8 +15550,9 @@
     body.appendChild(el("div", "dsc-cap", "③ 화면 배치 — 고른 배치가 그대로 유지됩니다"));
     var lays = el("div", "dsc-lays");
     [
-      { id: "auto", label: "세 칸 동시", sub: "기본" },
       { id: "2", label: "두 칸", sub: "2열" },
+      { id: "3", label: "세 칸", sub: "기본 · 3열" },
+      { id: "4", label: "네 칸", sub: "4열" },
       { id: "1", label: "한 종목 크게", sub: "1열 전체" }
     ].forEach(function (o) {
       var b = el("button", "dsc-lay" + (d.layout === o.id ? " on" : ""));
@@ -15510,7 +15569,20 @@
     });
     body.appendChild(lays);
 
-    body.appendChild(el("div", "dsc-cap", "④ 칸 안 자동 넘김"));
+    body.appendChild(el("div", "dsc-cap", "④ 1·2·3위 금·은·동 글라스 배경"));
+    var grow = el("div", "dsc-row");
+    var glab = el("label", "dsc-lab");
+    var gcb = document.createElement("input");
+    gcb.type = "checkbox";
+    gcb.className = "dsc-cb";
+    gcb.checked = d.glass !== false;
+    gcb.addEventListener("change", function () { d.glass = gcb.checked; });
+    glab.appendChild(gcb);
+    glab.appendChild(el("span", null, "금·은·동 유리 배경 켜기 (끄면 흰 배경)"));
+    grow.appendChild(glab);
+    body.appendChild(grow);
+
+    body.appendChild(el("div", "dsc-cap", "⑤ 칸 안 자동 넘김"));
     var arow = el("div", "dsc-row");
     var alab = el("label", "dsc-lab");
     var acb = document.createElement("input");
@@ -15556,7 +15628,7 @@
   function dspSaveSettings(btn) {
     var d = DSP.draft;
     if (!d) return;
-    var cfg = dspNormCfg({ order: d.order, on: d.on, auto: d.auto, sec: d.sec, layout: d.layout, saved: true });
+    var cfg = dspNormCfg({ order: d.order, on: d.on, auto: d.auto, sec: d.sec, layout: d.layout, glass: d.glass !== false, saved: true });
     cfg.saved = true;
     try { localStorage.setItem(DSP_LOCAL_KEY, JSON.stringify(cfg)); } catch (e) {}
     var st = document.getElementById("dscStatus");
