@@ -2695,7 +2695,7 @@
   .dsp-body > .dsp-empty{grid-column:1/-1;grid-row:1/-1}
   /* 1열(한 종목 크게)일 때는 표를 가운데로 모아 너무 넓게 퍼지지 않게 */
   .dsp-body[data-solo="1"] .dsp-rows{max-width:1320px;width:100%;margin-left:auto;margin-right:auto}
-  .dsp-cell{background:#fff;border-radius:14px;padding:4px 6px 5px;display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  .dsp-cell{background:#fff;border-radius:14px;padding:4px 6px 5px;display:flex;flex-direction:column;min-height:0;min-width:0;height:100%;overflow:hidden;
     box-shadow:0 1px 2px rgba(25,31,40,.05),0 0 0 1px rgba(25,31,40,.045)}
   .dsp-cell-head{flex:none;display:flex;align-items:baseline;gap:7px;min-width:0;margin-bottom:2px}
   .dsp-cell-title{font-size:var(--ct,19px);font-weight:900;color:#1b64da;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2704,7 +2704,7 @@
   /* ---------- 순위표: A4 PDF 순위표 같은 7열 정식 표 ----------
      · table-layout:fixed + colgroup — 머리글과 점수 칸의 열 선이 1px도 어긋나지 않습니다
      · 열 순서: 순위 | 소속(팀) | 선수 | 핸디 | 1게임 | 2게임 | 총점 (이름·숫자 모두 가운데 정렬) */
-  .dsp-rows{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#c3cbd4 transparent}
+  .dsp-rows{flex:1 1 auto;min-height:0;max-height:100%;display:block;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#c3cbd4 transparent}
   .dsp-rows::-webkit-scrollbar{width:6px}
   .dsp-rows::-webkit-scrollbar-thumb{background:#c3cbd4;border-radius:3px}
   .dsp-table{flex:none;width:100%;height:auto;border-collapse:collapse;table-layout:fixed;
@@ -3703,8 +3703,8 @@
         if (!(sec >= 2)) sec = 10;
         if (sec > 300) sec = 300;
         var lay = cfgStr(d.layout).trim();
-        if (lay !== "1" && lay !== "2" && lay !== "3") lay = "auto";
-        return { order: order, on: on, auto: d.auto !== false, sec: sec, layout: lay, saved: d.saved === true };
+        if (lay !== "1" && lay !== "2" && lay !== "3" && lay !== "4") lay = "auto";
+        return { order: order, on: on, auto: d.auto !== false, sec: sec, layout: lay, glass: d.glass !== false, saved: d.saved === true, savedAt: cfgNum(d.savedAt) };
       })(s.display),
       tabs: [],
       guide: {}
@@ -10317,7 +10317,8 @@
     if (n) n.textContent = String(presenceCount);
     var who = document.getElementById("logLiveWho");
     if (!who) return;
-    var names = presenceList.map(function (p) { return p.name || "이름 없음"; });
+    var names = [];
+    presenceList.forEach(function (p) { var nm = p.name || "이름 없음"; if (names.indexOf(nm) < 0) names.push(nm); });
     var uniq = [];
     names.forEach(function (n) { if (uniq.indexOf(n) === -1) uniq.push(n); });
     who.textContent = uniq.length ? uniq.slice(0, 3).join(", ") + (uniq.length > 3 ? " 외 " + (uniq.length - 3) + "명" : "") : "";
@@ -14907,7 +14908,7 @@
     var sec = Math.round(Number(src.sec));
     if (!isFinite(sec) || sec < DSP_SEC_MIN) sec = DSP_SEC_DEF;
     if (sec > DSP_SEC_MAX) sec = DSP_SEC_MAX;
-    return { order: order, on: on, auto: src.auto !== false, sec: sec, layout: dspLayoutId(src.layout), glass: src.glass !== false, saved: src.saved === true };
+    return { order: order, on: on, auto: src.auto !== false, sec: sec, layout: dspLayoutId(src.layout), glass: src.glass !== false, saved: src.saved === true, savedAt: Number(src.savedAt) || 0 };
   }
   /* 화면 배치: "3"=세 칸 동시(기본) · "2"=두 칸 · "4"=네 칸 · "1"=한 종목씩 크게 · 옛 "auto"는 세 칸으로 */
   function dspLayoutId(v) {
@@ -14919,12 +14920,30 @@
   function dspCfg() {
     var db = (CONFIG && CONFIG.display && CONFIG.display.saved === true) ? CONFIG.display : null;
     var loc = dspReadLocal();
-    DSP.cfg = dspNormCfg(db || loc || (CONFIG && CONFIG.display) || null);
+    /* DB 저장본과 이 모니터 저장본 중 더 최근에 저장한 쪽을 씁니다 (DB 저장 실패 시 옛 값으로 되돌아가지 않게) */
+    var pick = db;
+    if (loc && loc.saved === true && (!db || (Number(loc.savedAt) || 0) > (Number(db.savedAt) || 0))) pick = loc;
+    DSP.cfg = dspNormCfg(pick || (CONFIG && CONFIG.display) || null);
     return DSP.cfg;
   }
   function dspOnList(cfg) {
     cfg = cfg || dspCfg();
     return cfg.order.map(dspItem).filter(function (it) { return !!it && cfg.on[it.id] !== false; });
+  }
+  /* 고른 칸 수(2·3·4)만큼은 반드시 칸이 나옵니다 — 켜진 종목이 모자라면 꺼진 종목을 순서대로 채웁니다
+     (예: 네 칸을 골랐는데 혼성이 꺼져 있어 세 칸만 나오던 문제) */
+  function dspVisibleList(cfg) {
+    cfg = cfg || dspCfg();
+    var list = dspOnList(cfg);
+    if (dspMobile() || cfg.layout === "1") return list;
+    var want = Number(cfg.layout) || 3;
+    if (list.length >= want) return list;
+    cfg.order.forEach(function (id) {
+      if (list.length >= want) return;
+      var it = dspItem(id);
+      if (it && list.indexOf(it) < 0) list.push(it);
+    });
+    return list;
   }
   function dspCfgSig(cfg) {
     cfg = cfg || dspCfg();
@@ -15164,7 +15183,7 @@
     ["wheel", "touchstart", "pointerdown"].forEach(function (ev) {
       rows.addEventListener(ev, function () {
         var cfg2 = DSP.cfg || dspCfg();
-        DSP.pauseUntil = Date.now() + Math.max(5000, cfg2.sec * 1000);
+        DSP.pauseUntil = Date.now() + Math.max(30000, cfg2.sec * 1000);
         DSP.until = DSP.pauseUntil;
       }, { passive: true });
     });
@@ -15250,7 +15269,12 @@
     c.el.style.setProperty("--rk", rk.toFixed(0) + "px");
     c.el.style.setProperty("--ct", ct.toFixed(0) + "px");
     c.el.style.setProperty("--cm", cm.toFixed(1) + "px");
-    var keepScroll = c.scrollTop || c.rowsEl.scrollTop || 0;
+    var keepScroll = c.rowsEl.scrollTop || c.scrollTop || 0;
+    /* 점수·순위가 그대로면 표를 다시 그리지 않습니다 — 폴링 때마다 스크롤이 끊기던 문제 방지 */
+    var sig = "";
+    try { sig = JSON.stringify([b.games, b.kind, rh, rows.map(function (r) { return [r.team.key, r.rank, r.total, r.entered, (r.players || []).map(function (pp) { return [pp.name, pp.handicap, pp.g1, pp.g2]; })]; })]); } catch (e) { sig = ""; }
+    if (sig && c.sig === sig && c.rowsEl.querySelector(".dsp-table")) return;
+    c.sig = sig;
     c.rowsEl.innerHTML = "";
     if (!rows.length) {
       c.rowsEl.appendChild(el("div", "dsp-empty",
@@ -15282,7 +15306,7 @@
         : dspTeamBody(r, b.games, i));
     });
     c.rowsEl.appendChild(table);
-    if (keepScroll) c.rowsEl.scrollTop = keepScroll;
+    if (keepScroll) { c.rowsEl.scrollTop = keepScroll; try { requestAnimationFrame(function () { c.rowsEl.scrollTop = keepScroll; }); } catch (e) {} }
   }
 
   function dspFit() {
@@ -15365,7 +15389,7 @@
     if (!document.getElementById("dspRoot")) { dspSkeleton(); DSP.key = ""; force = true; }
     if (!MG.loaded) { try { mgEnsurePlan(); } catch (e) {} }
     var cfg = dspCfg();
-    var list = dspOnList(cfg);
+    var list = dspVisibleList(cfg);
     var plan = dspGridPlan(list, cfg);
     var sig = dspCfgSig(cfg) + "|" + list.map(function (it) { return it.id; }).join(",") +
       "|" + (dspMobile() ? "m" : "d") + "|" + plan.cols + "x" + plan.rows + "|" + (plan.solo ? "s" + DSP.solo : "g");
@@ -15386,7 +15410,7 @@
 
   function dspAdvance() {
     var cfg = DSP.cfg || dspCfg();
-    var list = dspOnList(cfg);
+    var list = dspVisibleList(cfg);
     var plan = dspGridPlan(list, cfg);
     function scrollNext(c) {
       if (!c || !c.rowsEl) return false;
@@ -15561,6 +15585,12 @@
       b.addEventListener("click", function () {
         d.layout = o.id;
         DSP.solo = 0;
+        /* 두·세·네 칸을 고르면 순서상 앞 칸부터 그만큼 종목도 켜 둡니다 */
+        if (o.id !== "1") {
+          var wantN = Number(o.id) || 3, onN = 0;
+          d.order.forEach(function (id) { if (d.on[id] !== false) onN++; });
+          d.order.forEach(function (id) { if (onN < wantN && d.on[id] === false) { d.on[id] = true; onN++; } });
+        }
         dspPaintSettings();
       });
       lays.appendChild(b);
@@ -15626,7 +15656,7 @@
   function dspSaveSettings(btn) {
     var d = DSP.draft;
     if (!d) return;
-    var cfg = dspNormCfg({ order: d.order, on: d.on, auto: d.auto, sec: d.sec, layout: d.layout, glass: d.glass !== false, saved: true });
+    var cfg = dspNormCfg({ order: d.order, on: d.on, auto: d.auto, sec: d.sec, layout: d.layout, glass: d.glass !== false, saved: true, savedAt: Date.now() });
     cfg.saved = true;
     try { localStorage.setItem(DSP_LOCAL_KEY, JSON.stringify(cfg)); } catch (e) {}
     var st = document.getElementById("dscStatus");
