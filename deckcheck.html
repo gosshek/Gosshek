@@ -39,8 +39,10 @@
     });
     /* 두 번째부터는 일부 팀 점수가 올라간 상태 → 반짝임(flash) 확인 */
     if (hits >= 2) {
-      copy.slice(0, 3).forEach(function (s) { if (s.players[0]) s.players[0].g1 = (s.players[0].g1 || 200) + 12; });
-      copy.forEach(function (s) { if (s.team_key === "trio:g1:피닉스" && s.players[1]) s.players[1].g2 = (s.players[1].g2 || 200) + 9; });
+      copy.forEach(function (s, i) {
+        if (i % 4 !== 0) return;
+        if (s.players[0] && s.players[0].g1 != null) s.players[0].g1 = s.players[0].g1 + 12;
+      });
     }
     return copy;
   }
@@ -2582,7 +2584,7 @@
   .dsp-line.r3{border-color:rgba(229,154,88,.6);background:linear-gradient(90deg,rgba(229,154,88,.11),#0b1119 60%)}
   .dsp-line .dsp-rk{font-size:.8em;min-width:1.5em;height:1.5em;padding:0 .25em}
   .dl-nm{font-size:1.12em;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
-  .dl-club{font-size:.9em;color:#93a7c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dl-club{font-size:.82em;color:#93a7c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dl-hc{color:#9fd8b4;text-align:right;white-space:nowrap}
   .dl-g{text-align:right;color:#dbe5f2;white-space:nowrap}
   .dl-sum{text-align:right;font-weight:900;color:#fff;white-space:nowrap;font-size:1.06em}
@@ -13371,7 +13373,11 @@
     head.appendChild(el("b", "dpc-tot" + (r.entered ? "" : " dsp-none"), r.entered ? sbFmt(r.total) : "–"));
     card.appendChild(head);
     var cols = "minmax(0,1.55fr) .6fr .86fr .86fr .86fr .96fr";
-    r.players.forEach(function (p) { card.appendChild(dspPlayerLine(p, ev, cols)); });
+    var lines = r.players.filter(function (p) {
+      return !!(p.name || p.handicap || p.g1 != null || p.g2 != null || p.g3 != null);
+    });
+    if (!lines.length) lines = [r.players[0] || {}];
+    lines.forEach(function (p) { card.appendChild(dspPlayerLine(p, ev, cols)); });
     return card;
   }
 
@@ -13380,7 +13386,7 @@
     var row = el("div", "dsp-row dsp-line" + dspRankCls(r.rank));
     row.setAttribute("data-key", r.team.key);
     if (dspFlashOn(r.team.key)) row.classList.add("dsp-flash");
-    row.style.gridTemplateColumns = "auto minmax(0,1.5fr) minmax(0,1fr) .58fr .8fr .8fr .8fr .98fr";
+    row.style.gridTemplateColumns = "auto minmax(0,1.32fr) minmax(0,1.12fr) .52fr .74fr .74fr .74fr .94fr";
     row.appendChild(dspRankBadge(r));
     row.appendChild(el("span", "dl-nm", r.team.name));
     row.appendChild(el("span", "dl-club", r.team.club || r.team.tag || "–"));
