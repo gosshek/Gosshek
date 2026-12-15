@@ -3182,6 +3182,13 @@
 (function () {
   var of = window.fetch ? window.fetch.bind(window) : null;
   window.__W = [];
+  window.__ERRS = [];
+  window.addEventListener("error", function (e) { window.__ERRS.push("error: " + (e && e.message ? e.message : "")); });
+  window.addEventListener("unhandledrejection", function (e) { window.__ERRS.push("rejection: " + String(e && e.reason)); });
+  var ce = console.error;
+  console.error = function () { window.__ERRS.push("console.error: " + Array.prototype.join.call(arguments, " ")); return ce.apply(console, arguments); };
+  var cw = console.warn;
+  console.warn = function () { window.__ERRS.push("console.warn: " + Array.prototype.join.call(arguments, " ")); return cw.apply(console, arguments); };
   window.fetch = function (url, opts) {
     opts = opts || {};
     var m = String(opts.method || "GET").toUpperCase();
