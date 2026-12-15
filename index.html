@@ -3438,6 +3438,14 @@
   .lock-btn:hover{background:#eef4ff !important}
   .lock-btn.locked{background:#f04452 !important;color:#fff !important;border-color:#f04452 !important}
   .lock-btn:disabled{opacity:1;cursor:default}
+  /* 재점검 수정: 편집창 저장 버튼이 옛 규칙(56px)에 눌려 크게 남던 것 축소 */
+  #editModal .sheet-foot .primary{min-height:40px;font-size:15px;border-radius:12px}
+  #qaAdd{min-height:44px;font-size:15px;padding:10px 14px;border-radius:12px}
+  .mixed-inline-save{min-height:44px;font-size:15px;padding:10px 14px;border-radius:12px}
+  .mixed-inline-cancel{min-height:40px}
+  /* 빠른 추가가 열리면 그 버튼이 곧 저장 — 아래 저장 버튼은 숨겨 하나로 */
+  #editModal:has(#mixedQuickAdd:not([hidden])) #saveBtn{display:none}
+  #teamAddNote{display:none}
   @media (max-width:640px){
     .mixed-pdf-btn{width:auto;font-size:13.5px;padding:0 14px}
     .mixed-add-person{width:auto;font-size:14px;padding:0 16px}
@@ -3599,7 +3607,7 @@
           <select id="qaAvg" class="te-select" aria-label="넣을 에버 그룹"></select>
           <input type="text" id="qaName" class="qa-input" placeholder="이름" aria-label="선수 이름" />
           <select id="qaClub" class="te-select qa-select" aria-label="선수 클럽"></select>
-          <button type="button" id="qaAdd">＋ 추가</button>
+          <button type="button" id="qaAdd">＋ 추가하고 저장</button>
           <div class="qa-done" id="qaDone" hidden></div>
         </div>
       </div>
@@ -5706,7 +5714,7 @@
     two.appendChild(avgField);
     box.appendChild(two);
 
-    var save = el("button", "mixed-inline-save", "＋ 추가");
+    var save = el("button", "mixed-inline-save", "＋ 추가하고 저장");
     save.type = "button";
     save.addEventListener("click", function () {
       if (!String(nameInp.value || "").trim()) { toast("이름을 먼저 적어 주세요", 3200); nameInp.focus(); return; }
@@ -9267,6 +9275,8 @@
   });
 
   document.getElementById("editAddPlayer").addEventListener("click", function () {
+    /* 빠른 추가가 열려 있으면 다시 눌러 닫습니다 — 아래 저장 버튼이 돌아옵니다 */
+    if (!mixedQuickAdd.hidden && editTab === "mixed" && !editFocus) { mixedQuickAdd.hidden = true; return; }
     if (editFocus) { editFocus = null; }
     editTab = "mixed";
     editorChrome();
@@ -10640,7 +10650,7 @@
     var qaBtn = document.getElementById("qaAdd");
     if (qaBtn) {
       qaBtn.disabled = on;
-      qaBtn.textContent = on ? "저장 중…" : "＋ 추가";
+      qaBtn.textContent = on ? "저장 중…" : "＋ 추가하고 저장";
     }
     if (unsavedSaveBtn) {
       unsavedSaveBtn.disabled = on;
