@@ -2805,7 +2805,7 @@
   .cfg-tab-card{background:var(--ts-fill);border-color:transparent;border-radius:14px}
   html[data-theme="dark"] .cfg-field input,html[data-theme="dark"] .cfg-field select,html[data-theme="dark"] .cfg-field textarea{background:var(--surface-2);color:var(--ts-ink)}
   /* ================================================================
-     📺 모니터용 전광판 모드 (?display=1) — 토스(Toss) 라이트 테마
+     📺 모니터용 스코어보드 모드 (?display=1) — 토스(Toss) 라이트 테마
      · html.display-mode 일 때만 아래 규칙이 살아납니다 (일반 화면은 그대로)
      · 1920×1080: 세로 3등분(3열 컬럼) 기본 / 설정에서 2열·1열(한 종목 크게) 선택 / ≤767px: 1열 세로 스크롤
      ================================================================ */
@@ -3000,7 +3000,7 @@
     background:radial-gradient(circle at 35% 30%,#d99a68,#a9552a 72%,transparent 73%) center/1.42em 1.42em no-repeat}
   .dsp-root[data-glass="0"] .dsp-table tbody.rk1 > tr > td,.dsp-root[data-glass="0"] .dsp-table tbody.rk2 > tr > td,.dsp-root[data-glass="0"] .dsp-table tbody.rk3 > tr > td{background:transparent}
   .dsp-root[data-glass="0"] .dsp-table tbody.rk1 > tr > td.ctm,.dsp-root[data-glass="0"] .dsp-table tbody.rk2 > tr > td.ctm,.dsp-root[data-glass="0"] .dsp-table tbody.rk3 > tr > td.ctm{background:transparent}
-  /* ---------- 전광판 디자인 다듬기: 팀 경계·머리글 위계 ---------- */
+  /* ---------- 스코어보드 디자인 다듬기: 팀 경계·머리글 위계 ---------- */
   .dsp-cell{padding:12px 12px 10px;border-color:#e8ebee}
   .dsp-cell-head{padding:1px 4px 10px;gap:8px}
   .dsp-cell-title{letter-spacing:-.03em;line-height:1.1}
@@ -3090,11 +3090,11 @@
     color:#fff;background:#3182f6;padding:.7em 1.7em;border-radius:14px;box-shadow:0 6px 18px rgba(49,130,246,.28)}
   .dsp-lock-btn:hover{background:#1b64da}
   .dsp-lock-tip{font-size:clamp(10px,1.5vh,15px);color:#b0b8c1}
-  /* 전광판 위에 뜨는 로그인 창은 토스 라이트로 */
+  /* 스코어보드 위에 뜨는 로그인 창은 토스 라이트로 */
   html.display-mode #authModal.open{display:flex !important;align-items:center;justify-content:center;padding:16px;
     background:rgba(25,31,40,.42)}
   html.display-mode #authModal .sheet{background:#fff;color:#191f28;border-radius:22px;max-width:430px;box-shadow:0 24px 70px rgba(25,31,40,.25)}
-  /* ---------- ⚙️ 전광판 설정 창 ---------- */
+  /* ---------- ⚙️ 스코어보드 설정 창 ---------- */
   html.display-mode .modal.dsp-cfg.open{display:flex !important;align-items:center;justify-content:center;padding:16px;
     background:rgba(25,31,40,.42);z-index:60}
   html.display-mode .modal.dsp-cfg .sheet{background:#fff;border-radius:22px;max-width:460px;width:100%;max-height:88vh;
@@ -3289,7 +3289,7 @@
 </style>
 <script>
   (function () {
-    /* 📺 전광판 모드(?display=1)는 화면이 그려지기 전에 먼저 표시해 두어
+    /* 📺 스코어보드 모드(?display=1)는 화면이 그려지기 전에 먼저 표시해 두어
        헤더·메뉴가 한 번 깜빡이는 일이 없게 합니다 */
     try {
       if (/[?&]display=1(&|#|$)/.test(location.search)) document.documentElement.classList.add("display-mode");
@@ -3354,7 +3354,7 @@
         <button type="button" class="edit-btn config-btn" id="configBtn" hidden aria-label="대회 설정 (관리자)">⚙️ 대회설정</button>
         <button type="button" class="edit-btn log-btn" id="logBtn" hidden aria-label="수정 로그 보기">📜 로그</button>
         <span class="presence-badge" id="presenceBadge" hidden title="지금 이 사이트에 접속해 있는 사람 수"><span class="dot" aria-hidden="true"></span><span id="presenceBadgeText">접속 확인 중</span></span>
-        <button type="button" class="edit-btn display-btn" id="displayBtn" hidden aria-label="전광판 화면을 새 탭으로 열기">📺 전광판</button>
+        <button type="button" class="edit-btn display-btn" id="displayBtn" hidden aria-label="스코어보드 화면을 새 탭으로 열기">📺 스코어보드</button>
       </div>
     </div>
     <div class="stats" id="statsBar"></div>
@@ -3783,7 +3783,7 @@
 (function () {
   "use strict";
 
-  /* 📺 주소에 ?display=1 이 있으면 모니터용 전광판으로만 그립니다 (일반 화면은 그대로) */
+  /* 📺 주소에 ?display=1 이 있으면 모니터용 스코어보드으로만 그립니다 (일반 화면은 그대로) */
   var DISPLAY_MODE = (function () {
     try { return /[?&]display=1(&|#|$)/.test(location.search); } catch (e) { return false; }
   })();
@@ -3962,7 +3962,7 @@
     if (!(size >= 0)) size = def.size;
     size = Math.max(0, Math.min(8, Math.round(size)));
     /* 🎳 게임 수는 2게임(기본) 또는 3게임 — 저장값이 없거나 이상하면 기본값을 씁니다
-       (실시간 순위·전광판·PDF가 실제로 쓰는 값은 🏆 실시간 순위의 ⚙️ 설정 = site_config.scoreboard) */
+       (실시간 순위·스코어보드·PDF가 실제로 쓰는 값은 🏆 실시간 순위의 ⚙️ 설정 = site_config.scoreboard) */
     var games = (s.games === undefined || s.games === null || s.games === "") ? def.games : cfgNum(s.games);
     if (!(games >= 0)) games = def.games;
     games = Math.max(0, Math.min(8, Math.round(games)));
@@ -4061,7 +4061,7 @@
       return { key: k, kind: k, label: BUILTIN_LABEL[k], visible: true, cap: 0, desc: "", adminOnly: k === "scoreboard" };
     }),
     guide: DEFAULT_GUIDE,
-    /* 📺 전광판(?display=1): 보여줄 칸·순서·화면 배치·자동 넘김 — 관리자가 저장하면 site_config에 들어가 모든 모니터가 이 값을 씁니다
+    /* 📺 스코어보드(?display=1): 보여줄 칸·순서·화면 배치·자동 넘김 — 관리자가 저장하면 site_config에 들어가 모든 모니터가 이 값을 씁니다
        · 기본 화면 = 세 칸(trio12 · trio3 · scotch)을 세로 3등분, 혼성 나인핀은 기본에서 꺼짐 */
     display: { order: ["trio12", "trio3", "scotch", "mixed"], on: { trio12: true, trio3: true, scotch: true, mixed: false }, auto: true, sec: 10, layout: "auto", saved: false }
   };
@@ -7581,7 +7581,7 @@
       tabsBar.scrollLeft = Math.max(0, act.offsetLeft - 10);
     }
     updateTabsFade();
-    /* 로그인·로그아웃·권한·대회설정이 바뀌면 📺 전광판 바로가기 버튼도 같이 맞춰 둡니다 */
+    /* 로그인·로그아웃·권한·대회설정이 바뀌면 📺 스코어보드 바로가기 버튼도 같이 맞춰 둡니다 */
     renderDisplayBtn();
   }
 
@@ -10150,7 +10150,7 @@
     if (logBtn) logBtn.hidden = !isAdmin();
     /* 🟢 실시간 접속자 배지 — 관리자·상주임원에게만 */
     try { paintPresenceBadge(); } catch (e) {}
-    /* 📺 전광판: 관리자 + 👥 권한에서 ‘실시간 순위’를 받은 계정 */
+    /* 📺 스코어보드: 관리자 + 👥 권한에서 ‘실시간 순위’를 받은 계정 */
     renderDisplayBtn();
     /* 📲 홈 추가는 일반회원·비로그인 포함 항상 표시 */
     try { if (window.__paintInstallBtn) window.__paintInstallBtn(); } catch (e) {}
@@ -10330,7 +10330,7 @@
     closeModal(document.getElementById("authModal"));
     renderAuthUI();
     render();
-    /* 🖥 전광판(?display=1)에서 로그인했으면 잠금이 풀린 순위 화면으로 바로 바꿉니다 */
+    /* 🖥 스코어보드(?display=1)에서 로그인했으면 잠금이 풀린 순위 화면으로 바로 바꿉니다 */
     if (DISPLAY_MODE) { try { dspRender(true); } catch (e) {} }
     loadOverrides(true);
     var msg = (profile.display_name || "회원") + " 님 환영해요 · " + roleLabel(profile.role);
@@ -11811,7 +11811,7 @@
     askConfirm({
       title: "‘" + tab.label + "’ " + (builtin ? "종목" : "메뉴") + "을 삭제할까요?",
       message: "메뉴 탭과 선수 입력 화면이 목록에서 빠집니다. 지금은 초안만 바뀌고, 💾 설정 저장을 눌러야 모든 사람 화면에서 사라집니다.",
-      extra: "· 이미 입력한 명단은 DB에 그대로 남습니다\n· 🏆 실시간 순위 · 📺 전광판의 기록도 지워지지 않습니다\n· 저장을 누르기 전에는 [취소]나 ‘되돌리기’로 되살릴 수 있습니다",
+      extra: "· 이미 입력한 명단은 DB에 그대로 남습니다\n· 🏆 실시간 순위 · 📺 스코어보드의 기록도 지워지지 않습니다\n· 저장을 누르기 전에는 [취소]나 ‘되돌리기’로 되살릴 수 있습니다",
       okText: "목록에서 빼기",
       danger: true
     }).then(function (ok) {
@@ -12478,7 +12478,7 @@
     if (JSON.stringify(prev.tabs || []) !== JSON.stringify(next.tabs || []) || JSON.stringify(prev.removed || []) !== JSON.stringify(next.removed || [])) parts.push("탭·메뉴 구성");
     if (JSON.stringify(prev.guide || {}) !== JSON.stringify(next.guide || {})) parts.push("경기요강");
     if (JSON.stringify(prev.scoreboard || {}) !== JSON.stringify(next.scoreboard || {})) parts.push("순위 설정");
-    if (JSON.stringify(prev.display || {}) !== JSON.stringify(next.display || {})) parts.push("전광판 설정");
+    if (JSON.stringify(prev.display || {}) !== JSON.stringify(next.display || {})) parts.push("스코어보드 설정");
     return parts.length ? parts.join(" · ") : "저장(값 변경 없음)";
   }
 
@@ -12598,7 +12598,7 @@
     gamesSel.value = (Number(f.games) === 3 || Number(f.games) === 2) ? String(f.games) : "2";
     gamesSel.addEventListener("change", function () { f.games = Number(gamesSel.value) || 2; });
     gamesRow.appendChild(gamesSel);
-    gamesRow.appendChild(el("span", "fmt-help", "이 종목의 게임 수입니다(2게임 기본, 3게임 선택). 실시간 순위·전광판·PDF의 게임 칸은 🏆 실시간 순위 화면의 ⚙️ 설정 값을 따라갑니다."));
+    gamesRow.appendChild(el("span", "fmt-help", "이 종목의 게임 수입니다(2게임 기본, 3게임 선택). 실시간 순위·스코어보드·PDF의 게임 칸은 🏆 실시간 순위 화면의 ⚙️ 설정 값을 따라갑니다."));
     formatBodyEl.appendChild(gamesRow);
 
     var scoreSel = document.createElement("select");
@@ -12661,7 +12661,7 @@
       message: fromConfig
         ? "목록에서 빼 두고, 💾 설정 저장을 누르면 모든 사람 화면에서 사라집니다."
         : "지금 바로 모든 사람 화면에서 사라집니다.",
-      extra: "· 이미 입력한 명단·점수는 DB에 그대로 남습니다\n· 🏆 실시간 순위 · 📺 전광판의 기록도 지워지지 않습니다\n· ⚙️ 대회설정 → 종목·경기에서 ‘지운 종목 되살리기’로 다시 넣을 수 있습니다",
+      extra: "· 이미 입력한 명단·점수는 DB에 그대로 남습니다\n· 🏆 실시간 순위 · 📺 스코어보드의 기록도 지워지지 않습니다\n· ⚙️ 대회설정 → 종목·경기에서 ‘지운 종목 되살리기’로 다시 넣을 수 있습니다",
       okText: "종목 삭제",
       danger: true
     }).then(function (ok) {
@@ -13009,16 +13009,16 @@
     render();
     try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
   }
-  /* ---------- 📺 전광판 바로가기 (?display=1) ----------
+  /* ---------- 📺 스코어보드 바로가기 (?display=1) ----------
      관리자에게는 항상, 그리고 👥 권한에서 ‘실시간 순위(🏆)’ 권한을 받은 임원·클럽장에게만 보입니다.
-     누르면 모니터용 전광판 화면이 새 탭으로 열립니다(메인 본문에는 배너를 두지 않습니다). */
+     누르면 모니터용 스코어보드 화면이 새 탭으로 열립니다(메인 본문에는 배너를 두지 않습니다). */
   function canOpenDisplay() { return isAdmin() || permAllows("scoreboard"); }
   function displayUrl() {
     try { return location.origin + location.pathname + "?display=1"; }
     catch (e) { return "https://gosshek.github.io/Gosshek/?display=1"; }
   }
   function openDisplay() {
-    if (!canOpenDisplay()) { toast("관리자만 전광판을 열 수 있어요"); return; }
+    if (!canOpenDisplay()) { toast("관리자만 스코어보드을 열 수 있어요"); return; }
     var w = null;
     /* noopener 를 기능값으로 주면 새 탭이 열려도 null 이 와서 ‘차단’으로 잘못 알립니다 — 연 뒤에 opener 만 끊습니다 */
     try { w = window.open(displayUrl(), "_blank"); } catch (e) { w = null; }
@@ -14348,7 +14348,7 @@
        성명(+3%)과 게임 점수 칸에 넓게 배분합니다. */
   function sbPdfCols(games, withNo, ev) {
     var fixed = 6 + 12.5 + (withNo ? 5 : 0);   /* 순위 · (순서) · 합계 */
-    /* 혼성 팀 순위: 순위 | 조 | 팀장 | (게임·핸디)… | 합계 — 전광판처럼 조만, 팀장 이름이 가장 넓게 */
+    /* 혼성 팀 순위: 순위 | 조 | 팀장 | (게임·핸디)… | 합계 — 스코어보드처럼 조만, 팀장 이름이 가장 넓게 */
     if (ev === "mixedteam") {
       var gw0 = 12.5, hw0 = 8.5;
       var noW = 10, totW = 13;
@@ -14852,11 +14852,11 @@
       set.addEventListener("click", openScoreSettings);
       tools.appendChild(set);
     }
-    /* 📺 전광판 모드: 관리자·‘실시간 순위’ 권한을 받은 임원 — 새 탭으로 ?display=1 열기 */
+    /* 📺 스코어보드 모드: 관리자·‘실시간 순위’ 권한을 받은 임원 — 새 탭으로 ?display=1 열기 */
     if (canOpenDisplay()) {
-      var dspBtn = el("button", "sb-set sb-display", "📺 전광판 모드");
+      var dspBtn = el("button", "sb-set sb-display", "📺 스코어보드 모드");
       dspBtn.type = "button";
-      dspBtn.setAttribute("aria-label", "모니터용 전광판 화면을 새 탭으로 열기");
+      dspBtn.setAttribute("aria-label", "모니터용 스코어보드 화면을 새 탭으로 열기");
       dspBtn.addEventListener("click", openDisplay);
       tools.appendChild(dspBtn);
     }
@@ -15118,7 +15118,7 @@
   }
 
   /* 혼성(나인핀): 한 줄에 이름·게임별 점수(핸디 포함)·총점
-     · 팀 순위(mixedteam)는 전광판처럼 "김도완 팀" + 조만 표시하고 소속은 보여 주지 않습니다 */
+     · 팀 순위(mixedteam)는 스코어보드처럼 "김도완 팀" + 조만 표시하고 소속은 보여 주지 않습니다 */
   function sbLineRow(r, ev, games) {
     var isTeam = ev === "mixedteam";
     var leader = (r.team && (r.team.leader || r.team.name)) || "";
@@ -15717,7 +15717,7 @@
     gamesRow("mixed", "혼성(나인핀)", [2, 3]);
     var gnote = el("div", "sb-preview");
     var any3 = (d.games === 3 || d.scotchGames === 3 || d.mixedGames === 3);
-    gnote.innerHTML = "합계 = <b>1게임 + 2게임" + (any3 ? " (+ 3게임)" : "") + " + 핸디</b> · 순위표·점수 입력·전광판·PDF 모두 같은 게임 수로 맞춰집니다" +
+    gnote.innerHTML = "합계 = <b>1게임 + 2게임" + (any3 ? " (+ 3게임)" : "") + " + 핸디</b> · 순위표·점수 입력·스코어보드·PDF 모두 같은 게임 수로 맞춰집니다" +
       (any3 ? "<br>3게임으로 바꿔도 기존 1·2게임 점수는 그대로 남고, 3게임 칸만 비어 있어요." : "");
     scoreBodyEl.appendChild(gnote);
 
@@ -16090,7 +16090,7 @@
   })();
 
   /* ================================================================
-     📺 모니터용 전광판 모드 (?display=1) — 토스 라이트 테마
+     📺 모니터용 스코어보드 모드 (?display=1) — 토스 라이트 테마
      · 1920×1080 한 화면에 세로 3등분(3열) 컬럼
        ① 3인조 1·2조(1조+2조를 합친 하나의 순위) ② 3인조 3조 ③ 2인조 스카치
        — 혼성 나인핀은 기본 화면에서 빠져 있고, ⚙️ 설정에서 켜면 보입니다
@@ -16410,7 +16410,7 @@
     var set = el("button", "dsp-set-btn", "⚙️ 설정");
     set.type = "button";
     set.id = "dspSetBtn";
-    set.setAttribute("aria-label", "전광판 설정 — 보여줄 칸·순서·자동 넘김");
+    set.setAttribute("aria-label", "스코어보드 설정 — 보여줄 칸·순서·자동 넘김");
     set.addEventListener("click", dspOpenSettings);
     set.hidden = !isAdmin();
     head.appendChild(set);
@@ -16836,7 +16836,7 @@
 
   function dspRender(force) {
     if (!DISPLAY_MODE || !contentEl) return;
-    try { if (document.title !== "진우볼링 상주클럽 · 전광판") document.title = "진우볼링 상주클럽 · 전광판"; } catch (e) {}
+    try { if (document.title !== "진우볼링 상주클럽 · 스코어보드") document.title = "진우볼링 상주클럽 · 스코어보드"; } catch (e) {}
     var lock = dspLock();
     if (lock) {
       if (!document.getElementById("dspRoot")) dspSkeleton();
@@ -16970,7 +16970,7 @@
     } catch (e) {}
   }
 
-  /* ---------- ⚙️ 전광판 설정 (관리자) ---------- */
+  /* ---------- ⚙️ 스코어보드 설정 (관리자) ---------- */
   function dspCloseSettings() {
     var m = document.getElementById("dspCfgModal");
     if (m) { m.classList.remove("open"); m.setAttribute("aria-hidden", "true"); }
@@ -16988,7 +16988,7 @@
   }
   function dspOpenSettings(e) {
     if (e && e.preventDefault) e.preventDefault();
-    if (!isAdmin()) { toast("관리자만 전광판 설정을 바꿀 수 있어요"); return; }
+    if (!isAdmin()) { toast("관리자만 스코어보드 설정을 바꿀 수 있어요"); return; }
     DSP.preview = null;
     var cfg = dspCfg();
     DSP.draft = {
@@ -17033,7 +17033,7 @@
     sheet.setAttribute("aria-modal", "true");
     var head = el("div", "sheet-head");
     var tw = el("div");
-    tw.appendChild(el("div", "sheet-title", "⚙️ 전광판 설정"));
+    tw.appendChild(el("div", "sheet-title", "⚙️ 스코어보드 설정"));
     tw.appendChild(el("div", "sheet-sub", "보여줄 칸·순서·화면 배치·자동 넘김을 정합니다 · 저장하면 이 모니터와 다른 모니터 모두에 그대로 적용돼요"));
     head.appendChild(tw);
     var x = el("button", "icon-btn", "✕");
@@ -17232,7 +17232,7 @@
     try { DSP.phoneFilter = localStorage.getItem(DSP_PHONE_KEY) || "all"; } catch (e) { DSP.phoneFilter = "all"; }
     if (DSP.phoneFilter !== "all" && !dspItem(DSP.phoneFilter)) DSP.phoneFilter = "all";
     try { document.body.classList.add("display-mode"); } catch (e) {}
-    try { document.title = "진우볼링 상주클럽 · 전광판"; } catch (e) {}
+    try { document.title = "진우볼링 상주클럽 · 스코어보드"; } catch (e) {}
     dspWake();
     dspRender(true);
     dspStartTimer();
@@ -17270,7 +17270,7 @@
   render();
 
   /* ---------- ⏳ 첫 화면 로딩 가림막 ----------
-     명단(roster_data)·전광판 설정·로그인 정보를 다 읽은 뒤에야 화면을 보여 줍니다.
+     명단(roster_data)·스코어보드 설정·로그인 정보를 다 읽은 뒤에야 화면을 보여 줍니다.
      (새로고침할 때 옛 숫자·‘로그인’ 버튼이 잠깐 보였다 바뀌는 현상 방지)
      서버가 느려도 오래 가리지 않도록 8초 뒤에는 무조건 엽니다. */
   var bootVeilEl = document.getElementById("bootVeil");
@@ -17321,7 +17321,7 @@
   setTimeout(ensurePresenceStarted, 400);
   startPolling();
   loadScores(true);
-  /* 📺 전광판 모드: 일반 화면 대신 큰 순위 전광판만 그립니다 */
+  /* 📺 스코어보드 모드: 일반 화면 대신 큰 순위 스코어보드만 그립니다 */
   if (DISPLAY_MODE) dspStart();
 
   /* ⏰ 추가접수 오픈·마감 시간이 되면 새로고침 없이 자동으로 상태를 바꿉니다 */
