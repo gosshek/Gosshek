@@ -2807,7 +2807,7 @@
   /* ================================================================
      📺 모니터용 스코어보드 모드 (?display=1) — 토스(Toss) 라이트 테마
      · html.display-mode 일 때만 아래 규칙이 살아납니다 (일반 화면은 그대로)
-     · 1920×1080: 세로 3등분(3열 컬럼) 기본 / 설정에서 2열·1열(한 종목 크게) 선택 / ≤767px: 1열 세로 스크롤
+     · 1920×1080: 체크한 종목 수만큼 칸을 나란히 (1개면 한 종목 크게) / ≤767px: 1열 세로 스크롤
      ================================================================ */
   html.display-mode,html.display-mode body{background:#f2f4f6 !important;color:#191f28;height:100%;overflow:hidden}
   html.display-mode .wrap{max-width:none;width:auto;margin:0;padding:0}
@@ -3099,9 +3099,17 @@
     background:rgba(25,31,40,.42);z-index:60}
   html.display-mode .modal.dsp-cfg .sheet{background:#fff;border-radius:22px;max-width:460px;width:100%;max-height:88vh;
     box-shadow:0 24px 70px rgba(25,31,40,.25);display:flex;flex-direction:column;overflow:hidden}
-  .dsc-body{padding:6px 18px 14px;overflow:auto}
-  .dsc-cap{margin:14px 0 8px;font-size:13px;font-weight:900;color:#3182f6}
-  .dsc-row{display:flex;align-items:center;gap:10px;background:#f2f4f6;border-radius:14px;padding:11px 13px;margin-bottom:7px}
+  .dsc-body{padding:4px 18px 16px;overflow:auto;overscroll-behavior:contain}
+  .dsc-cap{display:flex;align-items:center;gap:7px;margin:16px 0 8px;font-size:13.5px;font-weight:900;color:#191f28;letter-spacing:-.01em}
+  .dsc-cap:first-child{margin-top:10px}
+  .dsc-num{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;
+    background:#3182f6;color:#fff;font-size:11px;font-weight:900;line-height:1;flex:none}
+  .dsc-cap small{font-size:11.5px;font-weight:700;color:#8b95a1}
+  .dsc-summary{margin:-1px 0 8px;padding:8px 11px;border-radius:11px;background:#e8f3ff;color:#1b64da;
+    font-size:12.5px;font-weight:800;line-height:1.45}
+  .dsc-row{display:flex;align-items:center;gap:10px;background:#f2f4f6;border:1px solid transparent;border-radius:14px;padding:11px 13px;margin-bottom:7px}
+  .dsc-row.is-on{background:#fff;border-color:#d6e7ff;box-shadow:0 1px 5px rgba(25,31,40,.05)}
+  .dsc-row.is-off .dsc-lab{color:#8b95a1}
   .dsc-lab{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:800;color:#191f28;flex:1;min-width:0}
   .dsc-lab.dsc-plain{color:#4e5968;flex:0 0 auto}
   .dsc-cb{width:19px;height:19px;accent-color:#3182f6;flex:none}
@@ -3112,7 +3120,7 @@
   .dsc-sec{width:74px;flex:none;text-align:center}
   .dsc-unit{font-size:14px;font-weight:800;color:#8b95a1;flex:none}
   .dsc-status{font-size:12.5px;font-weight:700;color:#8b95a1;line-height:1.5;margin-bottom:8px}
-  /* 화면 배치 고르기 */
+  /* 팀 수 고르기 */
   .dsc-lays{display:flex;gap:6px;margin-bottom:7px}
   .dsc-lay{flex:1;min-width:0;border:1px solid #e5e8eb;background:#fff;border-radius:12px;padding:10px 6px;cursor:pointer;
     font-family:inherit;font-size:13.5px;font-weight:900;color:#4e5968;line-height:1.3}
@@ -4061,9 +4069,10 @@
       return { key: k, kind: k, label: BUILTIN_LABEL[k], visible: true, cap: 0, desc: "", adminOnly: k === "scoreboard" };
     }),
     guide: DEFAULT_GUIDE,
-    /* 📺 스코어보드(?display=1): 보여줄 칸·순서·화면 배치·자동 넘김 — 관리자가 저장하면 site_config에 들어가 모든 모니터가 이 값을 씁니다
-       · 기본 화면 = 세 칸(trio12 · trio3 · scotch)을 세로 3등분, 혼성 나인핀은 기본에서 꺼짐 */
-    display: { order: ["trio12", "trio3", "scotch", "mixed"], on: { trio12: true, trio3: true, scotch: true, mixed: false }, auto: true, sec: 10, layout: "auto", saved: false }
+    /* 📺 스코어보드(?display=1): 보여줄 칸·순서·자동 넘김 — 관리자가 저장하면 site_config에 들어가 모든 모니터가 이 값을 씁니다
+       · 기본 화면 = 체크한 세 종목(trio12 · trio3 · scotch)을 세 칸으로, 혼성 나인핀은 기본에서 꺼짐
+       · 칸 수는 따로 고르지 않고 체크한 종목 수만큼 자동으로 정해집니다 */
+    display: { order: ["trio12", "trio3", "scotch", "mixed"], on: { trio12: true, trio3: true, scotch: true, mixed: false }, auto: true, sec: 10, layout: "3", saved: false }
   };
 
   /* ⏰ 상단 마감 배지 — 예전에 쓰던 기본 문구들.
@@ -4123,7 +4132,7 @@
           if (ids.indexOf(id) >= 0 && !seen[id]) { seen[id] = true; order.push(id); }
         });
         ids.forEach(function (id) { if (!seen[id]) { seen[id] = true; order.push(id); } });
-        /* 예전(4칸 시대) 저장본에는 layout이 없습니다 → 혼성 칸을 기본에서 빼고 새 배치로 옮깁니다 */
+        /* 예전 저장본의 layout은 쓰지 않습니다 → 체크한 종목 수만큼 칸이 자동으로 나옵니다 */
         var legacy = !("layout" in d);
         ids.forEach(function (id) {
           var v = (d.on && typeof d.on === "object") ? d.on[id] : undefined;
@@ -4133,8 +4142,8 @@
         var sec = Math.round(cfgNum(d.sec));
         if (!(sec >= 2)) sec = 10;
         if (sec > 300) sec = 300;
-        var lay = cfgStr(d.layout).trim();
-        if (lay !== "1" && lay !== "2" && lay !== "3" && lay !== "4") lay = "auto";
+        var onCount = ids.filter(function (id) { return on[id] === true; }).length;
+        var lay = String(Math.max(1, Math.min(4, onCount || 1)));
         var pp = Math.round(cfgNum(d.perPage));
         if ([0, 5, 8, 10, 12].indexOf(pp) < 0) pp = 0;
         /* 종목별 한 화면 팀 수 — 없으면 옛 공통값(perPage)을 각 종목 기본으로 씁니다 */
@@ -16096,7 +16105,7 @@
        — 혼성 나인핀은 기본 화면에서 빠져 있고, ⚙️ 설정에서 켜면 보입니다
      · 각 칸 안에 팀 합계와 선수 개인 점수(핸디·1게임·2게임·개인합계)까지 표시 (경기는 2게임)
      · 각 칸은 순위가 칸보다 많으면 그 칸 안에서 자동으로 페이지를 넘깁니다(잘림 없음)
-     · ⚙️ 설정(관리자): 보여줄 칸 켜고 끄기 · 화면 배치(세 칸 / 두 칸 / 한 종목 크게) · 순서 · 자동 넘김 ON/OFF · 넘김 간격(초)
+     · ⚙️ 설정(관리자): 보여줄 칸 켜고 끄기(체크한 수만큼 칸 자동) · 순서 · 자동 넘김 ON/OFF · 넘김 간격(초)
        — 저장하면 site_config(DB)와 localStorage 양쪽에 남아 모니터를 다시 켜도 그대로입니다
      · 데이터·권한은 🏆 실시간 순위와 똑같습니다(roster_data · score_entries · site_config)
      · 점수가 바뀐 팀은 반짝이고(Realtime), 화면은 꺼지지 않습니다(Wake Lock)
@@ -16181,13 +16190,13 @@
         ? dspPerPage(src.perPageBy[it.id]) : ppAll;
       ppBy[it.id] = v;
     });
-    return { order: order, on: on, auto: src.auto !== false, sec: sec, layout: dspLayoutId(src.layout), glass: src.glass !== false, perPage: ppAll, perPageBy: ppBy, saved: src.saved === true, savedAt: Number(src.savedAt) || 0 };
+    return { order: order, on: on, auto: src.auto !== false, sec: sec, layout: dspLayoutForOn(on), glass: src.glass !== false, perPage: ppAll, perPageBy: ppBy, saved: src.saved === true, savedAt: Number(src.savedAt) || 0 };
   }
-  /* 화면 배치: "3"=세 칸 동시(기본) · "2"=두 칸 · "4"=네 칸 · "1"=한 종목씩 크게 · 옛 "auto"는 세 칸으로 */
-  function dspLayoutId(v) {
-    v = String(v === undefined || v === null ? "" : v).trim();
-    if (v === "1" || v === "2" || v === "3" || v === "4") return v;
-    return "3";
+  /* 칸 수 = 체크한 종목 수 (1개면 한 종목 크게 · 3개면 세 칸 · 4개면 네 칸)
+     예전에 저장된 layout 값은 무시하고 늘 체크 수 기준으로 맞춥니다. */
+  function dspLayoutForOn(on) {
+    var n = DSP_ITEMS.filter(function (it) { return !on || on[it.id] !== false; }).length;
+    return String(Math.max(1, Math.min(4, n || 1)));
   }
   /* 한 화면에 보여줄 팀 수: 0=자동(지금처럼 칸 높이에 맞춤) · 5/8/10/12팀 */
   function dspPerPage(v) {
@@ -16215,22 +16224,12 @@
     cfg = cfg || dspCfg();
     return cfg.order.map(dspItem).filter(function (it) { return !!it && cfg.on[it.id] !== false; });
   }
-  /* 고른 칸 수(2·3·4)만큼은 반드시 칸이 나옵니다 — 켜진 종목이 모자라면 꺼진 종목을 순서대로 채웁니다
-     (예: 네 칸을 골랐는데 혼성이 꺼져 있어 세 칸만 나오던 문제) */
+  /* 보여줄 칸 = ①에서 체크한 종목 그대로입니다. 꺼진 종목을 채워 넣지 않습니다. */
   function dspVisibleList(cfg) {
     cfg = cfg || dspCfg();
     var pf = dspPhoneFilter();
     if (pf !== "all") { var pit = dspItem(pf); if (pit) return [pit]; }
-    var list = dspOnList(cfg);
-    if (dspMobile() || cfg.layout === "1") return list;
-    var want = Number(cfg.layout) || 3;
-    if (list.length >= want) return list;
-    cfg.order.forEach(function (id) {
-      if (list.length >= want) return;
-      var it = dspItem(id);
-      if (it && list.indexOf(it) < 0) list.push(it);
-    });
-    return list;
+    return dspOnList(cfg);
   }
   function dspCfgSig(cfg) {
     cfg = cfg || dspCfg();
@@ -16442,16 +16441,11 @@
     return root;
   }
 
-  /* 화면 배치 계산 — 3열(세 칸 동시) / 2열(두 칸만) / 1열(한 종목씩 크게) / 휴대폰은 늘 1열 */
+  /* 화면 배치 계산 — 체크한 종목 수만큼 칸을 나란히 (1개면 한 종목 크게) / 휴대폰은 늘 1열 */
   function dspGridPlan(list, cfg) {
     var n = list.length;
     if (dspMobile()) return { cols: 1, rows: n, solo: false, limit: 0 };
-    var lay = (cfg && cfg.layout) || "3";
-    if (lay === "1" && n > 1) return { cols: 1, rows: 1, solo: true, limit: 0 };
-    /* 고른 칸 수만큼 순서상 앞 칸부터 세로로 길게 나란히 */
-    var want = (lay === "2" || lay === "4") ? Number(lay) : 3;
-    var cols = Math.min(want, n);
-    return { cols: cols, rows: 1, solo: false, limit: want };
+    return { cols: Math.max(1, n), rows: 1, solo: false, limit: 0 };
   }
 
   function dspBuildCells(list) {
@@ -16478,7 +16472,7 @@
       dspAddCell(body, list[DSP.solo]);
       return;
     }
-    body.removeAttribute("data-solo");
+    if (list.length === 1) body.setAttribute("data-solo", "1"); else body.removeAttribute("data-solo");
     body.setAttribute("data-cols", String(plan.cols));
     body.style.setProperty("--cols", String(plan.cols));
     body.style.setProperty("--rows", String(plan.rows));
@@ -16980,7 +16974,7 @@
   function dspPreviewSettings() {
     var d = DSP.draft;
     if (!d) return;
-    DSP.preview = dspNormCfg({ order: d.order, on: d.on, auto: d.auto, sec: d.sec, layout: d.layout, glass: d.glass !== false, perPage: d.perPage, perPageBy: d.perPageBy, saved: true, savedAt: Date.now() });
+    DSP.preview = dspNormCfg({ order: d.order, on: d.on, auto: d.auto, sec: d.sec, glass: d.glass !== false, perPage: d.perPage, perPageBy: d.perPageBy, saved: true, savedAt: Date.now() });
     DSP.previewReset = true;
     DSP.key = "";
     DSP.cells.forEach(function (c) { c.rhm = 0; c.sig = ""; });
@@ -16996,7 +16990,6 @@
       on: JSON.parse(JSON.stringify(cfg.on)),
       auto: cfg.auto,
       sec: cfg.sec,
-      layout: cfg.layout,
       glass: cfg.glass !== false,
       perPage: dspPerPage(cfg.perPage),
       perPageBy: JSON.parse(JSON.stringify(cfg.perPageBy || {}))
@@ -17034,7 +17027,7 @@
     var head = el("div", "sheet-head");
     var tw = el("div");
     tw.appendChild(el("div", "sheet-title", "⚙️ 스코어보드 설정"));
-    tw.appendChild(el("div", "sheet-sub", "보여줄 칸·순서·화면 배치·자동 넘김을 정합니다 · 저장하면 이 모니터와 다른 모니터 모두에 그대로 적용돼요"));
+    tw.appendChild(el("div", "sheet-sub", "체크한 종목 수만큼 칸이 자동으로 나옵니다 · 저장하면 이 모니터와 다른 모니터 모두에 그대로 적용돼요"));
     head.appendChild(tw);
     var x = el("button", "icon-btn", "✕");
     x.type = "button";
@@ -17044,17 +17037,41 @@
     sheet.appendChild(head);
 
     var body = el("div", "sheet-body dsc-body");
-    body.appendChild(el("div", "dsc-cap", "① 보여줄 칸 · ② 순서 (▲▼)"));
+    function dscCap(num, title, hint) {
+      var cap = el("div", "dsc-cap");
+      cap.appendChild(el("span", "dsc-num", String(num)));
+      cap.appendChild(el("span", null, title));
+      if (hint) cap.appendChild(el("small", null, hint));
+      return cap;
+    }
+    function dscColumnSummary() {
+      var n = d.order.filter(function (id) { return d.on[id] !== false; }).length;
+      if (!n) return "체크한 종목이 없어요 · 하나 이상 켜 주세요";
+      if (n === 1) return "지금은 1개 체크 · 한 종목이 크게 나옵니다";
+      return "지금은 " + n + "개 체크 · " + n + "칸으로 나옵니다";
+    }
+    body.appendChild(dscCap(1, "보여줄 종목 · 순서", "체크한 수만큼 칸 자동"));
+    var summary = el("div", "dsc-summary", dscColumnSummary());
+    summary.id = "dscColumnSummary";
+    body.appendChild(summary);
     d.order.forEach(function (id, idx) {
       var it = dspItem(id);
       if (!it) return;
-      var row = el("div", "dsc-row");
+      var row = el("div", "dsc-row " + (d.on[id] !== false ? "is-on" : "is-off"));
       var lab = el("label", "dsc-lab");
       var cb = document.createElement("input");
       cb.type = "checkbox";
       cb.className = "dsc-cb";
       cb.checked = d.on[id] !== false;
-      cb.addEventListener("change", function () { d.on[id] = cb.checked; dspPreviewSettings(); });
+      cb.setAttribute("aria-label", it.label + " 보여주기");
+      cb.addEventListener("change", function () {
+        d.on[id] = cb.checked;
+        row.classList.toggle("is-on", cb.checked);
+        row.classList.toggle("is-off", !cb.checked);
+        var sm = document.getElementById("dscColumnSummary");
+        if (sm) sm.textContent = dscColumnSummary();
+        dspPreviewSettings();
+      });
       lab.appendChild(cb);
       lab.appendChild(el("span", null, it.label + " (" + (it.ev === "scotch" ? scotchCount() : dspBoardFor(it).rows.length) + "팀)"));
       row.appendChild(lab);
@@ -17075,36 +17092,7 @@
       body.appendChild(row);
     });
 
-    body.appendChild(el("div", "dsc-cap", "③ 화면 배치 — 고른 배치가 그대로 유지됩니다"));
-    var lays = el("div", "dsc-lays");
-    [
-      { id: "2", label: "두 칸", sub: "2열" },
-      { id: "3", label: "세 칸", sub: "기본 · 3열" },
-      { id: "4", label: "네 칸", sub: "4열" },
-      { id: "1", label: "한 종목 크게", sub: "1열 전체" }
-    ].forEach(function (o) {
-      var b = el("button", "dsc-lay" + (d.layout === o.id ? " on" : ""));
-      b.type = "button";
-      b.setAttribute("aria-pressed", d.layout === o.id ? "true" : "false");
-      b.appendChild(document.createTextNode(o.label));
-      b.appendChild(el("small", null, o.sub));
-      b.addEventListener("click", function () {
-        d.layout = o.id;
-        DSP.solo = 0;
-        /* 두·세·네 칸을 고르면 순서상 앞 칸부터 그만큼 종목도 켜 둡니다 */
-        if (o.id !== "1") {
-          var wantN = Number(o.id) || 3, onN = 0;
-          d.order.forEach(function (id) { if (d.on[id] !== false) onN++; });
-          d.order.forEach(function (id) { if (onN < wantN && d.on[id] === false) { d.on[id] = true; onN++; } });
-        }
-        dspPaintSettings();
-        dspPreviewSettings();
-      });
-      lays.appendChild(b);
-    });
-    body.appendChild(lays);
-
-    body.appendChild(el("div", "dsc-cap", "④ 종목별 한 화면 팀 수 — 종목마다 따로 정할 수 있어요"));
+    body.appendChild(dscCap(2, "종목별 한 화면 팀 수", "종목마다 따로"));
     if (!d.perPageBy || typeof d.perPageBy !== "object") d.perPageBy = {};
     d.order.forEach(function (id) {
       var it2 = dspItem(id);
@@ -17137,7 +17125,7 @@
       body.appendChild(prow);
     });
 
-    body.appendChild(el("div", "dsc-cap", "⑤ 1·2·3위 금·은·동 글라스 배경"));
+    body.appendChild(dscCap(3, "1·2·3위 금·은·동 글라스 배경"));
     var grow = el("div", "dsc-row");
     var glab = el("label", "dsc-lab");
     var gcb = document.createElement("input");
@@ -17150,7 +17138,7 @@
     grow.appendChild(glab);
     body.appendChild(grow);
 
-    body.appendChild(el("div", "dsc-cap", "⑥ 칸 안 자동 넘김 — 고른 팀 수만큼 한 번에 넘어갑니다"));
+    body.appendChild(dscCap(4, "칸 안 자동 넘김", "고른 팀 수만큼"));
     var arow = el("div", "dsc-row");
     var alab = el("label", "dsc-lab");
     var acb = document.createElement("input");
@@ -17196,7 +17184,7 @@
   function dspSaveSettings(btn, keepOpen) {
     var d = DSP.draft;
     if (!d) return;
-    var cfg = dspNormCfg({ order: d.order, on: d.on, auto: d.auto, sec: d.sec, layout: d.layout, glass: d.glass !== false, perPage: d.perPage, perPageBy: d.perPageBy, saved: true, savedAt: Date.now() });
+    var cfg = dspNormCfg({ order: d.order, on: d.on, auto: d.auto, sec: d.sec, glass: d.glass !== false, perPage: d.perPage, perPageBy: d.perPageBy, saved: true, savedAt: Date.now() });
     cfg.saved = true;
     try { localStorage.setItem(DSP_LOCAL_KEY, JSON.stringify(cfg)); } catch (e) {}
     var st = document.getElementById("dscStatus");
