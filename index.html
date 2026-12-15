@@ -1314,9 +1314,10 @@
   /* ============================================================
      🎨 파란 헤더 리뉴얼 · 조별 현황 타일 · 관리자 대회설정
      ============================================================ */
-  .hero-topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;justify-content:stretch;align-items:start;gap:8px;flex-wrap:nowrap;margin:0 0 10px}
+  .hero-topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;justify-content:stretch;align-items:start;gap:8px;flex-wrap:nowrap;margin:0 0 2px}
+  .hero-topbar:has(.install-btn[hidden]){display:none}
   .hero-topbar .deadline-badge{justify-self:start;min-width:0}
-  .hero-topbar .install-btn{justify-self:end;align-self:start;white-space:nowrap}
+  .hero-topbar .install-btn{grid-column:2;justify-self:end;align-self:start;white-space:nowrap}
   .deadline-badge{display:inline-flex;align-items:center;justify-content:center;gap:6px;max-width:100%;
     background:linear-gradient(135deg,#fff9ec,#ffe7b0);color:#7c4a03;
     border:1px solid rgba(255,255,255,.55);border-radius:999px;
@@ -3089,6 +3090,9 @@
 </div>
 <div class="wrap">
   <header class="hero">
+    <div class="hero-topbar">
+      <button type="button" class="edit-btn install-btn" id="installBtn" aria-label="홈 화면에 바로가기 추가">📲 홈 추가</button>
+    </div>
     <div class="title-row">
       <div class="title-main">
         <h1><span class="ball">🎳</span><span id="pageTitle">2026년 4분기 진우볼링 상주클럽 명단</span></h1>
@@ -3100,7 +3104,6 @@
         </button>
       </div>
       <div class="header-tools">
-        <button type="button" class="edit-btn install-btn" id="installBtn" aria-label="홈 화면에 바로가기 추가">📲 홈 추가</button>
         <button type="button" class="edit-btn auth-btn" id="authBtn" aria-label="로그인 또는 회원가입">🔐 로그인</button>
         <button type="button" class="edit-btn logout-btn" id="logoutBtn" hidden aria-label="로그아웃">로그아웃</button>
         <button type="button" class="edit-btn roles-btn" id="rolesBtn" hidden aria-label="회원 권한 관리">👥 권한</button>
