@@ -2348,6 +2348,7 @@
   .mg-gbadge.g1{background:var(--t1-solid)}
   .mg-gbadge.g2{background:var(--t2-solid)}
   .mg-tno{font-size:13.5px;font-weight:900;letter-spacing:-.03em;color:var(--text)}
+  .mg-tnum{font-size:10.5px;font-weight:800;color:var(--text-muted);background:var(--surface-2);border-radius:999px;padding:2px 7px;flex:none}
   .mg-count{margin-left:auto;font-size:11px;font-weight:900;color:var(--text-muted);background:var(--surface-2);border-radius:999px;padding:3px 8px}
   .mg-metrics{margin-top:6px;display:flex;align-items:baseline;gap:6px;font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:-.01em;flex-wrap:wrap}
   .mg-metrics b{font-size:12.5px;font-weight:900;color:var(--text);letter-spacing:-.02em}
@@ -6175,6 +6176,17 @@
     for (var i = 0; i < team.length; i++) if (MG.leaderKeys[team[i].key]) return team[i];
     return null;
   }
+  /* 혼성 팀명 기준은 모든 화면에서 하나로 — 조편성 카드·조편성 PDF·실시간 순위·스코어보드·순위 PDF 공통.
+     대표 = 팀장(👑)이 있으면 팀장, 없으면 팀 안 정렬 맨 위(에버 가장 높은 선수).
+     팀명 = "팀장 이름 + 한 칸 + 팀" (예: 김도완 팀), 소속은 붙이지 않습니다. */
+  function mgTeamRep(team) {
+    if (!team || !team.length) return null;
+    return mgLeaderOf(team) || team.slice().sort(mgTeamCmp)[0] || null;
+  }
+  function mgTeamTitle(team, no) {
+    var rep = mgTeamRep(team);
+    return rep && rep.name ? rep.name + " 팀" : (no ? no + "팀" : "팀장 미정");
+  }
   /* 에버 높은 순 정렬 — 미기재는 맨 뒤, 같은 에버는 이름순 */
   function mgAvgCmp(a, b) {
     if (a.avg == null && b.avg != null) return 1;
@@ -7013,6 +7025,11 @@
     } else {
       MG.ui.hint.appendChild(el("span", null, "팀 안은 팀장 맨 위 · 에버 높은 순으로 정렬돼요 · ✕ 로 빼거나 ⠿ 손잡이를 끌어 다른 팀 카드에 놓으면 옮겨져요 · 선수 위에 놓으면 맞바꿔요"));
     }
+    if (MG.ui.poolTeamSel) {
+      Array.prototype.forEach.call(MG.ui.poolTeamSel.options, function (opt, oi) {
+        opt.textContent = mgTeamNo(oi) + " · " + mgTeamTitle(MG.teams[oi], oi < MG.group1 ? oi + 1 : oi - MG.group1 + 1);
+      });
+    }
     mgPaintPool();
     mgPaintTeams();
     mgPaintLeftNote();
@@ -7040,7 +7057,8 @@
       card.dataset.team = i;
       var head = el("div", "mg-team-head");
       head.appendChild(el("span", "mg-gbadge " + (g === 1 ? "g1" : "g2"), g + "조"));
-      head.appendChild(el("span", "mg-tno", no + "팀"));
+      head.appendChild(el("span", "mg-tno", mgTeamTitle(t, no)));
+      if (mgTeamRep(t)) head.appendChild(el("span", "mg-tnum", no + "팀"));
       head.appendChild(el("span", "mg-count", stat.size + "명"));
       card.appendChild(head);
       var met = el("div", "mg-metrics");
@@ -7050,11 +7068,12 @@
 
       var ul = el("ul", "mg-players");
       if (!t.length) ul.appendChild(el("li", "mg-nobody", "아직 선수가 없어요"));
+      var repKey = (mgTeamRep(t) || {}).key;
       t.slice().sort(mgTeamCmp).forEach(function (p) {
-        var li = el("li", "mg-player" + (MG.leaderKeys[p.key] ? " leader" : "") + (MG.selected === p.pid ? " selected" : ""));
+        var li = el("li", "mg-player" + (p.key === repKey ? " leader" : "") + (MG.selected === p.pid ? " selected" : ""));
         li.dataset.pid = p.pid;
         li.dataset.team = i;
-        li.appendChild(el("span", "mg-crown", MG.leaderKeys[p.key] ? "👑" : ""));
+        li.appendChild(el("span", "mg-crown", p.key === repKey ? "👑" : ""));
         li.appendChild(el("span", "mg-pname", p.name || (MG.byPid[p.pid] && MG.byPid[p.pid].name) || "이름 없음"));
         li.appendChild(el("span", "mg-avg" + (p.avg == null ? " none" : ""), p.avg == null ? "미기재" : String(p.avg)));
         li.appendChild(el("span", "mg-club", p.club));
@@ -7266,15 +7285,15 @@
     var stat = mgStat(t);
     var no = g === 1 ? i + 1 : i - MG.group1 + 1;
     var box = el("div", "mgp-team" + (g === 2 ? " g2" : ""));
-    var lead = mgLeaderOf(t);
+    var lead = mgTeamRep(t);
     var th = el("div", "mgp-th");
-    th.innerHTML = "<b>" + (lead ? lead.name + " 팀" : no + "팀") + "</b>" +
+    th.innerHTML = "<b>" + mgTeamTitle(t, no) + "</b>" +
       "<span class=\"m\">" + g + "조 · " + stat.size + "명 · 평균 <i>" + mgF1(stat.avg) + "</i></span>";
     box.appendChild(th);
     var rows = [];
     t.slice().sort(mgTeamCmp).forEach(function (p) {
-      rows.push("<tr class=\"" + (MG.leaderKeys[p.key] ? "lead" : "") + "\">" +
-        "<td class=\"n\">" + (MG.leaderKeys[p.key] ? "👑 " : "") + p.name + "</td>" +
+      rows.push("<tr class=\"" + (lead && p.key === lead.key ? "lead" : "") + "\">" +
+        "<td class=\"n\">" + (lead && p.key === lead.key ? "👑 " : "") + p.name + "</td>" +
         "<td class=\"a" + (p.avg == null ? " none" : "") + "\">" + (p.avg == null ? "—" : p.avg) + "</td></tr>");
     });
     if (!rows.length) rows.push("<tr><td class=\"n e\" colspan=\"2\">선수 없음</td></tr>");
@@ -15352,7 +15371,7 @@
       if (!t || !t.length) return;
       var group = idx < MG.group1 ? 1 : 2;
       var no = group === 1 ? (idx + 1) : (idx - MG.group1 + 1);
-      var rep = mgLeaderOf(t) || t[0];
+      var rep = mgTeamRep(t);
       if (!rep) return;
       var club = String(rep.club || "").trim();
       if (club === "소속없음") club = "";
