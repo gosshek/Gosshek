@@ -1413,11 +1413,10 @@
   /* ==================================================================
      ⚙️ 대회설정 2.0 — 위쪽 알약 탭 + 카드형 목록 (한 화면에 한 가지)
      ================================================================== */
-  .cfg-nav{display:flex;gap:6px;overflow-x:auto;padding:10px 14px 9px;border-bottom:1px solid var(--ts-line);
-    background:var(--surface);flex:0 0 auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .cfg-nav::-webkit-scrollbar{display:none}
+  .cfg-nav{display:flex;flex-wrap:wrap;gap:6px;overflow:visible;padding:10px 12px 9px;border-bottom:1px solid var(--ts-line);
+    background:var(--surface);flex:0 0 auto}
   .cfg-pill{flex:0 0 auto;border:1px solid var(--ts-line);background:var(--surface);color:var(--ts-sub);
-    border-radius:999px;padding:8px 13px;font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.02em;
+    border-radius:999px;padding:8px 12px;font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.02em;
     cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;min-height:36px;
     transition:background .12s,color .12s,border-color .12s}
   .cfg-pill:hover{background:var(--ts-fill);color:var(--ts-ink)}
@@ -1426,6 +1425,7 @@
   .cfg-pill.active .cfg-pill-n{background:rgba(255,255,255,.26)}
   .cfg-pane{display:flex;flex-direction:column;gap:10px}
   .cfg-card{background:var(--surface);border:1px solid var(--ts-line);border-radius:16px;padding:13px}
+  .cfg-card .cfg-grid.two{grid-template-columns:1fr 1fr}
   .cfg-card .cfg-label{text-align:left}
   .cfg-card .cfg-help{text-align:left;margin-left:0;margin-right:0;max-width:none}
   .cfg-card .fmt-label{text-align:left}
@@ -3231,6 +3231,7 @@
         </button>
       </div>
       <div class="header-tools">
+        <button type="button" class="edit-btn install-btn" id="installBtn" aria-label="홈 화면에 바로가기 추가">📲 홈 추가</button>
         <button type="button" class="edit-btn auth-btn" id="authBtn" aria-label="로그인 또는 회원가입">🔐 로그인</button>
         <button type="button" class="edit-btn logout-btn" id="logoutBtn" hidden aria-label="로그아웃">로그아웃</button>
         <button type="button" class="edit-btn roles-btn" id="rolesBtn" hidden aria-label="회원 권한 관리">👥 권한</button>
@@ -11153,8 +11154,8 @@
     if (body) body.scrollTop = 0;
   }
 
-  function cfgGrid(parent) {
-    var g = el("div", "cfg-grid");
+  function cfgGrid(parent, cls) {
+    var g = el("div", "cfg-grid" + (cls ? " " + cls : ""));
     parent.appendChild(g);
     return g;
   }
@@ -11264,6 +11265,15 @@
       cfgDraft.removed = (cfgDraft.removed || []).filter(function (k) { return k !== tab.key; });
       cfgDraft.removed.push(tab.key);
     }
+  }
+  /* 키로 찾아서 지웁니다 — 경기 방식 시트처럼 CONFIG의 탭을 들고 있을 때 씁니다 */
+  function cfgDeleteTabByKey(key) {
+    if (!cfgDraft) return false;
+    var hit = null;
+    (cfgDraft.tabs || []).forEach(function (t) { if (t && t.key === key) hit = t; });
+    if (!hit) return false;
+    cfgDeleteTab(hit);
+    return true;
   }
   /* 기본 종목은 원래 자리(3인조·순위 자리)로 되돌려 넣습니다 */
   function cfgInsertTab(tab) {
@@ -11465,7 +11475,7 @@
   function cfgBasicPane(pane) {
     var card = el("div", "cfg-card");
     card.appendChild(el("div", "cfg-card-h", "🏷️ 대회 이름 · 마감 안내"));
-    var g = cfgGrid(card);
+    var g = cfgGrid(card, "two");
     cfgField(g, "메인 제목", cfgDraft.title, function (v) { cfgDraft.title = v; }, { full: true, placeholder: "26년 4분기 진우볼링 상주클럽대회" });
     cfgField(g, "연도", cfgDraft.year, function (v) { cfgDraft.year = Number(v) || 0; }, { type: "number", min: 2000, placeholder: "2026" });
     cfgField(g, "분기", cfgDraft.quarter, function (v) { cfgDraft.quarter = Number(v) || 0; }, {
@@ -11528,7 +11538,7 @@
     if (restorable.length) {
       var rc = el("div", "cfg-card");
       rc.appendChild(el("div", "cfg-card-h", "🩹 지운 종목 되살리기"));
-      rc.appendChild(el("div", "cfg-card-p", "저장해서 목록에서 빠진 기본 종목입니다. 누르면 원래 자리에 다시 들어갑니다."));
+      rc.appendChild(el("div", "cfg-card-p", "저장해서 목록에서 빠진 기본 종목입니다. 누르면 원래 자리에 기본 설정으로 다시 들어갑니다(인원·게임 수는 ✏️에서 다시 맞춰 주세요)."));
       var chips = el("div", "cfg-warn-chips");
       restorable.forEach(function (k) {
         var b = el("button", "cfg-undo-chip", "＋ " + BUILTIN_LABEL[k]);
@@ -11634,7 +11644,7 @@
     var card = el("div", "cfg-card");
     card.appendChild(el("div", "cfg-card-h", "👥 조별 정원"));
     card.appendChild(el("div", "cfg-card-p", "숫자를 바꿔 저장하면 상단 현황타일·조별 배지의 N/정원과 접수마감 판정이 바로 바뀝니다. 정원은 정식 명단 기준입니다."));
-    var g = cfgGrid(card);
+    var g = cfgGrid(card, "two");
     cfgField(g, "1조 정원", cfgDraft.caps.g1, function (v) { cfgDraft.caps.g1 = Number(v) || 0; }, { type: "number", min: 1 });
     cfgField(g, "2조 정원", cfgDraft.caps.g2, function (v) { cfgDraft.caps.g2 = Number(v) || 0; }, { type: "number", min: 1 });
     cfgField(g, "3조 정원", cfgDraft.caps.g3, function (v) { cfgDraft.caps.g3 = Number(v) || 0; }, { type: "number", min: 1 });
@@ -12144,7 +12154,7 @@
     }).then(function (ok) {
       if (!ok) return;
       if (fromConfig) {
-        cfgDeleteTab(tab);
+        cfgDeleteTabByKey(tab.key);
         closeModal(formatModalEl);
         renderConfigUI();
         toast("‘" + tab.label + "’을 목록에서 뺐습니다. 💾 설정 저장을 눌러야 실제로 사라져요.", 4200);
