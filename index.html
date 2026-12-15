@@ -2454,14 +2454,15 @@
   .mgp-table .n.e{color:#9ca3af;font-weight:700;font-size:15px;text-align:center}
   .mgp-table .lead .n{color:#0f4c81;font-weight:900}
   .mgp-table .lead td{background:#eef5fc}
-  .mgp-table .c{color:#9aa4b2;font-size:8px;font-weight:700;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:2px;width:24%}
+  .mgp-table .c{color:#6b7280;font-size:11.5px;font-weight:800;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px;width:27%}
   .mgp-table .a{text-align:right;font-weight:800;color:#4b5563;font-size:12px;width:17%;font-variant-numeric:tabular-nums}
   .mgp-table .a.none{color:#9ca3af;font-weight:700}
   .mgp-page.tight .mgp-table td{font-size:19px;padding:1.9px 0}
   .mgp-page.tight .mgp-table .a{font-size:11px}
   .mgp-page.tight .mgp-th b{font-size:15px}
   .mgp-page.tighter .mgp-table td{font-size:18px;padding:1.4px 0}
-  .mgp-page.tighter .mgp-table .c{font-size:7.5px}
+  .mgp-page.tight .mgp-table .c{font-size:10.5px}
+  .mgp-page.tighter .mgp-table .c{font-size:10px}
   .mgp-page.tighter .mgp-th b{font-size:14px}
   .mgp-foot{border-top:1.5px solid #e5e8eb;margin-top:7px;padding-top:4px;display:flex;justify-content:space-between;font-size:9.5px;color:#8b95a3;font-weight:700}
   /* ── A4 혼성 에버별 전체 명단 (.sbp-page 안에서만) — 선별용, 구간별·큰 이름·체크칸 ── */
@@ -6208,27 +6209,24 @@
     MG.teams.forEach(function (t) { if (mgLeaderOf(t)) n++; });
     return n;
   }
-  /* 팀마다 리더는 에버 200 한 명 — 옮기다 두 명이 되면 한 명만 남깁니다 */
+  /* 팀장은 조편성에서 정한 사람 그대로입니다 — 에버가 바뀌어도 임의로 바꾸지 않습니다.
+     옮기다 팀장이 두 명이 되면 팀 순서 맨 앞(원래 팀장 자리) 한 명만 남깁니다.
+     팀장이 정해지지 않은 팀만 에버 200 중 이름순 첫 사람을 임시 팀장으로 삼습니다
+     (어느 화면·기기에서 열어도 같은 사람이 되도록 순서를 고정합니다). */
   function mgEnsureLeaders() {
     var used = {};
     MG.teams.forEach(function (t) {
       var marks = t.filter(function (p) { return MG.leaderKeys[p.key]; });
-      if (marks.length > 1) {
-        marks.sort(function (a, b) { return (b.avg || 0) - (a.avg || 0); });
-        for (var i = 1; i < marks.length; i++) delete MG.leaderKeys[marks[i].key];
-      }
+      for (var i = 1; i < marks.length; i++) delete MG.leaderKeys[marks[i].key];
       t.forEach(function (p) { if (MG.leaderKeys[p.key]) used[p.key] = true; });
     });
     MG.teams.forEach(function (t) {
       if (t.some(function (p) { return MG.leaderKeys[p.key]; })) return;
-      var cand = null;
-      t.forEach(function (p) {
-        if (p.avg !== 200 || used[p.key] || MG.leaderKeys[p.key]) return;
-        if (!cand || p.avg > cand.avg) cand = p;
-      });
+      var cand = t.filter(function (p) {
+        return p.avg === 200 && !used[p.key] && !MG.leaderKeys[p.key];
+      }).sort(mgAvgCmp)[0] || null;
       if (cand) { MG.leaderKeys[cand.key] = true; used[cand.key] = true; }
     });
-    MG.players.forEach(function (p) { if (MG.leaderKeys[p.key] && p.avg !== 200) delete MG.leaderKeys[p.key]; });
     mgSortTeams();
   }
 
@@ -6260,8 +6258,17 @@
         if (!p) return;
         used[p.key] = true;
         teams[ti].push(p);
-        if (t.leader && rec.name === t.leader && p.avg === 200) leaderKeys[p.key] = true;
       });
+      /* 저장된 팀장은 에버와 상관없이 그 사람 그대로 복원합니다 (동명이인은 클럽까지 대조) */
+      if (t.leader) {
+        var lead = null;
+        teams[ti].forEach(function (p) {
+          if (p.name !== t.leader) return;
+          if (!lead) lead = p;
+          if (t.leaderClub && p.club === t.leaderClub) lead = p;
+        });
+        if (lead) leaderKeys[lead.key] = true;
+      }
     });
     MG.teams = teams;
     MG.leaderKeys = leaderKeys;
@@ -6284,10 +6291,12 @@
     MG.teams.forEach(function (t, i) {
       var g = i < MG.group1 ? 1 : 2;
       var no = g === 1 ? i + 1 : i - MG.group1 + 1;
-      var lead = mgLeaderOf(t);
+      /* 화면에 팀장으로 보이는 사람(정해진 팀장, 없으면 임시 대표)을 그대로 저장합니다 */
+      var lead = mgTeamRep(t);
       teams.push({
         group: g, no: no,
         leader: lead ? lead.name : "",
+        leaderClub: lead ? lead.club : "",
         players: t.map(function (p) { return { name: p.name, club: p.club, avg: p.avg }; })
       });
     });
@@ -6330,7 +6339,7 @@
         MG.status = "아직 저장본이 없어 <b>빈 12팀</b>으로 시작했어요. 팀 카드의 <b>+ 선수 추가</b>를 눌러 한 명씩 넣어 주세요.";
       }
       MG.loaded = true; MG.loading = false;
-      if (mixedView === "groups") render();
+      if (mixedView === "groups" || DISPLAY_MODE) render();
     }).catch(function () {
       if (!MG.teams.length) {
         MG.teamCount = MG_TEAMS; MG.group1 = MG_G1;
@@ -6339,7 +6348,7 @@
       }
       MG.loaded = true; MG.loading = false;
       MG.status = "저장본을 불러오지 못했어요. 지금 화면은 <b>빈 12팀</b>이고, 저장은 그대로 할 수 있어요.";
-      if (mixedView === "groups") render();
+      if (mixedView === "groups" || DISPLAY_MODE) render();
     });
   }
 
@@ -7294,9 +7303,10 @@
     t.slice().sort(mgTeamCmp).forEach(function (p) {
       rows.push("<tr class=\"" + (lead && p.key === lead.key ? "lead" : "") + "\">" +
         "<td class=\"n\">" + (lead && p.key === lead.key ? "👑 " : "") + p.name + "</td>" +
+        "<td class=\"c\">" + (p.club && p.club !== "소속없음" ? p.club : "") + "</td>" +
         "<td class=\"a" + (p.avg == null ? " none" : "") + "\">" + (p.avg == null ? "—" : p.avg) + "</td></tr>");
     });
-    if (!rows.length) rows.push("<tr><td class=\"n e\" colspan=\"2\">선수 없음</td></tr>");
+    if (!rows.length) rows.push("<tr><td class=\"n e\" colspan=\"3\">선수 없음</td></tr>");
     var table = el("table", "mgp-table");
     table.innerHTML = "<tbody>" + rows.join("") + "</tbody>";
     box.appendChild(table);
@@ -11236,6 +11246,7 @@
     var list = clone(BASE_TRIO).filter(function (c) { return !dead[c.club]; });
     var touched = false;
     var configRow = null;
+    var mixedGroupsRow = null;
     /* 2인조 스카치: DB에 저장본이 없으면 index.html 기본 명단을 그대로 보여줍니다 */
     SCOTCH = clone(BASE_SCOTCH);
     overrideRows.forEach(function (r) {
@@ -11253,6 +11264,8 @@
         DATA.dbUpdatedAt = m.updatedAt || r.updated_at || null;
         applyHeader();
         touched = true;
+      } else if (r.id === "mixed_groups") {
+        mixedGroupsRow = r;
       } else if (r.id === "mixed") {
         if (r.data && Array.isArray(r.data.groups) && r.data.groups.length) { MIXED = r.data.groups; touched = true; }
       } else if (r.id === "scotch") {
@@ -11284,8 +11297,27 @@
       renderTabs();
       touched = true;
     }
-    /* 혼성 명단이 바뀌면 조편성(대표 점수 순위)도 같이 맞춰 둡니다 */
-    try { mgEnsurePlan(); } catch (e) {}
+    /* 혼성 조편성 저장본이 바뀌면 스코어보드·실시간 순위도 새 팀장 그대로 다시 읽습니다.
+       (예전에는 처음 한 번만 읽어, 조편성을 다시 저장해도 열어 둔 스코어보드에 옛 팀장이 남았습니다.
+        지금 조편성을 고치는 중(저장 안 된 변경 있음)이면 그 화면은 덮어쓰지 않습니다.) */
+    var planApplied = false;
+    try {
+      var plan = mixedGroupsRow && mixedGroupsRow.data;
+      if (plan && Array.isArray(plan.teams) && plan.teams.length && !MG.loading && !MG.busy &&
+          !(MG.loaded && mgDirty())) {
+        var planSavedAt = plan.savedAt || mixedGroupsRow.updated_at || null;
+        if (planSavedAt && planSavedAt !== MG.savedAt) {
+          var planCopy = {};
+          Object.keys(plan).forEach(function (k) { planCopy[k] = plan[k]; });
+          planCopy.savedAt = planSavedAt;
+          mgApplyPlan(planCopy);
+          MG.loaded = true; MG.loading = false;
+          planApplied = true;
+          touched = true;
+        }
+      }
+    } catch (e) {}
+    if (!planApplied) { try { mgEnsurePlan(); } catch (e) {} }
     return touched;
   }
 
