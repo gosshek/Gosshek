@@ -3211,6 +3211,23 @@
   .mixed-inline-cancel{width:100%;min-height:48px;border:0;cursor:pointer;font-family:inherit;font-size:14.5px;font-weight:800;
     color:#6b7684;background:transparent;border-radius:13px;padding:11px 16px;margin-top:6px}
   @media (max-width:480px){.mixed-inline-two{grid-template-columns:1fr}}
+  /* ---------- 저장 버튼은 아래쪽에 고정 — 손 닿기 쉽게 ----------
+     · 혼성 에버 칸 입력칸의 저장 버튼은 스크롤해도 화면 아래에 붙어 있습니다.
+     · 수정 창은 화면 높이를 꽉 채워 저장 줄이 언제나 맨 아래에 있습니다.
+     · 빠른 추가 버튼은 입력칸 바로 아래 한 줄 크게, 누르면 바로 저장됩니다. */
+  .mixed-inline-save{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6}
+  #editModal .sheet{height:calc(var(--app-vh,100dvh)*.94);max-height:calc(var(--app-vh,100dvh)*.94)}
+  @media(min-width:720px){#editModal .sheet{height:min(88vh,920px);max-height:88vh}}
+  #editModal .sheet-foot{position:sticky;bottom:0;z-index:7;box-shadow:0 -10px 24px -18px rgba(8,12,18,.5)}
+  #editModal .sheet-foot .primary{flex:1 1 auto;min-height:56px;font-size:16.5px;font-weight:900;border-radius:15px}
+  #qaAdd{flex:1 1 100%;min-height:56px;border:0;cursor:pointer;font-family:inherit;
+    background:#3182f6;color:#fff;font-size:16.5px;font-weight:900;border-radius:15px;
+    padding:14px 16px;box-shadow:0 5px 14px rgba(49,130,246,.28)}
+  #qaAdd:hover{background:#1b64da}
+  #qaAdd:disabled{opacity:.55;cursor:default}
+  .qa-done{flex:1 1 100%;background:#e6f7ee;border:1px solid #a9dfc0;color:#067647;border-radius:12px;
+    padding:11px 13px;font-size:14px;font-weight:900;line-height:1.45}
+  .qa-done.err{background:#fdecec;border-color:#f5c2c2;color:#b91c1c}
   /* ---------- 혼성 명단 화면에서 바로 뽑는 A4 PDF ---------- */
   .mixed-pdfbar{display:flex;gap:8px;margin:0 0 12px}
   .mixed-pdf-btn{flex:0 0 auto;border:0;cursor:pointer;font-family:inherit;font-size:15px;font-weight:900;color:#fff;
@@ -3533,7 +3550,8 @@
           <select id="qaAvg" class="te-select" aria-label="넣을 에버 그룹"></select>
           <input type="text" id="qaName" class="qa-input" placeholder="이름" aria-label="선수 이름" />
           <select id="qaClub" class="te-select qa-select" aria-label="선수 클럽"></select>
-          <button type="button" class="mini-btn" id="qaAdd">＋ 넣기</button>
+          <button type="button" id="qaAdd">＋ 추가하고 바로 저장</button>
+          <div class="qa-done" id="qaDone" hidden></div>
         </div>
       </div>
 
@@ -5383,7 +5401,7 @@
     if (!canEditMixed() || rosterLockedForMe()) return null;
     if (mixedView === "avg") {
       return el("div", "mixed-add-guide",
-        "👇 사람 넣을 때는 아래 에버 칸에서 ‘＋ 사람 추가’를 누르세요. 이름·클럽·에버만 적고 ‘넣고 저장하기’를 누르면 끝입니다.");
+        "👇 사람 넣을 때는 아래 에버 칸에서 ‘＋ 사람 추가’를 누르세요. 이름·클럽·에버만 적고 ‘＋ 추가하고 바로 저장’을 누르면 끝입니다.");
     }
     var bar = el("div", "mixed-addbar");
     var b = el("button", "mixed-add-person", "＋ 사람 추가");
@@ -5395,7 +5413,7 @@
       openEditor({ tab: "mixed", quickAdd: true });
     });
     bar.appendChild(b);
-    bar.appendChild(el("div", "mixed-add-hint", "에버와 클럽을 고르고 이름만 적으면 혼성 명단에 바로 들어갑니다"));
+    bar.appendChild(el("div", "mixed-add-hint", "이름·클럽·에버를 고르고 추가 버튼만 누르면 바로 저장됩니다"));
     return bar;
   }
 
@@ -5411,6 +5429,7 @@
   var mixedInlinePending = "";   /* 저장 성공 토스트에 붙일 완료 문구 */
   var mixedInlineFocus = false;  /* 다시 그린 뒤 이름칸에 커서 두기 */
   var mixedInlineName = "";      /* 저장 실패 때 적은 이름이 사라지지 않게 */
+  var mixedQuickPending = null;  /* 수정 창 빠른 추가: 추가 버튼 하나로 저장까지 끝내기 */
 
   function mixedAvgLabel(avg) {
     return String(avg == null ? "" : avg).trim() || "미기재";
@@ -5526,7 +5545,7 @@
     box.appendChild(el("div", "mixed-inline-title",
       "🧑 " + (label === "미기재" ? "에버 미기재" : label + " 에버") + "에 사람 넣기"));
     box.appendChild(el("div", "mixed-inline-sub",
-      "이름·클럽·에버만 적고 아래 큰 버튼을 누르면 바로 저장됩니다. 에버를 다르게 적으면 그 에버 구간으로 들어갑니다. (예: 187 → 180 에버)"));
+      "이름·클럽·에버만 적고 아래 큰 ‘＋ 추가하고 바로 저장’ 버튼을 누르면 따로 저장할 필요 없이 바로 저장됩니다. 에버를 다르게 적으면 그 에버 구간으로 들어갑니다. (예: 187 → 180 에버)"));
     if (mixedInlineDone) box.appendChild(el("div", "mixed-inline-done", mixedInlineDone));
 
     var nameField = el("div", "mixed-inline-field");
@@ -5573,7 +5592,7 @@
     two.appendChild(avgField);
     box.appendChild(two);
 
-    var save = el("button", "mixed-inline-save", "💾 넣고 저장하기");
+    var save = el("button", "mixed-inline-save", "＋ 추가하고 바로 저장");
     save.type = "button";
     save.addEventListener("click", function () {
       if (!String(nameInp.value || "").trim()) { toast("이름을 먼저 적어 주세요", 3200); nameInp.focus(); return; }
@@ -8848,7 +8867,7 @@
         qaClub.disabled = isCaptainScoped();
         qaClub.title = isCaptainScoped() ? ("내 클럽(" + captainClub() + ")으로 고정") : "";
       }
-      toast(addClub + " 선수를 넣을 에버를 고르고 이름을 적은 뒤 ‘＋ 넣기’를 누르세요", 3600);
+      toast(addClub + " 선수를 넣을 에버를 고르고 이름을 적은 뒤 ‘＋ 추가하고 바로 저장’을 누르세요", 3600);
       setTimeout(function () { if (qaName) qaName.focus(); }, 80);
     }
     /* 혼성 화면의 ‘＋ 사람 추가’: 수정 창 맨 위 빠른 입력줄을 바로 열어 줍니다 */
@@ -9044,7 +9063,10 @@
     }, 30);
   });
 
+  /* ＋ 추가하고 바로 저장 — 따로 저장 버튼을 또 누를 필요가 없습니다.
+     저장되면 완료 안내가 뜨고, 창이 열린 채로 다음 사람을 바로 넣을 수 있습니다. */
   document.getElementById("qaAdd").addEventListener("click", function () {
+    var btn = this;
     var name = "";
     if (qaName && qaName.value) name = qaName.value.trim();
     if (!name) { qaName.focus(); toast("이름을 먼저 넣어 주세요"); return; }
@@ -9052,19 +9074,49 @@
     if (!draft.mixed[gi]) return;
     var club = (qaClub && qaClub.value ? qaClub.value : "").trim();
     if (isCaptainScoped()) club = captainClub();
-    var player = { name: name };
-    if (club) player.club = club;
-    draft.mixed[gi].players.push(player);
-    qaName.value = "";
-    if (qaClub) {
-      fillClubSelect(qaClub, isCaptainScoped() ? captainClub() : "", { blank: "클럽 선택" });
-      qaClub.value = isCaptainScoped() ? captainClub() : "";
-      qaClub.disabled = isCaptainScoped();
+    if (!club) { if (qaClub) qaClub.focus(); toast("클럽을 골라 주세요"); return; }
+    if (editLocked || rosterLockedForMe()) { toast(lockNoticeText(), 3600); return; }
+    if (!isStaff() && !allowedMenus().length) {
+      toast("로그인하면 바로 저장할 수 있어요. 상단 🔐 로그인을 눌러 주세요.", 4200);
+      return;
     }
-    renderEditor();
-    fillQaAvg(gi);
-    toast("에버 " + (draft.mixed[gi].avg || "미기재") + " 그룹에 넣었어요. 저장을 누르면 반영됩니다.");
-    qaName.focus();
+    var doAdd = function () {
+      draft.mixed[gi].players.push({ name: name, club: club });
+      mixedQuickPending = { name: name, club: club, gi: gi, avg: draft.mixed[gi].avg || "미기재" };
+      btn.disabled = true;
+      btn.textContent = "저장 중…";
+      var doneEl = document.getElementById("qaDone");
+      if (doneEl) { doneEl.hidden = true; doneEl.classList.remove("err"); }
+      qaName.value = "";
+      renderEditor();
+      fillQaAvg(gi);
+      if (qaClub) {
+        fillClubSelect(qaClub, club, { blank: "클럽 선택" });
+        qaClub.value = club;
+        qaClub.disabled = isCaptainScoped();
+      }
+      mixedQuickAdd.hidden = false;
+      requestSaveRoster();
+    };
+    var dup = false;
+    (draft.mixed || []).forEach(function (g) {
+      (g.players || []).forEach(function (pl) {
+        if (String(pl.name || "").trim() === name && String(pl.club || "").trim() === club) dup = true;
+      });
+    });
+    if (dup) {
+      askConfirm({
+        title: "같은 사람이 이미 있어요",
+        message: name + " 님(" + club + ")이 혼성 명단에 이미 있습니다.\n그래도 한 명 더 넣고 바로 저장할까요?",
+        okText: "그래도 넣기",
+        cancelText: "취소"
+      }).then(function (ok) { if (ok) doAdd(); });
+      return;
+    }
+    doAdd();
+  });
+  if (qaName) qaName.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); document.getElementById("qaAdd").click(); }
   });
 
   /* 3인조 중복 이름 찾기 — 공백을 뺀 이름 기준, (미정)/(미접수) 같은 상태 글자는 제외 */
@@ -10358,6 +10410,11 @@
   function setSaving(on) {
     saveBtn.disabled = on;
     saveBtn.textContent = on ? "저장 중…" : saveLabel();
+    var qaBtn = document.getElementById("qaAdd");
+    if (qaBtn) {
+      qaBtn.disabled = on;
+      qaBtn.textContent = on ? "저장 중…" : "＋ 추가하고 바로 저장";
+    }
     if (unsavedSaveBtn) {
       unsavedSaveBtn.disabled = on;
       unsavedSaveBtn.textContent = on ? "저장 중…" : "지금 저장";
@@ -11375,7 +11432,9 @@
       renderStats();
       render();
       markSavedBaseline();   /* 🛡️ 저장 완료 — 하단 저장 바를 내립니다 */
-      closeModal(editModal);
+      var quickPending = (typeof mixedQuickPending !== "undefined") ? mixedQuickPending : null;
+      if (typeof mixedQuickPending !== "undefined") mixedQuickPending = null;
+      if (!quickPending) closeModal(editModal);
       /* 📜 수정 로그: 바뀐 내용만 요약해 남깁니다 */
       var auditEntries = auditRosterEntries(payload, auditBase);
       if (auditEntries.length) writeAudit(auditEntries, "edit");
@@ -11384,13 +11443,48 @@
       var inlineMsg = (typeof mixedInlinePending !== "undefined" && mixedInlinePending) ? mixedInlinePending : "";
       if (typeof mixedInlinePending !== "undefined") mixedInlinePending = "";
       if (inlineMsg && typeof mixedInlineName !== "undefined") mixedInlineName = "";
-      toast(inlineMsg || ((saveTab === "trio" && captainClub()
+      if (quickPending) {
+        /* 빠른 추가는 창을 닫지 않습니다 — 완료 안내를 보여 주고 다음 사람을 바로 넣게 합니다 */
+        renderEditor();
+        fillQaAvg(quickPending.gi);
+        if (qaClub) {
+          fillClubSelect(qaClub, quickPending.club, { blank: "클럽 선택" });
+          qaClub.value = quickPending.club;
+          qaClub.disabled = isCaptainScoped();
+        }
+        mixedQuickAdd.hidden = false;
+        if (qaName) qaName.value = "";
+        var qaDoneEl = document.getElementById("qaDone");
+        if (qaDoneEl) {
+          qaDoneEl.textContent = "✓ " + quickPending.name + " 님을 에버 " + quickPending.avg +
+            " 그룹에 넣고 저장했어요. 다음 사람도 바로 넣을 수 있어요.";
+          qaDoneEl.classList.remove("err");
+          qaDoneEl.hidden = false;
+        }
+        setTimeout(function () { if (qaName) qaName.focus(); }, 60);
+      }
+      toast(quickPending
+        ? ("✓ " + quickPending.name + " 님을 넣고 저장했어요. 다음 사람도 바로 넣을 수 있어요.")
+        : (inlineMsg || ((saveTab === "trio" && captainClub()
         ? captainClub() + " 명단을 저장했어요. 모든 사람 화면에 1초 안에 반영돼요."
         : "저장 완료! 모든 사람 화면에 1초 안에 반영돼요.") +
-        (removedN ? " 지운 클럽 " + removedN + "개도 DB에서 삭제했어요." : "")), 4600);
+        (removedN ? " 지운 클럽 " + removedN + "개도 DB에서 삭제했어요." : ""))), 4600);
       loadOverrides(true).then(markDbState);
     }).catch(function (err) {
       setSaving(false);
+      if (typeof mixedQuickPending !== "undefined" && mixedQuickPending) {
+        var qp = mixedQuickPending;
+        mixedQuickPending = null;
+        var qaDoneErr = document.getElementById("qaDone");
+        if (qaDoneErr) {
+          qaDoneErr.textContent = (err && err.savedRoster)
+            ? ("✓ " + qp.name + " 님을 넣고 저장했어요. 다음 사람도 바로 넣을 수 있어요.")
+            : ("⚠️ " + qp.name + " 님은 목록에 넣었지만 저장이 안 됐어요. 화면 아래 [지금 저장]을 눌러 주세요.");
+          qaDoneErr.classList.toggle("err", !(err && err.savedRoster));
+          qaDoneErr.hidden = false;
+        }
+        mixedQuickAdd.hidden = false;
+      }
       if (typeof mixedInlinePending !== "undefined" && mixedInlinePending) {
         mixedInlinePending = "";
         mixedInlineDone = "";
