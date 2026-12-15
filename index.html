@@ -13866,12 +13866,23 @@
      · 3인조 추가접수(추가접수 기간) */
   function xaDeadlineRows() {
     var rows = [];
-    var main = String((CONFIG && CONFIG.deadline) || "").replace(/^⏰\s*/, "").trim();
+    /* 3인조·혼성 정식 접수 — 관리자가 ⚙️ 대회설정에 직접 쓴 문구가 있으면 그대로,
+       기본 문구면 추가접수 마감 시각을 따라갑니다. 마감 시각이 지나면 ‘마감됨’으로 바뀝니다.
+       (예전에는 저장된 기본 문구를 그대로 읽어서, 마감된 뒤에도 ‘추가 접수 진행 중’이 남아
+        바로 위 ‘🔴 추가접수 마감’ 표시와 서로 어긋났습니다) */
+    var raw = String((CONFIG && CONFIG.deadline) || "").trim();
+    var main = "";
+    if (raw && raw !== DEFAULT_CONFIG.deadline) {
+      main = raw.replace(/^[^\w가-힣]+\s*/, "").trim();          /* 관리자가 직접 쓴 문구 */
+    } else if (raw) {
+      var close = xaParse((CONFIG.extra || {}).closeAt);
+      if (close) main = xaDayLabel(close) + " 마감" + (xaPhase() === "closed" ? "됨" : "");
+    }
     if (main) rows.push({ k: "3인조·혼성 정식 접수", v: main });
     var sc = String((CONFIG && CONFIG.scotchDeadline) || (SCOTCH && SCOTCH.deadline) || "").trim();
     rows.push({ k: "2인조 스카치", v: sc ? (sc.indexOf("까지") !== -1 ? sc : sc + " 마감") : "36팀 차면 마감" });
     var per = xaPeriodText();
-    rows.push({ k: "3인조 추가접수", v: per ? per + " 마감" : "기간 미정" });
+    rows.push({ k: "3인조 추가접수", v: per ? per + " 마감" + (xaPhase() === "closed" ? "됨" : "") : "기간 미정" });
     return rows;
   }
   function xaDeadlineBox() {
@@ -14523,7 +14534,9 @@
     }
     item.appendChild(top);
     item.appendChild(el("div", "nt-title", n.title || ""));
-    if (String(n.body || "").trim()) item.appendChild(el("div", "nt-body", n.body));
+    /* 제목과 본문이 똑같으면 한 번만 보여 줍니다 (한 줄짜리 공지를 제목·본문에 같이 적은 경우) */
+    var ntBody = String(n.body || "").trim();
+    if (ntBody && ntBody !== String(n.title || "").trim()) item.appendChild(el("div", "nt-body", n.body));
     return item;
   }
 
