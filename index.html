@@ -2991,6 +2991,7 @@
   }
   /* 폰에서 한 화면 팀 수를 골랐을 때: 줄 높이·글자를 계산값(--rh/--fs)대로 맞춥니다 */
   @media (max-width:767px){
+    .dsp-cell[data-pp="1"] .dsp-rows{height:calc(100dvh - 172px);max-height:calc(100dvh - 172px);overflow-y:auto}
     .dsp-cell[data-pp="1"] .dsp-table tbody tr{height:var(--rh,22px)}
     .dsp-cell[data-pp="1"] .dsp-table td{padding-top:2px;padding-bottom:2px}
     .dsp-cell[data-pp="1"] .dsp-table td.cpl,.dsp-cell[data-pp="1"] .dsp-table td.ctm,.dsp-cell[data-pp="1"] .dsp-table td.numv{font-size:var(--fs,11.5px)}
@@ -15080,6 +15081,7 @@
   }
   /* 저장 우선순위: 관리자가 site_config에 저장한 값 → 이 모니터의 localStorage → 기본값 */
   function dspCfg() {
+    if (DSP.preview) { DSP.cfg = DSP.preview; return DSP.cfg; }
     var db = (CONFIG && CONFIG.display && CONFIG.display.saved === true) ? CONFIG.display : null;
     var loc = dspReadLocal();
     /* DB 저장본과 이 모니터 저장본 중 더 최근에 저장한 쪽을 씁니다 (DB 저장 실패 시 옛 값으로 되돌아가지 않게) */
@@ -15335,6 +15337,7 @@
   function dspAddCell(body, it) {
     var cell = el("section", "dsp-cell");
     cell.setAttribute("data-id", it.id);
+    cell.setAttribute("data-pp", dspPerPage((DSP.cfg || dspCfg()).perPage) > 0 ? "1" : "0");
     var hd = el("div", "dsp-cell-head");
     hd.appendChild(el("div", "dsp-cell-title", it.label));
     var meta = el("div", "dsp-cell-meta", "");
@@ -15392,14 +15395,14 @@
     var pp = dspPerPage((DSP.cfg || dspCfg()).perPage);
     if (dspMobile()) {
       if (!pp) return { bp: n, pages: 1, rh: 30, hh: 25 };
-      /* 폰: 화면 높이(상단 바·칸 제목·머리글 제외)에 고른 팀 수가 들어가게 줄 높이를 맞춥니다 */
-      var vh = window.innerHeight || 700;
-      var mAvail = Math.max(220, vh - 155);
-      var mRh = Math.floor((mAvail - Math.ceil(pp * 1.8) - 6) / (pp * rpt));
-      if (!isFinite(mRh) || mRh < 14) mRh = 14;
-      var mMax = rpt === 1 ? 64 : DSP_MAX_RH;
-      if (mRh > mMax) mRh = mMax;
-      return { bp: Math.min(pp, n), pages: Math.max(1, Math.ceil(n / pp)), rh: mRh, hh: 25 };
+      /* 폰: 칸 높이(100dvh-172px)에 고른 팀 수가 정확히 들어가게 줄 높이를 맞춥니다 */
+      var mRowsH = c.rowsEl ? c.rowsEl.clientHeight : 0;
+      if (!mRowsH || mRowsH < 200 || mRowsH > (window.innerHeight || 700)) mRowsH = Math.max(220, (window.innerHeight || 700) - 172);
+      var mBp = Math.min(pp, n);
+      var mRh = Math.floor((mRowsH - 25 - Math.ceil(mBp * 1.8) - 4) / (mBp * rpt));
+      if (!isFinite(mRh) || mRh < 10) mRh = 10;
+      if (mRh > 64) mRh = 64;
+      return { bp: mBp, pages: Math.max(1, Math.ceil(n / pp)), rh: mRh, hh: 25 };
     }
     var rowsH = c.rowsEl ? c.rowsEl.clientHeight : 0;
     if (!rowsH || rowsH < 90) rowsH = 900;
@@ -15411,14 +15414,15 @@
     var hard = Math.max(1, Math.floor(DSP_MAX_ROWS / rpt));
     var cap = Math.max(1, Math.floor(body / (rpt * minRh)));
     if (cap > hard) cap = hard;
-    if (pp) cap = Math.min(pp, hard);   /* 고른 팀 수가 한 화면 단위 — 글자·줄 높이는 아래에서 그만큼 맞춥니다 */
+    if (pp) cap = Math.min(pp, hard);
     var pages = Math.max(1, Math.ceil(n / cap));
-    var bp = Math.ceil(n / pages);        /* 페이지마다 팀 수를 고르게 나눕니다 */
+    /* 팀 수를 골랐으면 그 수가 정확히 한 화면 단위입니다 (21팀·10팀 설정이 7팀씩으로 희석되던 문제) */
+    var bp = pp ? Math.min(pp, n) : Math.ceil(n / pages);
     /* 팀 구분 두꺼운 선(2.5px)은 줄 높이 밖으로도 1~1.5px씩 더 차지합니다 */
     var extra = Math.ceil(bp * 1.8) + 6;
     var rh = Math.floor((body - extra) / (bp * rpt));
     if (!isFinite(rh) || rh < 12) rh = 12;
-    var maxRh = (pp && rpt === 1) ? 72 : DSP_MAX_RH;
+    var maxRh = pp ? 72 : DSP_MAX_RH;   /* 5팀처럼 적게 골랐을 때 줄이 화면을 다 채우게 */
     if (rh > maxRh) rh = maxRh;
     if (c.rhm && rh > c.rhm) rh = c.rhm;   /* 실제로 넘쳤던 칸은 그만큼 줄여 둡니다 */
     return { bp: bp, pages: pages, rh: rh, hh: DSP_HEAD_H };
@@ -15447,8 +15451,8 @@
     var fsc = dspFontScale();
     var ppOn = dspPerPage((DSP.cfg || dspCfg()).perPage) > 0;
     c.el.setAttribute("data-pp", ppOn ? "1" : "0");
-    var fs = mob ? (ppOn ? Math.max(9.5, Math.min(14, rh * 0.6)) : 11.5) : Math.max(10.5, Math.min(24, rh * 0.68) * fsc);
-    var rk = mob ? (ppOn ? Math.max(15, Math.min(26, rh * 1.15)) : 19) : Math.max(20, Math.min(46, rh * 1.9) * (fsc < 1 ? 0.85 : 1));
+    var fs = mob ? (ppOn ? Math.max(9.5, Math.min(17, rh * 0.62)) : 11.5) : Math.max(10.5, Math.min(ppOn ? 32 : 24, rh * 0.68) * fsc);
+    var rk = mob ? (ppOn ? Math.max(15, Math.min(30, rh * 1.15)) : 19) : Math.max(20, Math.min(ppOn ? 58 : 46, rh * 1.9) * (fsc < 1 ? 0.85 : 1));
     var ct = mob ? 15.5 : Math.max(13, Math.min(26, rh * 0.6) * fsc);
     var cm = mob ? 9.5 : Math.max(9.5, Math.min(15, rh * 0.55) * (fsc < 1 ? 0.92 : 1));
     c.el.style.setProperty("--rh", rh + "px");
@@ -15505,15 +15509,23 @@
       var plan = dspCellPlan(c);
       if (plan.bp !== c.bp || plan.pages !== c.pages || plan.rh !== c.rh) { dspFillCell(c); return; }
       /* 표가 칸보다 조금이라도 길어졌으면(글꼴·테두리 오차) 줄 높이를 줄여 끝줄 잘림을 막습니다 */
-      if (c.pages > 1) return;   /* 여러 페이지 분량은 스크롤로 봅니다 */
+      var ppFit = dspPerPage((DSP.cfg || dspCfg()).perPage) > 0;
+      if (c.pages > 1 && !ppFit) return;   /* 여러 페이지 분량은 스크롤로 봅니다 */
       var t = c.rowsEl.querySelector(".dsp-table");
       if (!t) return;
       var avail = c.rowsEl.clientHeight, guard = 0;
-      while (t.offsetHeight > avail + 1 && c.rh > 13 && guard++ < 24) {
-        var over = t.offsetHeight - avail;
+      /* 팀 수 설정 시: 첫 화면 분량(bp팀) 높이가 칸을 넘으면 그만큼 줄입니다 */
+      function firstPageH() {
+        if (!ppFit) return t.offsetHeight;
+        var tbs = t.querySelectorAll("tbody");
+        var last = tbs[Math.min(c.bp, tbs.length) - 1];
+        return last ? (last.offsetTop + last.offsetHeight) : t.offsetHeight;
+      }
+      while (firstPageH() > avail + 1 && c.rh > 10 && guard++ < 24) {
+        var over = firstPageH() - avail;
         var per = Math.max(1, c.bp * dspRowsPerTeam(c));
         var cut = Math.max(1, Math.ceil(over / per));
-        c.rh = Math.max(13, c.rh - cut);
+        c.rh = Math.max(10, c.rh - cut);
         c.rhm = c.rh;
         c.el.style.setProperty("--rh", c.rh + "px");
         c.el.style.setProperty("--fs", (dspMobile() ? (c.el.getAttribute("data-pp") === "1" ? Math.max(9.5, Math.min(14, c.rh * 0.6)) : 11.5) : Math.max(10, Math.min(26, c.rh * 0.72) * dspFontScale())).toFixed(1) + "px");
@@ -15583,8 +15595,9 @@
     var plan = dspGridPlan(list, cfg);
     var sig = dspCfgSig(cfg) + "|" + list.map(function (it) { return it.id; }).join(",") +
       "|" + (dspMobile() ? "m" : "d") + "|" + plan.cols + "x" + plan.rows + "|" + (plan.solo ? "s" + DSP.solo : "g");
-    var keepWinY = window.scrollY || window.pageYOffset || 0;
+    var keepWinY = DSP.previewReset ? 0 : (window.scrollY || window.pageYOffset || 0);
     var keepCellY = {};
+    if (DSP.previewReset) { DSP.previewReset = false; DSP.cells.forEach(function (c) { c.scrollTop = 0; if (c.rowsEl) c.rowsEl.scrollTop = 0; }); }
     DSP.cells.forEach(function (c) { if (c.it) keepCellY[c.it.id] = c.rowsEl ? c.rowsEl.scrollTop : (c.scrollTop || 0); });
     if (sig !== DSP.key) { dspBuildCells(list); DSP.key = sig; force = true; }
     var rootEl = document.getElementById("dspRoot");
@@ -15693,10 +15706,22 @@
   function dspCloseSettings() {
     var m = document.getElementById("dspCfgModal");
     if (m) { m.classList.remove("open"); m.setAttribute("aria-hidden", "true"); }
+    if (DSP.preview) { DSP.preview = null; DSP.key = ""; try { dspRender(true); } catch (e) {} }
+  }
+  /* 설정에서 고르는 즉시 뒤 화면에 미리보기로 적용합니다 (저장 전에도 바로 보입니다) */
+  function dspPreviewSettings() {
+    var d = DSP.draft;
+    if (!d) return;
+    DSP.preview = dspNormCfg({ order: d.order, on: d.on, auto: d.auto, sec: d.sec, layout: d.layout, glass: d.glass !== false, perPage: d.perPage, saved: true, savedAt: Date.now() });
+    DSP.previewReset = true;
+    DSP.key = "";
+    DSP.cells.forEach(function (c) { c.rhm = 0; c.sig = ""; });
+    try { dspRender(true); } catch (e) {}
   }
   function dspOpenSettings(e) {
     if (e && e.preventDefault) e.preventDefault();
     if (!isAdmin()) { toast("관리자만 전광판 설정을 바꿀 수 있어요"); return; }
+    DSP.preview = null;
     var cfg = dspCfg();
     DSP.draft = {
       order: cfg.order.slice(),
@@ -15727,6 +15752,7 @@
     d.order[idx] = d.order[to];
     d.order[to] = tmp;
     dspPaintSettings();
+    dspPreviewSettings();
   }
   function dspPaintSettings() {
     var m = document.getElementById("dspCfgModal");
@@ -15759,7 +15785,7 @@
       cb.type = "checkbox";
       cb.className = "dsc-cb";
       cb.checked = d.on[id] !== false;
-      cb.addEventListener("change", function () { d.on[id] = cb.checked; });
+      cb.addEventListener("change", function () { d.on[id] = cb.checked; dspPreviewSettings(); });
       lab.appendChild(cb);
       lab.appendChild(el("span", null, it.label + " (" + (it.ev === "scotch" ? scotchCount() : dspBoardFor(it).rows.length) + "팀)"));
       row.appendChild(lab);
@@ -15803,6 +15829,7 @@
           d.order.forEach(function (id) { if (onN < wantN && d.on[id] === false) { d.on[id] = true; onN++; } });
         }
         dspPaintSettings();
+        dspPreviewSettings();
       });
       lays.appendChild(b);
     });
@@ -15822,7 +15849,12 @@
       b.setAttribute("aria-pressed", d.perPage === o.id ? "true" : "false");
       b.appendChild(document.createTextNode(o.label));
       if (o.sub) b.appendChild(el("small", null, o.sub));
-      b.addEventListener("click", function () { d.perPage = o.id; dspPaintSettings(); });
+      b.addEventListener("click", function () {
+        d.perPage = o.id;
+        dspPaintSettings();
+        dspPreviewSettings();
+        dspSaveSettings(null, true);   /* 고르는 즉시 적용·저장 — 저장 버튼을 따로 안 눌러도 됩니다 */
+      });
       pps.appendChild(b);
     });
     body.appendChild(pps);
@@ -15834,7 +15866,7 @@
     gcb.type = "checkbox";
     gcb.className = "dsc-cb";
     gcb.checked = d.glass !== false;
-    gcb.addEventListener("change", function () { d.glass = gcb.checked; });
+    gcb.addEventListener("change", function () { d.glass = gcb.checked; dspPreviewSettings(); });
     glab.appendChild(gcb);
     glab.appendChild(el("span", null, "금·은·동 유리 배경 켜기 (끄면 흰 배경)"));
     grow.appendChild(glab);
@@ -15847,7 +15879,7 @@
     acb.type = "checkbox";
     acb.className = "dsc-cb";
     acb.checked = !!d.auto;
-    acb.addEventListener("change", function () { d.auto = acb.checked; });
+    acb.addEventListener("change", function () { d.auto = acb.checked; dspPreviewSettings(); });
     alab.appendChild(acb);
     alab.appendChild(el("span", null, "자동으로 다음 페이지 넘기기"));
     arow.appendChild(alab);
@@ -15873,7 +15905,7 @@
     sheet.appendChild(body);
 
     var foot = el("div", "sheet-foot");
-    var status = el("div", "dsc-status", "저장 전입니다 · 넘김 간격은 " + DSP_SEC_MIN + "~" + DSP_SEC_MAX + "초 사이로 정할 수 있어요");
+    var status = el("div", "dsc-status", "고르면 바로 적용됩니다 · 팀 수는 고르는 즉시 저장돼요 · 넘김 간격은 " + DSP_SEC_MIN + "~" + DSP_SEC_MAX + "초");
     status.id = "dscStatus";
     foot.appendChild(status);
     var save = el("button", "primary", "💾 저장 (모든 모니터에 적용)");
@@ -15883,7 +15915,7 @@
     sheet.appendChild(foot);
     m.appendChild(sheet);
   }
-  function dspSaveSettings(btn) {
+  function dspSaveSettings(btn, keepOpen) {
     var d = DSP.draft;
     if (!d) return;
     var cfg = dspNormCfg({ order: d.order, on: d.on, auto: d.auto, sec: d.sec, layout: d.layout, glass: d.glass !== false, perPage: d.perPage, saved: true, savedAt: Date.now() });
@@ -15893,7 +15925,9 @@
     if (btn) { btn.disabled = true; btn.textContent = "저장 중…"; }
     function done(msg) {
       if (btn) { btn.disabled = false; btn.textContent = "💾 저장 (모든 모니터에 적용)"; }
-      if (st) st.textContent = msg || "";
+      var st2 = document.getElementById("dscStatus");
+      if (st2) st2.textContent = msg || "";
+      DSP.preview = null;
       DSP.cfg = cfg;
       DSP.key = "";
       try { dspRender(true); } catch (err) {}
@@ -15902,13 +15936,13 @@
     next.display = cfg;
     if (typeof saveSiteConfig === "function" && isAdmin()) {
       saveSiteConfig(next).then(function () {
-        done("저장했어요 · 다른 모니터에도 그대로 적용됩니다");
-        setTimeout(dspCloseSettings, 900);
+        done(keepOpen ? "적용했어요 · 다른 모니터에도 그대로 적용됩니다" : "저장했어요 · 다른 모니터에도 그대로 적용됩니다");
+        if (!keepOpen) setTimeout(dspCloseSettings, 900);
       }).catch(function (err) {
         done("이 모니터에만 적용했어요 (DB 저장 실패: " + (err && err.message ? err.message : "알 수 없는 오류") + ")");
       });
     } else {
-      done("이 모니터에만 저장했어요");
+      done(keepOpen ? "적용했어요 · 이 모니터에 저장했어요" : "이 모니터에만 저장했어요");
     }
   }
 
