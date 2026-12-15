@@ -1411,6 +1411,98 @@
   .cfg-tab-fmt .fmt-line{flex:1 1 auto;min-width:0;font-size:10.5px;font-weight:800;color:var(--text-muted);line-height:1.4;word-break:keep-all}
   .cfg-tab-fmt .fmt-btn{margin-left:auto;flex:0 0 auto;white-space:nowrap;width:auto;height:30px;padding:0 11px;font-size:11.5px;font-weight:800;gap:4px}
 
+  /* ==================================================================
+     ⚙️ 대회설정 2.0 — 위쪽 알약 탭 + 카드형 목록 (한 화면에 한 가지)
+     ================================================================== */
+  .cfg-nav{display:flex;flex-wrap:wrap;gap:6px;overflow:visible;padding:10px 12px 9px;border-bottom:1px solid var(--ts-line);
+    background:var(--surface);flex:0 0 auto}
+  .cfg-pill{flex:0 0 auto;border:1px solid var(--ts-line);background:var(--surface);color:var(--ts-sub);
+    border-radius:999px;padding:8px 12px;font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.02em;
+    cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;min-height:36px;
+    transition:background .12s,color .12s,border-color .12s}
+  .cfg-pill:hover{background:var(--ts-fill);color:var(--ts-ink)}
+  .cfg-pill.active{background:var(--ts-blue);border-color:var(--ts-blue);color:#fff;box-shadow:0 6px 14px -10px rgba(49,130,246,.95)}
+  .cfg-pill-n{font-size:11px;font-weight:900;background:rgba(25,31,40,.07);border-radius:999px;padding:1px 6px;min-width:18px;text-align:center}
+  .cfg-pill.active .cfg-pill-n{background:rgba(255,255,255,.26)}
+  .cfg-pane{display:flex;flex-direction:column;gap:10px}
+  .cfg-card{background:var(--surface);border:1px solid var(--ts-line);border-radius:16px;padding:13px}
+  .cfg-card .cfg-grid.two{grid-template-columns:1fr 1fr}
+  .cfg-card .cfg-label{text-align:left}
+  .cfg-card .cfg-help{text-align:left;margin-left:0;margin-right:0;max-width:none}
+  .cfg-card .fmt-label{text-align:left}
+  .cfg-card-h{font-size:13px;font-weight:800;color:var(--ts-ink);letter-spacing:-.02em;margin:0 0 4px;display:flex;align-items:center;gap:5px}
+  .cfg-card-p{font-size:11.5px;font-weight:600;color:var(--ts-ter);line-height:1.5;margin:0 0 10px;text-align:left}
+  .cfg-list{display:flex;flex-direction:column;gap:7px}
+  .cfg-item{background:var(--ts-fill);border-radius:14px;padding:9px 10px;display:flex;flex-direction:column;gap:7px}
+  .cfg-item.off{opacity:.55}
+  .cfg-item-head{display:flex;align-items:center;gap:6px;min-width:0}
+  .cfg-item-name{flex:1 1 auto;min-width:0;border:0;border-radius:9px;background:transparent;color:var(--ts-ink);
+    font-family:inherit;font-size:15px;font-weight:800;letter-spacing:-.03em;padding:5px 6px;min-height:34px}
+  .cfg-item-name:hover{background:var(--surface)}
+  .cfg-item-name:focus{background:var(--surface);box-shadow:0 0 0 2px rgba(49,130,246,.35);outline:none}
+  .cfg-item-head .cfg-ord{flex:0 0 auto;gap:2px}
+  .cfg-item-head .cfg-mini{width:24px;height:30px;font-size:10px;border-radius:7px;background:var(--surface)}
+  .cfg-item-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .cfg-item-sum{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0;flex:1 1 140px}
+  .cfg-sum-chip{font-size:10.5px;font-weight:800;color:var(--ts-sub);background:var(--surface);border-radius:999px;
+    padding:3px 8px;white-space:nowrap;letter-spacing:-.01em}
+  .cfg-item-act{display:flex;align-items:center;gap:4px;flex:0 0 auto;margin-left:auto}
+  .cfg-act{border:1px solid var(--ts-line);background:var(--surface);color:var(--ts-sub);border-radius:9px;
+    padding:5px 9px;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;min-height:30px;
+    display:inline-flex;align-items:center;gap:3px}
+  .cfg-act:hover{background:var(--ts-fill);color:var(--ts-ink)}
+  .cfg-act.danger{color:var(--ts-red);border-color:rgba(240,68,82,.35)}
+  .cfg-act.danger:hover{background:var(--ts-red-weak);border-color:rgba(240,68,82,.6);color:var(--ts-red)}
+  html[data-theme="dark"] .cfg-act.danger:hover{background:rgba(240,68,82,.16)}
+  .cfg-lock{font-size:10.5px;font-weight:800;color:var(--ts-ter);white-space:nowrap}
+  /* 표시 ON/OFF 스위치 */
+  .cfg-switch{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;cursor:pointer;font-size:10.5px;font-weight:800;color:var(--ts-sub)}
+  .cfg-switch input{position:absolute;opacity:0;width:1px;height:1px}
+  .cfg-tr{width:34px;height:20px;border-radius:999px;background:#d7dce2;position:relative;transition:background .15s;flex:0 0 auto}
+  .cfg-tr::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;
+    box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+  .cfg-switch input:checked+.cfg-tr{background:var(--ts-blue)}
+  .cfg-switch input:checked+.cfg-tr::after{transform:translateX(14px)}
+  .cfg-switch input:focus-visible+.cfg-tr{box-shadow:0 0 0 3px rgba(49,130,246,.28)}
+  html[data-theme="dark"] .cfg-tr{background:#3a4557}
+  .cfg-pubrow{display:flex;align-items:center;gap:7px;border-top:1px dashed var(--ts-line);padding-top:8px;
+    font-size:11px;font-weight:700;color:var(--ts-sub);line-height:1.45;cursor:pointer;text-align:left}
+  .cfg-pubrow input{width:16px;height:16px;flex:0 0 auto}
+  /* ⚠️ 저장 전 삭제 — 빨간 배너 + 되돌리기 칩 */
+  .cfg-warn{display:flex;align-items:flex-start;gap:8px;border:1px solid rgba(240,68,82,.3);background:var(--ts-red-weak);
+    border-radius:14px;padding:10px 11px;margin:0 0 10px}
+  .cfg-warn-ico{flex:0 0 auto;font-size:14px;line-height:1.3}
+  .cfg-warn-tx{min-width:0;font-size:11.5px;font-weight:700;color:#b3253a;line-height:1.5}
+  .cfg-warn-tx b{display:block;font-weight:900;margin-bottom:4px}
+  html[data-theme="dark"] .cfg-warn-tx{color:#ffb4bd}
+  .cfg-warn-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+  .cfg-undo-chip{border:1px solid rgba(240,68,82,.4);background:var(--surface);color:#b3253a;border-radius:999px;
+    padding:5px 10px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .cfg-undo-chip:hover{background:var(--ts-red-weak)}
+  html[data-theme="dark"] .cfg-undo-chip{color:#ffb4bd;border-color:rgba(240,68,82,.55)}
+  /* 한눈에 보는 대회 구성 */
+  .cfg-sum-list{display:flex;flex-direction:column;gap:1px;margin-bottom:9px}
+  .cfg-sum-row{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid var(--ts-line);min-width:0}
+  .cfg-sum-row:last-child{border-bottom:0}
+  .cfg-sum-row.off{opacity:.5}
+  .cfg-sum-name{flex:0 1 auto;font-size:12.5px;font-weight:800;color:var(--ts-ink);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cfg-sum-val{flex:1 1 auto;min-width:0;text-align:right;font-size:11px;font-weight:700;color:var(--ts-ter);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cfg-go{border:1px solid var(--ts-line);background:var(--surface);color:var(--ts-blue-deep);border-radius:12px;
+    padding:10px 12px;width:100%;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;min-height:42px}
+  .cfg-go:hover{background:var(--ts-blue-weak)}
+  html[data-theme="dark"] .cfg-go{color:#9fc7f2}
+  /* ＋ 새 종목 추가 (접이식) */
+  .cfg-addbox{border:1px dashed var(--ts-line);border-radius:16px;background:var(--surface);overflow:hidden}
+  .cfg-addbox>summary{cursor:pointer;padding:12px 14px;font-size:12.5px;font-weight:800;color:var(--ts-blue-deep);list-style:none;min-height:44px;display:flex;align-items:center}
+  .cfg-addbox>summary::-webkit-details-marker{display:none}
+  .cfg-addbox>summary::after{content:"▾";margin-left:auto;color:var(--ts-ter);font-size:12px}
+  .cfg-addbox[open]>summary::after{content:"▴"}
+  .cfg-addbox[open]>summary{border-bottom:1px solid var(--ts-line)}
+  html[data-theme="dark"] .cfg-addbox>summary{color:#9fc7f2}
+  .cfg-add{border:0;border-radius:0;padding:12px 13px 14px;margin-top:0}
+  .cfg-period{font-size:14px;font-weight:800;color:var(--ts-ink);letter-spacing:-.02em;margin:2px 0 6px;text-align:left}
+
   /* ⏰ 추가접수 기간 ✏️ · 사다리 추첨 안내 */
   .xa-period-edit{margin-left:0;border:1px solid var(--border);background:var(--surface-2);color:var(--text-muted);border-radius:999px;width:34px;height:34px;padding:0;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
   .xa-period-edit:hover{background:var(--accent-soft)}
@@ -2339,6 +2431,12 @@
   .cfg-restore-cap{font-size:12.5px;font-weight:900;color:#e5484d;margin-bottom:5px}
   .cfg-restore .mini-btn.danger{margin-top:9px;border-color:rgba(239,68,68,.5);color:#e5484d;font-weight:900}
   .cfg-bk .mini-btn{flex:1 1 150px;justify-content:center;min-height:44px}
+  /* ⚠️ 경기 방식 시트 안의 ‘이 종목 삭제’ */
+  .fmt-danger{margin-top:18px;padding:12px 13px;border-radius:14px;border:1px solid rgba(239,68,68,.38);background:var(--ts-red-weak)}
+  .fmt-danger-cap{font-size:12.5px;font-weight:900;color:#e5484d;margin-bottom:5px}
+  .fmt-danger-note{font-size:11.5px;font-weight:700;color:var(--ts-sub);line-height:1.5;text-align:left}
+  .fmt-danger .mini-btn.danger{margin-top:9px;border-color:rgba(239,68,68,.5);color:#e5484d;font-weight:900;background:var(--surface)}
+  html[data-theme="dark"] .fmt-danger-cap,html[data-theme="dark"] .fmt-danger .mini-btn.danger{color:#ffb4bd}
 
   /* 삭제/수정 글자 버튼 — 작은 아이콘(✕) 대신 누르기 쉽게 */
   .sn-btn-del{min-height:44px;border-radius:12px;border:0;background:transparent;color:#e11d48;
@@ -3247,10 +3345,11 @@
     <div class="sheet-head">
       <div>
         <div class="sheet-title" id="configTitle">⚙️ 대회설정</div>
-        <div class="sheet-sub">필요한 설정만 모았습니다 · 저장하면 모든 화면에 1초 안에 반영됩니다</div>
+        <div class="sheet-sub">위 탭에서 고르고, 저장하면 모든 화면에 1초 안에 반영됩니다</div>
       </div>
       <button type="button" class="icon-btn" data-close="configModal" aria-label="닫기">✕</button>
     </div>
+    <div class="cfg-nav" id="configNav" role="tablist" aria-label="대회설정 항목"></div>
     <div class="sheet-body"><div id="configBody"></div></div>
     <div class="sheet-foot cfg-foot">
       <button type="button" class="primary" id="configSaveBtn">💾 설정 저장</button>
@@ -3677,6 +3776,9 @@
     photos: "📝 추가접수·게시판"
   };
   var BUILTIN_ORDER = ["guide", "trio12", "trio3", "scoreboard", "mixed", "scotch", "photos"];
+  /* 🔒 앱의 기본 화면 — 지우면 앱이 망가지므로 종목 삭제 대상에서 뺍니다
+     (📋 경기요강·📝 추가접수·게시판·🏆 실시간 순위는 ⚙️ 대회설정에서도 지울 수 없습니다) */
+  var CFG_PROTECTED_TABS = { guide: 1, photos: 1, scoreboard: 1 };
   var CUSTOM_KIND_LABEL = {
     "custom-team": "팀전(조별)",
     "custom-avg": "개인전(에버별·클럽별)",
@@ -3808,6 +3910,8 @@
     rosterLocked: false,
     /* 🎳 추가접수: 이 시간 전에는 ‘오픈 예정’, 사이에는 ‘접수 중’, 지나면 ‘마감’ */
     extra: { openAt: "2026-12-14T09:00", closeAt: "2026-12-15T18:00" },
+    /* 🗑 관리자가 저장해서 뺀 기본 종목의 키 — 여기 들어 있는 종목은 다시 살리지 않습니다 */
+    removed: [],
     tabs: BUILTIN_ORDER.map(function (k) {
       return { key: k, kind: k, label: BUILTIN_LABEL[k], visible: true, cap: 0, desc: "", adminOnly: k === "scoreboard" };
     }),
@@ -3891,8 +3995,17 @@
         return { order: order, on: on, auto: d.auto !== false, sec: sec, layout: lay, glass: d.glass !== false, perPage: pp, saved: d.saved === true, savedAt: cfgNum(d.savedAt) };
       })(s.display),
       tabs: [],
+      removed: [],
       guide: {}
     };
+
+    /* 🗑 저장해서 뺀 기본 종목 — 목록에 없어도 다시 붙이지 않습니다 (기본 화면 3개는 항상 지킵니다) */
+    var removedIn = Array.isArray(s.removed) ? s.removed : [];
+    removedIn.forEach(function (k) {
+      k = cfgStr(k).trim();
+      if (!k || BUILTIN_ORDER.indexOf(k) < 0 || CFG_PROTECTED_TABS[k]) return;
+      if (out.removed.indexOf(k) < 0) out.removed.push(k);
+    });
 
     /* 탭: 기본 6개는 순서를 기억하고, 새 메뉴(custom_*)는 사용자가 정한 순서대로 */
     var seen = {};
@@ -3924,6 +4037,7 @@
        단 🏆 실시간 순위는 3인조 탭 바로 뒤에 오도록 넣습니다. */
     BUILTIN_ORDER.forEach(function (k) {
       if (seen[k]) return;
+      if (out.removed.indexOf(k) >= 0) return;
       var t = { key: k, kind: k, label: BUILTIN_LABEL[k], visible: true, adminOnly: k === "scoreboard", cap: 0, desc: "", format: normalizeFormat(null, k, k) };
       if (k === "scoreboard") {
         var at = -1;
@@ -10998,6 +11112,7 @@
     if (!isAdmin()) { toast("관리자만 대회설정을 열 수 있어요"); return; }
     if (!session) { toast("먼저 관리자로 로그인해 주세요"); openAuth("admin"); return; }
     cfgDraft = clone(CONFIG);
+    if (!Array.isArray(cfgDraft.removed)) cfgDraft.removed = [];
     cfgDraft.title = CONFIG.title || DATA.title || DEFAULT_TITLE;
     cfgDraft.subtitle = CONFIG.subtitle || DATA.subtitle || DEFAULT_SUBTITLE;
     cfgDraft.year = DATA.year || CONFIG.year || new Date().getFullYear();
@@ -11009,13 +11124,8 @@
     if (body) body.scrollTop = 0;
   }
 
-  function cfgSection(title) {
-    var s = el("section", "cfg-section");
-    s.appendChild(el("div", "cfg-head", title));
-    return s;
-  }
-  function cfgGrid(parent) {
-    var g = el("div", "cfg-grid");
+  function cfgGrid(parent, cls) {
+    var g = el("div", "cfg-grid" + (cls ? " " + cls : ""));
     parent.appendChild(g);
     return g;
   }
@@ -11057,149 +11167,365 @@
   function linesToText(arr) { return (Array.isArray(arr) ? arr : []).join("\n"); }
   function textToLines(text) { return String(text || "").split("\n").map(function (s) { return s.replace(/\s+$/, ""); }); }
 
-  function renderConfigUI() {
-    if (!cfgDraft) return;
-    configBodyEl.innerHTML = "";
+  /* ================================================================
+     ⚙️ 대회설정 2.0 — 위쪽 알약 탭으로 갈라서 한 화면에 한 가지만
+     · 기본 정보 / 종목·경기 / 정원·접수 / 경기요강 / 백업·복원
+     · 종목은 카드 한 장에 [이름 · 요약 · ✏️수정 / 🗑삭제 / ▲▼순서]만 남깁니다
+     · 삭제는 초안에만 반영되고, 💾 설정 저장을 눌러야 실제로 사라집니다
+       (📋 경기요강·📝 추가접수·🏆 실시간 순위는 앱의 기본 화면이라 지울 수 없습니다)
+     ================================================================ */
+  var cfgPane = "basic";
+  var CFG_PANES = [
+    { id: "basic", label: "기본 정보" },
+    { id: "tabs", label: "종목·경기" },
+    { id: "caps", label: "정원·접수" },
+    { id: "guide", label: "경기요강" },
+    { id: "backup", label: "백업·복원" }
+  ];
 
-    /* 1) 대회 기본 정보 */
-    var s1 = cfgSection("🏷️ 대회 기본 정보");
-    var g1 = cfgGrid(s1);
-    cfgField(g1, "메인 제목", cfgDraft.title, function (v) { cfgDraft.title = v; }, { full: true, placeholder: "26년 4분기 진우볼링 상주클럽대회" });
-    cfgField(g1, "연도", cfgDraft.year, function (v) { cfgDraft.year = Number(v) || 0; }, { type: "number", min: 2000, placeholder: "2026" });
-    cfgField(g1, "분기", cfgDraft.quarter, function (v) { cfgDraft.quarter = Number(v) || 0; }, {
+  /* 아직 저장 전인데 목록에서 빠진 종목 = 되돌릴 수 있는 삭제 */
+  function cfgPendingRemovedTabs() {
+    if (!cfgDraft) return [];
+    var now = {};
+    (cfgDraft.tabs || []).forEach(function (t) { now[t.key] = true; });
+    return (CONFIG.tabs || []).filter(function (t) { return !now[t.key]; });
+  }
+  function cfgCanDeleteTab(t) {
+    if (!t) return false;
+    return !CFG_PROTECTED_TABS[t.key] && !CFG_PROTECTED_TABS[t.kind];
+  }
+  function cfgBuiltinTab(k) {
+    return {
+      key: k, kind: k, label: BUILTIN_LABEL[k], visible: true,
+      adminOnly: k === "scoreboard", cap: 0, desc: "",
+      format: normalizeFormat(null, k, k)
+    };
+  }
+  /* 카드에 한 줄로 보여 줄 핵심 요약 칩 — 인원·게임 수·합산·정원 */
+  function cfgTabChips(t) {
+    var chips = [];
+    var kind = t.kind || "";
+    if (kind === "scoreboard") {
+      var sc = cfgDraft.scoreboard || {};
+      function gx(v) { return Number(v) === 3 ? 3 : 2; }
+      chips.push("실시간 순위");
+      chips.push("3인조 " + gx(sc.games) + "G");
+      chips.push("스카치 " + gx(sc.scotchGames) + "G");
+      chips.push("혼성 " + gx(sc.mixedGames) + "G");
+      return chips;
+    }
+    if (kind === "guide") { chips.push("포스터·공지"); return chips; }
+    if (kind === "photos") { chips.push("추가접수·방명록"); return chips; }
+    if (kind === "custom-page") { chips.push("안내 글"); return chips; }
+    var f = normalizeFormat(t.format, t.key, kind);
+    chips.push(sizeText(f.size) || "인원 없음");
+    if (f.games) chips.push(f.games + "게임");
+    if (f.scoring) chips.push(f.scoring);
+    if (f.handicap) chips.push("핸디 " + f.handicap);
+    if (t.cap) chips.push("정원 " + t.cap);
+    return chips;
+  }
+
+  function cfgDeleteTab(tab) {
+    if (!cfgDraft || !tab) return;
+    var i = cfgDraft.tabs.indexOf(tab);
+    if (i < 0) return;
+    cfgDraft.tabs.splice(i, 1);
+    if (BUILTIN_ORDER.indexOf(tab.key) >= 0 && !CFG_PROTECTED_TABS[tab.key]) {
+      cfgDraft.removed = (cfgDraft.removed || []).filter(function (k) { return k !== tab.key; });
+      cfgDraft.removed.push(tab.key);
+    }
+  }
+  /* 키로 찾아서 지웁니다 — 경기 방식 시트처럼 CONFIG의 탭을 들고 있을 때 씁니다 */
+  function cfgDeleteTabByKey(key) {
+    if (!cfgDraft) return false;
+    var hit = null;
+    (cfgDraft.tabs || []).forEach(function (t) { if (t && t.key === key) hit = t; });
+    if (!hit) return false;
+    cfgDeleteTab(hit);
+    return true;
+  }
+  /* 기본 종목은 원래 자리(3인조·순위 자리)로 되돌려 넣습니다 */
+  function cfgInsertTab(tab) {
+    if (!cfgDraft) return;
+    var order = BUILTIN_ORDER.indexOf(tab.key);
+    if (order >= 0) {
+      var at = -1;
+      cfgDraft.tabs.forEach(function (x, i) {
+        var o = BUILTIN_ORDER.indexOf(x.key);
+        if (o >= 0 && o > order && at < 0) at = i;
+      });
+      if (at >= 0) { cfgDraft.tabs.splice(at, 0, tab); return; }
+    }
+    cfgDraft.tabs.push(tab);
+  }
+  function cfgRestoreTab(saved) {
+    if (!cfgDraft || !saved) return;
+    if (cfgDraft.tabs.some(function (t) { return t.key === saved.key; })) return;
+    cfgInsertTab(clone(saved));
+    cfgDraft.removed = (cfgDraft.removed || []).filter(function (k) { return k !== saved.key; });
+    renderConfigUI();
+    toast("‘" + (saved.label || saved.key) + "’을 목록에 다시 넣었어요. 💾 설정 저장을 누르면 화면에 나타납니다.", 3600);
+  }
+  /* ⚠️ 삭제 확인 — 초안에서만 빼고, 영향 범위를 분명히 적어 둡니다 */
+  function cfgAskDelete(tab) {
+    var builtin = BUILTIN_ORDER.indexOf(tab.key) >= 0;
+    askConfirm({
+      title: "‘" + tab.label + "’ " + (builtin ? "종목" : "메뉴") + "을 삭제할까요?",
+      message: "메뉴 탭과 선수 입력 화면이 목록에서 빠집니다. 지금은 초안만 바뀌고, 💾 설정 저장을 눌러야 모든 사람 화면에서 사라집니다.",
+      extra: "· 이미 입력한 명단은 DB에 그대로 남습니다\n· 🏆 실시간 순위 · 📺 전광판의 기록도 지워지지 않습니다\n· 저장을 누르기 전에는 [취소]나 ‘되돌리기’로 되살릴 수 있습니다",
+      okText: "목록에서 빼기",
+      danger: true
+    }).then(function (ok) {
+      if (!ok) return;
+      cfgDeleteTab(tab);
+      renderConfigUI();
+      toast("‘" + tab.label + "’을 목록에서 뺐습니다. 💾 설정 저장을 눌러야 실제로 사라져요.", 4000);
+    });
+  }
+  /* ⚠️ 빨간 배너 — 저장 전 삭제 목록과 한 번에 되돌리기 */
+  function cfgWarnBox(list) {
+    var box = el("div", "cfg-warn");
+    box.appendChild(el("span", "cfg-warn-ico", "⚠️"));
+    var tx = el("div", "cfg-warn-tx");
+    tx.appendChild(el("b", null, "삭제 표시 " + list.length + "건 — 아직 저장 전이라 지워지지 않았어요."));
+    var chips = el("div", "cfg-warn-chips");
+    list.forEach(function (t) {
+      var b = el("button", "cfg-undo-chip", "↩ " + (t.label || t.key) + " 되돌리기");
+      b.type = "button";
+      b.addEventListener("click", function () { cfgRestoreTab(t); });
+      chips.appendChild(b);
+    });
+    tx.appendChild(chips);
+    box.appendChild(tx);
+    return box;
+  }
+
+  function renderCfgNav() {
+    var nav = document.getElementById("configNav");
+    if (!nav || !cfgDraft) return;
+    nav.innerHTML = "";
+    CFG_PANES.forEach(function (p) {
+      var b = el("button", "cfg-pill" + (cfgPane === p.id ? " active" : ""), p.label);
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", cfgPane === p.id ? "true" : "false");
+      b.setAttribute("aria-label", "대회설정 " + p.label);
+      if (p.id === "tabs") {
+        b.appendChild(el("span", "cfg-pill-n", String((cfgDraft.tabs || []).length)));
+      }
+      b.addEventListener("click", function () {
+        if (cfgPane === p.id) return;
+        cfgPane = p.id;
+        renderConfigUI();
+        var body = configBodyEl;
+        if (body && body.parentNode) body.parentNode.scrollTop = 0;
+      });
+      nav.appendChild(b);
+    });
+  }
+
+  function updateConfigFootHint() {
+    var h = document.getElementById("configHint");
+    if (!h) return;
+    var pend = cfgPendingRemovedTabs();
+    h.textContent = pend.length
+      ? "삭제 표시 " + pend.length + "건은 💾 설정 저장을 눌러야 실제로 사라져요. 그 전에는 되돌릴 수 있습니다."
+      : "관리자만 저장할 수 있어요. 바꾼 값은 저장을 눌러야 모든 사람 화면에 반영됩니다.";
+  }
+
+  /* ---------- 종목 카드 한 장 ---------- */
+  function cfgPubRow(t) {
+    var row = el("label", "cfg-pubrow");
+    var cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = t.adminOnly === false;
+    cb.setAttribute("aria-label", t.label + " 누구나 보기");
+    row.appendChild(cb);
+    var tx = el("span", null, t.adminOnly === false
+      ? "누구나 보기 — 로그인 없이도 메뉴에 보입니다 (점수 입력은 이사·관리자만)"
+      : "🔒 관리자만 보기 — 지금은 관리자 메뉴에만 보입니다");
+    row.appendChild(tx);
+    cb.addEventListener("change", function () {
+      t.adminOnly = !cb.checked;
+      tx.textContent = cb.checked
+        ? "누구나 보기 — 로그인 없이도 메뉴에 보입니다 (점수 입력은 이사·관리자만)"
+        : "🔒 관리자만 보기 — 지금은 관리자 메뉴에만 보입니다";
+    });
+    return row;
+  }
+
+  function cfgItemCard(t, i) {
+    var item = el("div", "cfg-item" + (t.visible === false ? " off" : ""));
+    var head = el("div", "cfg-item-head");
+
+    var ord = el("div", "cfg-ord");
+    var up = el("button", "cfg-mini", "▲");
+    up.type = "button";
+    up.disabled = i === 0;
+    up.setAttribute("aria-label", (t.label || "종목") + " 위로 이동");
+    up.title = "위로";
+    up.addEventListener("click", function () {
+      var a = cfgDraft.tabs;
+      var tmp = a[i - 1]; a[i - 1] = a[i]; a[i] = tmp;
+      renderConfigUI();
+    });
+    var down = el("button", "cfg-mini", "▼");
+    down.type = "button";
+    down.disabled = i === cfgDraft.tabs.length - 1;
+    down.setAttribute("aria-label", (t.label || "종목") + " 아래로 이동");
+    down.title = "아래로";
+    down.addEventListener("click", function () {
+      var a = cfgDraft.tabs;
+      var tmp = a[i + 1]; a[i + 1] = a[i]; a[i] = tmp;
+      renderConfigUI();
+    });
+    ord.appendChild(up);
+    ord.appendChild(down);
+    head.appendChild(ord);
+
+    var name = document.createElement("input");
+    name.type = "text";
+    name.className = "cfg-item-name";
+    name.value = t.label || "";
+    name.setAttribute("aria-label", "종목 이름");
+    name.addEventListener("input", function () { t.label = name.value; });
+    head.appendChild(name);
+
+    var sw = el("label", "cfg-switch");
+    var cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = t.visible !== false;
+    cb.setAttribute("aria-label", (t.label || "종목") + " 메뉴에 표시");
+    sw.appendChild(cb);
+    sw.appendChild(el("span", "cfg-tr"));
+    sw.appendChild(el("span", "cfg-switch-tx", "표시"));
+    cb.addEventListener("change", function () {
+      t.visible = cb.checked;
+      renderConfigUI();
+    });
+    head.appendChild(sw);
+    item.appendChild(head);
+
+    var foot = el("div", "cfg-item-foot");
+    var sum = el("div", "cfg-item-sum");
+    cfgTabChips(t).forEach(function (txt) { sum.appendChild(el("span", "cfg-sum-chip", txt)); });
+    foot.appendChild(sum);
+
+    var act = el("div", "cfg-item-act");
+    if (FORMAT_KINDS[t.kind]) {
+      var eb = el("button", "cfg-act", "✏️ 수정");
+      eb.type = "button";
+      eb.setAttribute("aria-label", (t.label || "종목") + " 경기 방식 수정");
+      eb.addEventListener("click", function () {
+        openFormatSheet(t.key, function (nf) {
+          t.format = nf;
+          if (cfgDraft) renderConfigUI();
+        });
+      });
+      act.appendChild(eb);
+    }
+    if (cfgCanDeleteTab(t)) {
+      var db = el("button", "cfg-act danger", "🗑 삭제");
+      db.type = "button";
+      db.setAttribute("aria-label", (t.label || "종목") + " 삭제");
+      db.addEventListener("click", function () { cfgAskDelete(t); });
+      act.appendChild(db);
+    } else {
+      act.appendChild(el("span", "cfg-lock", "🔒 기본 화면"));
+    }
+    foot.appendChild(act);
+    item.appendChild(foot);
+
+    if (t.key === "scoreboard") item.appendChild(cfgPubRow(t));
+    return item;
+  }
+
+  /* ---------- 1) 기본 정보 ---------- */
+  function cfgBasicPane(pane) {
+    var card = el("div", "cfg-card");
+    card.appendChild(el("div", "cfg-card-h", "🏷️ 대회 이름 · 마감 안내"));
+    var g = cfgGrid(card, "two");
+    cfgField(g, "메인 제목", cfgDraft.title, function (v) { cfgDraft.title = v; }, { full: true, placeholder: "26년 4분기 진우볼링 상주클럽대회" });
+    cfgField(g, "연도", cfgDraft.year, function (v) { cfgDraft.year = Number(v) || 0; }, { type: "number", min: 2000, placeholder: "2026" });
+    cfgField(g, "분기", cfgDraft.quarter, function (v) { cfgDraft.quarter = Number(v) || 0; }, {
       options: [["1", "1분기"], ["2", "2분기"], ["3", "3분기"], ["4", "4분기"]]
     });
-    cfgField(g1, "기준일", cfgDraft.baseDate, function (v) { cfgDraft.baseDate = v; }, { type: "date", help: "대회 명단 기준일입니다." });
-    cfgField(g1, "상단 마감일 문구", cfgDraft.deadline, function (v) { cfgDraft.deadline = v; }, {
+    cfgField(g, "기준일", cfgDraft.baseDate, function (v) { cfgDraft.baseDate = v; }, { type: "date", help: "대회 명단 기준일입니다." });
+    cfgField(g, "상단 마감일 문구", cfgDraft.deadline, function (v) { cfgDraft.deadline = v; }, {
       full: true,
       textarea: true,
       placeholder: "⏰ 추가 접수 진행 중 · 12/15(화) 18:00 마감",
-      help: "제목 아래 가운데에 그대로 뜨는 문구입니다. 길면 두 줄로 보여 잘리지 않습니다. 비우면 표시되지 않습니다. (기본 문구는 추가접수 마감 시각을 따라가고, 시간이 지나면 자동으로 ‘마감’으로 바뀍니다)"
+      help: "제목 아래 가운데에 그대로 뜹니다. 비우면 표시되지 않고, 기본 문구는 추가접수 마감 시각을 따라갑니다."
     });
-    configBodyEl.appendChild(s1);
+    pane.appendChild(card);
 
-    /* 2) 종목 & 경기 방식 */
-    var s2 = cfgSection("🎳 종목 & 경기 방식");
-    s2.appendChild(el("div", "cfg-note", "이름·순서·공개를 정하고, ✏️에서 인원·게임 수·합산 방식·핸디를 바꿉니다. 새 종목을 넣고 저장하면 메뉴 탭과 선수 입력칸이 자동으로 생깁니다."));
-    var list = el("div", "cfg-tabs");
-    cfgDraft.tabs.forEach(function (t, i) {
-      var card = el("div", "cfg-tab-card");
-      var row = el("div", "cfg-tab-top");
-      var ord = el("div", "cfg-ord");
-      var up = el("button", "cfg-mini", "▲"); up.type = "button";
-      up.disabled = i === 0;
-      up.setAttribute("aria-label", "위로 이동");
-      up.addEventListener("click", function () {
-        var a = cfgDraft.tabs;
-        var tmp = a[i - 1]; a[i - 1] = a[i]; a[i] = tmp;
-        renderConfigUI();
-      });
-      var down = el("button", "cfg-mini", "▼"); down.type = "button";
-      down.disabled = i === cfgDraft.tabs.length - 1;
-      down.setAttribute("aria-label", "아래로 이동");
-      down.addEventListener("click", function () {
-        var a = cfgDraft.tabs;
-        var tmp = a[i + 1]; a[i + 1] = a[i]; a[i] = tmp;
-        renderConfigUI();
-      });
-      ord.appendChild(up); ord.appendChild(down);
-      row.appendChild(ord);
-
-      var cell = el("div", "cfg-tab-cell");
-      var name = document.createElement("input");
-      name.type = "text";
-      name.className = "te-input";
-      name.value = t.label || "";
-      name.setAttribute("aria-label", "탭 이름");
-      name.addEventListener("input", function () { t.label = name.value; });
-      cell.appendChild(name);
-      cell.appendChild(el("span", "cfg-help", (t.kind.indexOf("custom-") === 0 ? "새 종목 · " : "기본 종목 · ") + customKindText(t) + (t.cap ? " · 정원 " + t.cap : "")));
-      row.appendChild(cell);
-
-      var lab = el("label", "cfg-check");
-      var cb = document.createElement("input");
-      cb.type = "checkbox";
-      cb.checked = t.visible !== false;
-      cb.addEventListener("change", function () { t.visible = cb.checked; });
-      lab.appendChild(cb);
-      lab.appendChild(el("span", null, "표시"));
-      row.appendChild(lab);
-
-      if (t.kind.indexOf("custom-") === 0) {
-        var del = el("button", "cfg-mini", "🗑");
-        del.type = "button";
-        del.title = t.label + " 메뉴 삭제";
-        del.setAttribute("aria-label", t.label + " 메뉴 삭제");
-        del.addEventListener("click", function () {
-          askConfirm({
-            title: "메뉴를 삭제할까요?",
-            message: "‘" + t.label + "’ 메뉴를 목록에서 지웁니다.\n입력해 둔 명단 데이터는 DB에 그대로 남습니다.",
-            okText: "메뉴 삭제",
-            danger: true
-          }).then(function (okDel) {
-            if (!okDel) return;
-            var idx = cfgDraft.tabs.indexOf(t);
-            if (idx < 0) return;
-            cfgDraft.tabs.splice(idx, 1);
-            renderConfigUI();
-          });
-        });
-        row.appendChild(del);
-      } else {
-        row.appendChild(el("span"));
-      }
-      card.appendChild(row);
-
-      /* 🏆 실시간 순위: 관리자만 보기 ↔ 누구나 보기 (기본: 관리자만) */
-      if (t.key === "scoreboard") {
-        var pub = el("label", "cfg-tab-fmt cfg-pub");
-        var pubCb = document.createElement("input");
-        pubCb.type = "checkbox";
-        pubCb.checked = t.adminOnly === false;
-        pubCb.setAttribute("aria-label", t.label + " 누구나 보기");
-        pub.appendChild(pubCb);
-        var pubNote = el("span", "fmt-line", t.adminOnly === false
-          ? "누구나 보기 — 로그인 없이도 메뉴에 보입니다 (점수 입력은 이사·관리자만)"
-          : "🔒 관리자만 보기 — 지금은 관리자 메뉴에만 보입니다");
-        pub.appendChild(pubNote);
-        pubCb.addEventListener("change", function () {
-          t.adminOnly = !pubCb.checked;
-          pubNote.textContent = pubCb.checked
-            ? "누구나 보기 — 로그인 없이도 메뉴에 보입니다 (점수 입력은 이사·관리자만)"
-            : "🔒 관리자만 보기 — 지금은 관리자 메뉴에만 보입니다";
-        });
-        card.appendChild(pub);
-      }
-
-      /* 경기 방식 한 줄 + ✏️ (🏆 실시간 순위는 자체 ⚙️ 설정을 씁니다) */
-      var fmtLine = el("div", "cfg-tab-fmt");
-      if (t.kind === "scoreboard") {
-        var scfg = cfgDraft.scoreboard || {};
-        fmtLine.appendChild(el("span", "fmt-line", "🎳 3종목 실시간 순위 · 3인조 " + (Number(scfg.games) === 3 ? 3 : 2) + "G · 스카치 " + (Number(scfg.scotchGames) === 3 ? 3 : 2) + "G · 혼성 " + (Number(scfg.mixedGames) === 3 ? 3 : 2) + "G"));
-        fmtLine.appendChild(el("span", "cfg-help", "게임 수·순위 묶음은 🏆 실시간 순위 화면의 ⚙️ 설정에서 바꿉니다"));
-      } else {
-        var f = normalizeFormat(t.format, t.key, t.kind);
-        var desc = formatSummaryText(t) || "경기 방식 없음";
-        fmtLine.appendChild(el("span", "fmt-line", "🎳 " + desc));
-        /* 혼성은 실제 집계 방식(대표 1명 · 게임 합계+핸디)을 그대로 적어 혼동을 없앱니다 */
-        if (t.key === "mixed" || t.kind === "mixed") {
-          fmtLine.appendChild(el("span", "cfg-help", "혼성 순위 = 각 팀 대표 1명의 " + (Number((cfgDraft.scoreboard || {}).mixedGames) === 3 ? 3 : 2) + "게임 합계(+핸디) · 팀원 전원 점수는 집계하지 않습니다"));
-        }
-        var fbtn = el("button", "cfg-mini fmt-btn", "✏️ 경기방식");
-        fbtn.type = "button";
-        fbtn.setAttribute("aria-label", t.label + " 경기 방식 수정");
-        fbtn.addEventListener("click", function () {
-          openFormatSheet(t.key, function (nf) {
-            t.format = nf;
-            if (cfgDraft) renderConfigUI();
-          });
-        });
-        fmtLine.appendChild(fbtn);
-      }
-      card.appendChild(fmtLine);
-      list.appendChild(card);
+    /* 한눈에 보는 지금 구성 — 여기서 종목 화면으로 바로 넘어갑니다 */
+    var sum = el("div", "cfg-card");
+    sum.appendChild(el("div", "cfg-card-h", "🎳 지금 대회 구성"));
+    var rows = el("div", "cfg-sum-list");
+    (cfgDraft.tabs || []).forEach(function (t) {
+      var r = el("div", "cfg-sum-row" + (t.visible === false ? " off" : ""));
+      r.appendChild(el("span", "cfg-sum-name", t.label));
+      r.appendChild(el("span", "cfg-sum-val", cfgTabChips(t).join(" · ")));
+      rows.appendChild(r);
     });
-    s2.appendChild(list);
+    if (!rows.children.length) rows.appendChild(el("div", "cfg-help", "등록된 종목이 없습니다."));
+    sum.appendChild(rows);
+    var go = el("button", "cfg-go", "종목·경기 방식 고치기 →");
+    go.type = "button";
+    go.addEventListener("click", function () {
+      cfgPane = "tabs";
+      renderConfigUI();
+      if (configBodyEl && configBodyEl.parentNode) configBodyEl.parentNode.scrollTop = 0;
+    });
+    sum.appendChild(go);
+    pane.appendChild(sum);
+  }
+
+  /* ---------- 2) 종목 & 경기 방식 ---------- */
+  function cfgTabsPane(pane) {
+    var card = el("div", "cfg-card");
+    card.appendChild(el("div", "cfg-card-h", "🎳 종목 & 경기 방식"));
+    var showN = (cfgDraft.tabs || []).filter(function (t) { return t.visible !== false; }).length;
+    card.appendChild(el("div", "cfg-card-p",
+      "종목 " + (cfgDraft.tabs || []).length + "개 · 메뉴에 " + showN + "개 표시 중 — 이름을 고치고 순서를 바꾸고, ✏️에서 인원·게임 수·핸디를 바꿉니다."));
+    var pend = cfgPendingRemovedTabs();
+    if (pend.length) card.appendChild(cfgWarnBox(pend));
+    var list = el("div", "cfg-list");
+    (cfgDraft.tabs || []).forEach(function (t, i) { list.appendChild(cfgItemCard(t, i)); });
+    if (!(cfgDraft.tabs || []).length) {
+      list.appendChild(el("div", "cfg-help", "남은 종목이 없습니다. 아래 ‘지운 종목 되살리기’나 ‘＋ 새 종목 추가’를 눌러 주세요."));
+    }
+    card.appendChild(list);
+    pane.appendChild(card);
+
+    /* 저장까지 마쳐서 목록에서 빠진 기본 종목 — 다시 넣는 길을 늘 열어 둡니다 */
+    var restorable = (CONFIG.removed || []).filter(function (k) {
+      if (!BUILTIN_LABEL[k] || CFG_PROTECTED_TABS[k]) return false;
+      return !(cfgDraft.tabs || []).some(function (t) { return t.key === k; });
+    });
+    if (restorable.length) {
+      var rc = el("div", "cfg-card");
+      rc.appendChild(el("div", "cfg-card-h", "🩹 지운 종목 되살리기"));
+      rc.appendChild(el("div", "cfg-card-p", "저장해서 목록에서 빠진 기본 종목입니다. 누르면 원래 자리에 기본 설정으로 다시 들어갑니다(인원·게임 수는 ✏️에서 다시 맞춰 주세요)."));
+      var chips = el("div", "cfg-warn-chips");
+      restorable.forEach(function (k) {
+        var b = el("button", "cfg-undo-chip", "＋ " + BUILTIN_LABEL[k]);
+        b.type = "button";
+        b.addEventListener("click", function () { cfgRestoreTab(cfgBuiltinTab(k)); });
+        chips.appendChild(b);
+      });
+      rc.appendChild(chips);
+      pane.appendChild(rc);
+    }
+
+    /* 새 종목 추가 — 평소에는 접어 둡니다 */
+    var det = document.createElement("details");
+    det.className = "cfg-addbox";
+    var sm = document.createElement("summary");
+    sm.textContent = "＋ 새 종목 추가 (4인조·개인전 등)";
+    det.appendChild(sm);
 
     var add = el("div", "cfg-add");
     var addKind = document.createElement("select");
@@ -11279,73 +11605,42 @@
       toast("‘" + label + "’ 종목을 넣었습니다. 💾 설정 저장을 누르면 탭과 입력칸이 생겨요", 4200);
     });
     add.appendChild(addBtn);
-    s2.appendChild(add);
-    configBodyEl.appendChild(s2);
+    det.appendChild(add);
+    pane.appendChild(det);
+  }
 
-    /* 3) 정원 설정 */
-    var s3 = cfgSection("👥 정원 설정");
-    var g3 = cfgGrid(s3);
-    cfgField(g3, "1조 정원", cfgDraft.caps.g1, function (v) { cfgDraft.caps.g1 = Number(v) || 0; }, { type: "number", min: 1 });
-    cfgField(g3, "2조 정원", cfgDraft.caps.g2, function (v) { cfgDraft.caps.g2 = Number(v) || 0; }, { type: "number", min: 1 });
-    cfgField(g3, "3조 정원", cfgDraft.caps.g3, function (v) { cfgDraft.caps.g3 = Number(v) || 0; }, { type: "number", min: 1 });
-    cfgField(g3, "2인조 스카치 정원", cfgDraft.caps.scotch, function (v) { cfgDraft.caps.scotch = Number(v) || 0; }, { type: "number", min: 1 });
-    cfgField(g3, "스카치 마감 문구", cfgDraft.scotchDeadline, function (v) { cfgDraft.scotchDeadline = v; }, {
+  /* ---------- 3) 정원·접수 ---------- */
+  function cfgCapsPane(pane) {
+    var card = el("div", "cfg-card");
+    card.appendChild(el("div", "cfg-card-h", "👥 조별 정원"));
+    card.appendChild(el("div", "cfg-card-p", "숫자를 바꿔 저장하면 상단 현황타일·조별 배지의 N/정원과 접수마감 판정이 바로 바뀝니다. 정원은 정식 명단 기준입니다."));
+    var g = cfgGrid(card, "two");
+    cfgField(g, "1조 정원", cfgDraft.caps.g1, function (v) { cfgDraft.caps.g1 = Number(v) || 0; }, { type: "number", min: 1 });
+    cfgField(g, "2조 정원", cfgDraft.caps.g2, function (v) { cfgDraft.caps.g2 = Number(v) || 0; }, { type: "number", min: 1 });
+    cfgField(g, "3조 정원", cfgDraft.caps.g3, function (v) { cfgDraft.caps.g3 = Number(v) || 0; }, { type: "number", min: 1 });
+    cfgField(g, "2인조 스카치 정원", cfgDraft.caps.scotch, function (v) { cfgDraft.caps.scotch = Number(v) || 0; }, { type: "number", min: 1 });
+    cfgField(g, "스카치 마감 문구", cfgDraft.scotchDeadline, function (v) { cfgDraft.scotchDeadline = v; }, {
       full: true, placeholder: "12/14까지", help: "비우면 DB에 저장된 스카치 마감 문구를 그대로 보여 줍니다."
     });
-    s3.appendChild(el("div", "cfg-help", "숫자를 바꿔 저장하면 상단 현황타일·조별 배지의 N/정원·녹색/빨강 불빛과 접수마감 판정이 바로 바뀝니다. 정원은 정식 명단 기준입니다."));
-    s3.appendChild(el("div", "cfg-help", "추가접수 오픈·마감 일시는 📝 추가접수·게시판 화면의 기간 배지 옆 ✏️에서 바꿉니다."));
-    configBodyEl.appendChild(s3);
+    pane.appendChild(card);
 
-    /* 3-2) 🛡️ 실수 방지 — 접수 마감 잠금 + 전체 백업/복원 */
-    var sLock = cfgSection("🛡️ 실수 방지 · 백업");
-    sLock.appendChild(el("div", "cfg-note", "대회 직전에는 잠금을 켜 두면 클럽장이 실수로 명단을 바꾸지 못합니다. 바꾸기 전에 꼭 백업을 받아 두세요."));
-    var lockRow = el("label", "cfg-check");
-    var lockCb = document.createElement("input");
-    lockCb.type = "checkbox";
-    lockCb.checked = cfgDraft.rosterLocked === true;
-    lockCb.setAttribute("aria-label", "클럽장 명단 수정 잠금");
-    lockRow.appendChild(lockCb);
-    var lockTx = el("span", "fmt-line", "🔒 클럽장 명단 수정 잠금");
-    lockRow.appendChild(lockTx);
-    sLock.appendChild(lockRow);
-    var lockNote = el("div", "cfg-help", cfgDraft.rosterLocked === true
-      ? "지금 잠금 — 클럽장·일반 회원은 명단을 볼 수만 있고, 저장은 관리자·상주임원만 됩니다. (💾 설정 저장을 누르면 모든 화면에 적용)"
-      : "지금 열림 — 클럽장이 자기 클럽 명단을 고칠 수 있습니다. (💾 설정 저장을 누르면 모든 화면에 적용)");
-    sLock.appendChild(lockNote);
-    lockCb.addEventListener("change", function () {
-      cfgDraft.rosterLocked = lockCb.checked;
-      lockNote.textContent = lockCb.checked
-        ? "지금 잠금 — 클럽장·일반 회원은 명단을 볼 수만 있고, 저장은 관리자·상주임원만 됩니다. (💾 설정 저장을 누르면 모든 화면에 적용)"
-        : "지금 열림 — 클럽장이 자기 클럽 명단을 고칠 수 있습니다. (💾 설정 저장을 누르면 모든 화면에 적용)";
-    });
+    var ex = el("div", "cfg-card");
+    ex.appendChild(el("div", "cfg-card-h", "📝 추가접수 기간"));
+    var e = cfgDraft.extra || {};
+    var openTx = koDayLabel(e.openAt), closeTx = koDayLabel(e.closeAt);
+    ex.appendChild(el("div", "cfg-period", (openTx || "?") + "  ~  " + (closeTx || "?")
+      + (closeTx ? "" : "")));
+    ex.appendChild(el("div", "cfg-card-p", "오픈·마감 일시는 📝 추가접수·게시판 화면 위 기간 배지 옆 ✏️에서 바꿉니다. 여기서는 보기만 합니다."));
+    pane.appendChild(ex);
+  }
 
-    var bkRow = el("div", "cfg-bk");
-    var bkBtn = el("button", "mini-btn", "📥 백업 파일 받기");
-    bkBtn.type = "button";
-    bkBtn.title = "지금 명단·대회설정·점수·추가접수·공지·방명록을 한 파일로 내려받습니다";
-    bkBtn.setAttribute("aria-label", "전체 데이터를 백업 파일로 내려받기");
-    bkBtn.addEventListener("click", function () { downloadBackupJson(bkBtn); });
-    bkRow.appendChild(bkBtn);
-    sLock.appendChild(bkRow);
-    sLock.appendChild(el("div", "cfg-help", "명단·대회설정·점수·추가접수·공지·방명록이 한 파일에 담깁니다. 파일 이름은 jinwoo-backup-20261214-1530.json 처럼 날짜·시간이 붙습니다.\n백업은 내 컴퓨터로 내려받기만 하고, 지금 데이터는 그대로 남습니다."));
-
-    /* 복원은 실수하면 되돌리기 어려우니 백업과 자리를 충분히 떨어뜨려 둡니다 */
-    var rBox = el("div", "cfg-restore");
-    rBox.appendChild(el("div", "cfg-restore-cap", "⚠️ 복원 — 백업 파일로 되돌리기"));
-    rBox.appendChild(el("div", "cfg-help", "위에서 내려받아 둔 백업 파일을 고르면 지금 데이터를 그 파일 내용으로 덮어씁니다. 복원은 관리자만 할 수 있고, 누르면 한 번 더 확인합니다."));
-    var rstrBtn = el("button", "mini-btn danger", "📤 백업 파일로 복원");
-    rstrBtn.type = "button";
-    rstrBtn.setAttribute("aria-label", "백업 파일로 데이터 복원");
-    rstrBtn.addEventListener("click", function () { restoreBackupFromFile(rstrBtn); });
-    rBox.appendChild(rstrBtn);
-    sLock.appendChild(rBox);
-    configBodyEl.appendChild(sLock);
-
-    /* 4) 경기요강 — 📋 경기요강 화면에 실제로 나오는 포스터만 고칩니다 */
-    var s4 = cfgSection("📋 경기요강 포스터");
-    s4.appendChild(el("div", "cfg-note", "📋 경기요강 탭에 그대로 나오는 포스터 한 장만 올리면 됩니다. 공지·수정사항은 경기요강 화면의 ✏️에서 바로 적어요."));
-    var g4 = cfgGrid(s4);
-    var posterInput = cfgField(g4, "포스터 사진 주소", cfgDraft.guide.poster, function (v) { cfgDraft.guide.poster = v; }, { full: true, placeholder: "https://… 또는 assets/guide-2026q4.jpg" });
+  /* ---------- 4) 경기요강 ---------- */
+  function cfgGuidePane(pane) {
+    var card = el("div", "cfg-card");
+    card.appendChild(el("div", "cfg-card-h", "📋 경기요강 포스터"));
+    card.appendChild(el("div", "cfg-card-p", "📋 경기요강 탭에 그대로 나오는 포스터 한 장만 올리면 됩니다. 공지·수정사항은 경기요강 화면의 ✏️에서 바로 적어요."));
+    var g = cfgGrid(card);
+    var posterInput = cfgField(g, "포스터 사진 주소", cfgDraft.guide.poster, function (v) { cfgDraft.guide.poster = v; }, { full: true, placeholder: "https://… 또는 assets/guide-2026q4.jpg" });
     var upRow = el("div", "cfg-field full");
     upRow.appendChild(el("span", "cfg-label", "포스터 사진 올리기"));
     var file = document.createElement("input");
@@ -11359,8 +11654,71 @@
       if (!f) return;
       uploadConfigPoster(f, function (url) { posterInput.value = url; cfgDraft.guide.poster = url; }, upStatus);
     });
-    g4.appendChild(upRow);
-    configBodyEl.appendChild(s4);
+    g.appendChild(upRow);
+    pane.appendChild(card);
+  }
+
+  /* ---------- 5) 백업·복원 ---------- */
+  function cfgBackupPane(pane) {
+    var card = el("div", "cfg-card");
+    card.appendChild(el("div", "cfg-card-h", "🔒 명단 잠금"));
+    card.appendChild(el("div", "cfg-card-p", "대회 직전에는 잠금을 켜 두면 클럽장이 실수로 명단을 바꾸지 못합니다."));
+    var lockRow = el("label", "cfg-pubrow");
+    var lockCb = document.createElement("input");
+    lockCb.type = "checkbox";
+    lockCb.checked = cfgDraft.rosterLocked === true;
+    lockCb.setAttribute("aria-label", "클럽장 명단 수정 잠금");
+    lockRow.appendChild(lockCb);
+    var lockTx = el("span", null, cfgDraft.rosterLocked === true ? "지금 잠금 — 클럽장은 명단을 볼 수만 있습니다" : "지금 열림 — 클럽장이 자기 클럽 명단을 고칠 수 있습니다");
+    lockRow.appendChild(lockTx);
+    card.appendChild(lockRow);
+    var lockNote = el("div", "cfg-help", "💾 설정 저장을 누르면 모든 화면에 적용됩니다. (클럽장·일반 회원은 명단을 볼 수만 있고, 저장은 관리자·상주임원만 됩니다)");
+    card.appendChild(lockNote);
+    lockCb.addEventListener("change", function () {
+      cfgDraft.rosterLocked = lockCb.checked;
+      lockTx.textContent = lockCb.checked
+        ? "지금 잠금 — 클럽장은 명단을 볼 수만 있습니다"
+        : "지금 열림 — 클럽장이 자기 클럽 명단을 고칠 수 있습니다";
+    });
+    pane.appendChild(card);
+
+    var bk = el("div", "cfg-card");
+    bk.appendChild(el("div", "cfg-card-h", "📥 백업 파일 받기"));
+    bk.appendChild(el("div", "cfg-card-p", "명단·대회설정·점수·추가접수·공지·방명록이 한 파일에 담깁니다. 파일 이름은 jinwoo-backup-20261214-1530.json 처럼 날짜·시간이 붙습니다. 내려받기만 하고 지금 데이터는 그대로 남습니다."));
+    var bkBtn = el("button", "mini-btn", "📥 백업 파일 받기");
+    bkBtn.type = "button";
+    bkBtn.title = "지금 명단·대회설정·점수·추가접수·공지·방명록을 한 파일로 내려받습니다";
+    bkBtn.setAttribute("aria-label", "전체 데이터를 백업 파일로 내려받기");
+    bkBtn.addEventListener("click", function () { downloadBackupJson(bkBtn); });
+    bk.appendChild(bkBtn);
+    pane.appendChild(bk);
+
+    /* 복원은 실수하면 되돌리기 어려우니 따로, 빨간 테두리로 */
+    var rBox = el("div", "cfg-restore");
+    rBox.appendChild(el("div", "cfg-restore-cap", "⚠️ 복원 — 백업 파일로 되돌리기"));
+    rBox.appendChild(el("div", "cfg-help", "위에서 내려받아 둔 백업 파일을 고르면 지금 데이터를 그 파일 내용으로 덮어씁니다. 복원은 관리자만 할 수 있고, 누르면 한 번 더 확인합니다."));
+    var rstrBtn = el("button", "mini-btn danger", "📤 백업 파일로 복원");
+    rstrBtn.type = "button";
+    rstrBtn.setAttribute("aria-label", "백업 파일로 데이터 복원");
+    rstrBtn.addEventListener("click", function () { restoreBackupFromFile(rstrBtn); });
+    rBox.appendChild(rstrBtn);
+    pane.appendChild(rBox);
+  }
+
+  function renderConfigUI() {
+    if (!cfgDraft) return;
+    if (!Array.isArray(cfgDraft.removed)) cfgDraft.removed = [];
+    if (!CFG_PANES.some(function (p) { return p.id === cfgPane; })) cfgPane = "basic";
+    renderCfgNav();
+    configBodyEl.innerHTML = "";
+    var pane = el("div", "cfg-pane");
+    if (cfgPane === "basic") cfgBasicPane(pane);
+    else if (cfgPane === "tabs") cfgTabsPane(pane);
+    else if (cfgPane === "caps") cfgCapsPane(pane);
+    else if (cfgPane === "guide") cfgGuidePane(pane);
+    else cfgBackupPane(pane);
+    configBodyEl.appendChild(pane);
+    updateConfigFootHint();
   }
 
   function uploadConfigPoster(file, onDone, statusEl) {
@@ -11579,7 +11937,7 @@
     if (String(prev.scotchDeadline || "") !== String(next.scotchDeadline || "")) parts.push("스카치 마감");
     if (JSON.stringify(prev.extra || {}) !== JSON.stringify(next.extra || {})) parts.push("추가접수 기간");
     if (String(prev.rosterLocked) !== String(next.rosterLocked)) parts.push("명단 잠금");
-    if (JSON.stringify(prev.tabs || []) !== JSON.stringify(next.tabs || [])) parts.push("탭·메뉴 구성");
+    if (JSON.stringify(prev.tabs || []) !== JSON.stringify(next.tabs || []) || JSON.stringify(prev.removed || []) !== JSON.stringify(next.removed || [])) parts.push("탭·메뉴 구성");
     if (JSON.stringify(prev.guide || {}) !== JSON.stringify(next.guide || {})) parts.push("경기요강");
     if (JSON.stringify(prev.scoreboard || {}) !== JSON.stringify(next.scoreboard || {})) parts.push("순위 설정");
     if (JSON.stringify(prev.display || {}) !== JSON.stringify(next.display || {})) parts.push("전광판 설정");
@@ -11735,6 +12093,69 @@
     note.value = f.note || "";
     note.addEventListener("input", function () { f.note = note.value; });
     fmtRow(formatBodyEl, "종목 규칙 · 안내", note, "탭 위 요약 줄에 한 줄로 보입니다");
+
+    /* ⚠️ 이 종목 삭제 — 경기 방식 시트에서도 바로 뺄 수 있게 (기본 화면은 잠금) */
+    var nowTab = tabByKey(formatDraft.key);
+    if (nowTab && cfgCanDeleteTab(nowTab)) {
+      var delBox = el("div", "fmt-danger");
+      delBox.appendChild(el("div", "fmt-danger-cap", "⚠️ 이 종목 삭제"));
+      delBox.appendChild(el("div", "fmt-danger-note", "‘" + nowTab.label + "’ 메뉴 탭과 선수 입력 화면이 사라집니다. 이미 입력한 명단·점수는 DB에 그대로 남습니다."));
+      var delBtn = el("button", "mini-btn danger", "🗑 ‘" + nowTab.label + "’ 삭제");
+      delBtn.type = "button";
+      delBtn.addEventListener("click", function () { askFormatDelete(nowTab); });
+      delBox.appendChild(delBtn);
+      formatBodyEl.appendChild(delBox);
+    }
+  }
+
+  /* 경기 방식 시트에서 누른 ‘이 종목 삭제’
+     · ⚙️ 대회설정에서 열었으면 초안에서만 빼고(💾 설정 저장 전까지 되돌릴 수 있음)
+     · 종목 화면 ✏️에서 열었으면 확인 뒤 바로 저장합니다 */
+  function askFormatDelete(tab) {
+    var fromConfig = !!(formatDraft && typeof formatDraft.onSaved === "function");
+    askConfirm({
+      title: "‘" + tab.label + "’ 종목을 삭제할까요?",
+      message: fromConfig
+        ? "목록에서 빼 두고, 💾 설정 저장을 누르면 모든 사람 화면에서 사라집니다."
+        : "지금 바로 모든 사람 화면에서 사라집니다.",
+      extra: "· 이미 입력한 명단·점수는 DB에 그대로 남습니다\n· 🏆 실시간 순위 · 📺 전광판의 기록도 지워지지 않습니다\n· ⚙️ 대회설정 → 종목·경기에서 ‘지운 종목 되살리기’로 다시 넣을 수 있습니다",
+      okText: "종목 삭제",
+      danger: true
+    }).then(function (ok) {
+      if (!ok) return;
+      if (fromConfig) {
+        cfgDeleteTabByKey(tab.key);
+        closeModal(formatModalEl);
+        renderConfigUI();
+        toast("‘" + tab.label + "’을 목록에서 뺐습니다. 💾 설정 저장을 눌러야 실제로 사라져요.", 4200);
+        return;
+      }
+      removeTabNow(tab);
+    });
+  }
+
+  /* 지금 저장된 설정에서 종목을 빼고 바로 DB에 저장합니다 (명단 데이터는 건드리지 않음) */
+  function removeTabNow(tab) {
+    var next = clone(CONFIG);
+    var hit = -1;
+    next.tabs.forEach(function (x, i) { if (x.key === tab.key) hit = i; });
+    if (hit < 0) return;
+    next.tabs.splice(hit, 1);
+    if (BUILTIN_ORDER.indexOf(tab.key) >= 0 && !CFG_PROTECTED_TABS[tab.key]) {
+      next.removed = (next.removed || []).filter(function (k) { return k !== tab.key; });
+      next.removed.push(tab.key);
+    }
+    var btn = document.getElementById("formatSaveBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "삭제 중…"; }
+    saveSiteConfig(next).then(function () {
+      if (btn) { btn.disabled = false; btn.textContent = "💾 저장"; }
+      closeModal(formatModalEl);
+      toast("‘" + tab.label + "’ 종목을 삭제했어요. 모든 화면에서 사라집니다.", 4000);
+      writeAudit([{ action: "대회설정", target: tab.label, summary: "[설정] ‘" + tab.label + "’ 종목 삭제" }], "edit");
+    }).catch(function (err) {
+      if (btn) { btn.disabled = false; btn.textContent = "💾 저장"; }
+      toast("삭제하지 못했어요: " + (err && err.message ? err.message : "알 수 없는 오류"), 4200);
+    });
   }
 
   function saveFormatSheet() {
