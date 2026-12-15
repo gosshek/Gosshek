@@ -3402,6 +3402,45 @@
   }
   .auth-btn.signed-in .role-badge{border-color:var(--ts-line);box-shadow:none}
 
+  /* ===== 간단·명료 정리 (2026-12-15) ===== */
+  .sheet-sub{display:none !important}
+  .save-hint{display:none !important}
+  #editModal .title-fold{display:none !important}
+  .sheet-head{padding:13px 54px 10px}
+  .sheet-foot{padding:8px 12px calc(8px + env(safe-area-inset-bottom));gap:8px;flex-wrap:nowrap}
+  .sheet-foot .ghost{flex:0 0 84px;min-height:40px;padding:0 10px;font-size:14px}
+  .sheet-foot .primary,.sheet.toss-sheet .sheet-foot .primary{flex:1;min-height:40px;padding:0 14px;font-size:15px;width:auto}
+  .name-input,.state-input,.p-name,.p-club,.p-note,.avg-input,.club-input,.qa-input,.te-input,.te-select,.edit-search{
+    min-height:44px;font-size:16px;padding:9px 10px;border-radius:10px}
+  .club-input{font-size:17px}
+  .nc-cell>.name-input{padding-left:4px;padding-right:4px}
+  .scope-bar{padding:4px;gap:4px;background:var(--surface-2);border:0;border-radius:12px}
+  .scope-chip{flex:1;min-height:38px;font-size:14px;border:0;background:transparent;border-radius:9px}
+  .scope-chip.active{background:var(--surface);color:var(--accent-text);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+  .mixed-pdfbar{position:relative;margin:0 0 10px}
+  .mixed-pdf-btn{flex:0 0 auto;min-height:36px;padding:0 14px;font-size:13.5px;border-radius:10px}
+  .pdf-menu{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .pdf-menu button{flex:1;min-width:100px;min-height:38px;border:1px solid var(--border);background:var(--surface);
+    color:var(--text);font-family:inherit;font-size:13px;font-weight:800;border-radius:10px;cursor:pointer;padding:0 8px}
+  .mixed-addbar{margin:0 0 10px}
+  .mixed-add-person{min-height:40px;padding:0 16px;font-size:14px;border-radius:11px}
+  .mixed-group-add-btn{min-height:42px;font-size:14px;margin-bottom:8px}
+  .mg-actions{gap:6px;margin-top:8px}
+  .mg-btn{min-width:0;min-height:40px;font-size:13.5px;padding:0 10px;border-radius:11px}
+  .mg-sum{padding:10px 13px}
+  .mg-sum-range{font-size:19px}
+  .mg-dirtybar{display:none !important}
+  .mg-legend{display:none !important}
+  .mg-save-dock .mg-btn{min-width:150px;min-height:46px;font-size:15px}
+  .scotch-card.open.clickable{cursor:pointer;border-color:#6ee7b7}
+  .scotch-card.open.clickable:active{background:#ecfdf5}
+  .lock-btn.locked{background:#f04452 !important;color:#fff !important}
+  @media (max-width:640px){
+    .mixed-pdf-btn{width:auto;font-size:13.5px;padding:0 14px}
+    .mixed-add-person{width:auto;font-size:14px;padding:0 16px}
+    .sheet-foot .primary{width:auto;min-height:40px;font-size:15px}
+  }
+
 </style>
 <script>
   (function () {
@@ -3468,6 +3507,7 @@
         <button type="button" class="edit-btn logout-btn" id="logoutBtn" hidden aria-label="로그아웃">로그아웃</button>
         <button type="button" class="edit-btn roles-btn" id="rolesBtn" hidden aria-label="회원 권한 관리">👥 권한</button>
         <button type="button" class="edit-btn config-btn" id="configBtn" hidden aria-label="대회 설정 (관리자)">⚙️ 대회설정</button>
+        <button type="button" class="edit-btn lock-btn" id="lockBtn" hidden aria-label="명단 잠금">🔓 명단 잠금</button>
         <button type="button" class="edit-btn log-btn" id="logBtn" hidden aria-label="수정 로그 보기">📜 로그</button>
         <span class="presence-badge" id="presenceBadge" hidden title="지금 이 사이트에 접속해 있는 사람 수"><span class="dot" aria-hidden="true"></span><span id="presenceBadgeText">접속 확인 중</span></span>
         <button type="button" class="edit-btn display-btn" id="displayBtn" hidden aria-label="스코어보드 화면을 새 탭으로 열기">📺 스코어보드</button>
@@ -3556,7 +3596,7 @@
           <select id="qaAvg" class="te-select" aria-label="넣을 에버 그룹"></select>
           <input type="text" id="qaName" class="qa-input" placeholder="이름" aria-label="선수 이름" />
           <select id="qaClub" class="te-select qa-select" aria-label="선수 클럽"></select>
-          <button type="button" id="qaAdd">＋ 추가하고 바로 저장</button>
+          <button type="button" id="qaAdd">＋ 추가</button>
           <div class="qa-done" id="qaDone" hidden></div>
         </div>
       </div>
@@ -3568,7 +3608,7 @@
 
     <div class="sheet-foot">
       <button type="button" class="ghost" id="cancelEditBtn" title="저장하지 않고 닫기">취소</button>
-      <button type="button" class="primary" id="saveBtn">💾 저장해서 전체 반영</button>
+      <button type="button" class="primary" id="saveBtn">💾 저장</button>
       <div class="save-hint" id="saveHint" hidden></div>
     </div>
   </div>
@@ -3650,7 +3690,7 @@
     </div>
     <div class="sheet-body"><div id="customBody"></div></div>
     <div class="sheet-foot">
-      <button type="button" class="primary" id="customSaveBtn">💾 저장해서 전체 반영</button>
+      <button type="button" class="primary" id="customSaveBtn">💾 저장</button>
     </div>
   </div>
 </div>
@@ -4944,7 +4984,7 @@
       input.title = cap ? "클럽장은 자기 클럽 이름으로 추가됩니다" : "";
     }
     var sub = document.getElementById("teamAddSub");
-    if (sub) sub.textContent = cap ? cap + " 클럽으로 새 팀을 하나 추가합니다 · 넣을 조를 골라 주세요" : "넣을 조를 고르면 그 조에만 들어갑니다";
+    if (sub) sub.textContent = "";
     renderTeamAddSheet();
     openModal(document.getElementById("teamAddModal"));
   }
@@ -4957,7 +4997,12 @@
     var counts = teamCountsLive(TRIO);
     pick.innerHTML = "";
     var anyLeft = false;
-    XA_TEAMS.filter(function (t) { return teamAddAllowed(t.key); }).forEach(function (t) {
+    XA_TEAMS.filter(function (t) {
+      if (!teamAddAllowed(t.key)) return false;
+      if (currentTab === "trio12") return t.key === "g1" || t.key === "g2";
+      if (currentTab === "trio3") return t.key === "g3";
+      return true;
+    }).forEach(function (t) {
       var cap = capOf(t.key);
       var left = Math.max(0, cap - (counts[t.key] || 0));
       if (left > 0) anyLeft = true;
@@ -4975,14 +5020,14 @@
     var gate = document.getElementById("teamAddGate");
     if (gate) {
       gate.hidden = anyLeft;
-      gate.textContent = anyLeft ? "" : "세 조 모두 정원이 찾아요. 자리가 나면 다시 추가할 수 있어요.";
+      gate.textContent = anyLeft ? "" : "정원이 찼어요.";
     }
     var btn = document.getElementById("teamAddSubmit");
     if (btn) {
       var st = XA_TEAMS.filter(function (t) { return d.key === t.key; })[0];
       btn.disabled = !st || (counts[st.key] || 0) >= capOf(st.key);
       btn.setAttribute("data-team", st ? String(st.no) : "");
-      btn.textContent = st ? "🎳 " + st.label + "에 팀 추가하기" : "넣을 조를 먼저 골라 주세요";
+      btn.textContent = st ? st.label + "에 추가" : "조를 골라 주세요";
     }
   }
 
@@ -5010,7 +5055,7 @@
     openEditor(null);
     editTab = "trio";
     editFocus = null;
-    editScope = key === "g3" ? "g3" : "g12";
+    editScope = key;
     var gs = newTeamGroupSet(key);
     draft.trio.push({ club: name, g1: gs.g1, g2: gs.g2, g3: gs.g3 });
     editFilter = "";
@@ -5023,7 +5068,7 @@
       var box = editBody.querySelector('.edit-club[data-ci="' + n + '"]');
       if (!box) return;
       box.scrollIntoView({ block: "center" });
-      var gi = (editScope === "g3") ? 0 : (key === "g2" ? 1 : 0);
+      var gi = 0;
       var row = box.querySelectorAll(".edit-group")[gi];
       if (row) {
         row.classList.add("pick-me");
@@ -5167,13 +5212,70 @@
     return line;
   }
 
+  /* 접수 가능 칸을 누르면 이름만 적어 바로 등록합니다 */
+  function scotchQuickRegister(t) {
+    if (!canEditScotch()) return;
+    if (rosterLockedForMe()) { toast(lockNoticeText()); return; }
+    if (typeof draft !== "undefined" && draft && hasUnsaved()) {
+      paintUnsavedBar();
+      toast("저장 안 된 수정이 있어요. 화면 아래 ‘지금 저장’을 먼저 눌러 주세요.", 4200);
+      return;
+    }
+    askInput({
+      title: t.no + "번 팀 등록",
+      message: "선수 2명 이름을 적어 주세요.",
+      input: { value: "", placeholder: "예: 홍길동, 김철수", label: "선수 이름" },
+      okText: "등록"
+    }).then(function (typed) {
+      if (typed === null) return;
+      var names = String(typed || "").split(/[,/·]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+      if (names.length === 1) {
+        var sp = spacedNames(names[0]);
+        if (sp) names = sp;
+      }
+      if (!names.length) { toast("이름을 적어 주세요"); return; }
+      draft = {
+        title: DATA.title || DEFAULT_TITLE,
+        subtitle: DATA.subtitle || DEFAULT_SUBTITLE,
+        year: DATA.year || 2026,
+        quarter: DATA.quarter || 4,
+        trio: clone(TRIO),
+        mixed: clone(MIXED),
+        scotch: clone(SCOTCH)
+      };
+      editTab = "scotch";
+      editFocus = null;
+      editLocked = false;
+      draftClubNames = draft.trio.map(function (c) { return c.club; });
+      auditBase = clone(draft);
+      markSavedBaseline();
+      if (!draft.scotch || !Array.isArray(draft.scotch.teams)) draft.scotch = normalizeScotch(draft.scotch);
+      var team = null;
+      draft.scotch.teams.forEach(function (x) { if (Number(x.no) === Number(t.no)) team = x; });
+      if (!team) { team = { no: t.no, p1: "", p2: "" }; draft.scotch.teams.push(team); }
+      team.p1 = names[0] || "";
+      team.p2 = names[1] || "";
+      requestSaveRoster();
+    });
+  }
+
   function scotchCard(t) {
     var filled = scotchTeamFilled(t);
-    var card = el("section", "card scotch-card" + (filled ? "" : " open"));
+    var clickable = !filled && canEditScotch() && !rosterLockedForMe();
+    var card = el("section", "card scotch-card" + (filled ? "" : " open") + (clickable ? " clickable" : ""));
     card.appendChild(el("span", "scotch-num", String(t.no)));
     var body = el("div", "scotch-players");
     if (!filled) {
-      body.appendChild(el("span", "scotch-open-text", "접수 가능"));
+      body.appendChild(el("span", "scotch-open-text", clickable ? "＋ 접수 가능 · 눌러서 등록" : "접수 가능"));
+      if (clickable) {
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("aria-label", t.no + "번 팀 등록하기");
+        card.addEventListener("click", function () { scotchQuickRegister(t); });
+        card.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); scotchQuickRegister(t); }
+        });
+      }
     } else {
       body.appendChild(scotchNameLine(t.p1));
       if (t.p2) body.appendChild(scotchNameLine(t.p2));
@@ -5413,10 +5515,7 @@
      클럽별 보기에서는 예전처럼 수정 창의 빠른 입력줄을 엽니다. */
   function mixedAddBar() {
     if (!canEditMixed() || rosterLockedForMe()) return null;
-    if (mixedView === "avg") {
-      return el("div", "mixed-add-guide",
-        "👇 사람 넣을 때는 아래 에버 칸에서 ‘＋ 사람 추가’를 누르세요. 이름·클럽·에버만 적고 ‘＋ 추가하고 바로 저장’을 누르면 끝입니다.");
-    }
+    if (mixedView === "avg") return null;
     var bar = el("div", "mixed-addbar");
     var b = el("button", "mixed-add-person", "＋ 사람 추가");
     b.type = "button";
@@ -5427,7 +5526,6 @@
       openEditor({ tab: "mixed", quickAdd: true });
     });
     bar.appendChild(b);
-    bar.appendChild(el("div", "mixed-add-hint", "이름·클럽·에버를 고르고 추가 버튼만 누르면 바로 저장됩니다"));
     return bar;
   }
 
@@ -5537,7 +5635,7 @@
     var wrap = el("div", "mixed-group-add");
     if (mixedInlineAvg !== label) {
       var b = el("button", "mixed-group-add-btn",
-        "＋ " + (label === "미기재" ? "에버 미기재" : label + " 에버") + "에 사람 추가");
+        "＋ 사람 추가");
       b.type = "button";
       b.setAttribute("aria-label", (label === "미기재" ? "에버 미기재" : label + " 에버") + " 구간에 사람 추가");
       b.addEventListener("click", function () {
@@ -5558,8 +5656,7 @@
     var box = el("div", "mixed-inline-add");
     box.appendChild(el("div", "mixed-inline-title",
       "🧑 " + (label === "미기재" ? "에버 미기재" : label + " 에버") + "에 사람 넣기"));
-    box.appendChild(el("div", "mixed-inline-sub",
-      "이름·클럽·에버만 적고 아래 큰 ‘＋ 추가하고 바로 저장’ 버튼을 누르면 따로 저장할 필요 없이 바로 저장됩니다. 에버를 다르게 적으면 그 에버 구간으로 들어갑니다. (예: 187 → 180 에버)"));
+
     if (mixedInlineDone) box.appendChild(el("div", "mixed-inline-done", mixedInlineDone));
 
     var nameField = el("div", "mixed-inline-field");
@@ -5606,7 +5703,7 @@
     two.appendChild(avgField);
     box.appendChild(two);
 
-    var save = el("button", "mixed-inline-save", "＋ 추가하고 바로 저장");
+    var save = el("button", "mixed-inline-save", "＋ 추가");
     save.type = "button";
     save.addEventListener("click", function () {
       if (!String(nameInp.value || "").trim()) { toast("이름을 먼저 적어 주세요", 3200); nameInp.focus(); return; }
@@ -5648,20 +5745,40 @@
   function mixedPdfBar() {
     if (!canOpenMixedGroups()) return null;
     var bar = el("div", "mixed-pdfbar");
-    var b = el("button", "mixed-pdf-btn", "📄 에버별 명단 PDF 저장");
+    var menu = el("div", "pdf-menu");
+    menu.hidden = true;
+    var b = el("button", "mixed-pdf-btn", "📄 PDF ▾");
     b.type = "button";
-    b.title = "혼성 참가자 전체 명단을 에버 구간별로 나눠 A4 PDF로 저장합니다 (선별용)";
-    b.setAttribute("aria-label", "혼성 에버별 전체 명단 A4 PDF 저장");
-    b.addEventListener("click", function () { mixedAvgPdfDownload(b); });
+    b.setAttribute("aria-label", "PDF 메뉴");
+    b.addEventListener("click", function () { menu.hidden = !menu.hidden; });
     bar.appendChild(b);
-    var cb = el("button", "mixed-pdf-btn mixed-cap-btn", "🎟️ 캡슐 PDF 저장");
-    cb.type = "button";
-    cb.title = "혼성 참가자 전원을 A4 한 장에 종이 조각으로 나눠 저장합니다 — 점선 따라 잘라 접어 캡슐에 넣으세요";
-    cb.setAttribute("aria-label", "혼성 캡슐 뽑기용 종이 조각 A4 PDF 저장");
-    cb.addEventListener("click", function () { mixedCapsulePdfDownload(cb); });
-    bar.appendChild(cb);
-    bar.appendChild(el("div", "mixed-add-hint", "에버별 명단은 선별용, 캡슐 PDF는 전원 한 장 — 점선 따라 잘라 접어 캡슐에 넣으세요"));
+    [["에버별 명단", function (btn) { mixedAvgPdfDownload(btn, "avg"); }],
+     ["클럽별 명단", function (btn) { mixedAvgPdfDownload(btn, "club"); }],
+     ["🎟️ 캡슐 (전체 참가자)", function (btn) { mixedCapsulePdfDownload(btn); }]].forEach(function (pair) {
+      var m = el("button", null, pair[0]);
+      m.type = "button";
+      m.addEventListener("click", function () { menu.hidden = true; pair[1](b); });
+      menu.appendChild(m);
+    });
+    bar.appendChild(menu);
     return bar;
+  }
+
+  /* 클럽별 명단 그룹 — 클럽마다 한 구간, 안에서는 에버 높은 순 */
+  function mixedClubPdfGroups() {
+    var data = mixedByClub();
+    return data.order.map(function (club) {
+      var players = data.map[club].map(function (p) {
+        return { name: p.name, club: "", avg: avgNum(p.avg), note: p.note || "" };
+      });
+      players.sort(function (a, b) {
+        if (a.avg == null && b.avg != null) return 1;
+        if (a.avg != null && b.avg == null) return -1;
+        if (a.avg != null && b.avg != null && a.avg !== b.avg) return b.avg - a.avg;
+        return a.name.localeCompare(b.name, "ko");
+      });
+      return { label: club, avg: 1, players: players };
+    }).filter(function (g) { return g.players.length; });
   }
 
   var mixedAvgPdfBusy = false;
@@ -5724,7 +5841,7 @@
      많으면 두 장 안에 다 들어가게 합니다. 이름이 13px 이상으로 한 장에
      들어가면 한 장을, 아니면 가장 크게 읽히는 두 장 구성을 고릅니다.
      인원이 아주 많아도 마지막 구성까지 줄여 두 장을 넘기지 않습니다. */
-  function mixedAvgPdfBuild(groups) {
+  function mixedAvgPdfBuild(groups, title) {
     var tiers = [
       { cols: 2, name: 19,   club: 12.5, avg: 12.5, row: 35,   check: 16, sec: 17,   secPad: 5,   secGap: 10, colGap: 22, gap: 8, title: 28, summary: 12 },
       { cols: 3, name: 16.5, club: 11.5, avg: 11.5, row: 29,   check: 14, sec: 15.5, secPad: 4,   secGap: 8,  colGap: 16, gap: 6, title: 26, summary: 11.5 },
@@ -5742,17 +5859,17 @@
     for (var i = 0; i < tiers.length; i++) {
       var fit = tiers[i];
       if (fit.name < 13 && twoPageFit) break; /* 더 줄인 한 장보다 큰 글자 두 장이 낫습니다 */
-      var pages = mixedAvgPdfBuildFit(groups, fit);
+      var pages = mixedAvgPdfBuildFit(groups, fit, title);
       if (pages.length === 1) return pages;
       if (pages.length === 2 && !twoPageFit) twoPageFit = fit;
       if (i === tiers.length - 1 && !twoPageFit) return pages;
     }
-    return mixedAvgPdfBuildFit(groups, twoPageFit);
+    return mixedAvgPdfBuildFit(groups, twoPageFit, title);
   }
 
   /* 에버 구간별로 이어 붙이되, 페이지가 넘치면 다음 장으로 넘깁니다.
      구간이 장을 넘어가면 제목에 (계속)을 붙여 다시 보여줍니다. */
-  function mixedAvgPdfBuildFit(groups, fit) {
+  function mixedAvgPdfBuildFit(groups, fit, title) {
     var stage = sbPdfStage();
     var total = groups.reduce(function (a, g) { return a + g.players.length; }, 0);
     var pages = [];
@@ -5775,9 +5892,9 @@
       var head = el("div", "mxp-head");
       head.appendChild(el("div", "mxp-eyebrow", sbPrintTitleText()));
       var row = el("div", "mxp-row");
-      row.appendChild(el("div", "mxp-title", "혼성 에버별 명단"));
+      row.appendChild(el("div", "mxp-title", title || "혼성 에버별 명단"));
       row.appendChild(el("div", "mxp-meta",
-        "전체 " + total + "명 · " + groups.length + "개 구간\n선별용 명단"));
+        "전체 " + total + "명"));
       head.appendChild(row);
       var summary = el("div", "mxp-summary");
       groups.forEach(function (g, i) {
@@ -5840,9 +5957,9 @@
     return pages;
   }
 
-  function mixedAvgPdfDownload(btn) {
+  function mixedAvgPdfDownload(btn, mode) {
     if (mixedAvgPdfBusy) return;
-    var groups = mixedAvgPdfGroups();
+    var groups = mode === "club" ? mixedClubPdfGroups() : mixedAvgPdfGroups();
     var total = groups.reduce(function (a, g) { return a + g.players.length; }, 0);
     if (!total) { toast("혼성 명단에 선수가 아직 없어요."); return; }
     var label = btn ? btn.textContent : "";
@@ -5850,14 +5967,14 @@
     if (btn) { btn.disabled = true; btn.textContent = "PDF 만드는 중…"; }
     function done() {
       mixedAvgPdfBusy = false;
-      if (btn) { btn.disabled = false; btn.textContent = label || "📄 에버별 명단 PDF 저장"; }
+      if (btn) { btn.disabled = false; btn.textContent = label || "📄 PDF ▾"; }
     }
     sbEnsurePdfLibs().then(function () {
-      var pages = mixedAvgPdfBuild(groups);
+      var pages = mixedAvgPdfBuild(groups, mode === "club" ? "혼성 클럽별 명단" : "혼성 에버별 명단");
       if (!pages.length) throw new Error("페이지 없음");
       return sbPdfRender(pages);
     }).then(function (pdf) {
-      var name = mixedAvgPdfName();
+      var name = mixedAvgPdfName().replace("에버별명단", mode === "club" ? "클럽별명단" : "에버별명단");
       if (!sbPdfSave(pdf, name)) throw new Error("저장이 막혔어요");
       toast("📄 " + name + " 다운로드를 시작했어요", 3800);
       sbPdfClearLater();
@@ -5875,7 +5992,7 @@
   function mixedCapsulePdfName() {
     var d = new Date();
     function p(n) { return (n < 10 ? "0" : "") + n; }
-    return "진우볼링_혼성_캡슐_" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + ".pdf";
+    return "진우볼링_캡슐_" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + ".pdf";
   }
 
   function mixedCapsulePdfBuild(players) {
@@ -5906,7 +6023,7 @@
     var head = el("div", "cap-head");
     var titleBox = el("div");
     titleBox.appendChild(el("div", "mxp-eyebrow", sbPrintTitleText()));
-    titleBox.appendChild(el("div", "cap-title", "🎟️ 혼성 캡슐 뽑기"));
+    titleBox.appendChild(el("div", "cap-title", "🎟️ 캡슐 뽑기"));
     head.appendChild(titleBox);
     head.appendChild(el("div", "cap-meta",
       "전체 " + n + "명 · 한 장\n점선 따라 잘라 접어 캡슐에 넣으세요"));
@@ -5935,19 +6052,49 @@
     return [{ page: page }];
   }
 
+  /* 캡슐: 3인조·2인조·혼성 전체 참가자를 이름 기준 중복 제거해 전부 넣습니다 */
+  function capsuleAllPlayers() {
+    var map = {}, out = [];
+    function add(name, club, avg) {
+      name = String(name || "").trim();
+      if (!name || isPendingName(name)) return;
+      var key = name.replace(/\s+/g, "");
+      if (map[key]) {
+        if (!map[key].club && club) map[key].club = club;
+        if (map[key].avg == null && avg != null) map[key].avg = avg;
+        return;
+      }
+      var p = { name: name, club: String(club || "").trim(), avg: avg == null ? null : avg };
+      map[key] = p;
+      out.push(p);
+    }
+    mixedAvgPdfGroups().forEach(function (g) {
+      g.players.forEach(function (p) { add(p.name, p.club === "소속없음" ? "" : p.club, p.avg); });
+    });
+    (TRIO || []).forEach(function (c) {
+      ["g1", "g2", "g3"].forEach(function (k) {
+        ((c[k] && c[k].members) || []).forEach(function (raw) {
+          var sp = spacedNames(String(raw || "").trim());
+          if (sp) sp.forEach(function (n) { add(n, c.club, null); });
+          else add(raw, c.club, null);
+        });
+      });
+    });
+    scotchList().forEach(function (t) { add(t.p1, "", null); add(t.p2, "", null); });
+    out.sort(function (a, b) { return a.name.localeCompare(b.name, "ko"); });
+    return out;
+  }
+
   function mixedCapsulePdfDownload(btn) {
     if (mixedAvgPdfBusy) return;
-    var players = [];
-    mixedAvgPdfGroups().forEach(function (g) {
-      g.players.forEach(function (p) { players.push(p); });
-    });
-    if (!players.length) { toast("혼성 명단에 선수가 아직 없어요."); return; }
+    var players = capsuleAllPlayers();
+    if (!players.length) { toast("참가자가 아직 없어요."); return; }
     var label = btn ? btn.textContent : "";
     mixedAvgPdfBusy = true;
     if (btn) { btn.disabled = true; btn.textContent = "PDF 만드는 중…"; }
     function done() {
       mixedAvgPdfBusy = false;
-      if (btn) { btn.disabled = false; btn.textContent = label || "🎟️ 캡슐 PDF 저장"; }
+      if (btn) { btn.disabled = false; btn.textContent = label || "📄 PDF ▾"; }
     }
     sbEnsurePdfLibs().then(function () {
       var pages = mixedCapsulePdfBuild(players);
@@ -6014,6 +6161,8 @@
       head.appendChild(right);
 
       card.appendChild(head);
+      var addUi = mixedGroupAddUi(group);
+      if (addUi) card.appendChild(addUi);
 
       var list = el("div", "avg-players");
       players.forEach(function (p) {
@@ -6027,8 +6176,6 @@
         list.appendChild(pill);
       });
       card.appendChild(list);
-      var addUi = mixedGroupAddUi(group);
-      if (addUi) card.appendChild(addUi);
       grid.appendChild(card);
     });
     if (!shown && !grid.children.length) wrap.appendChild(emptyState());
@@ -6485,14 +6632,24 @@
     var at = mgFind(pid);
     if (!at) return;
     var p = MG.teams[at.i][at.k];
-    mgSnapshot();
-    MG.teams[at.i].splice(at.k, 1);
-    delete MG.leaderKeys[p.key];
-    if (MG.selected === pid) MG.selected = null;
-    mgEnsureLeaders();
-    mgPaint();
-    if (MG.pick) mgPickPaint();
-    toast(p.name + "을(를) 빼서 미배정으로 돌렸어요", 2400);
+    askConfirm({
+      title: "팀에서 뺄까요?",
+      message: p.name + " 님을 팀에서 빼서 미배정으로 돌립니다.",
+      okText: "빼기",
+      danger: true
+    }).then(function (ok) {
+      if (!ok) return;
+      var now = mgFind(pid);
+      if (!now) return;
+      mgSnapshot();
+      MG.teams[now.i].splice(now.k, 1);
+      delete MG.leaderKeys[p.key];
+      if (MG.selected === pid) MG.selected = null;
+      mgEnsureLeaders();
+      mgPaint();
+      if (MG.pick) mgPickPaint();
+      toast(p.name + "을(를) 빼서 미배정으로 돌렸어요", 2400);
+    });
   }
   function mgShuffle(list) {
     var a = list.slice();
@@ -6953,7 +7110,7 @@
     }
     if (MG.ui.poolClearBtn) MG.ui.poolClearBtn.disabled = !selN;
     if (MG.ui.poolSub) {
-      MG.ui.poolSub.textContent = "미배정 " + mgPickPool().length + "명 · 전체에서 이름이 다 보여요 · 에버를 누르면 그 구간만 나와요 · 여러 명 눌러 고른 뒤 팀을 골라 넣으세요";
+      MG.ui.poolSub.textContent = "미배정 " + mgPickPool().length + "명";
     }
   }
   function mgBindPoolDrag(container) {
@@ -7000,7 +7157,7 @@
     if (!MG.busy) {
       (MG.ui.saveBtns || [MG.ui.saveBtn]).forEach(function (b) {
         if (!b) return;
-        b.textContent = dirty ? "💾 지금 저장 · 변경 있음" : (MG.loaded ? "✓ 저장됨" : "💾 조편성 저장");
+        b.textContent = dirty ? "💾 저장 · 변경 있음" : (MG.loaded ? "✓ 저장됨" : "💾 저장");
         b.classList.toggle("save-dirty", dirty);
         b.classList.toggle("save-clean", !dirty && MG.loaded);
       });
@@ -7008,10 +7165,10 @@
     if (MG.ui.dockStatus) {
       MG.ui.dockStatus.className = "mg-save-dock-status " + (dirty ? "dirty" : "clean");
       MG.ui.dockStatus.textContent = !MG.loaded
-        ? "조편성을 불러오는 중…"
+        ? "불러오는 중…"
         : dirty
-          ? "⚠️ 저장 안 된 변경이 있어요"
-          : "✓ 저장됨" + (MG.savedAt ? " · 마지막 저장 " + mgWhen(MG.savedAt) : "");
+          ? "⚠️ 변경 있음"
+          : "✓ 저장됨" + (MG.savedAt ? " · " + mgWhen(MG.savedAt) : "");
     }
     if (MG.ui.dirtyBar) {
       MG.ui.dirtyBar.className = "mg-dirtybar " + (dirty ? "dirty" : "clean");
@@ -7032,7 +7189,7 @@
       c.addEventListener("click", function () { MG.selected = null; mgPaint(); });
       MG.ui.hint.appendChild(c);
     } else {
-      MG.ui.hint.appendChild(el("span", null, "팀 안은 팀장 맨 위 · 에버 높은 순으로 정렬돼요 · ✕ 로 빼거나 ⠿ 손잡이를 끌어 다른 팀 카드에 놓으면 옮겨져요 · 선수 위에 놓으면 맞바꿔요"));
+      MG.ui.hint.appendChild(el("span", null, "선수를 눌러 맞바꾸기 · 끌어서 옮기기 · ✕ 빼기"));
     }
     if (MG.ui.poolTeamSel) {
       Array.prototype.forEach.call(MG.ui.poolTeamSel.options, function (opt, oi) {
@@ -7134,25 +7291,24 @@
     saveBtn.type = "button";
     saveBtn.id = "mgSaveBtn";
     saveBtn.addEventListener("click", mgSave);
-    var pdfBtn = el("button", "mg-btn primary", "📄 A4 PDF 저장");
+    var pdfBtn = el("button", "mg-btn primary", "📄 PDF");
     pdfBtn.type = "button";
     pdfBtn.id = "mgPdfBtn";
     pdfBtn.addEventListener("click", mgPdfDownload);
-    var pngBtn = el("button", "mg-btn ghost", "🖼️ 그림 파일로 저장");
+    var pngBtn = el("button", "mg-btn ghost", "🖼️ 그림");
     pngBtn.type = "button";
     pngBtn.id = "mgPngBtn";
     pngBtn.title = "12팀 명단을 한 장 그림(PNG)으로 저장합니다";
     pngBtn.addEventListener("click", mgPngDownload);
-    var randomBtn = el("button", "mg-btn random", "🎲 에버별 랜덤 배정");
+    var randomBtn = el("button", "mg-btn random", "🎲 랜덤");
     randomBtn.type = "button";
     randomBtn.id = "mgRandomBtn";
     randomBtn.title = "에버 구간마다 섞어서 12팀에 고르게 나눕니다";
     randomBtn.addEventListener("click", mgRandomAssign);
-    var clearBtn = el("button", "mg-btn danger", "🧹 초기화(전체 비우기)");
+    var clearBtn = el("button", "mg-btn danger", "초기화");
     clearBtn.type = "button";
     clearBtn.title = "12팀 전체를 비웁니다 — 되돌리기와 다릅니다";
     clearBtn.addEventListener("click", mgClearAll);
-    acts.appendChild(saveBtn);
     acts.appendChild(randomBtn);
     acts.appendChild(pdfBtn);
     acts.appendChild(pngBtn);
@@ -7160,7 +7316,6 @@
     wrap.appendChild(acts);
 
     var dirtyBar = el("div", "mg-dirtybar clean", "");
-    wrap.appendChild(dirtyBar);
 
     var status = el("p", "mg-status", "");
     wrap.appendChild(status);
@@ -7223,9 +7378,6 @@
     var v2 = viewBtn("g2", "2조 (6팀)");
     [vAll, v1, v2].forEach(function (x) { x.classList.toggle("active", x.dataset.view === MG.filter); });
     bar.appendChild(seg);
-    var legend = el("div", "mg-legend");
-    legend.innerHTML = "<span>1조</span><span>2조</span><span>👑 리더</span>";
-    bar.appendChild(legend);
     wrap.appendChild(bar);
 
     var hint = el("p", "mg-hint", "");
@@ -7255,7 +7407,7 @@
     var dock = el("div", "mg-save-dock");
     var dockStatus = el("span", "mg-save-dock-status clean", "");
     dock.appendChild(dockStatus);
-    var dockSaveBtn = el("button", "mg-btn primary mg-save-btn", "💾 조편성 저장");
+    var dockSaveBtn = el("button", "mg-btn primary mg-save-btn", "💾 저장");
     dockSaveBtn.type = "button";
     dockSaveBtn.id = "mgSaveDockBtn";
     dockSaveBtn.addEventListener("click", mgSave);
@@ -7267,7 +7419,7 @@
       people: c1.v, assigned: c2.v, left: c3.v, leaders: c4.v,
       status: status, hint: hint, teams: teams, leftNote: leftNote,
       vAll: vAll, v1: v1, v2: v2, undoBtn: undoBtn, redoBtn: redoBtn,
-      saveBtn: saveBtn, saveBtns: [saveBtn, dockSaveBtn], dockStatus: dockStatus, dirtyBar: dirtyBar, pick: null,
+      saveBtn: dockSaveBtn, saveBtns: [dockSaveBtn], dockStatus: dockStatus, dirtyBar: dirtyBar, pick: null,
       poolTabs: poolTabs, poolList: poolList, poolSub: poolSub,
       poolAddBtn: poolAddBtn, poolClearBtn: poolClearBtn, poolTeamSel: poolTeamSel
     };
@@ -7280,8 +7432,8 @@
     if (!MG.ui.leftNote) return;
     var left = MG.players.length - mgAssignedCount();
     MG.ui.leftNote.innerHTML = left
-      ? "남은 <b>" + left + "명</b>은 팀 카드의 <b>＋ 선수 추가</b>에서 에버 구간을 골라 넣어 주세요."
-      : (MG.players.length ? "🎉 <b>" + MG.players.length + "명</b>이 12팀에 모두 들어갔어요. 저장하면 모든 화면에 그대로 보여요." : "혼성 명단에 선수가 아직 없어요.");
+      ? "남은 <b>" + left + "명</b>"
+      : (MG.players.length ? "🎉 전원 배정 완료" : "선수가 없어요.");
   }
 
   /* ---------- PDF (html2canvas + jsPDF) — 12팀 A4 한 페이지 ---------- */
@@ -7376,7 +7528,7 @@
     if (btn) { btn.disabled = true; btn.textContent = "PDF 만드는 중…"; }
     function done() {
       MG.busy = false;
-      if (btn) { btn.disabled = false; btn.textContent = btnLabel || "📄 A4 PDF 저장"; }
+      if (btn) { btn.disabled = false; btn.textContent = btnLabel || "📄 PDF"; }
     }
     /* 명단 화면에서 눌렀으면 저장된 조편성부터 불러온 뒤 뽑습니다 */
     mgEnsureReady().then(function () {
@@ -7407,7 +7559,7 @@
     if (btn) { btn.disabled = true; btn.textContent = "그림 만드는 중…"; }
     function done() {
       MG.busy = false;
-      if (btn) { btn.disabled = false; btn.textContent = "🖼️ 그림 파일로 저장"; }
+      if (btn) { btn.disabled = false; btn.textContent = "🖼️ 그림"; }
     }
     sbEnsurePdfLibs().then(function () {
       var pages = mgPdfBuild();
@@ -8679,31 +8831,36 @@
   }
 
   function trioGroupPairs() {
-    if (editScope === "g12") return [["g1", "1조"], ["g2", "2조"]];
+    if (editScope === "g1") return [["g1", "1조"]];
+    if (editScope === "g2") return [["g2", "2조"]];
     if (editScope === "g3") return [["g3", "3조"]];
-    return [["g1", "1조"], ["g2", "2조"], ["g3", "3조"]];
+    if (editScope === "g12") return [["g1", "1조"], ["g2", "2조"]];
+    return [["g1", "1조"]];
   }
 
   function scopeText() {
-    if (editScope === "g12") return "1·2조";
+    if (editScope === "g1") return "1조";
+    if (editScope === "g2") return "2조";
     if (editScope === "g3") return "3조";
-    return "1·2·3조";
+    if (editScope === "g12") return "1·2조";
+    return "1조";
   }
 
-  /* 편집창 맨 위의 입력 범위 칩 — 탭에 맞게 자동으로 잡히고, 필요하면 여기서 바꿉니다. */
+  /* 조 탭 — 지금 보고 있는 화면의 조만 나옵니다 (1·2조 화면: 1조|2조 / 3조 화면: 3조) */
   function scopeBar() {
     var bar = el("div", "scope-bar");
-    bar.appendChild(el("span", "scope-label", "입력 범위"));
     var can12 = isStaff() || permAllows("trio12");
     var can3 = isStaff() || permAllows("trio3");
-    if (!can12) editScope = "g3";
-    else if (!can3 && editScope !== "g3") editScope = "g12";
-    if (editScope === "all" && !(can12 && can3)) editScope = can12 ? "g12" : "g3";
-    var pairs = [["g12", "1·2조"], ["g3", "3조"], ["all", "전체"]].filter(function (p) {
-      if (p[0] === "g12") return can12;
-      if (p[0] === "g3") return can3;
-      return can12 && can3;
-    });
+    var pairs;
+    if (currentTab === "trio12") pairs = can12 ? [["g1", "1조"], ["g2", "2조"]] : [["g3", "3조"]];
+    else if (currentTab === "trio3") pairs = can3 ? [["g3", "3조"]] : [["g1", "1조"], ["g2", "2조"]];
+    else {
+      pairs = [];
+      if (can12) pairs.push(["g1", "1조"], ["g2", "2조"]);
+      if (can3) pairs.push(["g3", "3조"]);
+      if (!pairs.length) pairs = [["g1", "1조"]];
+    }
+    if (!pairs.some(function (p) { return p[0] === editScope; })) editScope = pairs[0][0];
     pairs.forEach(function (p) {
       var b = el("button", "scope-chip" + (editScope === p[0] ? " active" : ""), p[1]);
       b.type = "button";
@@ -8715,16 +8872,11 @@
       });
       bar.appendChild(b);
     });
-    bar.appendChild(el("span", "scope-hint", editScope === "g12"
-      ? "1·2조 입력칸만 보여요 · 저장해도 3조 데이터는 그대로 남아요"
-      : (editScope === "g3"
-        ? "3조 입력칸만 보여요 · 저장해도 1·2조 데이터는 그대로 남아요"
-        : "1·2·3조 입력칸을 모두 보여요")));
     return bar;
   }
 
   function editFocusBarTextRefresh() {
-    if (editFocus && editFocusText) editFocusText.textContent = focusLabel() + " 만 편집 중";
+    if (editFocus && editFocusText) editFocusText.textContent = focusLabel();
   }
 
   function focusLabel() {
@@ -8769,9 +8921,9 @@
     }
     editFocusBar.hidden = !editFocus;
     var exitBtn = document.getElementById("editFocusExit");
-    if (exitBtn) exitBtn.textContent = scotchFocus ? "↩︎ 전체 편집 보기" : "↩︎ 전체 명단 보기";
+    if (exitBtn) exitBtn.textContent = "전체 보기";
     if (editFocus) {
-      editFocusText.textContent = scotchFocus ? "2인조 스카치 명단만 편집 중" : focusLabel() + " 만 편집 중";
+      editFocusText.textContent = scotchFocus ? "2인조 스카치" : focusLabel();
       mixedQuickAdd.hidden = true;
     }
     if (isTrio) mixedQuickAdd.hidden = true;
@@ -8794,19 +8946,7 @@
       : (editFocus
         ? focusLabel() + " 바로 편집"
         : (isScotch ? "2인조 스카치 편집" : (isMixed ? "혼성 에버별 편집" : "명단 직접 편집")));
-    document.getElementById("editSubTitle").textContent = scotchFocus
-      ? "여구함과 1~36번 팀 이름만 고칩니다 · 저장하면 모든 사람 화면에 바로 반영됩니다"
-      : (isScotch
-        ? "1~36번 팀·여구함 명단을 고쳐 저장하면 모든 사람 화면에 1초 안에 반영됩니다"
-        : (isMixed
-          ? (isCaptainScoped()
-            ? captainClub() + " 선수만 고칠 수 있어요 · 다른 클럽 선수는 잠겨 있고, 저장할 때 그대로 남깁니다"
-            : "에버 줄과 선수를 고쳐 저장하면 모든 사람 화면에 1초 안에 반영됩니다")
-          : (capClub
-            ? capClub + " 클럽 명단만 저장됩니다 · 저장하면 모든 사람 화면에 바로 반영"
-            : (editFocus
-              ? "이 카드만 고치고 저장하면 전체 명단에 그대로 반영됩니다"
-              : "명단만 고쳐 저장합니다. 저장하면 모든 화면에 실시간으로(1초 안에) 반영됩니다"))));
+    document.getElementById("editSubTitle").textContent = "";
     saveBtn.textContent = saveLabel();
   }
 
@@ -8906,10 +9046,10 @@
     if (wantQuickAdd) { editTab = "mixed"; editScope = "all"; editFocus = null; }
     /* 보고 있는 탭에 맞춰 입력칸 범위를 정합니다: 1·2조 탭 → 1·2조만 / 3조 탭 → 3조만
        (3인조 권한을 한쪽만 받았으면 받은 쪽만 보여 줍니다) */
-    editScope = currentTab === "trio3" ? "g3" : (currentTab === "trio12" ? "g12" : "all");
+    editScope = currentTab === "trio3" ? "g3" : "g1";
     if (editTab === "trio" && !isAdmin()) {
       if (!permAllows("trio12")) editScope = "g3";
-      else if (!permAllows("trio3")) editScope = "g12";
+      else if (!permAllows("trio3") && editScope === "g3") editScope = "g1";
     }
     if (capClub) applyCaptainDraft(capClub, (focus && typeof focus.index === "number" && TRIO[focus.index]) ? TRIO[focus.index].club : "");
     if (wantScotchFocus && canEditScotch()) {
@@ -8926,15 +9066,7 @@
     titleUI();
     editorChrome();
     renderEditor();
-    document.getElementById("saveHint").innerHTML =
-      (editFocus
-        ? "이 카드만 고쳐서 저장하면 전체 명단에 반영됩니다. "
-        : "") +
-      (profile
-        ? "저장하면 <b>서버에 바로 저장</b>되어 모든 방문자 화면이 1초 안에 실시간으로 바뀝니다. "
-        : "저장하려면 상단 <b>🔐 로그인</b>이 필요합니다. ") +
-      (isAdmin() ? "" : "제목·연도·분기는 ⚙️ 대회설정에서 관리자가 바꿉니다. ") +
-      "선수 칸을 비우면 그 조는 <b>미정</b>으로 표시됩니다. 조 옆 <b>불참</b> 버튼을 누르면 칸이 비워지고 <b>불참</b>으로 표시돼요.";
+    document.getElementById("saveHint").innerHTML = "";
     openModal(editModal);
     /* 편집 창은 언제나 맨 위에서 열립니다 — 혼성 에버 그룹 창이 중간부터 열리던 문제 해결.
        (카드에서 ‘바로 편집’으로 들어온 3인조는 그 카드만 보이므로 맨 위 = 그 카드입니다) */
@@ -8952,7 +9084,7 @@
         qaClub.disabled = isCaptainScoped();
         qaClub.title = isCaptainScoped() ? ("내 클럽(" + captainClub() + ")으로 고정") : "";
       }
-      toast(addClub + " 선수를 넣을 에버를 고르고 이름을 적은 뒤 ‘＋ 추가하고 바로 저장’을 누르세요", 3600);
+      toast(addClub + " 선수를 넣을 에버를 고르고 이름을 적은 뒤 ‘＋ 추가’을 누르세요", 3600);
       setTimeout(function () { if (qaName) qaName.focus(); }, 80);
     }
     /* 혼성 화면의 ‘＋ 사람 추가’: 수정 창 맨 위 빠른 입력줄을 바로 열어 줍니다 */
@@ -9151,7 +9283,7 @@
     }, 30);
   });
 
-  /* ＋ 추가하고 바로 저장 — 따로 저장 버튼을 또 누를 필요가 없습니다.
+  /* ＋ 추가 — 따로 저장 버튼을 또 누를 필요가 없습니다.
      저장되면 완료 안내가 뜨고, 창이 열린 채로 다음 사람을 바로 넣을 수 있습니다. */
   document.getElementById("qaAdd").addEventListener("click", function () {
     var btn = this;
@@ -9247,6 +9379,7 @@
     return out;
   }
   function paintTrioDupBanner() {
+    return; /* 1조·2조 중복 출전 허용 — 경고 없음 */
     var box = document.getElementById("trioDupBanner");
     if (!box) return;
     var dups = trioDupNames(draft && draft.trio);
@@ -9363,6 +9496,7 @@
     var wrap = el("div", "nc-cell");
     wrap.setAttribute("data-oi", String(index));
     wrap.appendChild(input);
+    if (opts.noCtl) return wrap;
 
     var mv = el("div", "nc-ctl");
     var grip = el("span", "name-grip", "⠿");
@@ -9403,14 +9537,6 @@
     var shown = 0;
     var tSize = trioSize();
     editBody.appendChild(scopeBar());
-    /* 중복 이름 경고 배너 (입력하는 즉시 갱신) */
-    var dupBox = el("div", "dup-banner");
-    dupBox.id = "trioDupBanner";
-    dupBox.hidden = true;
-    dupBox.setAttribute("role", "status");
-    dupBox.setAttribute("aria-live", "polite");
-    editBody.appendChild(dupBox);
-    paintTrioDupBanner();
     draft.trio.forEach(function (club, ci) {
       if (editFocus && (editFocus.tab !== "trio" || editFocus.index !== ci)) return;
       if (!matches(clubPool(club), editFilter)) return;
@@ -9589,9 +9715,7 @@
           var closed = capClosed(n, cap);
           gLabel.classList.toggle("closed", closed);
           capNote.hidden = !closed;
-          capNote.textContent = closed
-            ? "정원 마감 (" + n + "/" + cap + ") · 새 팀은 접수할 수 없어요 (확정된 팀 수정만 가능)"
-            : "";
+          capNote.textContent = closed ? "정원 마감 (" + n + "/" + cap + ")" : "";
         }
 
         function sync() {
@@ -10001,7 +10125,6 @@
     memoBox.appendChild(memoAdd);
     head.appendChild(memoBox);
 
-    head.appendChild(el("div", "scotch-edit-hint", "⠿ 손잡이를 끌거나 ▲▼ 를 눌러 두 선수의 순서를 바꿀 수 있어요. 비운 칸은 화면에서 ‘미정’(선수 2) · ‘접수 가능’(팀 전체)으로 보입니다. 저장을 누르면 모든 사람 화면에 1초 안에 반영됩니다."));
 
     function updateCount() {
       var cap = Number(sc.capacity) > 0 ? Number(sc.capacity) : 36;
@@ -10065,13 +10188,7 @@
         var slotIdx = slotInputs.length;
         slotInputs.push(inp);
         slotOwners.push({ t: t, key: key });
-        row.appendChild(orderCell(inp, slotIdx, {
-          label: "2인조 스카치 " + t.no + "번 " + pair[1],
-          rows: scotchCells,
-          container: function () { return list; },
-          onMove: scotchOrderMove,
-          upDisabled: slotIdx === 0
-        }));
+        row.appendChild(orderCell(inp, slotIdx, { noCtl: true }));
       });
       list.appendChild(row);
     });
@@ -10093,10 +10210,7 @@
 
   function renderMixedEditor() {
     var shown = 0;
-    if (!editFocus) {
-      editBody.appendChild(el("div", "mixed-drag-hint",
-        "⠿ 손잡이를 끌어 같은 에버 줄 안에서 순서를 바꾸고, 다른 에버 줄에 놓으면 그 에버로 옮겨져요. ▲▼ 는 한 칸씩 옮기기, 모바일은 선수 줄을 길게 눌러도 끌 수 있어요."));
-    }
+
     draft.mixed.forEach(function (group, gi) {
       if (editFocus && (editFocus.tab !== "mixed" || editFocus.index !== gi)) return;
       if (!matches(groupPool(group), editFilter)) return;
@@ -10407,7 +10521,7 @@
       addPlayer.type = "button";
       addPlayer.addEventListener("click", function () {
         /* 빈 줄을 만들어 따로 저장하게 하지 않습니다.
-           이 에버 구간이 골라진 빠른 입력칸을 열고, ‘＋ 추가하고 바로 저장’을
+           이 에버 구간이 골라진 빠른 입력칸을 열고, ‘＋ 추가’을
            누르면 별도 저장 없이 서버 저장까지 자동으로 끝납니다. */
         editFilter = "";
         if (editSearchInput) editSearchInput.value = "";
@@ -10425,7 +10539,7 @@
           try { mixedQuickAdd.scrollIntoView({ block: "center" }); } catch (e) {}
           if (qaName) qaName.focus();
         }, 30);
-        toast("이름·클럽을 넣고 ‘＋ 추가하고 바로 저장’을 누르면 자동으로 저장됩니다", 3600);
+        toast("이름·클럽을 넣고 ‘＋ 추가’을 누르면 자동으로 저장됩니다", 3600);
       });
       box.appendChild(addPlayer);
 
@@ -10516,7 +10630,7 @@
     var qaBtn = document.getElementById("qaAdd");
     if (qaBtn) {
       qaBtn.disabled = on;
-      qaBtn.textContent = on ? "저장 중…" : "＋ 추가하고 바로 저장";
+      qaBtn.textContent = on ? "저장 중…" : "＋ 추가";
     }
     if (unsavedSaveBtn) {
       unsavedSaveBtn.disabled = on;
@@ -10945,6 +11059,47 @@
     return String(k || "").indexOf("custom_") === 0 ? "새 메뉴" : String(k || "");
   }
 
+  /* 🔒 명단 잠금 버튼 — 관리자가 켜면 클럽장은 명단을 고칠 수 없습니다(실수 변경 방지) */
+  function paintLockBtn() {
+    var b = document.getElementById("lockBtn");
+    if (!b) return;
+    var locked = !!(CONFIG && CONFIG.rosterLocked === true);
+    b.hidden = !(isAdmin() || locked);
+    b.disabled = !isAdmin();
+    b.classList.toggle("locked", locked);
+    b.textContent = locked ? "🔒 명단 잠김" : "🔓 명단 잠금";
+    b.title = isAdmin()
+      ? (locked ? "눌러서 잠금 해제" : "눌러서 명단 잠그기 — 클럽장은 수정 불가")
+      : "명단이 잠겨 있어요 — 관리자만 수정할 수 있습니다";
+    b.setAttribute("aria-pressed", locked ? "true" : "false");
+  }
+  function toggleRosterLock() {
+    if (!isAdmin()) return;
+    var locked = !!(CONFIG && CONFIG.rosterLocked === true);
+    askConfirm({
+      title: locked ? "명단 잠금을 풀까요?" : "명단을 잠글까요?",
+      message: locked
+        ? "클럽장이 자기 클럽 명단을 다시 고칠 수 있게 됩니다."
+        : "클럽장은 명단을 볼 수만 있고 고칠 수 없습니다.\n관리자·상주임원은 계속 고칠 수 있어요.",
+      okText: locked ? "잠금 해제" : "잠그기",
+      danger: !locked
+    }).then(function (ok) {
+      if (!ok) return;
+      var next = clone(CONFIG || {});
+      next.rosterLocked = !locked;
+      var b = document.getElementById("lockBtn");
+      if (b) { b.disabled = true; b.textContent = "저장 중…"; }
+      saveSiteConfig(next).then(function () {
+        paintLockBtn();
+        toast(next.rosterLocked ? "🔒 명단을 잠갔어요" : "🔓 명단 잠금을 풀었어요", 3200);
+        writeAudit([{ action: "명단 잠금", target: "명단", summary: next.rosterLocked ? "[잠금] 명단 잠금 켬" : "[잠금] 명단 잠금 해제" }], "edit");
+      }).catch(function (err) {
+        paintLockBtn();
+        toast("저장하지 못했어요: " + (err && err.message ? err.message : ""), 4200);
+      });
+    });
+  }
+
   function renderAuthUI() {
     var btn = document.getElementById("authBtn");
     if (btn) {
@@ -10971,6 +11126,7 @@
     if (rolesBtn) rolesBtn.hidden = !isStaff();
     var configBtn = document.getElementById("configBtn");
     if (configBtn) configBtn.hidden = !isAdmin();
+    paintLockBtn();
     var logBtn = document.getElementById("logBtn");
     if (logBtn) logBtn.hidden = !isAdmin();
     /* 🟢 실시간 접속자 배지 — 관리자·상주임원에게만 */
@@ -11339,8 +11495,8 @@
   }
 
   function saveLabel() {
-    if (editTab === "mixed" || editTab === "scotch") return "💾 저장해서 전체 반영";
-    return captainClub() ? "💾 우리 클럽 명단 저장" : "💾 저장해서 전체 반영";
+    if (editTab === "mixed" || editTab === "scotch") return "💾 저장";
+    return captainClub() ? "💾 저장" : "💾 저장";
   }
 
   /* 삭제·이동처럼 ‘저장’을 눌러야 끝나는 일을 했을 때 — 저장 버튼을 두 번 깜블여
@@ -16864,6 +17020,8 @@
     if (rolesBtn) rolesBtn.addEventListener("click", openRoles);
     var cfgBtn = document.getElementById("configBtn");
     if (cfgBtn) cfgBtn.addEventListener("click", openConfig);
+    var lockBtn = document.getElementById("lockBtn");
+    if (lockBtn) lockBtn.addEventListener("click", toggleRosterLock);
     var cfgSave = document.getElementById("configSaveBtn");
     if (cfgSave) cfgSave.addEventListener("click", saveConfigAll);
     var fmtSave = document.getElementById("formatSaveBtn");
