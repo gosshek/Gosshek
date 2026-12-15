@@ -2473,6 +2473,17 @@
   .mxp-avg{margin-left:auto;flex:none;font-size:var(--mxp-avg,12.5px);font-weight:900;color:#0f4c81;background:#eef5fc;border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums}
   .mxp-avg.none{color:#8b95a3;background:#f2f4f6}
   .mxp-foot{flex:none;border-top:1.5px solid #e5e8eb;margin-top:7px;padding-top:4px;display:flex;justify-content:space-between;font-size:9.5px;color:#8b95a3;font-weight:700}
+  /* ── A4 혼성 캡슐 뽑기 (.sbp-page 안에서만) — 점선 따라 잘라 접어 캡슐에 넣는 종이 조각, 전원 한 장 ── */
+  .cap-page{padding:14px 18px 9px}
+  .cap-head{flex:none;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:3px solid #b45309;padding-bottom:6px;margin-bottom:9px}
+  .cap-title{font-size:26px;font-weight:900;letter-spacing:-.05em;color:#b45309;line-height:1.05}
+  .cap-meta{white-space:pre-line;text-align:right;font-size:11.5px;font-weight:800;color:#374151;line-height:1.5}
+  .cap-grid{flex:1 1 auto;min-height:0;display:grid;gap:5px}
+  .cap-cell{border:1.6px dashed #8a8a8a;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px 4px;min-width:0;min-height:0;overflow:hidden;background:#fff}
+  .cap-cell.empty{border-color:#d4d4d4}
+  .cap-name{font-size:var(--cap-name,22px);font-weight:900;letter-spacing:-.03em;color:#111;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .cap-sub{font-size:var(--cap-sub,10.5px);font-weight:800;color:#6b7280;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .cap-foot{flex:none;border-top:1.5px solid #e5e8eb;margin-top:7px;padding-top:4px;display:flex;justify-content:space-between;font-size:9.5px;color:#8b95a3;font-weight:700}
 
   /* 혼성 탭 보기 버튼 3개(에버별·클럽별·조편성) — 화면 넓이와 상관없이 한 줄 3칸 */
   .mixed-seg.mg-3{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -3170,6 +3181,8 @@
   .mixed-pdf-btn:hover{background:#0b3a63}
   .mixed-pdf-btn:disabled{opacity:.55;cursor:default}
   .mixed-pdfbar .mixed-add-hint{flex:1;min-width:0;display:flex;align-items:center;font-size:12.5px;font-weight:700;color:#8b95a1}
+  .mixed-cap-btn{background:#b45309;box-shadow:0 4px 12px rgba(180,83,9,.24)}
+  .mixed-cap-btn:hover{background:#92400e}
   /* ================================================================
      📱 휴대폰 세로 화면(<=767px) — 1열 세로 스크롤
      ================================================================ */
@@ -3235,6 +3248,7 @@
     .dsp-lock-btn{width:100%;max-width:290px;font-size:16.5px;padding:14px 20px}
     .mixed-add-person{width:100%;font-size:15.5px;padding:13px 16px}
     .mixed-addbar .mixed-add-hint{display:none}
+    .mixed-pdfbar{flex-direction:column}
     .mixed-pdf-btn{width:100%;font-size:15.5px;padding:13px 16px}
     .mixed-pdfbar .mixed-add-hint{display:none}
   }
@@ -5356,7 +5370,13 @@
     b.setAttribute("aria-label", "혼성 에버별 전체 명단 A4 PDF 저장");
     b.addEventListener("click", function () { mixedAvgPdfDownload(b); });
     bar.appendChild(b);
-    bar.appendChild(el("div", "mixed-add-hint", "전체 명단이 에버 구간별로 A4 한 장(많으면 두 장)에 나옵니다 — 뽑아서 선별할 때 쓰세요"));
+    var cb = el("button", "mixed-pdf-btn mixed-cap-btn", "🎟️ 캡슐 PDF 저장");
+    cb.type = "button";
+    cb.title = "혼성 참가자 전원을 A4 한 장에 종이 조각으로 나눠 저장합니다 — 점선 따라 잘라 접어 캡슐에 넣으세요";
+    cb.setAttribute("aria-label", "혼성 캡슐 뽑기용 종이 조각 A4 PDF 저장");
+    cb.addEventListener("click", function () { mixedCapsulePdfDownload(cb); });
+    bar.appendChild(cb);
+    bar.appendChild(el("div", "mixed-add-hint", "에버별 명단은 선별용, 캡슐 PDF는 전원 한 장 — 점선 따라 잘라 접어 캡슐에 넣으세요"));
     return bar;
   }
 
@@ -5560,6 +5580,103 @@
       done();
     }).catch(function (err) {
       if (window.console && console.error) console.error("[혼성 에버별 명단 PDF]", err);
+      toast("PDF를 만들지 못했어요: " + (err && err.message ? err.message : ""), 4200);
+      done();
+    });
+  }
+
+  /* 혼성 캡슐 이벤트용 종이 조각 PDF — 참가자 전원을 A4 한 장에 칸으로 나눠
+     점선 따라 가위로 자르고 접어 캡슐에 넣을 수 있게 합니다.
+     인원이 많아도 한 장을 넘기지 않게 열 수와 글자 크기를 자동으로 맞춥니다. */
+  function mixedCapsulePdfName() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return "진우볼링_혼성_캡슐_" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + ".pdf";
+  }
+
+  function mixedCapsulePdfBuild(players) {
+    var stage = sbPdfStage();
+    var n = players.length;
+    /* A4(794×1123)에서 머리글·꼬리글을 뺀 칸 영역 기준으로,
+       이름이 가장 크게 들어가는 열 수를 고릅니다 */
+    var availW = 794 - 36, availH = 1123 - 14 - 9 - 62 - 24;
+    var best = null;
+    for (var cols = 3; cols <= 12; cols++) {
+      var rows = Math.ceil(n / cols);
+      var cellW = (availW - (cols - 1) * 5) / cols;
+      var cellH = (availH - (rows - 1) * 5) / rows;
+      if (cellW < 62 || cellH < 26) continue;
+      var score = Math.min(cellH * 1.7, cellW * 1.15);
+      if (!best || score > best.score) best = { cols: cols, rows: rows, cellW: cellW, cellH: cellH, score: score };
+    }
+    if (!best) { /* 인원이 아주 많은 극단적인 경우에도 한 장 안에 다 넣습니다 */
+      var c = Math.ceil(Math.sqrt(n * availW / availH));
+      best = { cols: c, rows: Math.ceil(n / c), cellW: availW / c, cellH: availH / Math.ceil(n / c) };
+    }
+    var nameFs = Math.max(9, Math.min(30, best.cellH * 0.4, best.cellW / 4.1));
+    var subFs = Math.max(7.5, Math.min(12, nameFs * 0.46, best.cellW / 9.5));
+
+    var page = el("div", "sbp-page cap-page");
+    page.style.setProperty("--cap-name", nameFs.toFixed(1) + "px");
+    page.style.setProperty("--cap-sub", subFs.toFixed(1) + "px");
+    var head = el("div", "cap-head");
+    var titleBox = el("div");
+    titleBox.appendChild(el("div", "mxp-eyebrow", sbPrintTitleText()));
+    titleBox.appendChild(el("div", "cap-title", "🎟️ 혼성 캡슐 뽑기"));
+    head.appendChild(titleBox);
+    head.appendChild(el("div", "cap-meta",
+      "전체 " + n + "명 · 한 장\n점선 따라 잘라 접어 캡슐에 넣으세요"));
+    page.appendChild(head);
+
+    var grid = el("div", "cap-grid");
+    grid.style.gridTemplateColumns = "repeat(" + best.cols + ", minmax(0, 1fr))";
+    grid.style.gridTemplateRows = "repeat(" + best.rows + ", minmax(0, 1fr))";
+    players.forEach(function (p) {
+      var cell = el("div", "cap-cell");
+      cell.appendChild(el("div", "cap-name", p.name));
+      var sub = p.club + (p.avg == null ? "" : " · 에버 " + p.avg);
+      cell.appendChild(el("div", "cap-sub", sub));
+      grid.appendChild(cell);
+    });
+    for (var i = n; i < best.cols * best.rows; i++) {
+      grid.appendChild(el("div", "cap-cell empty"));
+    }
+    page.appendChild(grid);
+
+    var foot = el("div", "cap-foot");
+    foot.appendChild(el("span", null, sbPrintNow() + " · 진우볼링 상주클럽대회"));
+    foot.appendChild(el("span", null, "1 / 1쪽"));
+    page.appendChild(foot);
+    stage.appendChild(page);
+    return [{ page: page }];
+  }
+
+  function mixedCapsulePdfDownload(btn) {
+    if (mixedAvgPdfBusy) return;
+    var players = [];
+    mixedAvgPdfGroups().forEach(function (g) {
+      g.players.forEach(function (p) { players.push(p); });
+    });
+    if (!players.length) { toast("혼성 명단에 선수가 아직 없어요."); return; }
+    var label = btn ? btn.textContent : "";
+    mixedAvgPdfBusy = true;
+    if (btn) { btn.disabled = true; btn.textContent = "PDF 만드는 중…"; }
+    function done() {
+      mixedAvgPdfBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = label || "🎟️ 캡슐 PDF 저장"; }
+    }
+    sbEnsurePdfLibs().then(function () {
+      var pages = mixedCapsulePdfBuild(players);
+      if (!pages.length) throw new Error("페이지 없음");
+      return sbPdfRender(pages);
+    }).then(function (pdf) {
+      var name = mixedCapsulePdfName();
+      if (!sbPdfSave(pdf, name)) throw new Error("저장이 막혔어요");
+      toast("🎟️ " + name + " 다운로드를 시작했어요", 3800);
+      sbPdfClearLater();
+      done();
+    }).catch(function (err) {
+      if (window.console && console.error) console.error("[혼성 캡슐 PDF]", err);
       toast("PDF를 만들지 못했어요: " + (err && err.message ? err.message : ""), 4200);
       done();
     });
