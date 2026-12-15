@@ -5417,6 +5417,22 @@
     for (var i = 0; i < team.length; i++) if (MG.leaderKeys[team[i].key]) return team[i];
     return null;
   }
+  /* 에버 높은 순 정렬 — 미기재는 맨 뒤, 같은 에버는 이름순 */
+  function mgAvgCmp(a, b) {
+    if (a.avg == null && b.avg != null) return 1;
+    if (a.avg != null && b.avg == null) return -1;
+    if (a.avg != null && b.avg != null && a.avg !== b.avg) return b.avg - a.avg;
+    return a.name.localeCompare(b.name, "ko");
+  }
+  /* 팀 안 정렬 — 팀장(대표) 맨 위, 나머지는 에버 높은 순 */
+  function mgTeamCmp(a, b) {
+    var la = MG.leaderKeys[a.key] ? 1 : 0, lb = MG.leaderKeys[b.key] ? 1 : 0;
+    if (la !== lb) return lb - la;
+    return mgAvgCmp(a, b);
+  }
+  function mgSortTeams() {
+    MG.teams.forEach(function (t) { t.sort(mgTeamCmp); });
+  }
   function mgLeaderCount() {
     var n = 0;
     MG.teams.forEach(function (t) { if (mgLeaderOf(t)) n++; });
@@ -5443,6 +5459,7 @@
       if (cand) { MG.leaderKeys[cand.key] = true; used[cand.key] = true; }
     });
     MG.players.forEach(function (p) { if (MG.leaderKeys[p.key] && p.avg !== 200) delete MG.leaderKeys[p.key]; });
+    mgSortTeams();
   }
 
   /* ---------- 저장본 불러오기 / 저장 ---------- */
@@ -5614,6 +5631,7 @@
     while (MG.teams.length < MG_TEAMS) MG.teams.push([]);
     MG.leaderKeys = {};
     (snap.leaders || []).forEach(function (k) { MG.leaderKeys[k] = true; });
+    mgSortTeams();
     MG.selected = null;
     mgPaint();
     if (MG.pick) mgPickPaint();
@@ -5920,10 +5938,7 @@
     var basePool = q ? mgPickPool().filter(function (p) {
       return (p.name + " " + p.club).toLowerCase().indexOf(q) !== -1;
     }) : mgPickBucketPool(MG.pick.tab);
-    var pool = basePool.slice().sort(function (a, b) {
-      if (a.avg != null && b.avg != null && a.avg !== b.avg) return b.avg - a.avg;
-      return a.name.localeCompare(b.name, "ko");
-    });
+    var pool = basePool.slice().sort(mgAvgCmp);
     if (!pool.length) {
       MG.ui.pickList.appendChild(el("div", "mgpick-none", q
         ? "‘" + MG.pick.q + "’ 와 맞는 선수가 없어요.\n다른 이름으로 검색하거나 검색어를 지워 주세요."
@@ -6126,9 +6141,7 @@
       btn.addEventListener("click", function () { MG.poolTab = b; mgPaintPool(); });
       MG.ui.poolTabs.appendChild(btn);
     });
-    var pool = mgPickBucketPool(MG.poolTab).slice().sort(function (a, b) {
-      return a.name.localeCompare(b.name, "ko");
-    });
+    var pool = mgPickBucketPool(MG.poolTab).slice().sort(mgAvgCmp);
     MG.ui.poolList.innerHTML = "";
     if (!pool.length) {
       MG.ui.poolList.appendChild(el("div", "mg-pool-none",
@@ -6222,7 +6235,7 @@
       c.addEventListener("click", function () { MG.selected = null; mgPaint(); });
       MG.ui.hint.appendChild(c);
     } else {
-      MG.ui.hint.appendChild(el("span", null, "✕ 로 빼거나 ⠿ 손잡이를 끌어 다른 팀 카드에 놓으면 옮겨져요 · 선수 위에 놓으면 맞바꿔요"));
+      MG.ui.hint.appendChild(el("span", null, "팀 안은 팀장 맨 위 · 에버 높은 순으로 정렬돼요 · ✕ 로 빼거나 ⠿ 손잡이를 끌어 다른 팀 카드에 놓으면 옮겨져요 · 선수 위에 놓으면 맞바꿔요"));
     }
     mgPaintPool();
     mgPaintTeams();
@@ -6261,9 +6274,7 @@
 
       var ul = el("ul", "mg-players");
       if (!t.length) ul.appendChild(el("li", "mg-nobody", "아직 선수가 없어요"));
-      t.slice().sort(function (a, b) {
-        return (MG.leaderKeys[b.key] ? 1 : 0) - (MG.leaderKeys[a.key] ? 1 : 0);
-      }).forEach(function (p) {
+      t.slice().sort(mgTeamCmp).forEach(function (p) {
         var li = el("li", "mg-player" + (MG.leaderKeys[p.key] ? " leader" : "") + (MG.selected === p.pid ? " selected" : ""));
         li.dataset.pid = p.pid;
         li.dataset.team = i;
@@ -6472,9 +6483,7 @@
       "<span class=\"m\">" + g + "조 · " + stat.size + "명 · 평균 <i>" + mgF1(stat.avg) + "</i></span>";
     box.appendChild(th);
     var rows = [];
-    t.slice().sort(function (a, b) {
-      return (MG.leaderKeys[b.key] ? 1 : 0) - (MG.leaderKeys[a.key] ? 1 : 0);
-    }).forEach(function (p) {
+    t.slice().sort(mgTeamCmp).forEach(function (p) {
       rows.push("<tr class=\"" + (MG.leaderKeys[p.key] ? "lead" : "") + "\">" +
         "<td class=\"n\">" + (MG.leaderKeys[p.key] ? "👑 " : "") + p.name + "</td>" +
         "<td class=\"a" + (p.avg == null ? " none" : "") + "\">" + (p.avg == null ? "—" : p.avg) + "</td></tr>");
