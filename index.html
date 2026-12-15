@@ -3216,21 +3216,47 @@
      옛 숫자·로그인 표시가 잠깐 보이지 않도록 한 번에 가렸다가 엽니다
      ================================================================ */
   .boot-veil{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;
-    background:var(--bg,#f2f4f6);padding:24px;transition:opacity .22s ease}
+    background:radial-gradient(120% 90% at 50% 0%,#e8f3ff 0%,var(--bg,#f2f4f6) 55%);padding:24px;transition:opacity .28s ease}
+  html[data-theme="dark"] .boot-veil{background:radial-gradient(120% 90% at 50% 0%,#16283f 0%,var(--bg,#101318) 60%)}
   .boot-veil.hide{opacity:0;pointer-events:none}
   html.display-mode .boot-veil{display:none}
-  .boot-card{width:100%;max-width:320px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
-  .boot-ico{font-size:38px;line-height:1;animation:bootBounce 1.4s ease-in-out infinite}
-  .boot-title{font-size:15.5px;font-weight:900;color:var(--text,#191f28)}
-  .boot-sub{font-size:12.5px;font-weight:700;color:var(--text-muted,#8b95a1);line-height:1.5}
-  .boot-skel{width:100%;display:flex;flex-direction:column;gap:8px;margin-top:12px}
-  .boot-skel i{display:block;height:16px;border-radius:8px;
-    background:linear-gradient(90deg,var(--surface-2,#e9edf2) 25%,var(--surface,#fff) 50%,var(--surface-2,#e9edf2) 75%);
-    background-size:200% 100%;animation:bootShine 1.15s linear infinite}
-  .boot-skel i:nth-child(2){width:82%;align-self:center}
-  .boot-skel i:nth-child(3){width:64%;align-self:center}
-  @keyframes bootShine{0%{background-position:120% 0}100%{background-position:-80% 0}}
-  @keyframes bootBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  /* 빨리 끝나면 로딩 그림이 깜빡이지 않도록 0.35초 뒤에 천천히 나타납니다.
+     가림막 자체는 처음부터 덮여 있어 옛 숫자·기준일은 보이지 않습니다. */
+  .boot-card{width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;
+    background:var(--surface,#fff);border:1px solid var(--border,#e5e8eb);border-radius:24px;padding:28px 24px 24px;
+    box-shadow:0 18px 44px rgba(25,31,40,.10);opacity:0;transform:translateY(8px);
+    animation:bootIn .45s ease .35s forwards}
+  @keyframes bootIn{to{opacity:1;transform:translateY(0)}}
+  .boot-lane{position:relative;width:190px;height:64px;margin-bottom:6px;overflow:hidden}
+  .boot-lane::before{content:"";position:absolute;left:6px;right:6px;bottom:10px;height:10px;border-radius:999px;
+    background:linear-gradient(90deg,#dbeafe,#bfdbfe)}
+  .boot-ball{position:absolute;left:8px;bottom:16px;width:34px;height:34px;border-radius:50%;
+    background:radial-gradient(circle at 32% 28%,#7dd3fc 0 18%,#3182f6 42%,#1b64da 100%);
+    box-shadow:inset -5px -7px 12px rgba(0,0,0,.22),0 6px 12px rgba(49,130,246,.35);
+    animation:bootRoll 1.5s cubic-bezier(.45,.05,.55,.95) infinite}
+  .boot-ball::before,.boot-ball::after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.85)}
+  .boot-ball::before{left:10px;top:9px}
+  .boot-ball::after{left:18px;top:14px;width:5px;height:5px}
+  @keyframes bootRoll{0%{transform:translateX(0) rotate(0)}62%{transform:translateX(104px) rotate(330deg)}78%,100%{transform:translateX(104px) rotate(330deg);opacity:0}}
+  .boot-pins{position:absolute;right:10px;bottom:14px;display:flex;gap:3px;align-items:flex-end}
+  .boot-pins i{display:block;width:13px;height:34px;border-radius:7px 7px 5px 5px;background:var(--surface,#fff);
+    border:1.5px solid #d1d6db;position:relative;transform-origin:50% 100%}
+  .boot-pins i::before{content:"";position:absolute;left:1px;right:1px;top:8px;height:5px;background:#f04452;border-radius:3px}
+  .boot-pins i:nth-child(1){animation:bootPin 1.5s ease-in-out infinite}
+  .boot-pins i:nth-child(2){height:38px;animation:bootPin 1.5s ease-in-out .06s infinite}
+  .boot-pins i:nth-child(3){animation:bootPin 1.5s ease-in-out .12s infinite}
+  @keyframes bootPin{0%,58%{transform:rotate(0)}70%{transform:rotate(16deg)}84%{transform:rotate(-7deg)}100%{transform:rotate(0)}}
+  .boot-name{font-size:12px;font-weight:800;letter-spacing:.02em;color:#3182f6}
+  .boot-title{font-size:19px;font-weight:900;color:var(--text,#191f28);letter-spacing:-.02em}
+  .boot-sub{font-size:13px;font-weight:600;color:var(--text-muted,#8b95a1);line-height:1.5}
+  .boot-bar{width:100%;height:6px;border-radius:999px;background:var(--surface-2,#e9edf2);overflow:hidden;margin-top:14px}
+  .boot-bar i{display:block;height:100%;width:42%;border-radius:999px;
+    background:linear-gradient(90deg,#3182f6,#00c2ff);animation:bootBar 1.25s ease-in-out infinite}
+  @keyframes bootBar{0%{transform:translateX(-110%)}100%{transform:translateX(250%)}}
+  @media (prefers-reduced-motion:reduce){
+    .boot-card,.boot-ball,.boot-pins i,.boot-bar i{animation:none}
+    .boot-card{opacity:1;transform:none}
+  }
 
 </style>
 <script>
@@ -3270,10 +3296,14 @@
 <!-- ⏳ 첫 화면 로딩 가림막 — 명단·설정·로그인을 다 읽으면 사라집니다 -->
 <div class="boot-veil" id="bootVeil" role="status" aria-live="polite">
   <div class="boot-card">
-    <div class="boot-ico" aria-hidden="true">🎳</div>
+    <div class="boot-lane" aria-hidden="true">
+      <span class="boot-ball"></span>
+      <span class="boot-pins"><i></i><i></i><i></i></span>
+    </div>
+    <div class="boot-name">진우볼링 상주연합대회</div>
     <div class="boot-title">명단을 불러오는 중…</div>
     <div class="boot-sub">최신 명단과 로그인 상태를 확인하고 있어요</div>
-    <div class="boot-skel" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="boot-bar" aria-hidden="true"><i></i></div>
   </div>
 </div>
 <div class="wrap">
