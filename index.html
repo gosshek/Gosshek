@@ -18212,11 +18212,20 @@
   /* 최신 공지 1줄을 상단 스트립에 미리 보여 줍니다 */
   loadNotices().catch(function () {});
 
-  /* 앱처럼 설치 (홈 화면에 추가) */
+  /* 앱처럼 설치 (홈 화면에 추가) + 새 배포가 있으면 옛 화면이 남지 않게 자동 갱신 */
   if ("serviceWorker" in navigator) {
+    var hadSwController = !!navigator.serviceWorker.controller;
+    var swReloading = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (!hadSwController || swReloading) return;
+      swReloading = true;
+      window.location.reload();
+    });
     window.addEventListener("load", function () {
       try {
-        navigator.serviceWorker.register("sw.js").catch(function () {});
+        navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+          .then(function (reg) { if (reg && reg.update) reg.update().catch(function () {}); })
+          .catch(function () {});
       } catch (e) {}
     });
   }
