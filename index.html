@@ -559,8 +559,12 @@
   html[data-theme="dark"] .unsaved-save[disabled]{background:#26303e;color:#7c8794}
   /* 바가 떠 있을 때는 페이지 맨 아래 내용이 바 뒤로 숨지 않게 */
   body.unsaved-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
-  /* 편집 창이 열려 있으면 시트 하단(취소·저장 줄)은 이 바가 대신합니다 */
-  body.unsaved-on #editModal .sheet-foot{display:none}
+  /* 편집 창 안에서는 시트 아래 저장 버튼을 항상 보여 줍니다(저장 버튼을 찾기 어렵다는 의견 반영).
+     같은 저장 바가 겹쳐 뜨지 않게, 편집 창이 열려 있는 동안은 아래 바를 감춥니다. */
+  body.unsaved-on:has(#editModal.open) .unsaved-bar{display:none}
+  body.unsaved-on:has(#editModal.open){padding-bottom:0}
+  body.unsaved-on:has(#editModal.open) .modal.open{padding-bottom:0}
+  body.unsaved-on:has(#editModal.open) .modal.open .sheet{max-height:calc(var(--app-vh,100dvh)*.94)}
   /* 다른 창(대회설정·점수 입력 등)이 떠 있으면 그 창은 바 위로 올려 둡니다 */
   body.unsaved-on .modal.open{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
   body.unsaved-on .modal.open .sheet{max-height:calc(var(--app-vh,100dvh) - 74px - env(safe-area-inset-bottom))}
@@ -5011,6 +5015,7 @@
     if (editSearchInput) editSearchInput.value = "";
     editorChrome();
     renderEditor();
+    markNeedsSave();
     var n = draft.trio.length - 1;
     setTimeout(function () {
       var box = editBody.querySelector('.edit-club[data-ci="' + n + '"]');
@@ -5203,14 +5208,19 @@
     if (!list.length) { wrap.appendChild(emptyState()); return wrap; }
     list.forEach(function (rec) {
       var item = rec.item;
+      /* 참가하는 조만 보여줍니다 — 1조에만 추가한 팀이 2조·3조에 같이 뜨지 않고,
+         불참·미접수 조는 자리 자체가 없어집니다(편집창에서는 다시 고칠 수 있어요). */
+      var rows = [];
+      if (isTeamAttending(item.g1)) rows.push(groupRow(item.g1, "1조"));
+      if (isTeamAttending(item.g2)) rows.push(groupRow(item.g2, "2조"));
+      if (!rows.length) return;
       var any = (item.g1.members && item.g1.members.length) || (item.g2.members && item.g2.members.length);
-      var noneIn = statusKind(item.g1.label) === "absent" && statusKind(item.g2.label) === "absent";
-      grid.appendChild(clubCard(item,
-        [groupRow(item.g1, "1조"), groupRow(item.g2, "2조")],
-        any ? "명단 확정" : (noneIn ? "미접수" : "명단 미정"), any ? "" : (noneIn ? "absent" : "tbd"),
-        function () { openEditor({ tab: "trio", index: rec.idx }); }, rec.idx + 1,
+      grid.appendChild(clubCard(item, rows,
+        any ? "명단 확정" : "명단 미정", any ? "" : "tbd",
+        function () { openEditor({ tab: "trio", index: rec.idx }); }, grid.children.length + 1,
         canEditClub(item.club) && permAllows("trio12")));
     });
+    if (!grid.children.length) { wrap.appendChild(emptyState()); return wrap; }
     wrap.appendChild(grid);
     return wrap;
   }
@@ -5227,13 +5237,15 @@
     if (!list.length) { wrap.appendChild(emptyState()); return wrap; }
     list.forEach(function (rec) {
       var item = rec.item;
+      /* 3조에 참가하지 않는 팀(1·2조에만 추가·불참·미접수)은 3조 목록에 뜨지 않습니다 */
+      if (!isTeamAttending(item.g3)) return;
       var has = item.g3.members && item.g3.members.length;
-      var g3Absent = !has && statusKind(item.g3.label) === "absent";
       grid.appendChild(clubCard(item, [groupRow(item.g3, "3조")],
-        has ? "3조 확정" : (g3Absent ? "불참" : "미정"), has ? "event" : "tbd",
-        function () { openEditor({ tab: "trio", index: rec.idx }); }, rec.idx + 1,
+        has ? "3조 확정" : "미정", has ? "event" : "tbd",
+        function () { openEditor({ tab: "trio", index: rec.idx }); }, grid.children.length + 1,
         canEditClub(item.club) && permAllows("trio3")));
     });
+    if (!grid.children.length) { wrap.appendChild(emptyState()); return wrap; }
     wrap.appendChild(grid);
     return wrap;
   }
@@ -8458,6 +8470,9 @@
       if (on) unsavedBar.removeAttribute("inert"); else unsavedBar.setAttribute("inert", "");
     }
     document.body.classList.toggle("unsaved-on", on);
+    if (saveBtn && !saveBtn.disabled && !editLocked) {
+      saveBtn.textContent = on ? "💾 지금 저장 (변경 있음)" : saveLabel();
+    }
     return on;
   }
   /* 입력·클릭 직후에 한 번만 다시 계산합니다 */
@@ -9034,7 +9049,9 @@
     else if (scopeKey === "g3") { set.g3 = { label: "미정" }; }
     else if (scopeKey === "g1") { set.g1 = { label: "미정" }; }
     else if (scopeKey === "g2") { set.g2 = { label: "미정" }; }
-    else { set.g1 = { label: "미정" }; set.g2 = { label: "미정" }; set.g3 = { label: "미정" }; }
+    else { set.g1 = { label: "미정" }; }
+    /* 범위 '전체'에서 추가해도 1조만 참가로 시작합니다 — 나머지 조는 이름을 넣어야 참가가 됩니다.
+       (예전에는 세 조 모두 '미정'이라 1조에 넣어도 3조까지 같이 잡혔습니다) */
     return set;
   }
 
@@ -9063,6 +9080,7 @@
     editFilter = "";
     if (editSearchInput) editSearchInput.value = "";
     renderEditor();
+    markNeedsSave();
     var n = draft.trio.length - 1;
     /* 편집창을 여는 쪽의 ‘맨 위로’ 정리(20ms)보다 늦게 움직여야 새 팀 카드가 화면에 보임 */
     setTimeout(function () {
@@ -9572,6 +9590,7 @@
           paintAbsent();
           paintCap();
           paintTrioDupBanner();
+          queueUnsavedRefresh();
         }
 
         absentBtn.addEventListener("click", function () {
@@ -9579,12 +9598,17 @@
           inputs.forEach(function (i) { i.value = ""; });
           state.value = on ? "미정" : "불참";
           sync();
+          markNeedsSave();
+          toast(on
+            ? label + "를 미정(참가)으로 되돌렸어요 · 아래 [지금 저장]을 누르세요"
+            : label + " 불참으로 표시했어요 · 아래 [지금 저장]을 누르면 이 조 자리가 목록에서 없어집니다", 4200);
         });
 
         tbdBtn.addEventListener("click", function () {
           inputs.forEach(function (i) { i.value = ""; });
           state.value = "미정";
           sync();
+          markNeedsSave();
         });
 
         right.appendChild(names);
@@ -11276,6 +11300,8 @@
       void saveBtn.offsetWidth;
       saveBtn.classList.add("needs-save");
     } catch (e) {}
+    /* 확인창에서 삭제한 경우처럼 편집창 밖에서 바뀐 것도 하단 저장 바가 바로 뜨게 합니다 */
+    try { paintUnsavedBar(); } catch (e) {}
   }
 
   function saveErrText(err) {
