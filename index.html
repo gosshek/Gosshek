@@ -14397,6 +14397,9 @@
     var team = sbFindTeam(SB_EDIT_KEY);
     if (!team) return [];
     var games = sbGamesFor(team.event);
+    /* 2게임 모드로 저장해도 예전에 넣어 둔 3게임 값은 지우지 않습니다
+       (게임 수를 2 ↔ 3으로 오갈 때 입력한 점수가 사라지지 않게) */
+    var stored = (SCORES[team.key] && Array.isArray(SCORES[team.key].players)) ? SCORES[team.key].players : [];
     var out = [];
     Array.prototype.forEach.call(scoreBodyEl.querySelectorAll(".sb-pblock"), function (b) {
       var nameInp = b.querySelector("[data-name]");
@@ -14409,6 +14412,11 @@
         var gInp = b.querySelector('[data-game="' + gi + '"]');
         var v = gInp ? String(gInp.value || "").trim() : "";
         p["g" + (gi + 1)] = v === "" ? null : Math.max(0, Math.min(300, Number(v) || 0));
+      }
+      var prev = stored[out.length] || {};
+      for (var gi2 = games; gi2 < 3; gi2++) {
+        var keep = sbNum(prev["g" + (gi2 + 1)]);
+        if (keep !== null) p["g" + (gi2 + 1)] = keep;
       }
       out.push(p);
     });
