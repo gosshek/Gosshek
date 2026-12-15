@@ -13407,6 +13407,13 @@
       var noW = 17, totW = 13;
       var lead = 100 - 7 - noW - totW - games * (gw0 + hw0);
       if (lead < 22) { gw0 -= 1.2; hw0 -= 0.8; lead = 100 - 7 - noW - totW - games * (gw0 + hw0); }
+      /* 3게임처럼 열이 늘면 게임·핸디·조/팀 칸을 함께 줄여 팀장 이름칸을 지킵니다 (2게임은 그대로) */
+      while (lead < 22 && (gw0 > 8 || hw0 > 6 || noW > 12)) {
+        if (gw0 > 8) gw0 -= 1.2;
+        if (hw0 > 6) hw0 -= 0.8;
+        if (noW > 12) noW -= 1.5;
+        lead = 100 - 7 - noW - totW - games * (gw0 + hw0);
+      }
       var outM = [{ w: 7 }, { w: noW }, { w: lead }];
       for (var k = 0; k < games; k++) { outM.push({ w: gw0 }); outM.push({ w: hw0 }); }
       outM.push({ w: totW });
@@ -13426,7 +13433,8 @@
     var h = 8.5;          /* 핸디 */
     var rest = 100 - fixed - games * (g + h);
     if (rest < 30) { g -= 1.2; h -= 0.9; rest = 100 - fixed - games * (g + h); }
-    var club = rest * 0.42, name = rest - club;
+    /* 3게임이면 열이 둘 늘어 소속 칸이 좁아집니다 — 소속(팀·조)이 잘리지 않게 조금 더 나띴 줍니다 */
+    var club = rest * (games >= 3 ? 0.5 : 0.42), name = rest - club;
     var out = [{ w: 6 }, { w: club }, { w: name }];
     if (withNo) out.push({ w: 5 });
     for (var i = 0; i < games; i++) { out.push({ w: g }); out.push({ w: h }); }
