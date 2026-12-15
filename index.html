@@ -2877,7 +2877,10 @@
   /* ---------- 순위표: A4 PDF 순위표 같은 7열 정식 표 ----------
      · table-layout:fixed + colgroup — 머리글과 점수 칸의 열 선이 1px도 어긋나지 않습니다
      · 열 순서: 순위 | 소속(팀) | 선수 | 핸디 | 1게임 | 2게임 | 총점 (이름·숫자 모두 가운데 정렬) */
-  .dsp-rows{flex:1 1 auto;min-height:0;max-height:100%;display:block;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#c3cbd4 transparent}
+  .dsp-body>*{min-height:0;min-width:0}
+  .dsp-rows{flex:1 1 0;min-height:0;max-height:100%;display:block;overflow-y:scroll;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#c3cbd4 transparent;scrollbar-gutter:stable}
+  /* 폰 종목 필터 칩 — PC 모니터에서는 숨깁니다 */
+  .dsp-phone-filter{display:none}
   .dsp-rows::-webkit-scrollbar{width:6px}
   .dsp-rows::-webkit-scrollbar-thumb{background:#c3cbd4;border-radius:3px}
   .dsp-table{flex:none;width:100%;height:auto;border-collapse:collapse;table-layout:fixed;
@@ -3129,18 +3132,29 @@
      📱 휴대폰 세로 화면(<=767px) — 1열 세로 스크롤
      ================================================================ */
   @media (max-width:767px){
-    html.display-mode{height:auto;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
-    html.display-mode body{height:auto;min-height:100%;overflow:visible}
-    html.display-mode #content{height:auto;min-height:100dvh;padding:0}
-    .dsp-root{height:auto;min-height:100dvh;overflow:visible}
-    .dsp-head{position:sticky;top:0;z-index:6;flex-wrap:wrap;align-items:center;gap:7px;padding:10px 12px 8px;
+    /* 폰도 화면 높이에 고정하고 스크롤은 .dsp-body 한 곳에서만 — 페이지·칸 이중 스크롤이 서로 막지 않게 */
+    html.display-mode,html.display-mode body{height:100dvh;overflow:hidden}
+    html.display-mode #content{height:100dvh;min-height:0;padding:0}
+    .dsp-root{height:100dvh;min-height:0;overflow:hidden}
+    .dsp-head{flex:none;position:relative;z-index:6;flex-wrap:wrap;align-items:center;gap:7px;padding:10px 12px 8px;
       background:#f2f4f6;border-bottom:1px solid #e5e8eb}
+    .dsp-phone-filter{flex:none;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:8px 10px 2px;
+      -webkit-overflow-scrolling:touch;scrollbar-width:none;background:#f2f4f6}
+    .dsp-phone-filter::-webkit-scrollbar{display:none}
+    .dsp-pf-chip{flex:none;border:1px solid #dfe3e8;background:#fff;color:#4e5968;font-family:inherit;cursor:pointer;
+      font-size:12.5px;font-weight:900;padding:8px 13px;border-radius:999px;white-space:nowrap}
+    .dsp-pf-chip.on{background:#3182f6;border-color:#3182f6;color:#fff;box-shadow:0 4px 12px rgba(49,130,246,.28)}
     .dsp-title{font-size:15px;flex:1 1 100%;letter-spacing:-.01em}
     .dsp-live{font-size:9px}
     .dsp-clock{font-size:11.5px}
     .dsp-set-btn{font-size:11px;padding:.45em .8em}
-    .dsp-body{display:block;padding:8px 8px 26px;flex:none;min-height:0}
-    .dsp-cell{margin-bottom:10px;border-radius:14px;padding:8px 6px 9px}
+    .dsp-body{display:block;padding:8px 8px 26px;flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;
+      overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+    .dsp-cell{margin-bottom:10px;border-radius:14px;padding:8px 6px 9px;height:auto}
+    /* 종목 하나만 골랐을 때: 칸이 남은 화면을 채우고 표만 칸 안에서 스크롤 */
+    .dsp-body[data-phone-filter]:not([data-phone-filter="all"]){overflow:hidden;padding-bottom:8px}
+    .dsp-body[data-phone-filter]:not([data-phone-filter="all"]) .dsp-cell{height:100%;margin-bottom:0}
+    .dsp-body[data-phone-filter]:not([data-phone-filter="all"]) .dsp-rows{overflow-y:scroll;flex:1 1 0;min-height:0}
     .dsp-cell-head{gap:6px;margin-bottom:3px}
     .dsp-cell-title{font-size:15.5px}
     .dsp-cell-meta{font-size:9.5px}
@@ -3176,7 +3190,8 @@
   }
   /* 폰에서 한 화면 팀 수를 골랐을 때: 줄 높이·글자를 계산값(--rh/--fs)대로 맞춥니다 */
   @media (max-width:767px){
-    .dsp-cell[data-pp="1"] .dsp-rows{height:calc(100dvh - 172px);max-height:calc(100dvh - 172px);overflow-y:auto}
+    .dsp-body[data-phone-filter="all"] .dsp-cell[data-pp="1"] .dsp-rows{height:auto;max-height:none;overflow:visible}
+    .dsp-body:not([data-phone-filter="all"]) .dsp-cell[data-pp="1"] .dsp-rows{height:auto;max-height:100%;overflow-y:scroll}
     .dsp-cell[data-pp="1"] .dsp-table tbody tr{height:var(--rh,22px)}
     .dsp-cell[data-pp="1"] .dsp-table td{padding-top:2px;padding-bottom:2px}
     .dsp-cell[data-pp="1"] .dsp-table td.cpl,.dsp-cell[data-pp="1"] .dsp-table td.ctm,.dsp-cell[data-pp="1"] .dsp-table td.numv{font-size:var(--fs,11.5px)}
@@ -15977,12 +15992,36 @@
   var DSP_LOCAL_KEY = "jinwoo-dsp-cfg";
   var DSP = {
     lock: null, t0: 0, cfg: null, key: "", cells: [], timer: null, poll: null,
-    wake: null, flash: {}, until: 0, started: false, draft: null, solo: 0, pauseUntil: 0
+    wake: null, flash: {}, until: 0, started: false, draft: null, solo: 0, pauseUntil: 0, phoneFilter: "all"
   };
 
   function dspMobile() {
     try { return !!(window.matchMedia && window.matchMedia("(max-width: 767px)").matches); }
     catch (e) { return false; }
+  }
+  var DSP_PHONE_KEY = "jinwoo-dsp-phone-filter";
+  function dspPhoneFilter() {
+    if (!dspMobile()) return "all";
+    var v = DSP.phoneFilter || "all";
+    return (v === "all" || dspItem(v)) ? v : "all";
+  }
+  function dspSetPhoneFilter(v) {
+    DSP.phoneFilter = (v === "all" || dspItem(v)) ? v : "all";
+    try { localStorage.setItem(DSP_PHONE_KEY, DSP.phoneFilter); } catch (e) {}
+    DSP.pauseUntil = 0;
+    DSP.phoneReset = true;
+    DSP.key = "";
+    dspRender(true);
+  }
+  function dspPaintPhoneFilter() {
+    var bar = document.getElementById("dspPhoneFilter");
+    if (!bar) return;
+    var cur = dspPhoneFilter();
+    bar.querySelectorAll(".dsp-pf-chip").forEach(function (b) {
+      var on = b.getAttribute("data-pf") === cur;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
   }
   function dspItem(id) {
     for (var i = 0; i < DSP_ITEMS.length; i++) if (DSP_ITEMS[i].id === id) return DSP_ITEMS[i];
@@ -16059,6 +16098,8 @@
      (예: 네 칸을 골랐는데 혼성이 꺼져 있어 세 칸만 나오던 문제) */
   function dspVisibleList(cfg) {
     cfg = cfg || dspCfg();
+    var pf = dspPhoneFilter();
+    if (pf !== "all") { var pit = dspItem(pf); if (pit) return [pit]; }
     var list = dspOnList(cfg);
     if (dspMobile() || cfg.layout === "1") return list;
     var want = Number(cfg.layout) || 3;
@@ -16253,8 +16294,28 @@
     set.hidden = !isAdmin();
     head.appendChild(set);
     root.appendChild(head);
+    var pfBar = el("nav", "dsp-phone-filter");
+    pfBar.id = "dspPhoneFilter";
+    pfBar.setAttribute("aria-label", "종목 골라 보기");
+    [{ id: "all", label: "전체" }].concat(DSP_ITEMS.map(function (it) {
+      return { id: it.id, label: it.id === "mixed" ? "혼성" : it.label };
+    })).forEach(function (o) {
+      var chip = el("button", "dsp-pf-chip", o.label);
+      chip.type = "button";
+      chip.setAttribute("data-pf", o.id);
+      chip.addEventListener("click", function () { dspSetPhoneFilter(o.id); });
+      pfBar.appendChild(chip);
+    });
+    root.appendChild(pfBar);
     var body = el("div", "dsp-body");
     body.id = "dspBody";
+    /* 폰 전체 보기에서 직접 스크롤하는 동안 자동 넘김이 끼어들지 않게 */
+    ["wheel", "touchstart"].forEach(function (ev) {
+      body.addEventListener(ev, function () {
+        var cfg2 = DSP.cfg || dspCfg();
+        DSP.pauseUntil = Date.now() + Math.max(20000, cfg2.sec * 1000);
+      }, { passive: true });
+    });
     root.appendChild(body);
     contentEl.appendChild(root);
     return root;
@@ -16285,6 +16346,7 @@
       body.appendChild(el("div", "dsp-empty", "⚙️ 설정에서 보여줄 칸을 하나 이상 켜 주세요"));
       return;
     }
+    body.setAttribute("data-phone-filter", dspPhoneFilter());
     var plan = dspGridPlan(list, cfg);
     if (plan.solo) {
       if (!(DSP.solo >= 0 && DSP.solo < list.length)) DSP.solo = 0;
@@ -16318,10 +16380,10 @@
     /* 머리글(순위·소속·선수… )은 표 안 thead 로 들어갑니다 — 열 선이 점수 칸과 정확히 맞습니다 */
     var rows = el("div", "dsp-rows");
     /* 칸 안 스크롤(휠·터치) 중에는 자동 넘김을 잠시 멈춥니다 */
-    ["wheel", "touchstart", "pointerdown"].forEach(function (ev) {
+    ["wheel", "touchstart"].forEach(function (ev) {
       rows.addEventListener(ev, function () {
         var cfg2 = DSP.cfg || dspCfg();
-        DSP.pauseUntil = Date.now() + Math.max(30000, cfg2.sec * 1000);
+        DSP.pauseUntil = Date.now() + Math.max(20000, cfg2.sec * 1000);
         DSP.until = DSP.pauseUntil;
       }, { passive: true });
     });
@@ -16367,7 +16429,7 @@
       if (!pp) return { bp: n, pages: 1, rh: 30, hh: 25 };
       /* 폰: 칸 높이(100dvh-172px)에 고른 팀 수가 정확히 들어가게 줄 높이를 맞춥니다 */
       var mRowsH = c.rowsEl ? c.rowsEl.clientHeight : 0;
-      if (!mRowsH || mRowsH < 200 || mRowsH > (window.innerHeight || 700)) mRowsH = Math.max(220, (window.innerHeight || 700) - 172);
+      if (!mRowsH || mRowsH < 200 || mRowsH > (window.innerHeight || 700) - 120) mRowsH = Math.max(220, (window.innerHeight || 700) - 190);
       var mBp = Math.min(pp, n);
       var mRh = Math.floor((mRowsH - 25 - Math.ceil(mBp * 1.8) - 4) / (mBp * rpt));
       if (!isFinite(mRh) || mRh < 10) mRh = 10;
@@ -16632,9 +16694,13 @@
     if (live) { live.classList.add("off"); live.style.display = "none"; }
     var set = document.getElementById("dspSetBtn");
     if (set) set.hidden = true;
+    var pf = document.getElementById("dspPhoneFilter");
+    if (pf) pf.style.display = "none";
   }
 
   function dspPaintChrome() {
+    var pf = document.getElementById("dspPhoneFilter");
+    if (pf) pf.style.display = "";
     var live = document.getElementById("dspLive");
     if (live) { live.classList.toggle("off", rtState !== "on"); live.style.display = ""; }
     var clk = document.getElementById("dspClock");
@@ -16662,8 +16728,11 @@
     var list = dspVisibleList(cfg);
     var plan = dspGridPlan(list, cfg);
     var sig = dspCfgSig(cfg) + "|" + list.map(function (it) { return it.id; }).join(",") +
-      "|" + (dspMobile() ? "m" : "d") + "|" + plan.cols + "x" + plan.rows + "|" + (plan.solo ? "s" + DSP.solo : "g");
+      "|" + (dspMobile() ? "m" + dspPhoneFilter() : "d") + "|" + plan.cols + "x" + plan.rows + "|" + (plan.solo ? "s" + DSP.solo : "g");
     var keepWinY = DSP.previewReset ? 0 : (window.scrollY || window.pageYOffset || 0);
+    var bodyEl0 = document.getElementById("dspBody");
+    var keepBodyY = (DSP.previewReset || DSP.phoneReset) ? 0 : (bodyEl0 ? bodyEl0.scrollTop : 0);
+    if (DSP.phoneReset) DSP.phoneReset = false;
     var keepCellY = {};
     if (DSP.previewReset) { DSP.previewReset = false; DSP.cells.forEach(function (c) { c.scrollTop = 0; if (c.rowsEl) c.rowsEl.scrollTop = 0; }); }
     DSP.cells.forEach(function (c) { if (c.it) keepCellY[c.it.id] = c.rowsEl ? c.rowsEl.scrollTop : (c.scrollTop || 0); });
@@ -16671,6 +16740,7 @@
     var rootEl = document.getElementById("dspRoot");
     if (rootEl) rootEl.setAttribute("data-glass", cfg.glass === false ? "0" : "1");
     dspPaintChrome();
+    dspPaintPhoneFilter();
     DSP.cells.forEach(function (c) {
       c.board = dspBoardFor(c.it);
       dspFillCell(c);
@@ -16678,6 +16748,8 @@
       if (ky && c.rowsEl && Math.abs(c.rowsEl.scrollTop - ky) > 2) c.rowsEl.scrollTop = ky;
     });
     /* 다시 그리는 동안 페이지 높이가 줄었다 늘어도 보던 위치를 지킵니다 (폰 스크롤 맨 위 튐 방지) */
+    var bodyEl1 = document.getElementById("dspBody");
+    if (bodyEl1 && Math.abs(bodyEl1.scrollTop - keepBodyY) > 2) bodyEl1.scrollTop = keepBodyY;
     if (keepWinY > 4 && Math.abs((window.scrollY || 0) - keepWinY) > 4) {
       window.scrollTo(0, keepWinY);
       try { requestAnimationFrame(function () { if (Math.abs((window.scrollY || 0) - keepWinY) > 4) window.scrollTo(0, keepWinY); }); } catch (e) {}
@@ -16697,7 +16769,10 @@
       if (!c || !c.rowsEl) return false;
       var max = c.rowsEl.scrollHeight - c.rowsEl.clientHeight;
       if (max <= 4) return false;
-      if (c.rowsEl.scrollTop >= max - 4) { c.rowsEl.scrollTop = 0; c.scrollTop = 0; return true; }
+      if (c.rowsEl.scrollTop >= max - 4) {
+        try { c.rowsEl.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { c.rowsEl.scrollTop = 0; }
+        c.scrollTop = 0; return true;
+      }
       var step = c.rowsEl.clientHeight;
       var ppN = dspPerPageFor(cfg, c.it ? c.it.id : "");
       if (ppN) {
@@ -16708,8 +16783,9 @@
           if (d > 40) step = d;
         }
       }
-      c.rowsEl.scrollTop = Math.min(max, c.rowsEl.scrollTop + step);
-      c.scrollTop = c.rowsEl.scrollTop;
+      var target = Math.min(max, c.rowsEl.scrollTop + step);
+      try { c.rowsEl.scrollTo({ top: target, behavior: "smooth" }); } catch (e) { c.rowsEl.scrollTop = target; }
+      c.scrollTop = target;
       return true;
     }
     /* 1열(한 종목씩 크게): 그 칸을 끝까지 스크롤한 뒤 다음 종목으로 */
@@ -16729,7 +16805,8 @@
     if (DSP.lock) return;
     var cfg = DSP.cfg || dspCfg();
     var span = cfg.sec * 1000;
-    if (!cfg.auto || dspMobile()) {
+    /* 폰 전체 보기는 직접 스크롤, 종목 하나만 골랐을 때는 그 칸만 자동 넘김 */
+    if (!cfg.auto || (dspMobile() && dspPhoneFilter() === "all")) {
       DSP.until = Date.now() + span;
       return;
     }
@@ -17029,6 +17106,8 @@
     if (DSP.started) return;
     DSP.started = true;
     DSP.t0 = Date.now();
+    try { DSP.phoneFilter = localStorage.getItem(DSP_PHONE_KEY) || "all"; } catch (e) { DSP.phoneFilter = "all"; }
+    if (DSP.phoneFilter !== "all" && !dspItem(DSP.phoneFilter)) DSP.phoneFilter = "all";
     try { document.body.classList.add("display-mode"); } catch (e) {}
     try { document.title = "진우볼링 상주클럽 · 전광판"; } catch (e) {}
     dspWake();
