@@ -15737,7 +15737,8 @@
     return tb;
   }
 
-  /* 혼성 나인핀: 대표 한 명 = 한 줄(순위·소속·선수·핸디·게임별·총점) — 합계 줄 없음 */
+  /* 혼성 나인핀: 대표 한 명 = 한 줄(순위·팀장·소속·핸디·게임별·총점) — 합계 줄 없음
+     · 소속(팀) 이름 대신 팀장(대표) 이름을 크게, 선수 열에는 소속 클럽을 보여 줍니다 */
   function dspMixedBody(r, games, teamMode, idx) {
     var tb = document.createElement("tbody");
     tb.className = "dsp-team" + dspRankCls(r.rank) + (idx % 2 ? " alt" : "");
@@ -15747,12 +15748,21 @@
     tr.className = "prow t-first";
     tr.appendChild(dspRankCell(r));
     var club = sbCleanName(r.team.club) || "";
+    var leader = sbCleanName(r.leader || r.team.leader || r.team.name) || "";
     var tm = dspTd("ctm");
-    tm.appendChild(el("b", "tnm", club || (teamMode ? (r.team.group + "조 " + r.team.no + "팀") : "–")));
-    var tag = teamMode ? (r.team.group + "조 " + r.team.no + "팀") : (r.team.avg ? ("에버 " + r.team.avg) : "");
-    if (tag && club) tm.appendChild(el("em", "ttg", tag));
-    tr.appendChild(tm);
-    tr.appendChild(dspTd("cpl", sbCleanName(r.team.name) || "–"));
+    if (teamMode) {
+      tm.title = (leader || "팀장 미정") + " · " + r.team.group + "조 " + r.team.no + "팀" + (club ? " · " + club : "");
+      tm.appendChild(el("b", "tnm", leader || "팀장 미정"));
+      tm.appendChild(el("em", "ttg", r.team.group + "조 " + r.team.no + "팀"));
+      tr.appendChild(tm);
+      tr.appendChild(dspTd("cpl", club || "–"));
+    } else {
+      tm.appendChild(el("b", "tnm", club || "–"));
+      var tag = r.team.avg ? ("에버 " + r.team.avg) : "";
+      if (tag && club) tm.appendChild(el("em", "ttg", tag));
+      tr.appendChild(tm);
+      tr.appendChild(dspTd("cpl", leader || "–"));
+    }
     var p0 = (r.players || [])[0] || {};
     var hc = Number(p0.handicap) || 0;
     tr.appendChild(dspTd("numv hcv" + (hc > 0 ? "" : " off"), hc > 0 ? "+" + hc : "–"));
@@ -15961,16 +15971,25 @@
     var fPl = games === 3 ? (lay4 ? .176 : .174) : (lay4 ? .195 : .21);
     var maxTm = 3, maxPl = 3;
     ((b.rows) || []).forEach(function (r) {
-      var tm = b.kind === "mixed" ? (r.team.club || "") : (r.team.event === "scotch" ? "12번 팀" : (r.team.name || ""));
+      /* 혼성 팀 순위 칸은 팀장 열·소속 열이라 길이 기준도 그 이름들로 잽니다 */
+      var mixedTeam = b.kind === "mixed" && !b.fallback;
+      var tm = mixedTeam ? (r.leader || r.team.leader || r.team.name || "")
+        : b.kind === "mixed" ? (r.team.club || "")
+        : (r.team.event === "scotch" ? "12번 팀" : (r.team.name || ""));
       tm = String(tm).replace(/\s+/g, "");
       if (tm.length > maxTm) maxTm = tm.length;
-      (r.players || []).forEach(function (pp) {
-        var nm = String(pp.name || "").replace(/\s+/g, "");
-        if (nm.length > maxPl) maxPl = nm.length;
-      });
-      if (b.kind === "mixed") {
-        var mn = String(r.team.name || "").replace(/\s+/g, "");
-        if (mn.length > maxPl) maxPl = mn.length;
+      if (mixedTeam) {
+        var cn = String(r.team.club || "").replace(/\s+/g, "");
+        if (cn.length > maxPl) maxPl = cn.length;
+      } else {
+        (r.players || []).forEach(function (pp) {
+          var nm = String(pp.name || "").replace(/\s+/g, "");
+          if (nm.length > maxPl) maxPl = nm.length;
+        });
+        if (b.kind === "mixed") {
+          var mn = String(r.team.name || "").replace(/\s+/g, "");
+          if (mn.length > maxPl) maxPl = mn.length;
+        }
       }
     });
     /* 한글 한 글자 ≈ 글자 크기 1배 너비 + 좌우 여백 */
@@ -16033,7 +16052,7 @@
     var keepScroll = c.rowsEl.scrollTop || c.scrollTop || 0;
     /* 점수·순위가 그대로면 표를 다시 그리지 않습니다 — 폴링 때마다 스크롤이 끊기던 문제 방지 */
     var sig = "";
-    try { sig = JSON.stringify([b.games, b.kind, rh, rows.map(function (r) { return [r.team.key, r.rank, r.total, r.entered, (r.players || []).map(function (pp) { return [pp.name, pp.handicap, pp.g1, pp.g2, pp.g3]; })]; })]); } catch (e) { sig = ""; }
+    try { sig = JSON.stringify([b.games, b.kind, rh, rows.map(function (r) { return [r.team.key, r.team.name, r.team.club, r.leader || "", r.rank, r.total, r.entered, (r.players || []).map(function (pp) { return [pp.name, pp.handicap, pp.g1, pp.g2, pp.g3]; })]; })]); } catch (e) { sig = ""; }
     if (sig && c.sig === sig && c.rowsEl.querySelector(".dsp-table")) return;
     c.sig = sig;
     var keepPageY = window.scrollY || window.pageYOffset || 0;
@@ -16065,7 +16084,9 @@
     table.appendChild(cg);
     var thead = document.createElement("thead");
     var htr = document.createElement("tr");
-    ["순위", "소속(팀)", "선수", "핸디"].forEach(function (t) {
+    (b.kind === "mixed" && !b.fallback
+      ? ["순위", "팀장", "소속", "핸디"]
+      : ["순위", "소속(팀)", "선수", "핸디"]).forEach(function (t) {
       var th = document.createElement("th");
       th.textContent = t;
       htr.appendChild(th);
