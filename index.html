@@ -3138,6 +3138,13 @@
     background:#3182f6;border-radius:14px;padding:12px 18px;box-shadow:0 4px 12px rgba(49,130,246,.24)}
   .mixed-add-person:hover{background:#1b64da}
   .mixed-addbar .mixed-add-hint{flex:1;min-width:0;display:flex;align-items:center;font-size:12.5px;font-weight:700;color:#8b95a1}
+  /* ---------- 혼성 명단 화면에서 바로 뽑는 A4 PDF ---------- */
+  .mixed-pdfbar{display:flex;gap:8px;margin:0 0 12px}
+  .mixed-pdf-btn{flex:0 0 auto;border:0;cursor:pointer;font-family:inherit;font-size:15px;font-weight:900;color:#fff;
+    background:#0f4c81;border-radius:14px;padding:12px 18px;box-shadow:0 4px 12px rgba(15,76,129,.24)}
+  .mixed-pdf-btn:hover{background:#0b3a63}
+  .mixed-pdf-btn:disabled{opacity:.55;cursor:default}
+  .mixed-pdfbar .mixed-add-hint{flex:1;min-width:0;display:flex;align-items:center;font-size:12.5px;font-weight:700;color:#8b95a1}
   /* ================================================================
      📱 휴대폰 세로 화면(<=767px) — 1열 세로 스크롤
      ================================================================ */
@@ -3203,6 +3210,8 @@
     .dsp-lock-btn{width:100%;max-width:290px;font-size:16.5px;padding:14px 20px}
     .mixed-add-person{width:100%;font-size:15.5px;padding:13px 16px}
     .mixed-addbar .mixed-add-hint{display:none}
+    .mixed-pdf-btn{width:100%;font-size:15.5px;padding:13px 16px}
+    .mixed-pdfbar .mixed-add-hint{display:none}
   }
   /* 폰에서 한 화면 팀 수를 골랐을 때: 줄 높이·글자를 계산값(--rh/--fs)대로 맞춥니다 */
   @media (max-width:767px){
@@ -5309,6 +5318,21 @@
     return bar;
   }
 
+  /* 혼성 명단 화면(에버별·클럽별)에서 바로 12팀 명단을 A4 한 장 PDF로 뽑습니다.
+     조편성 화면의 A4 PDF와 같은 양식이며, 열쇠 권한자에게만 보입니다. */
+  function mixedPdfBar() {
+    if (!canOpenMixedGroups()) return null;
+    var bar = el("div", "mixed-pdfbar");
+    var b = el("button", "mixed-pdf-btn", "📄 혼성 명단 A4 PDF 저장");
+    b.type = "button";
+    b.title = "12팀 명단을 A4 한 장으로 저장합니다 (팀장 맨 위 · 에버 높은 순)";
+    b.setAttribute("aria-label", "혼성 12팀 명단 A4 PDF 저장");
+    b.addEventListener("click", function () { mgPdfDownload(b); });
+    bar.appendChild(b);
+    bar.appendChild(el("div", "mixed-add-hint", "12팀 명단이 A4 한 장에 이름 크게 · 가운데 정렬로 나옵니다"));
+    return bar;
+  }
+
   function renderMixed(q) {
     if (mixedView === "groups") {
       if (canOpenMixedGroups()) return mgRender();
@@ -5316,6 +5340,8 @@
     }
     var wrap = el("div", "mixed-wrap");
     wrap.appendChild(mixedViewBar());
+    var pb = mixedPdfBar();
+    if (pb) wrap.appendChild(pb);
     var ab = mixedAddBar();
     if (ab) wrap.appendChild(ab);
     if (mixedView === "club") {
@@ -6616,16 +6642,21 @@
     if (pg.scrollHeight > pg.clientHeight + 1) pg.classList.add("tighter");
     return [{ page: pg }];   /* sbPdfRender 는 {page} 묶음을 받습니다 */
   }
-  function mgPdfDownload() {
+  function mgPdfDownload(btnArg) {
     if (MG.busy) return;
-    var btn = document.getElementById("mgPdfBtn");
+    var btn = (btnArg && btnArg.nodeType === 1) ? btnArg : document.getElementById("mgPdfBtn");
+    var btnLabel = btn ? btn.textContent : "";
     MG.busy = true;
     if (btn) { btn.disabled = true; btn.textContent = "PDF 만드는 중…"; }
     function done() {
       MG.busy = false;
-      if (btn) { btn.disabled = false; btn.textContent = "📄 A4 PDF 저장"; }
+      if (btn) { btn.disabled = false; btn.textContent = btnLabel || "📄 A4 PDF 저장"; }
     }
-    sbEnsurePdfLibs().then(function () {
+    /* 명단 화면에서 눌렀으면 저장된 조편성부터 불러온 뒤 뽑습니다 */
+    mgEnsureReady().then(function () {
+      if (!mgAssignedCount()) throw new Error("아직 조편성에 배정된 선수가 없어요. 조편성에서 팀을 짜고 저장한 뒤 뽑아 주세요.");
+      return sbEnsurePdfLibs();
+    }).then(function () {
       var pages = mgPdfBuild();
       if (!pages.length) throw new Error("페이지 없음");
       return sbPdfRender(pages);
