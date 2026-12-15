@@ -6475,6 +6475,12 @@
     if (MG.loaded) { if (mgSync() && mixedView === "groups" && MG.ui.teams) mgPaint(); return; }
     MG.loading = true;
     mgLoad().then(function (plan) {
+      /* 불러오는 사이에 더 새 조편성이 이미 적용됐으면 옛 저장본으로 덮지 않습니다 */
+      if (plan && MG.savedAt && plan.savedAt && plan.savedAt < MG.savedAt) {
+        MG.loaded = true; MG.loading = false;
+        if (mixedView === "groups" || DISPLAY_MODE) render();
+        return;
+      }
       if (plan) {
         mgApplyPlan(plan);
         MG.status = "저장본을 불러왔어요 · <b>" + mgWhen(plan.savedAt) + "</b>";
@@ -11459,8 +11465,8 @@
     var planApplied = false;
     try {
       var plan = mixedGroupsRow && mixedGroupsRow.data;
-      if (plan && Array.isArray(plan.teams) && plan.teams.length && !MG.loading && !MG.busy &&
-          !(MG.loaded && mgDirty())) {
+      if (plan && Array.isArray(plan.teams) && plan.teams.length && !MG.busy &&
+          (DISPLAY_MODE || (!MG.loading && !(MG.loaded && mgDirty())))) {
         var planSavedAt = plan.savedAt || mixedGroupsRow.updated_at || null;
         if (planSavedAt && planSavedAt !== MG.savedAt) {
           var planCopy = {};
@@ -11477,12 +11483,29 @@
     return touched;
   }
 
+  /* 행 내용 자체로 변경을 판단합니다. 저장 코드가 updated_at을 갱신하지 않아
+     (DB 트리거가 없으면 옛 시각 그대로) updated_at만 보면 열어 둔 화면이
+     폴링·실시간 이벤트를 받아도 "안 바뀜"으로 판단해 옛 명단·팀장이 남았습니다. */
+  function rowContentSig(r) {
+    var txt = "";
+    try { txt = JSON.stringify(r && r.data != null ? r.data : null); } catch (e) { txt = ""; }
+    var h = 5381;
+    for (var i = 0; i < txt.length; i++) h = ((h << 5) + h + txt.charCodeAt(i)) | 0;
+    return (r && r.id) + ":" + txt.length + ":" + h;
+  }
+
   function loadOverrides(silent) {
     return supaFetch("/rest/v1/roster_data?select=id,data,updated_at,author_name", { auth: false })
       .then(function (rows) {
         var list = rows || [];
-        var sig = list.map(function (r) { return r.id + ":" + (r.updated_at || ""); }).sort().join("|");
-        if (sig === overrideSig) return list;
+        var sig = list.map(rowContentSig).sort().join("|");
+        if (sig === overrideSig) {
+          var mgRow = null;
+          list.forEach(function (r) { if (r && r.id === "mixed_groups") mgRow = r; });
+          var mgSavedAt = mgRow && mgRow.data ? (mgRow.data.savedAt || mgRow.updated_at || null) : null;
+          if (!mgSavedAt || mgSavedAt === MG.savedAt) return list;
+          /* 조편성 저장본이 아직 화면에 안 들어갔으면 다시 적용을 시도합니다 */
+        }
         overrideSig = sig;
         overrideRows = list;
         if (applyOverrides()) { renderStats(); render(); }
@@ -15013,8 +15036,8 @@
     if (table === "guestbook") { loadGuestbook(); return; }
     if (table === "notices") { loadNotices(); return; }
     if (table === "photos") return;
-    /* 편집 중이면 작성 중인 입력을 건드리지 않고 알림만 */
-    if (openModalEl === editModal) {
+    /* 편집 중이면 작성 중인 입력을 건드리지 않고 알림만 (스코어보드 화면은 표시 전용이라 항상 반영) */
+    if (!DISPLAY_MODE && openModalEl === editModal) {
       rtPendingWhileEditing = true;
       showLiveBanner();
       return;
@@ -15076,6 +15099,9 @@
             rtRetryDelay = 3000;
             if (rtRetry) { clearTimeout(rtRetry); rtRetry = null; }
             setRealtimePill();
+            /* 끊겨 있는 동안 놓친 변경을 바로 따라잡습니다 (PC 스코어보드가 옛 화면에 남던 문제) */
+            loadOverrides(true);
+            if (currentTab === "scoreboard" || DISPLAY_MODE) loadScores(true);
           } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
             rtState = "off";
             setRealtimePill();
@@ -15089,16 +15115,22 @@
     }
   }
 
-  window.addEventListener("online", function () { rtState = rtState === "on" ? "on" : "off"; if (rtState !== "on") startRealtime(); });
+  window.addEventListener("online", function () {
+    rtState = rtState === "on" ? "on" : "off";
+    if (rtState !== "on") startRealtime();
+    loadOverrides(true);
+    if (currentTab === "scoreboard" || DISPLAY_MODE) loadScores(true);
+  });
 
   /* ---------- 백업 자동 새로고침 (실시간이 끊겼을 때 15초, 연결 중엔 60초에 한 번) ---------- */
   function startPolling() {
     if (pollTimer) return;
     var tick = 0;
     pollTimer = setInterval(function () {
-      if (document.hidden) return;
+      /* 스코어보드(모니터) 화면은 창이 가려져 있어도 연동을 멈추지 않습니다 */
+      if (document.hidden && !DISPLAY_MODE) return;
       tick++;
-      if (rtState === "on" && tick % 4 !== 0) return;
+      if (!DISPLAY_MODE && rtState === "on" && tick % 4 !== 0) return;
       loadOverrides(true).then(function () {
         if (rtState === "on") markDbState();
         else if (rtState === "off") markDbState();
@@ -18301,9 +18333,11 @@
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) return;
       dspWake();
+      loadOverrides(true);
       loadScores(true);
       dspRender(true);
     });
+    window.addEventListener("focus", function () { loadOverrides(true); loadScores(true); });
     document.addEventListener("pointerdown", dspWake, { passive: true });
     var rzTimer = null, rzW = window.innerWidth, rzMob = dspMobile();
     window.addEventListener("resize", function () {
@@ -18321,7 +18355,9 @@
       n++;
       if (MG.loaded || n > 40) { clearInterval(wait); DSP.key = ""; dspRender(true); }
     }, 250);
-    DSP.poll = setInterval(function () { if (!document.hidden) loadScores(true); }, 12000);
+    /* 스코어보드는 점수뿐 아니라 조편성·명단(roster_data)도 같이 다시 읽습니다.
+       예전에는 점수만 읽어, 실시간이 끊기면 팀장·명단 변경이 PC 화면에 안 왔습니다. */
+    DSP.poll = setInterval(function () { loadOverrides(true); loadScores(true); }, 8000);
   }
 
   /* ---------- 시작 ---------- */
@@ -18414,7 +18450,12 @@
     window.addEventListener("load", function () {
       try {
         navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
-          .then(function (reg) { if (reg && reg.update) reg.update().catch(function () {}); })
+          .then(function (reg) {
+            if (!reg || !reg.update) return;
+            reg.update().catch(function () {});
+            /* 오래 열어 둔 PC 스코어보드도 새 배포를 스스로 받아 옵니다 */
+            setInterval(function () { reg.update().catch(function () {}); }, 300000);
+          })
           .catch(function () {});
       } catch (e) {}
     });
