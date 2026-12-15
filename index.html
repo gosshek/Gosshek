@@ -2449,27 +2449,28 @@
   .mgp-page.tighter .mgp-th b{font-size:14px}
   .mgp-foot{border-top:1.5px solid #e5e8eb;margin-top:7px;padding-top:4px;display:flex;justify-content:space-between;font-size:9.5px;color:#8b95a3;font-weight:700}
   /* ── A4 혼성 에버별 전체 명단 (.sbp-page 안에서만) — 선별용, 구간별·큰 이름·체크칸 ── */
-  .mxp-page{padding:16px 22px 10px}
-  .mxp-head{flex:none;border-bottom:3px solid #0f4c81;padding-bottom:7px;margin-bottom:9px}
+  /* 크기는 --mxp-* 변수로 인원수에 맞춰 자동 조절됩니다 (한 장, 많으면 두 장) */
+  .mxp-page{padding:14px 20px 9px}
+  .mxp-head{flex:none;border-bottom:3px solid #0f4c81;padding-bottom:6px;margin-bottom:8px}
   .mxp-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
   .mxp-eyebrow{font-size:10.5px;font-weight:800;color:#6b7a8c;letter-spacing:.02em}
-  .mxp-title{font-size:29px;font-weight:900;letter-spacing:-.05em;color:#0f4c81;line-height:1.05;margin-top:2px}
+  .mxp-title{font-size:var(--mxp-title,29px);font-weight:900;letter-spacing:-.05em;color:#0f4c81;line-height:1.05;margin-top:2px}
   .mxp-meta{white-space:pre-line;text-align:right;font-size:11.5px;font-weight:800;color:#374151;line-height:1.5;padding-bottom:2px}
-  .mxp-summary{margin-top:6px;font-size:12px;font-weight:800;color:#374151;line-height:1.5}
+  .mxp-summary{margin-top:5px;font-size:var(--mxp-summary,12px);font-weight:800;color:#374151;line-height:1.45}
   .mxp-summary b{color:#0f4c81}
   .mxp-body{flex:1 1 auto;min-height:0;overflow:hidden}
-  .mxp-sec{margin-bottom:11px}
-  .mxp-sectitle{display:flex;align-items:center;gap:8px;background:#0f4c81;color:#fff;border-radius:6px;padding:5px 12px;margin-bottom:2px}
+  .mxp-sec{margin-bottom:var(--mxp-secgap,11px)}
+  .mxp-sectitle{display:flex;align-items:center;gap:8px;background:#0f4c81;color:#fff;border-radius:6px;padding:var(--mxp-secpad,5px) 12px;margin-bottom:2px}
   .mxp-sectitle.none{background:#6b7a8c}
-  .mxp-sectitle b{font-size:18px;font-weight:900;letter-spacing:-.03em}
-  .mxp-sectitle .cnt{margin-left:auto;font-size:12.5px;font-weight:900}
-  .mxp-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
-  .mxp-prow{display:flex;align-items:center;gap:8px;min-height:37px;padding:4px 2px;border-bottom:1px solid #e8eef4}
-  .mxp-check{flex:none;width:16px;height:16px;border:2px solid #9db4c8;border-radius:4px;background:#fff}
-  .mxp-name{font-size:20px;font-weight:900;letter-spacing:-.03em;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mxp-club{font-size:13px;font-weight:800;color:#4b5563;white-space:nowrap}
-  .mxp-note{font-size:11px;font-weight:800;color:#b45309;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mxp-avg{margin-left:auto;flex:none;font-size:12.5px;font-weight:900;color:#0f4c81;background:#eef5fc;border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums}
+  .mxp-sectitle b{font-size:var(--mxp-sec,18px);font-weight:900;letter-spacing:-.03em;line-height:1.2}
+  .mxp-sectitle .cnt{margin-left:auto;font-size:12px;font-weight:900}
+  .mxp-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--mxp-colgap,22px)}
+  .mxp-prow{display:flex;align-items:center;gap:var(--mxp-gap,8px);min-height:var(--mxp-row,37px);padding:2px 2px;border-bottom:1px solid #e8eef4;min-width:0}
+  .mxp-check{flex:none;width:var(--mxp-check,16px);height:var(--mxp-check,16px);border:2px solid #9db4c8;border-radius:4px;background:#fff}
+  .mxp-name{font-size:var(--mxp-name,20px);font-weight:900;letter-spacing:-.03em;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+  .mxp-club{font-size:var(--mxp-club,13px);font-weight:800;color:#4b5563;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mxp-note{font-size:10.5px;font-weight:800;color:#b45309;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mxp-avg{margin-left:auto;flex:none;font-size:var(--mxp-avg,12.5px);font-weight:900;color:#0f4c81;background:#eef5fc;border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums}
   .mxp-avg.none{color:#8b95a3;background:#f2f4f6}
   .mxp-foot{flex:none;border-top:1.5px solid #e5e8eb;margin-top:7px;padding-top:4px;display:flex;justify-content:space-between;font-size:9.5px;color:#8b95a3;font-weight:700}
 
@@ -5355,7 +5356,7 @@
     b.setAttribute("aria-label", "혼성 에버별 전체 명단 A4 PDF 저장");
     b.addEventListener("click", function () { mixedAvgPdfDownload(b); });
     bar.appendChild(b);
-    bar.appendChild(el("div", "mixed-add-hint", "전체 명단이 에버 구간별로 이름 크게 나옵니다 — 뽑아서 선별할 때 쓰세요"));
+    bar.appendChild(el("div", "mixed-add-hint", "전체 명단이 에버 구간별로 A4 한 장(많으면 두 장)에 나옵니다 — 뽑아서 선별할 때 쓰세요"));
     return bar;
   }
 
@@ -5415,9 +5416,39 @@
     return row;
   }
 
+  /* 인원수에 맞춰 열 수·글자 크기를 자동으로 골라 A4 한 장,
+     많으면 두 장 안에 다 들어가게 합니다. 이름이 13px 이상으로 한 장에
+     들어가면 한 장을, 아니면 가장 크게 읽히는 두 장 구성을 고릅니다.
+     인원이 아주 많아도 마지막 구성까지 줄여 두 장을 넘기지 않습니다. */
+  function mixedAvgPdfBuild(groups) {
+    var tiers = [
+      { cols: 2, name: 19,   club: 12.5, avg: 12.5, row: 35,   check: 16, sec: 17,   secPad: 5,   secGap: 10, colGap: 22, gap: 8, title: 28, summary: 12 },
+      { cols: 3, name: 16.5, club: 11.5, avg: 11.5, row: 29,   check: 14, sec: 15.5, secPad: 4,   secGap: 8,  colGap: 16, gap: 6, title: 26, summary: 11.5 },
+      { cols: 3, name: 15,   club: 11,   avg: 11,   row: 26,   check: 13, sec: 14.5, secPad: 3.5, secGap: 7,  colGap: 14, gap: 6, title: 24, summary: 11 },
+      { cols: 3, name: 14,   club: 10.5, avg: 10.5, row: 23,   check: 13, sec: 13.5, secPad: 2.5, secGap: 5,  colGap: 12, gap: 5, title: 22, summary: 10.5 },
+      { cols: 3, name: 13,   club: 10,   avg: 10,   row: 22,   check: 12, sec: 13,   secPad: 3,   secGap: 5,  colGap: 12, gap: 5, title: 21, summary: 10.5 },
+      { cols: 4, name: 12.5, club: 10,   avg: 10,   row: 21,   check: 12, sec: 12.5, secPad: 2.5, secGap: 5,  colGap: 10, gap: 4, title: 20, summary: 10 },
+      { cols: 4, name: 11.5, club: 9.5,  avg: 9.5,  row: 19,   check: 11, sec: 12,   secPad: 2.5, secGap: 4,  colGap: 10, gap: 4, title: 19, summary: 10 },
+      { cols: 4, name: 10.5, club: 9,    avg: 9,    row: 17,   check: 10, sec: 11.5, secPad: 2,   secGap: 4,  colGap: 8,  gap: 4, title: 18, summary: 9.5 },
+      { cols: 4, name: 9.5,  club: 8.5,  avg: 8.5,  row: 15.5, check: 9,  sec: 11,   secPad: 2,   secGap: 3,  colGap: 8,  gap: 3, title: 17, summary: 9.5 },
+      { cols: 5, name: 9,    club: 8,    avg: 8,    row: 14.5, check: 8,  sec: 10.5, secPad: 1.5, secGap: 3,  colGap: 7,  gap: 3, title: 16, summary: 9 },
+      { cols: 5, name: 8,    club: 7.5,  avg: 7.5,  row: 13,   check: 7,  sec: 10,   secPad: 1.5, secGap: 2,  colGap: 6,  gap: 2, title: 15, summary: 9 }
+    ];
+    var twoPageFit = null;
+    for (var i = 0; i < tiers.length; i++) {
+      var fit = tiers[i];
+      if (fit.name < 13 && twoPageFit) break; /* 더 줄인 한 장보다 큰 글자 두 장이 낫습니다 */
+      var pages = mixedAvgPdfBuildFit(groups, fit);
+      if (pages.length === 1) return pages;
+      if (pages.length === 2 && !twoPageFit) twoPageFit = fit;
+      if (i === tiers.length - 1 && !twoPageFit) return pages;
+    }
+    return mixedAvgPdfBuildFit(groups, twoPageFit);
+  }
+
   /* 에버 구간별로 이어 붙이되, 페이지가 넘치면 다음 장으로 넘깁니다.
      구간이 장을 넘어가면 제목에 (계속)을 붙여 다시 보여줍니다. */
-  function mixedAvgPdfBuild(groups) {
+  function mixedAvgPdfBuildFit(groups, fit) {
     var stage = sbPdfStage();
     var total = groups.reduce(function (a, g) { return a + g.players.length; }, 0);
     var pages = [];
@@ -5425,6 +5456,18 @@
 
     function newPage() {
       page = el("div", "sbp-page mxp-page");
+      page.style.setProperty("--mxp-name", fit.name + "px");
+      page.style.setProperty("--mxp-club", fit.club + "px");
+      page.style.setProperty("--mxp-avg", fit.avg + "px");
+      page.style.setProperty("--mxp-row", fit.row + "px");
+      page.style.setProperty("--mxp-check", fit.check + "px");
+      page.style.setProperty("--mxp-sec", fit.sec + "px");
+      page.style.setProperty("--mxp-secpad", fit.secPad + "px");
+      page.style.setProperty("--mxp-secgap", fit.secGap + "px");
+      page.style.setProperty("--mxp-colgap", fit.colGap + "px");
+      page.style.setProperty("--mxp-gap", fit.gap + "px");
+      page.style.setProperty("--mxp-title", fit.title + "px");
+      page.style.setProperty("--mxp-summary", fit.summary + "px");
       var head = el("div", "mxp-head");
       head.appendChild(el("div", "mxp-eyebrow", sbPrintTitleText()));
       var row = el("div", "mxp-row");
@@ -5452,7 +5495,7 @@
     }
     function bodyUsed() {
       var used = 0;
-      for (var i = 0; i < body.children.length; i++) used += body.children[i].offsetHeight + 11;
+      for (var i = 0; i < body.children.length; i++) used += body.children[i].offsetHeight + fit.secGap;
       return used;
     }
     function overflows() { return body.scrollHeight > body.clientHeight + 1; }
@@ -5462,13 +5505,14 @@
       var idx = 0, first = true;
       while (idx < g.players.length) {
         /* 구간 제목 + 첫 줄이 들어갈 자리가 없으면 다음 장에서 시작합니다 */
-        if (body.children.length && body.clientHeight - bodyUsed() < 92) newPage();
+        if (body.children.length && body.clientHeight - bodyUsed() < fit.sec + fit.secPad * 2 + fit.row + 8) newPage();
         var sec = el("div", "mxp-sec");
         var title = el("div", "mxp-sectitle" + (g.avg == null ? " none" : ""));
         title.appendChild(el("b", null, g.label + (first ? "" : " (계속)")));
         title.appendChild(el("span", "cnt", g.players.length + "명"));
         sec.appendChild(title);
         var grid = el("div", "mxp-grid");
+        grid.style.gridTemplateColumns = "repeat(" + fit.cols + ", minmax(0, 1fr))";
         sec.appendChild(grid);
         body.appendChild(sec);
         var added = 0;
