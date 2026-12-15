@@ -3159,7 +3159,13 @@
     .dsp-cell-title{font-size:15.5px}
     .dsp-cell-meta{font-size:9.5px}
     .dsp-cell-pg{font-size:9.5px}
-    /* 휴대폰은 표가 페이지로 나뉘지 않고 아래로 이어집니다 */
+    /* 휴대폰 전체 보기: 칸 높이를 내용만큼 늘리고 표가 아래로 이어집니다.
+       .dsp-rows 기본값 flex:1 1 0 이면 auto 높이 칸에서 표 영역이 0으로 눌려
+       제목·머리글만 보이고 표가 잘리므로, 전체 보기에서는 flex를 끕니다. */
+    .dsp-body[data-phone-filter="all"] .dsp-cell{height:auto;min-height:0}
+    .dsp-body[data-phone-filter="all"] .dsp-rows{flex:none;height:auto;max-height:none;overflow:visible}
+    /* 종목 하나만 골랐을 때는 남은 화면을 채우고 칸 안에서 스크롤합니다 */
+    .dsp-body[data-phone-filter]:not([data-phone-filter="all"]) .dsp-rows{flex:1 1 0;min-height:0;max-height:100%;overflow-y:scroll}
     .dsp-rows{overflow:visible}
     .dsp-table{height:auto}
     .dsp-table thead th{height:23px;font-size:9.5px}
@@ -16633,6 +16639,8 @@
   }
 
   function dspFit() {
+    /* 폰 전체 보기는 본문 스크롤로 전 팀을 이어 보므로 칸 높이에 맞춰 줄을 줄이지 않습니다 */
+    if (dspMobile() && dspPhoneFilter() === "all") return;
     DSP.cells.forEach(function (c) {
       if (!c.rowsEl || !c.board) return;
       var plan = dspCellPlan(c);
