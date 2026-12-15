@@ -3441,8 +3441,12 @@
   .group-lock-btn{border:1.5px solid #d1d6db;background:#fff;color:#191f28;border-radius:999px;padding:7px 12px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
   .group-lock-btn.locked{background:#f04452;border-color:#f04452;color:#fff}
   .group-lock-btn:disabled{cursor:default;opacity:1}
-  .member-avg{margin-left:6px;font-size:.82em;font-weight:800;color:#1b64da;white-space:nowrap}
-  .sb-avg-note{font-size:12px;font-weight:800;color:#1b64da;white-space:nowrap}
+  .member-with-avg{display:inline-flex;align-items:center;gap:4px}
+  .member-avg{display:inline-block;padding:1px 6px;border-radius:999px;background:#eef4ff;font-size:11px;line-height:1.6;font-weight:700;color:#1b64da;white-space:nowrap;vertical-align:middle}
+  .member-avg.empty{background:#f2f4f6;color:#8b95a1;font-weight:600}
+  button.member-avg{border:0;cursor:pointer;font-family:inherit}
+  button.member-avg:active{background:#dbeafe}
+  .sb-avg-note{display:inline-block;padding:1px 6px;border-radius:999px;background:#eef4ff;font-size:11px;line-height:1.6;font-weight:700;color:#1b64da;white-space:nowrap}
   /* 재점검 수정: 편집창 저장 버튼이 옛 규칙(56px)에 눌려 크게 남던 것 축소 */
   #editModal .sheet-foot .primary{min-height:40px;font-size:15px;border-radius:12px}
   #qaAdd{min-height:44px;font-size:15px;padding:10px 14px;border-radius:12px}
@@ -4228,6 +4232,8 @@
     rosterLocked: false,
     /* 🔒 조별 명단 잠금: 종목·조마다 따로 켜고 끕니다 (rosterLocked는 네 개 모두 잠겼을 때만 true) */
     rosterLocks: { trio12: false, trio3: false, scotch: false, mixed: false },
+    /* 🎳 3조 개인 에버 직접 입력값 — 키는 "클럽|이름". 혼성에 없는 사람·고친 값이 우선합니다 */
+    trio3Avg: {},
     /* 🎳 추가접수: 이 시간 전에는 ‘오픈 예정’, 사이에는 ‘접수 중’, 지나면 ‘마감’ */
     extra: { openAt: "2026-12-14T09:00", closeAt: "2026-12-15T18:00" },
     /* 🗑 관리자가 저장해서 뺀 기본 종목의 키 — 여기 들어 있는 종목은 다시 살리지 않습니다 */
@@ -4288,6 +4294,17 @@
         };
       })(s.rosterLocks),
       rosterLocked: false,
+      trio3Avg: (function (m) {
+        var outAvg = {};
+        if (m && typeof m === "object" && !Array.isArray(m)) {
+          Object.keys(m).forEach(function (k) {
+            var key = cfgStr(k).trim();
+            var v = cfgStr(m[k]).trim();
+            if (key && /^\d+(\.\d+)?$/.test(v)) outAvg[key] = v;
+          });
+        }
+        return outAvg;
+      })(s.trio3Avg),
       extra: {
         openAt: cfgStr(s.extra && s.extra.openAt).trim() || DEFAULT_CONFIG.extra.openAt,
         closeAt: cfgStr(s.extra && s.extra.closeAt).trim() || DEFAULT_CONFIG.extra.closeAt
@@ -4871,6 +4888,46 @@
     }
     return candidates[0].avg;
   }
+  /* 🎳 3조 에버: 직접 넣은 값(CONFIG.trio3Avg)이 우선, 없으면 혼성 에버를 그대로 씁니다.
+     혼성 안 나가는 사람은 관리자·상주임원이 작은 에버 칩을 눌러 직접 넣을 수 있습니다. */
+  function trio3AvgKey(name, club) {
+    return String(club || "").trim() + "|" + String(name || "").trim();
+  }
+  function trio3ManualAvg(name, club) {
+    var m = (CONFIG && CONFIG.trio3Avg) || {};
+    var v = m[trio3AvgKey(name, club)];
+    if (v === undefined) v = m["|" + String(name || "").trim()];
+    return v === undefined ? "" : String(v);
+  }
+  function trio3AvgOf(name, club) {
+    return trio3ManualAvg(name, club) || mixedAvgOf(name, club);
+  }
+  function editTrio3Avg(name, club) {
+    if (!isStaff()) return;
+    var manual = trio3ManualAvg(name, club);
+    var fromMixed = mixedAvgOf(name, club);
+    askInput({
+      title: name + " 에버",
+      message: (fromMixed ? "혼성 에버는 " + fromMixed + "입니다.\n" : "혼성에 없는 선수입니다.\n") +
+        "에버를 적어 주세요. 비우고 저장하면 " + (fromMixed ? "혼성 에버로 돌아갑니다." : "에버가 지워집니다."),
+      okText: "저장",
+      input: { value: manual || fromMixed || "", placeholder: "예: 187", label: name + " 에버" }
+    }).then(function (val) {
+      if (val === null) return;
+      var v = String(val || "").trim();
+      if (v && !/^\d+(\.\d+)?$/.test(v)) { toast("에버는 숫자만 적어 주세요 (예: 187)"); return; }
+      var next = clone(CONFIG || {});
+      next.trio3Avg = Object.assign({}, next.trio3Avg || {});
+      var key = trio3AvgKey(name, club);
+      if (v) next.trio3Avg[key] = v; else delete next.trio3Avg[key];
+      saveSiteConfig(next).then(function () {
+        toast(v ? name + " 에버 " + v + " 저장했어요" : name + " 에버를 비웠어요", 3000);
+        try { writeAudit([{ action: "3조 에버", target: name, summary: "[에버] " + (club ? club + " " : "") + name + " 에버 " + (v || "(비움)") }], "edit"); } catch (e) {}
+      }).catch(function (err) {
+        toast("저장하지 못했어요: " + (err && err.message ? err.message : ""), 4200);
+      });
+    });
+  }
   /* 에버는 표시만 합니다 — 핸디 계산에는 넣지 않습니다 (-30 적용은 사용자가 직접 판단) */
   function sbEffectiveHandicap(p) {
     return Number(p && p.handicap) || 0;
@@ -4894,11 +4951,26 @@
         names.forEach(function (n) {
           var chip = el("span", "member-chip", n);
           if (showAvg) {
-            var avg = mixedAvgOf(n, club);
-            var avgEl = el("span", "member-avg", avg ? "에버 " + avg : "에버 미기재");
-            chip.appendChild(avgEl);
+            var avg = trio3AvgOf(n, club);
+            var pair = el("span", "member-with-avg");
+            pair.appendChild(chip);
+            var canAvg = (typeof isStaff === "function") && isStaff();
+            var avgEl = el(canAvg ? "button" : "span",
+              "member-avg" + (avg ? "" : " empty"),
+              avg ? "에버 " + avg : (canAvg ? "에버 입력" : "에버 –"));
+            if (canAvg) {
+              avgEl.type = "button";
+              avgEl.title = n + " 에버 직접 넣기·고치기";
+              avgEl.setAttribute("aria-label", n + " 에버 직접 넣기·고치기");
+              (function (nm, cl) {
+                avgEl.addEventListener("click", function () { editTrio3Avg(nm, cl); });
+              })(n, club);
+            }
+            pair.appendChild(avgEl);
+            wrap.appendChild(pair);
+          } else {
+            wrap.appendChild(chip);
           }
-          wrap.appendChild(chip);
         });
       });
     } else {
@@ -13763,6 +13835,7 @@
     if (String(prev.scotchDeadline || "") !== String(next.scotchDeadline || "")) parts.push("스카치 마감");
     if (JSON.stringify(prev.extra || {}) !== JSON.stringify(next.extra || {})) parts.push("추가접수 기간");
     if (JSON.stringify(prev.rosterLocks || {}) !== JSON.stringify(next.rosterLocks || {})) parts.push("조별 명단 잠금");
+    if (JSON.stringify(prev.trio3Avg || {}) !== JSON.stringify(next.trio3Avg || {})) parts.push("3조 에버");
     if (JSON.stringify(prev.tabs || []) !== JSON.stringify(next.tabs || []) || JSON.stringify(prev.removed || []) !== JSON.stringify(next.removed || [])) parts.push("탭·메뉴 구성");
     if (JSON.stringify(prev.guide || {}) !== JSON.stringify(next.guide || {})) parts.push("경기요강");
     if (JSON.stringify(prev.scoreboard || {}) !== JSON.stringify(next.scoreboard || {})) parts.push("순위 설정");
@@ -15491,7 +15564,7 @@
       out.push({
         name: pname,
         handicap: sbNum(p.handicap),
-        avg: isTrio3 ? mixedAvgOf(pname, team.club) : "",
+        avg: isTrio3 ? trio3AvgOf(pname, team.club) : "",
         g1: sbNum(p.g1), g2: sbNum(p.g2), g3: sbNum(p.g3)
       });
     }
@@ -16615,8 +16688,8 @@
     nm.appendChild(nameInput);
     top.appendChild(nm);
     if (team.event === "trio" && Number(team.group) === 3) {
-      var avgNow = mixedAvgOf(p.name, team.club);
-      top.appendChild(el("span", "sb-avg-note", avgNow ? "에버 " + avgNow : "에버 미기재"));
+      var avgNow = trio3AvgOf(p.name, team.club);
+      top.appendChild(el("span", "sb-avg-note", avgNow ? "에버 " + avgNow : "에버 –"));
     }
     var hc = el("label", "sb-hc");
     hc.appendChild(el("span", null, "핸디"));
@@ -16738,7 +16811,7 @@
       var p = {
         name: pname2,
         handicap: Math.max(0, Math.min(99, Number(hcInp && hcInp.value) || 0)),
-        avg: isTrio3b ? mixedAvgOf(pname2, team.club) : ""
+        avg: isTrio3b ? trio3AvgOf(pname2, team.club) : ""
       };
       for (var gi = 0; gi < games; gi++) {
         var gInp = b.querySelector('[data-game="' + gi + '"]');
