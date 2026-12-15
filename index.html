@@ -6525,6 +6525,7 @@
     }).then(function () {
       MG.busy = false;
       MG.savedAt = payload.savedAt;
+      MG.localSavedAt = payload.savedAt;
       MG.savedSig = mgStateSig();
       MG.status = "💾 <b>" + mgStamp(new Date()) + "</b> 조편성을 저장했어요. 모든 화면에 그대로 보여요.";
       btns.forEach(function (b) { b.disabled = false; });
@@ -10725,6 +10726,12 @@
   var photoCat = "전체";
   var overrideRows = [];
   var overrideSig = "";
+  /* 연동 순서 보장: 조회 요청이 겹치면 늦게 도착한 옛 응답이 새 값을 덮을 수 있습니다.
+     (모바일은 네트워크가 느리고 포커스·복귀 이벤트가 잦아 PC보다 자주 뒤집혔습니다)
+     · 한 번에 하나의 조회만 보내고, 겹친 요청은 끝나자마자 한 번 더 조회합니다.
+     · 저장보다 먼저 시작한 조회의 응답은 버리고 새로 조회합니다(저장한 기기가 옛 값으로 되돌아가지 않게). */
+  var ovSeq = 0, ovAppliedSeq = 0, ovBarrierSeq = 0, ovInFlight = null, ovPending = false, ovPendingSilent = true;
+  var scoreSeq = 0, scoreAppliedSeq = 0, scoreBarrierSeq = 0, scorePending = false, scorePendingSilent = true;
   var mixedView = "avg";
   var mixedClub = "";
   var authMode = "signin";
@@ -10784,7 +10791,15 @@
       var ct = res.headers.get("content-type") || "";
       var reading = ct.indexOf("json") !== -1 ? res.json() : res.text();
       return reading.catch(function () { return null; }).then(function (body) {
-        if (res.ok) return body;
+        if (res.ok) {
+          var method = String(opts.method || "GET").toUpperCase();
+          if (method !== "GET") {
+            if (path.indexOf("/rest/v1/roster_data") === 0 ||
+                path.indexOf("/rest/v1/rpc/set_scoreboard_config") === 0) ovBarrierSeq = ovSeq;
+            if (path.indexOf("/rest/v1/score_entries") === 0) scoreBarrierSeq = scoreSeq;
+          }
+          return body;
+        }
         var msg = "";
         if (body && typeof body === "object") msg = body.message || body.msg || body.error_description || body.error || "";
         else if (typeof body === "string") msg = body.slice(0, 200);
@@ -11468,7 +11483,9 @@
       if (plan && Array.isArray(plan.teams) && plan.teams.length && !MG.busy &&
           (DISPLAY_MODE || (!MG.loading && !(MG.loaded && mgDirty())))) {
         var planSavedAt = plan.savedAt || mixedGroupsRow.updated_at || null;
-        if (planSavedAt && planSavedAt !== MG.savedAt) {
+        if (planSavedAt && MG.localSavedAt && planSavedAt >= MG.localSavedAt) MG.localSavedAt = null;
+        if (planSavedAt && planSavedAt !== MG.savedAt &&
+            !(MG.localSavedAt && planSavedAt < MG.localSavedAt)) {
           var planCopy = {};
           Object.keys(plan).forEach(function (k) { planCopy[k] = plan[k]; });
           planCopy.savedAt = planSavedAt;
@@ -11495,9 +11512,18 @@
   }
 
   function loadOverrides(silent) {
-    return supaFetch("/rest/v1/roster_data?select=id,data,updated_at,author_name", { auth: false })
+    if (ovInFlight) {
+      ovPending = true;
+      ovPendingSilent = ovPendingSilent && !!silent;
+      return ovInFlight;
+    }
+    var seq = ++ovSeq;
+    var req = supaFetch("/rest/v1/roster_data?select=id,data,updated_at,author_name", { auth: false })
       .then(function (rows) {
         var list = rows || [];
+        /* 저장보다 먼저 시작했거나, 더 새 조회가 이미 적용된 뒤 도착한 옛 응답은 버립니다 */
+        if (seq <= ovBarrierSeq || seq < ovAppliedSeq) { ovPending = true; return list; }
+        ovAppliedSeq = seq;
         var sig = list.map(rowContentSig).sort().join("|");
         if (sig === overrideSig) {
           var mgRow = null;
@@ -11515,6 +11541,17 @@
         if (!silent) toast("명단 저장소에 연결하지 못했어요: " + (err && err.message ? err.message : ""), 3600);
         return [];
       });
+    ovInFlight = req.then(function (x) {
+      ovInFlight = null;
+      if (ovPending) {
+        ovPending = false;
+        var s2 = ovPendingSilent;
+        ovPendingSilent = true;
+        return loadOverrides(s2);
+      }
+      return x;
+    });
+    return ovInFlight;
   }
 
   function saveLabel() {
@@ -16289,11 +16326,20 @@
   }
 
   /* ---------- 데이터 불러오기 · Realtime ---------- */
+  var scoreInFlight = null;
   function loadScores(silent) {
-    if (SCORES_LOADING) return Promise.resolve(SCORES);
+    if (SCORES_LOADING) {
+      /* 조회 중에 온 실시간·저장 완료 신호를 버리지 않고, 끝나자마자 한 번 더 조회합니다 */
+      scorePending = true;
+      scorePendingSilent = scorePendingSilent && !!silent;
+      return scoreInFlight || Promise.resolve(SCORES);
+    }
     SCORES_LOADING = true;
-    return supaFetch("/rest/v1/score_entries?select=team_key,group_no,team_name,players,updated_at,author_name", { auth: false })
+    var seq = ++scoreSeq;
+    var req = supaFetch("/rest/v1/score_entries?select=team_key,group_no,team_name,players,updated_at,author_name", { auth: false })
       .then(function (rows) {
+        if (seq <= scoreBarrierSeq || seq < scoreAppliedSeq) { scorePending = true; return SCORES; }
+        scoreAppliedSeq = seq;
         var map = {};
         (rows || []).forEach(function (r) { if (r && r.team_key) map[r.team_key] = r; });
         var prev = SCORES;
@@ -16306,11 +16352,19 @@
       .catch(function (err) {
         if (!silent) toast("점수판을 불러오지 못했어요: " + (err && err.message ? err.message : ""), 3600);
         return SCORES;
-      })
-      .then(function (x) {
-        SCORES_LOADING = false;
-        return x;
       });
+    scoreInFlight = req.then(function (x) {
+      SCORES_LOADING = false;
+      scoreInFlight = null;
+      if (scorePending) {
+        scorePending = false;
+        var s2 = scorePendingSilent;
+        scorePendingSilent = true;
+        return loadScores(s2);
+      }
+      return x;
+    });
+    return scoreInFlight;
   }
 
   function onScoreRealtime() {
