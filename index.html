@@ -3054,6 +3054,11 @@
   .dsc-lay small{display:block;font-size:11px;font-weight:700;color:#8b95a1;margin-top:3px}
   .dsc-lay.on{border-color:#3182f6;background:#e8f3ff;color:#1b64da;box-shadow:inset 0 0 0 1px #3182f6}
   .dsc-lay.on small{color:#4e87d8}
+  /* 종목별 한 화면 팀 수 */
+  .dsc-pp-row{background:#f2f4f6;border-radius:14px;padding:10px 12px;margin-bottom:7px}
+  .dsc-pp-name{font-size:14px;font-weight:900;color:#191f28;margin-bottom:7px}
+  .dsc-pp-row .dsc-lays{margin-bottom:0}
+  .dsc-pp-row .dsc-lay{padding:8px 2px;font-size:12.5px}
   /* ---------- 혼성 화면의 바로 보이는 ‘＋ 사람 추가’ ---------- */
   .mixed-addbar{display:flex;gap:8px;margin:0 0 12px}
   .mixed-add-person{flex:0 0 auto;border:0;cursor:pointer;font-family:inherit;font-size:15px;font-weight:900;color:#fff;
@@ -3996,7 +4001,13 @@
         if (lay !== "1" && lay !== "2" && lay !== "3" && lay !== "4") lay = "auto";
         var pp = Math.round(cfgNum(d.perPage));
         if ([0, 5, 8, 10, 12].indexOf(pp) < 0) pp = 0;
-        return { order: order, on: on, auto: d.auto !== false, sec: sec, layout: lay, glass: d.glass !== false, perPage: pp, saved: d.saved === true, savedAt: cfgNum(d.savedAt) };
+        /* 종목별 한 화면 팀 수 — 없으면 옛 공통값(perPage)을 각 종목 기본으로 씁니다 */
+        var ppBy = {};
+        ids.forEach(function (id) {
+          var v = (d.perPageBy && typeof d.perPageBy === "object") ? Math.round(cfgNum(d.perPageBy[id])) : pp;
+          ppBy[id] = [0, 5, 8, 10, 12].indexOf(v) >= 0 ? v : pp;
+        });
+        return { order: order, on: on, auto: d.auto !== false, sec: sec, layout: lay, glass: d.glass !== false, perPage: pp, perPageBy: ppBy, saved: d.saved === true, savedAt: cfgNum(d.savedAt) };
       })(s.display),
       tabs: [],
       removed: [],
@@ -15580,7 +15591,14 @@
     var sec = Math.round(Number(src.sec));
     if (!isFinite(sec) || sec < DSP_SEC_MIN) sec = DSP_SEC_DEF;
     if (sec > DSP_SEC_MAX) sec = DSP_SEC_MAX;
-    return { order: order, on: on, auto: src.auto !== false, sec: sec, layout: dspLayoutId(src.layout), glass: src.glass !== false, perPage: dspPerPage(src.perPage), saved: src.saved === true, savedAt: Number(src.savedAt) || 0 };
+    var ppAll = dspPerPage(src.perPage);
+    var ppBy = {};
+    DSP_ITEMS.forEach(function (it) {
+      var v = (src.perPageBy && typeof src.perPageBy === "object" && src.perPageBy[it.id] !== undefined)
+        ? dspPerPage(src.perPageBy[it.id]) : ppAll;
+      ppBy[it.id] = v;
+    });
+    return { order: order, on: on, auto: src.auto !== false, sec: sec, layout: dspLayoutId(src.layout), glass: src.glass !== false, perPage: ppAll, perPageBy: ppBy, saved: src.saved === true, savedAt: Number(src.savedAt) || 0 };
   }
   /* 화면 배치: "3"=세 칸 동시(기본) · "2"=두 칸 · "4"=네 칸 · "1"=한 종목씩 크게 · 옛 "auto"는 세 칸으로 */
   function dspLayoutId(v) {
@@ -15592,6 +15610,12 @@
   function dspPerPage(v) {
     var n = Math.round(Number(v));
     return [0, 5, 8, 10, 12].indexOf(n) >= 0 ? n : 0;
+  }
+  /* 종목(칸)별 한 화면 팀 수 — 종목별 설정이 공통값보다 우선합니다 */
+  function dspPerPageFor(cfg, id) {
+    cfg = cfg || dspCfg();
+    if (cfg.perPageBy && cfg.perPageBy[id] !== undefined) return dspPerPage(cfg.perPageBy[id]);
+    return dspPerPage(cfg.perPage);
   }
   /* 저장 우선순위: 관리자가 site_config에 저장한 값 → 이 모니터의 localStorage → 기본값 */
   function dspCfg() {
@@ -15625,7 +15649,7 @@
   }
   function dspCfgSig(cfg) {
     cfg = cfg || dspCfg();
-    return JSON.stringify([cfg.order, cfg.on, cfg.auto, cfg.sec, cfg.layout, cfg.glass, cfg.perPage]);
+    return JSON.stringify([cfg.order, cfg.on, cfg.auto, cfg.sec, cfg.layout, cfg.glass, cfg.perPage, cfg.perPageBy]);
   }
 
   /* ---------- 권한 잠금 (실시간 순위와 같은 기준) ---------- */
@@ -15751,9 +15775,9 @@
     var leader = sbCleanName(r.leader || r.team.leader || r.team.name) || "";
     var tm = dspTd("ctm");
     if (teamMode) {
-      tm.title = (leader || "팀장 미정") + " · " + r.team.group + "조 " + r.team.no + "팀" + (club ? " · " + club : "");
-      tm.appendChild(el("b", "tnm", leader || "팀장 미정"));
-      tm.appendChild(el("em", "ttg", r.team.group + "조 " + r.team.no + "팀"));
+      tm.title = (leader ? leader + "팀" : "팀장 미정") + " · " + r.team.group + "조" + (club ? " · " + club : "");
+      tm.appendChild(el("b", "tnm", leader ? leader + "팀" : "팀장 미정"));
+      tm.appendChild(el("em", "ttg", r.team.group + "조"));
       tr.appendChild(tm);
       tr.appendChild(dspTd("cpl", club || "–"));
     } else {
@@ -15861,7 +15885,7 @@
   function dspAddCell(body, it) {
     var cell = el("section", "dsp-cell");
     cell.setAttribute("data-id", it.id);
-    cell.setAttribute("data-pp", dspPerPage((DSP.cfg || dspCfg()).perPage) > 0 ? "1" : "0");
+    cell.setAttribute("data-pp", dspPerPageFor(DSP.cfg || dspCfg(), it.id) > 0 ? "1" : "0");
     var hd = el("div", "dsp-cell-head");
     hd.appendChild(el("div", "dsp-cell-title", it.label));
     var meta = el("div", "dsp-cell-meta", "");
@@ -15916,7 +15940,7 @@
     var n = rows.length;
     var rpt = dspRowsPerTeam(c);
     if (!n) return { bp: 1, pages: 1, rh: 24, hh: DSP_HEAD_H };
-    var pp = dspPerPage((DSP.cfg || dspCfg()).perPage);
+    var pp = dspPerPageFor(DSP.cfg || dspCfg(), c.it ? c.it.id : "");
     if (dspMobile()) {
       if (!pp) return { bp: n, pages: 1, rh: 30, hh: 25 };
       /* 폰: 칸 높이(100dvh-172px)에 고른 팀 수가 정확히 들어가게 줄 높이를 맞춥니다 */
@@ -15973,7 +15997,7 @@
     ((b.rows) || []).forEach(function (r) {
       /* 혼성 팀 순위 칸은 팀장 열·소속 열이라 길이 기준도 그 이름들로 잽니다 */
       var mixedTeam = b.kind === "mixed" && !b.fallback;
-      var tm = mixedTeam ? (r.leader || r.team.leader || r.team.name || "")
+      var tm = mixedTeam ? ((r.leader || r.team.leader || r.team.name || "") + "팀")
         : b.kind === "mixed" ? (r.team.club || "")
         : (r.team.event === "scotch" ? "12번 팀" : (r.team.name || ""));
       tm = String(tm).replace(/\s+/g, "");
@@ -16002,9 +16026,18 @@
      가장 작은 칸 기준으로 맞춰 같은 크기로 보이게 합니다.
      한 화면 팀 수 설정을 바꾸면 모든 칸이 같이 조절됩니다. */
   function dspApplyUnifiedFs() {
+    /* 종목별 팀 수를 고른 칸은 그 설정대로 글자가 따로 조절됩니다.
+       자동 칸끼리만 가장 작은 칸 기준으로 통일합니다. */
     var fs = 99, rk = 99, ct = 99, cm = 99, any = false;
     DSP.cells.forEach(function (c) {
       if (!c.wantFs) return;
+      if (dspPerPageFor(DSP.cfg || dspCfg(), c.it ? c.it.id : "") > 0) {
+        c.el.style.setProperty("--fs", c.wantFs.toFixed(1) + "px");
+        if (c.wantRk) c.el.style.setProperty("--rk", c.wantRk.toFixed(0) + "px");
+        if (c.wantCt) c.el.style.setProperty("--ct", c.wantCt.toFixed(0) + "px");
+        if (c.wantCm) c.el.style.setProperty("--cm", c.wantCm.toFixed(1) + "px");
+        return;
+      }
       any = true;
       if (c.wantFs < fs) fs = c.wantFs;
       if (c.wantRk && c.wantRk < rk) rk = c.wantRk;
@@ -16013,6 +16046,7 @@
     });
     if (!any) return;
     DSP.cells.forEach(function (c) {
+      if (dspPerPageFor(DSP.cfg || dspCfg(), c.it ? c.it.id : "") > 0) return;
       c.el.style.setProperty("--fs", fs.toFixed(1) + "px");
       if (rk < 99) c.el.style.setProperty("--rk", rk.toFixed(0) + "px");
       if (ct < 99) c.el.style.setProperty("--ct", ct.toFixed(0) + "px");
@@ -16034,7 +16068,7 @@
     var rh = plan.rh;
     var mob = dspMobile();
     var fsc = dspFontScale();
-    var ppOn = dspPerPage((DSP.cfg || dspCfg()).perPage) > 0;
+    var ppOn = dspPerPageFor(DSP.cfg || dspCfg(), c.it ? c.it.id : "") > 0;
     c.el.setAttribute("data-pp", ppOn ? "1" : "0");
     var fs = mob ? (ppOn ? Math.max(9.5, Math.min(17, rh * 0.62)) : 11.5) : Math.max(10.5, Math.min(ppOn ? 32 : 24, rh * 0.68) * fsc);
     fs = Math.min(fs, dspFsCap(c));
@@ -16117,7 +16151,7 @@
       var plan = dspCellPlan(c);
       if (plan.bp !== c.bp || plan.pages !== c.pages || plan.rh !== c.rh) { dspFillCell(c); return; }
       /* 표가 칸보다 조금이라도 길어졌으면(글꼴·테두리 오차) 줄 높이를 줄여 끝줄 잘림을 막습니다 */
-      var ppFit = dspPerPage((DSP.cfg || dspCfg()).perPage) > 0;
+      var ppFit = dspPerPageFor(DSP.cfg || dspCfg(), c.it ? c.it.id : "") > 0;
       if (c.pages > 1 && !ppFit) return;   /* 여러 페이지 분량은 스크롤로 봅니다 */
       var t = c.rowsEl.querySelector(".dsp-table");
       if (!t) return;
@@ -16240,7 +16274,7 @@
       if (max <= 4) return false;
       if (c.rowsEl.scrollTop >= max - 4) { c.rowsEl.scrollTop = 0; c.scrollTop = 0; return true; }
       var step = c.rowsEl.clientHeight;
-      var ppN = dspPerPage(cfg.perPage);
+      var ppN = dspPerPageFor(cfg, c.it ? c.it.id : "");
       if (ppN) {
         /* 고른 팀 수만큼 정확히 넘깁니다 (팀 블록 시작 위치 기준) */
         var tbs = c.rowsEl.querySelectorAll(".dsp-table tbody");
@@ -16321,7 +16355,7 @@
   function dspPreviewSettings() {
     var d = DSP.draft;
     if (!d) return;
-    DSP.preview = dspNormCfg({ order: d.order, on: d.on, auto: d.auto, sec: d.sec, layout: d.layout, glass: d.glass !== false, perPage: d.perPage, saved: true, savedAt: Date.now() });
+    DSP.preview = dspNormCfg({ order: d.order, on: d.on, auto: d.auto, sec: d.sec, layout: d.layout, glass: d.glass !== false, perPage: d.perPage, perPageBy: d.perPageBy, saved: true, savedAt: Date.now() });
     DSP.previewReset = true;
     DSP.key = "";
     DSP.cells.forEach(function (c) { c.rhm = 0; c.sig = ""; });
@@ -16339,7 +16373,8 @@
       sec: cfg.sec,
       layout: cfg.layout,
       glass: cfg.glass !== false,
-      perPage: dspPerPage(cfg.perPage)
+      perPage: dspPerPage(cfg.perPage),
+      perPageBy: JSON.parse(JSON.stringify(cfg.perPageBy || {}))
     };
     var m = document.getElementById("dspCfgModal");
     if (!m) {
@@ -16444,29 +16479,38 @@
     });
     body.appendChild(lays);
 
-    body.appendChild(el("div", "dsc-cap", "④ 한 화면에 보여줄 팀 수 — 글자·줄 높이가 자동으로 맞춰집니다"));
-    var pps = el("div", "dsc-lays");
-    [
-      { id: 0, label: "자동", sub: "지금처럼" },
-      { id: 5, label: "5팀", sub: "크게" },
-      { id: 8, label: "8팀", sub: "" },
-      { id: 10, label: "10팀", sub: "" },
-      { id: 12, label: "12팀", sub: "전체" }
-    ].forEach(function (o) {
-      var b = el("button", "dsc-lay" + (d.perPage === o.id ? " on" : ""));
-      b.type = "button";
-      b.setAttribute("aria-pressed", d.perPage === o.id ? "true" : "false");
-      b.appendChild(document.createTextNode(o.label));
-      if (o.sub) b.appendChild(el("small", null, o.sub));
-      b.addEventListener("click", function () {
-        d.perPage = o.id;
-        dspPaintSettings();
-        dspPreviewSettings();
-        dspSaveSettings(null, true);   /* 고르는 즉시 적용·저장 — 저장 버튼을 따로 안 눌러도 됩니다 */
+    body.appendChild(el("div", "dsc-cap", "④ 종목별 한 화면 팀 수 — 종목마다 따로 정할 수 있어요"));
+    if (!d.perPageBy || typeof d.perPageBy !== "object") d.perPageBy = {};
+    d.order.forEach(function (id) {
+      var it2 = dspItem(id);
+      if (!it2) return;
+      if (d.perPageBy[id] === undefined) d.perPageBy[id] = dspPerPage(d.perPage);
+      var prow = el("div", "dsc-pp-row");
+      prow.appendChild(el("div", "dsc-pp-name", it2.label));
+      var pps = el("div", "dsc-lays");
+      [
+        { id: 0, label: "자동" },
+        { id: 5, label: "5팀" },
+        { id: 8, label: "8팀" },
+        { id: 10, label: "10팀" },
+        { id: 12, label: "12팀" }
+      ].forEach(function (o) {
+        var b = el("button", "dsc-lay" + (d.perPageBy[id] === o.id ? " on" : ""));
+        b.type = "button";
+        b.setAttribute("aria-pressed", d.perPageBy[id] === o.id ? "true" : "false");
+        b.setAttribute("aria-label", it2.label + " 한 화면 " + o.label);
+        b.appendChild(document.createTextNode(o.label));
+        b.addEventListener("click", function () {
+          d.perPageBy[id] = o.id;
+          dspPaintSettings();
+          dspPreviewSettings();
+          dspSaveSettings(null, true);   /* 고르는 즉시 적용·저장 */
+        });
+        pps.appendChild(b);
       });
-      pps.appendChild(b);
+      prow.appendChild(pps);
+      body.appendChild(prow);
     });
-    body.appendChild(pps);
 
     body.appendChild(el("div", "dsc-cap", "⑤ 1·2·3위 금·은·동 글라스 배경"));
     var grow = el("div", "dsc-row");
@@ -16527,7 +16571,7 @@
   function dspSaveSettings(btn, keepOpen) {
     var d = DSP.draft;
     if (!d) return;
-    var cfg = dspNormCfg({ order: d.order, on: d.on, auto: d.auto, sec: d.sec, layout: d.layout, glass: d.glass !== false, perPage: d.perPage, saved: true, savedAt: Date.now() });
+    var cfg = dspNormCfg({ order: d.order, on: d.on, auto: d.auto, sec: d.sec, layout: d.layout, glass: d.glass !== false, perPage: d.perPage, perPageBy: d.perPageBy, saved: true, savedAt: Date.now() });
     cfg.saved = true;
     try { localStorage.setItem(DSP_LOCAL_KEY, JSON.stringify(cfg)); } catch (e) {}
     var st = document.getElementById("dscStatus");
