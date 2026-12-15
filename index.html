@@ -3434,7 +3434,10 @@
   .mg-save-dock .mg-btn{min-width:150px;min-height:46px;font-size:15px}
   .scotch-card.open.clickable{cursor:pointer;border-color:#6ee7b7}
   .scotch-card.open.clickable:active{background:#ecfdf5}
-  .lock-btn.locked{background:#f04452 !important;color:#fff !important}
+  .lock-btn{background:#fff !important;color:#191f28 !important;border-color:#fff !important;font-weight:900}
+  .lock-btn:hover{background:#eef4ff !important}
+  .lock-btn.locked{background:#f04452 !important;color:#fff !important;border-color:#f04452 !important}
+  .lock-btn:disabled{opacity:1;cursor:default}
   @media (max-width:640px){
     .mixed-pdf-btn{width:auto;font-size:13.5px;padding:0 14px}
     .mixed-add-person{width:auto;font-size:14px;padding:0 16px}
@@ -8690,7 +8693,7 @@
 
   /* 🔒 접수 마감 잠금: 관리자·상주임원은 언제나 수정 가능, 클럽장·일반 회원은 잠김 */
   function rosterLockedForMe() { return !!(CONFIG && CONFIG.rosterLocked === true) && !isStaff(); }
-  function lockNoticeText() { return "🔒 접수가 마감되어 관리자만 수정할 수 있어요"; }
+  function lockNoticeText() { return "🔒 명단이 잠겨 있어 관리자·상주임원만 수정할 수 있어요"; }
 
   var teYear = document.getElementById("teYear");
   var teQuarters = document.getElementById("teQuarters");
@@ -11085,17 +11088,18 @@
     var b = document.getElementById("lockBtn");
     if (!b) return;
     var locked = !!(CONFIG && CONFIG.rosterLocked === true);
-    b.hidden = !(isAdmin() || locked);
-    b.disabled = !isAdmin();
+    /* 관리자·상주임원에게는 항상 보이고, 잠긴 상태는 모두에게 보입니다 */
+    b.hidden = !(isStaff() || locked);
+    b.disabled = !isStaff();
     b.classList.toggle("locked", locked);
     b.textContent = locked ? "🔒 명단 잠김" : "🔓 명단 잠금";
-    b.title = isAdmin()
+    b.title = isStaff()
       ? (locked ? "눌러서 잠금 해제" : "눌러서 명단 잠그기 — 클럽장은 수정 불가")
-      : "명단이 잠겨 있어요 — 관리자만 수정할 수 있습니다";
+      : "명단이 잠겨 있어요 — 관리자·상주임원만 수정할 수 있습니다";
     b.setAttribute("aria-pressed", locked ? "true" : "false");
   }
   function toggleRosterLock() {
-    if (!isAdmin()) return;
+    if (!isStaff()) return;
     var locked = !!(CONFIG && CONFIG.rosterLocked === true);
     askConfirm({
       title: locked ? "명단 잠금을 풀까요?" : "명단을 잠글까요?",
@@ -11472,6 +11476,7 @@
       /* 제목·부제·연도/분기는 meta 행이 기준입니다(⚙️ 대회설정 저장이 meta도 같이 씀 → ⚙️ 편집과 항상 같은 값) */
       applyHeader();
       renderTabs();
+      try { paintLockBtn(); } catch (e) {}
       touched = true;
     }
     /* 혼성 조편성 저장본이 바뀌면 스코어보드·실시간 순위도 새 팀장 그대로 다시 읽습니다.
