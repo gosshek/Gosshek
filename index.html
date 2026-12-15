@@ -13601,6 +13601,20 @@
   /* ---------- 종목별 참가 팀·선수 (roster_data 자동 연동) ---------- */
   function sbTeamList(ev) {
     var out = [], i, j;
+    if (ev === "mixed") {
+      /* 혼성 개인 순위: 순위 | 성명 | (게임·핸디)… | 총점 — 소속 열 없음 */
+      var mgw = 12.5, mhw = 8.5, mtot = 13;
+      var mname = 100 - 7 - mtot - games * (mgw + mhw);
+      while (mname < 24 && (mgw > 8 || mhw > 6)) {
+        if (mgw > 8) mgw -= 1.2;
+        if (mhw > 6) mhw -= 0.8;
+        mname = 100 - 7 - mtot - games * (mgw + mhw);
+      }
+      var outP = [{ w: 7 }, { w: mname }];
+      for (var mk = 0; mk < games; mk++) { outP.push({ w: mgw }); outP.push({ w: mhw }); }
+      outP.push({ w: mtot });
+      return outP;
+    }
     if (ev === "scotch") {
       scotchList().forEach(function (t) {
         if (!scotchTeamFilled(t)) return;
@@ -13843,17 +13857,17 @@
        성명(+3%)과 게임 점수 칸에 넓게 배분합니다. */
   function sbPdfCols(games, withNo, ev) {
     var fixed = 6 + 12.5 + (withNo ? 5 : 0);   /* 순위 · (순서) · 합계 */
-    /* 혼성 팀 순위: 순위 | 조/팀 | 팀장 | (게임·핸디)… | 합계 — 팀장 이름이 가장 넓게 */
+    /* 혼성 팀 순위: 순위 | 조 | 팀장 | (게임·핸디)… | 합계 — 전광판처럼 조만, 팀장 이름이 가장 넓게 */
     if (ev === "mixedteam") {
       var gw0 = 12.5, hw0 = 8.5;
-      var noW = 17, totW = 13;
+      var noW = 10, totW = 13;
       var lead = 100 - 7 - noW - totW - games * (gw0 + hw0);
       if (lead < 22) { gw0 -= 1.2; hw0 -= 0.8; lead = 100 - 7 - noW - totW - games * (gw0 + hw0); }
-      /* 3게임처럼 열이 늘면 게임·핸디·조/팀 칸을 함께 줄여 팀장 이름칸을 지킵니다 (2게임은 그대로) */
-      while (lead < 22 && (gw0 > 8 || hw0 > 6 || noW > 12)) {
+      /* 3게임처럼 열이 늘면 게임·핸디·조 칸을 함께 줄여 팀장 이름칸을 지킵니다 (2게임은 그대로) */
+      while (lead < 22 && (gw0 > 8 || hw0 > 6 || noW > 8)) {
         if (gw0 > 8) gw0 -= 1.2;
         if (hw0 > 6) hw0 -= 0.8;
-        if (noW > 12) noW -= 1.5;
+        if (noW > 8) noW -= 1.5;
         lead = 100 - 7 - noW - totW - games * (gw0 + hw0);
       }
       var outM = [{ w: 7 }, { w: noW }, { w: lead }];
@@ -13918,8 +13932,8 @@
         var tdRank = el("td", "sbp-rank", r.rank ? String(r.rank) : "–");
         if (teamMode) tdRank.rowSpan = span;
         tr.appendChild(tdRank);
-        /* 2인조 스카치는 소속도 팀 번호도 없습니다 — 순위 | 성명 | 순서 | 게임… */
-        if (ev !== "scotch") {
+        /* 2인조 스카치·혼성 개인은 소속 칸이 없습니다 — 순위 | 성명 | … */
+        if (ev !== "scotch" && ev !== "mixed") {
           var clubName = ev === "trio" ? (r.team.name + " · " + r.team.group + "조")
             : (r.team.club || "–");
           var tdClub = el("td", "sbp-club", clubName);
@@ -14014,10 +14028,10 @@
   function sbMixedTeamRows(r, games) {
     var tr = document.createElement("tr");
     tr.appendChild(el("td", "sbp-rank", r.rank ? String(r.rank) : "–"));
-    var no = el("td", "sbp-teamno", r.group + "조 " + r.no + "팀");
+    var no = el("td", "sbp-teamno", r.group + "조");
     no.title = r.size + "명 팀";
     tr.appendChild(no);
-    tr.appendChild(el("td", "sbp-name", r.leader || "팀장 미정"));
+    tr.appendChild(el("td", "sbp-name", r.leader ? r.leader + " 팀" : "팀장 미정"));
     for (var gi = 0; gi < games; gi++) {
       var pr = r.per[gi];
       tr.appendChild(el("td", "sbp-num" + (pr.n ? "" : " sbp-empty"), pr.n ? sbFmt(pr.raw) : "–"));
@@ -14072,8 +14086,8 @@
     table.appendChild(cg);
     var thead = document.createElement("thead");
     var htr = document.createElement("tr");
-    var cols = ev === "mixedteam" ? ["순위", "조/팀", "대표"]
-      : ev === "mixed" ? ["순위", "소속", "성명"]
+    var cols = ev === "mixedteam" ? ["순위", "조", "팀장"]
+      : ev === "mixed" ? ["순위", "성명"]
       : ev === "scotch" ? ["순위", "성명", "순서"]
       : ["순위", "소속", "성명", "순서"];
     cols.forEach(function (x) { htr.appendChild(el("th", null, x)); });
@@ -14091,7 +14105,7 @@
     var foot = el("div", "sbp-foot");
     foot.appendChild(el("div", "sbp-note",
       ev === "mixedteam"
-        ? "※ 혼성 나인핀 = 각 조·팀 대표 1명의 점수(원점수 + 개인 핸디) 합 · 대표 이름으로 한 줄씩"
+        ? "※ 혼성 나인핀 = 각 팀 팀장 1명의 점수(원점수 + 개인 핸디) 합 · 팀장 이름으로 한 줄씩"
         : "※ 개인 합계 = 원점수 + 개인 핸디(게임마다) · 팀 합계 = 선수 개인 합계의 합 · " +
           (ev === "trio" ? "3인조" : ev === "scotch" ? "2인조 스카치" : "혼성 나인핀")));
     var pageno = el("div", "sbp-pageno", "");
@@ -14598,20 +14612,26 @@
     return row;
   }
 
-  /* 혼성(나인핀): 개인 순위라 한 줄에 이름·소속·게임별 점수(핸디 포함)·개인 총점 */
+  /* 혼성(나인핀): 한 줄에 이름·게임별 점수(핸디 포함)·총점
+     · 팀 순위(mixedteam)는 전광판처럼 "김도완 팀" + 조만 표시하고 소속은 보여 주지 않습니다 */
   function sbLineRow(r, ev, games) {
+    var isTeam = ev === "mixedteam";
+    var leader = (r.team && (r.team.leader || r.team.name)) || "";
+    var dispName = isTeam ? (leader ? leader + " 팀" : "팀장 미정") : r.team.name;
     var row = el("div", "sb-row line" + (r.rank === 1 ? " top1" : ""));
     row.setAttribute("role", "button");
     row.tabIndex = 0;
     row.setAttribute("data-key", r.team.key);
-    row.setAttribute("aria-label", r.team.name + (r.rank ? " " + r.rank + "위" : ""));
+    row.setAttribute("aria-label", dispName + (r.rank ? " " + r.rank + "위" : ""));
     row.appendChild(sbRankEl(r.rank));
 
     var mid = el("span", "sb-mid");
     var nl = el("span", "sb-name-line");
-    nl.appendChild(el("b", "sb-name", r.team.name));
+    nl.appendChild(el("b", "sb-name", dispName));
     if (r.tie) { var tie2 = el("i", "sb-tie", "공동"); tie2.title = "같은 점수로 " + r.rank + "위를 함께 합니다"; nl.appendChild(tie2); }
-    var tag = el("i", "sb-gtag neutral", r.team.tag);
+    var tagText = isTeam ? (r.team.group + "조")
+      : (r.team.avg ? "에버 " + r.team.avg : "개인");
+    var tag = el("i", "sb-gtag neutral", tagText);
     nl.appendChild(tag);
     var hc = Number((r.players[0] || {}).handicap) || 0;
     if (hc > 0) nl.appendChild(el("i", "sb-hcb", "+" + hc));
@@ -14660,7 +14680,7 @@
     var raw = 0, hc = 0;
     for (var i = 0; i < games; i++) { raw += r.per[i].raw; hc += r.per[i].hc; }
     d.appendChild(el("div", "sb-pnote", "원점수 " + sbFmt(raw) + " + 핸디 " + sbFmt(hc) + " = " + sbFmt(r.total)));
-    if (r.team.event === "mixed") d.appendChild(el("div", "sb-pnote", "소속 " + (r.team.club || "-") + " · 에버 " + (r.team.avg || "-")));
+    if (r.team.event === "mixed" && r.team.avg) d.appendChild(el("div", "sb-pnote", "에버 " + r.team.avg));
     return d;
   }
 
