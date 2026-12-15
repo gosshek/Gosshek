@@ -2306,6 +2306,18 @@
   html[data-theme="dark"] .mg-dirtybar.dirty{background:rgba(251,191,36,.14);color:#fcd34d}
   html[data-theme="dark"] .mg-dirtybar.clean{background:rgba(52,211,153,.12);color:#6ee7b7}
   .mg-btn[disabled]{opacity:.5}
+  /* 조편성 아래 고정 저장 바 — 팀 카드를 아래로 내려 봐도 저장 버튼이 항상 보입니다 */
+  .mg-savebar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:10px;
+    background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1.5px solid var(--border);border-radius:16px;padding:9px 10px 9px 14px;box-shadow:0 10px 28px -12px rgba(15,35,60,.45)}
+  .mg-savebar-text{flex:1;min-width:0;font-size:12.5px;font-weight:800;color:var(--text-muted);line-height:1.4;letter-spacing:-.02em}
+  .mg-savebar .mg-btn{flex:0 0 auto;min-width:168px;min-height:52px;font-size:16px;border-radius:13px}
+  .mg-savebar.dirty{border-color:rgba(240,68,82,.65)}
+  .mg-savebar.dirty .mg-savebar-text{color:#d92d3a}
+  .mg-savebar.dirty .mg-btn{animation:mgSavePulse 1.6s ease-in-out infinite}
+  @keyframes mgSavePulse{0%,100%{box-shadow:0 6px 16px -8px rgba(240,68,82,.9)}50%{box-shadow:0 6px 24px -4px rgba(240,68,82,1)}}
+  @media(prefers-reduced-motion:reduce){.mg-savebar.dirty .mg-btn{animation:none}}
+  @media(max-width:560px){.mg-savebar-text{display:none}.mg-savebar .mg-btn{flex:1;min-width:0}}
   .mg-btn.sm{flex:0 0 auto;min-width:0;min-height:34px;padding:0 11px;font-size:11.5px;border-radius:9px}
   .mg-status{margin:9px 2px 0;font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:-.01em;line-height:1.5}
   .mg-status b{color:var(--text);font-weight:900}
@@ -6020,9 +6032,9 @@
     if (!canOpenMixedGroups()) { toast("🔑 열쇠 권한이 있어야 저장할 수 있어요"); return; }
     if (MG.busy) return;
     if (MG.loaded && !mgDirty()) { toast("✓ 이미 저장된 상태예요. 바뀐 내용이 없어요.", 3000); return; }
-    var btn = document.getElementById("mgSaveBtn");
+    var btns = [document.getElementById("mgSaveBtn"), document.getElementById("mgSaveBtn2")];
     MG.busy = true;
-    if (btn) { btn.disabled = true; btn.textContent = "저장 중…"; }
+    btns.forEach(function (b) { if (b) { b.disabled = true; b.textContent = "저장 중…"; } });
     var payload = mgPayload();
     var uid = currentUserId();
     var author = (profile && profile.display_name) || "";
@@ -6038,12 +6050,12 @@
       MG.savedAt = payload.savedAt;
       MG.savedSig = mgStateSig();
       MG.status = "💾 <b>" + mgStamp(new Date()) + "</b> 조편성을 저장했어요. 모든 화면에 그대로 보여요.";
-      if (btn) btn.disabled = false;
+      btns.forEach(function (b) { if (b) b.disabled = false; });
       toast("✅ 조편성을 저장했어요. 모든 화면에 반영됐어요.", 3600);
       mgPaint();
     }).catch(function (err) {
       MG.busy = false;
-      if (btn) btn.disabled = false;
+      btns.forEach(function (b) { if (b) b.disabled = false; });
       toast("저장하지 못했어요: " + (err && err.message ? err.message : ""), 4200);
       mgPaint();
     });
@@ -6651,17 +6663,28 @@
       MG.ui.redoBtn.textContent = "↪︎ 다시하기" + (MG.redo.length ? " (" + MG.redo.length + ")" : "");
     }
     var dirty = mgDirty();
-    if (MG.ui.saveBtn && !MG.busy) {
-      MG.ui.saveBtn.textContent = dirty ? "💾 지금 저장 · 변경 있음" : (MG.loaded ? "✓ 저장됨" : "💾 조편성 저장");
-      MG.ui.saveBtn.classList.toggle("save-dirty", dirty);
-      MG.ui.saveBtn.classList.toggle("save-clean", !dirty && MG.loaded);
+    if (!MG.busy) {
+      [MG.ui.saveBtn, MG.ui.saveBtn2].forEach(function (b) {
+        if (!b) return;
+        b.textContent = dirty ? "💾 지금 저장 · 변경 있음" : (MG.loaded ? "✓ 저장됨" : "💾 조편성 저장하기");
+        b.classList.toggle("save-dirty", dirty);
+        b.classList.toggle("save-clean", !dirty && MG.loaded);
+      });
+    }
+    if (MG.ui.saveBar) {
+      MG.ui.saveBar.classList.toggle("dirty", dirty);
+      if (MG.ui.saveBarText) MG.ui.saveBarText.textContent = !MG.loaded
+        ? "조편성을 불러오는 중…"
+        : dirty
+          ? "⚠️ 저장 안 된 변경이 있어요 — 눌러야 모든 화면에 반영돼요"
+          : "✓ 저장된 상태예요" + (MG.savedAt ? " · 마지막 저장 " + mgWhen(MG.savedAt) : "");
     }
     if (MG.ui.dirtyBar) {
       MG.ui.dirtyBar.className = "mg-dirtybar " + (dirty ? "dirty" : "clean");
       MG.ui.dirtyBar.textContent = !MG.loaded
         ? "조편성을 불러오는 중…"
         : dirty
-          ? "⚠️ 저장 안 된 변경이 있어요 — 위 [💾 지금 저장]을 눌러야 모든 화면에 반영돼요."
+          ? "⚠️ 저장 안 된 변경이 있어요 — 아래 고정된 [💾 지금 저장]을 눌러야 모든 화면에 반영돼요."
           : "✓ 저장된 상태예요" + (MG.savedAt ? " · 마지막 저장 " + mgWhen(MG.savedAt) : "") + " — 바꾸면 여기에 변경 표시가 떠요.";
     }
     MG.ui.hint.innerHTML = "";
@@ -6886,12 +6909,25 @@
     var leftNote = el("p", "mg-leftnote", "");
     wrap.appendChild(leftNote);
 
+    /* 아래 고정 저장 바 — 작업하고 아래로 내려와도 저장하기가 항상 보입니다 */
+    var saveBar = el("div", "mg-savebar");
+    var saveBarText = el("span", "mg-savebar-text", "");
+    saveBar.appendChild(saveBarText);
+    var saveBtn2 = el("button", "mg-btn primary", "💾 조편성 저장하기");
+    saveBtn2.type = "button";
+    saveBtn2.id = "mgSaveBtn2";
+    saveBtn2.setAttribute("aria-label", "조편성 저장하기");
+    saveBtn2.addEventListener("click", mgSave);
+    saveBar.appendChild(saveBtn2);
+    wrap.appendChild(saveBar);
+
     MG.ui = {
       range: range, pill: pill,
       people: c1.v, assigned: c2.v, left: c3.v, leaders: c4.v,
       status: status, hint: hint, teams: teams, leftNote: leftNote,
       vAll: vAll, v1: v1, v2: v2, undoBtn: undoBtn, redoBtn: redoBtn,
-      saveBtn: saveBtn, dirtyBar: dirtyBar, pick: null,
+      saveBtn: saveBtn, saveBtn2: saveBtn2, saveBar: saveBar, saveBarText: saveBarText,
+      dirtyBar: dirtyBar, pick: null,
       poolTabs: poolTabs, poolList: poolList, poolSub: poolSub,
       poolAddBtn: poolAddBtn, poolClearBtn: poolClearBtn, poolTeamSel: poolTeamSel
     };
