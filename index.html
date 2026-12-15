@@ -3443,7 +3443,7 @@
     <div class="sheet-body"><div id="configBody"></div></div>
     <div class="sheet-foot cfg-foot">
       <button type="button" class="primary" id="configSaveBtn">💾 설정 저장</button>
-      <div class="save-hint" id="configHint">관리자만 저장할 수 있어요. 바꾼 값은 저장을 눌러야 모든 사람 화면에 반영됩니다.</div>
+      <div class="save-hint" id="configHint">관리자만 저장할 수 있어요. 여기서 바꾼 값은 아래 💾 설정 저장을 눌러야 반영됩니다. 단, ✏️ 수정 창의 💾 저장은 누르는 즉시 반영돼요.</div>
     </div>
   </div>
 </div>
@@ -6617,6 +6617,33 @@
       });
     }).then(function (canvas) {
       var name = mgPdfName().replace(/\.pdf$/, ".png");
+      /* 카카오톡 등 인앱 브라우저는 파일 내려받기가 막힐 수 있어,
+         그림을 화면에 띄워 길게 눌러 저장하게 합니다 */
+      if (/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent || "")) {
+        var url = canvas.toDataURL("image/png");
+        var ov = el("div", "mg-png-preview");
+        ov.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.82);overflow:auto;padding:16px;box-sizing:border-box;text-align:center";
+        var cap = el("div", null, "그림을 길게 눌러 ‘이미지 저장’을 선택하세요");
+        cap.style.cssText = "color:#fff;font-weight:700;font-size:16px;margin:4px 0 12px";
+        var img = document.createElement("img");
+        img.src = url;
+        img.alt = "혼성 조편성 명단";
+        img.style.cssText = "max-width:100%;height:auto;background:#fff;border-radius:8px";
+        var close = el("button", "mg-btn", "닫기");
+        close.type = "button";
+        close.style.cssText = "display:block;margin:14px auto 4px;padding:12px 28px;font-size:16px";
+        close.addEventListener("click", function () {
+          if (ov.parentNode) ov.parentNode.removeChild(ov);
+        });
+        ov.appendChild(cap);
+        ov.appendChild(img);
+        ov.appendChild(close);
+        document.body.appendChild(ov);
+        toast("그림을 길게 눌러 저장하세요", 3800);
+        sbPdfClearLater();
+        done();
+        return;
+      }
       function saveUrl(url, revoke) {
         var a = document.createElement("a");
         a.href = url;
@@ -11769,8 +11796,8 @@
     if (!h) return;
     var pend = cfgPendingRemovedTabs();
     h.textContent = pend.length
-      ? "삭제 표시 " + pend.length + "건은 💾 설정 저장을 눌러야 실제로 사라져요. 그 전에는 되돌릴 수 있습니다."
-      : "관리자만 저장할 수 있어요. 바꾼 값은 저장을 눌러야 모든 사람 화면에 반영됩니다.";
+      ? "삭제 표시 " + pend.length + "건은 💾 설정 저장을 눌러야 실제로 사라져요. 그 전에는 되돌릴 수 있습니다. (✏️ 수정 창의 💾 저장은 즉시 반영돼요)"
+      : "관리자만 저장할 수 있어요. 여기서 바꾼 값은 아래 💾 설정 저장을 눌러야 반영됩니다. 단, ✏️ 수정 창의 💾 저장은 누르는 즉시 반영돼요.";
   }
 
   /* ---------- 종목 카드 한 장 ---------- */
@@ -12444,6 +12471,11 @@
     if (tEl) tEl.textContent = "🎳 " + tab.label + " 경기 방식";
     var sEl = document.getElementById("formatSub");
     if (sEl) sEl.textContent = "팀 인원을 바꾸면 명단 입력칸·추가 폼이 그만큼 자동으로 바뀝니다";
+    /* 이 시트의 💾 저장은 바로 반영됩니다 — ⚙️ 대회설정 아래 💾 설정 저장과는 별개입니다 */
+    var hEl = document.getElementById("formatHint");
+    if (hEl) hEl.textContent = onSaved
+      ? "이 창의 💾 저장은 누르는 즉시 모든 화면에 반영돼요. ⚙️ 대회설정의 다른 변경은 아래 💾 설정 저장을 따로 눌러야 반영됩니다."
+      : "관리자만 저장할 수 있어요. 이 창의 💾 저장은 누르는 즉시 모든 화면에 반영됩니다.";
     renderFormatForm();
     openModal(formatModalEl);
   }
@@ -14002,20 +14034,6 @@
   /* ---------- 종목별 참가 팀·선수 (roster_data 자동 연동) ---------- */
   function sbTeamList(ev) {
     var out = [], i, j;
-    if (ev === "mixed") {
-      /* 혼성 개인 순위: 순위 | 성명 | (게임·핸디)… | 총점 — 소속 열 없음 */
-      var mgw = 12.5, mhw = 8.5, mtot = 13;
-      var mname = 100 - 7 - mtot - games * (mgw + mhw);
-      while (mname < 24 && (mgw > 8 || mhw > 6)) {
-        if (mgw > 8) mgw -= 1.2;
-        if (mhw > 6) mhw -= 0.8;
-        mname = 100 - 7 - mtot - games * (mgw + mhw);
-      }
-      var outP = [{ w: 7 }, { w: mname }];
-      for (var mk = 0; mk < games; mk++) { outP.push({ w: mgw }); outP.push({ w: mhw }); }
-      outP.push({ w: mtot });
-      return outP;
-    }
     if (ev === "scotch") {
       scotchList().forEach(function (t) {
         if (!scotchTeamFilled(t)) return;
@@ -14275,6 +14293,20 @@
       for (var k = 0; k < games; k++) { outM.push({ w: gw0 }); outM.push({ w: hw0 }); }
       outM.push({ w: totW });
       return outM;
+    }
+    if (ev === "mixed") {
+      /* 혼성 개인 순위: 순위 | 성명 | (게임·핸디)… | 총점 — 소속 열 없음 */
+      var mgw = 12.5, mhw = 8.5, mtot = 13;
+      var mname = 100 - 7 - mtot - games * (mgw + mhw);
+      while (mname < 24 && (mgw > 8 || mhw > 6)) {
+        if (mgw > 8) mgw -= 1.2;
+        if (mhw > 6) mhw -= 0.8;
+        mname = 100 - 7 - mtot - games * (mgw + mhw);
+      }
+      var outP = [{ w: 7 }, { w: mname }];
+      for (var mk = 0; mk < games; mk++) { outP.push({ w: mgw }); outP.push({ w: mhw }); }
+      outP.push({ w: mtot });
+      return outP;
     }
     if (ev === "scotch") {
       var nameW = 28;                                  /* 성명 */
