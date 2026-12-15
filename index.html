@@ -3258,6 +3258,18 @@
     .boot-card{opacity:1;transform:none}
   }
 
+  /* 📲 홈 추가: 별도 줄을 차지하지 않는 오른쪽 위 작은 원형 버튼 */
+  .hero-topbar{position:absolute;top:10px;right:10px;margin:0;display:block;z-index:3}
+  .hero-topbar:has(.install-btn[hidden]){display:none}
+  .hero-topbar .install-btn{width:30px;height:30px;padding:0;font-size:15px;line-height:1;border-radius:999px;
+    display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.92)}
+  header.hero h1{padding:0 38px}
+  @media (max-width:640px){
+    .hero-topbar{top:8px;right:8px}
+    .hero-topbar .install-btn{width:28px;height:28px;font-size:14px}
+    header.hero h1{padding:0 34px}
+  }
+
 </style>
 <script>
   (function () {
@@ -3309,7 +3321,7 @@
 <div class="wrap">
   <header class="hero">
     <div class="hero-topbar">
-      <button type="button" class="edit-btn install-btn" id="installBtn" aria-label="홈 화면에 바로가기 추가">📲 홈 추가</button>
+      <button type="button" class="edit-btn install-btn" id="installBtn" title="홈 화면에 바로가기 추가" aria-label="홈 화면에 바로가기 추가">📲</button>
     </div>
     <div class="title-row">
       <div class="title-main">
@@ -15764,6 +15776,12 @@
     var btn = document.getElementById("installBtn");
     if (!btn) return;
     btn.hidden = !!justInstalled || installedAsApp();
+    /* 이미 홈 화면에 설치한 뒤 브라우저로 다시 열면 설치 창이 안 뜨므로 버튼을 숨깁니다 */
+    if (!btn.hidden && navigator.getInstalledRelatedApps) {
+      navigator.getInstalledRelatedApps().then(function (apps) {
+        if (apps && apps.length) btn.hidden = true;
+      }).catch(function () {});
+    }
   }
   window.__paintInstallBtn = paintInstallBtn;
 
@@ -15772,6 +15790,7 @@
     var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     var inApp = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i.test(ua);
     var isAndroid = /Android/i.test(ua);
+    var isSamsung = /SamsungBrowser/i.test(ua);
     var sub = "";
     var steps = [];
     var note = "";
@@ -15780,7 +15799,7 @@
       steps = [
         "오른쪽 위 ⋯ (또는 ⌄) 메뉴를 눌러 주세요.",
         "‘다른 브라우저로 열기’에서 크롬(안드로이드) 또는 사파리(iPhone)를 골라 주세요.",
-        "열린 브라우저에서 이 페이지를 다시 열고 ‘📲 홈 추가’를 누르면 설치 창이 떠요."
+        "열린 브라우저에서 이 페이지를 다시 열고 오른쪽 위 📲 버튼을 누르면 설치 창이 떠요."
       ];
       note = "카카오톡·밴드 같은 앱 안에서는 홈 화면 추가가 막혀 있어서, 브라우저로 한 번만 바꿔 열면 됩니다.";
     } else if (isIOS) {
@@ -15791,6 +15810,14 @@
         "오른쪽 위 ‘추가’를 누르면 끝나요."
       ];
       note = "아이폰은 설치 팝업이 뜨지 않아서 이 방법으로 추가합니다. 사파리가 아니면 사파리로 열어 주세요.";
+    } else if (isSamsung) {
+      sub = "삼성 인터넷에서는 아래 순서로 추가합니다.";
+      steps = [
+        "화면 아래 ≡ 메뉴를 눌러 주세요.",
+        "‘현재 페이지 추가’를 골라 주세요.",
+        "‘홈 화면’을 누르면 바탕화면에 생겨요."
+      ];
+      note = "삼성 인터넷은 설치 팝업이 뜨지 않아서 이 방법으로 추가합니다. 크롬으로 열면 📲 버튼에서 바로 설치 창이 떠요.";
     } else if (isAndroid) {
       sub = "크롬에서 아래 순서로 추가합니다.";
       steps = [
