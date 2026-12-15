@@ -5178,15 +5178,15 @@
       b.addEventListener("click", function () { mixedView = pair[0]; render(); });
       seg.appendChild(b);
     });
-    /* 🎯 조편성 — 관리자에게만 보이는 세 번째 보기 (비로그인·일반·클럽장·상주임원은 DOM에도 없음) */
-    if (isAdmin()) {
+    /* 🎯 조편성 — 관리자·상주임원·🔑 열쇠 권한자에게 보이는 세 번째 보기 */
+    if (canOpenMixedGroups()) {
       seg.classList.add("mg-3");
       var gb = el("button", "mixed-seg-btn" + (mixedView === "groups" ? " active" : ""), "조편성 🔒");
       gb.type = "button";
       gb.setAttribute("aria-pressed", mixedView === "groups" ? "true" : "false");
-      gb.title = "관리자 전용 — 1조·2조 팀 조편성 (화면에서 바로 드래그)";
+      gb.title = "🔑 열쇠 권한 — 1조·2조 팀 조편성 (화면에서 바로 드래그)";
       gb.addEventListener("click", function () {
-        if (!isAdmin()) { toast("관리자만 볼 수 있어요"); return; }
+        if (!canOpenMixedGroups()) { toast("🔑 열쇠 권한이 필요해요"); return; }
         mixedView = "groups";
         render();
       });
@@ -5304,7 +5304,7 @@
 
   function renderMixed(q) {
     if (mixedView === "groups") {
-      if (isAdmin()) return mgRender();
+      if (canOpenMixedGroups()) return mgRender();
       mixedView = "avg";
     }
     var wrap = el("div", "mixed-wrap");
@@ -5635,7 +5635,7 @@
   }
 
   function mgSave() {
-    if (!isAdmin()) { toast("관리자만 저장할 수 있어요"); return; }
+    if (!canOpenMixedGroups()) { toast("🔑 열쇠 권한이 있어야 저장할 수 있어요"); return; }
     if (MG.busy) return;
     if (MG.loaded && !mgDirty()) { toast("✓ 이미 저장된 상태예요. 바뀐 내용이 없어요.", 3000); return; }
     var btn = document.getElementById("mgSaveBtn");
@@ -7490,7 +7490,7 @@
     var photos = kind === "photos";
     var page = kind === "custom-page";
     var scoreboard = kind === "scoreboard";
-    var mgView = kind === "mixed" && mixedView === "groups" && isAdmin();
+    var mgView = kind === "mixed" && mixedView === "groups" && canOpenMixedGroups();
     searchBox.hidden = guide || photos || page || scoreboard || mgView;
     if (document.body) document.body.classList.toggle("sb-mode", scoreboard);
     /* 좁은 화면에서 탭이 가로로 넘칠 때 지금 탭이 보이게 (레이아웃이 바뀐 뒤 한 번 더) */
@@ -10000,8 +10000,16 @@
     if (isAdmin()) return true;
     /* 일반 회원 = 모니터링(보기) 전용 — 예전에 켜 둔 권한이 남아 있어도 화면에서는 편집을 열지 않습니다 */
     if (profile.role === "member") return false;
-    /* 🏆 실시간 순위는 ‘관리자가 콕 집어 켜 준’ 사람만 — 기본은 꺼짐(관리자 전용) */
-    if (menu === "scoreboard") return permIn(profile.perms, "scoreboard") === true;
+    /* 🔑 열쇠 권한: 혼성 조편성 + 실시간 점수를 한 묶음.
+       상주임원은 기본 켜짐(관리자가 끄면 잠김), 클럽장은 관리자가 켜 준 경우만. */
+    if (menu === "mixedGroups" || menu === "keyperm") {
+      var kv = permIn(profile.perms, "mixedGroups");
+      if (kv === null) kv = permIn(profile.perms, "scoreboard");
+      if (profile.role === "officer") return kv !== false;
+      return kv === true;
+    }
+    /* 🏆 실시간 점수는 열쇠 권한과 묶임 — 상주임원 기본 켜짐, 그 외는 열쇠를 받은 사람만 */
+    if (menu === "scoreboard") return permAllows("mixedGroups");
     /* 클럽장은 소속 클럽이 있어야 접수처 역할을 할 수 있습니다 */
     if (profile.role === "captain" && !String(profile.club_name || "").trim()) return false;
     var staff = profile.role === "officer";
@@ -10016,7 +10024,9 @@
     return editableMenus().map(function (m) { return m.key; }).filter(permAllows);
   }
   /* 🏆 실시간 순위 탭 보기·점수 입력: 관리자·상주임원이거나, 권한 관리에서 ‘실시간 순위’를 받은 계정 */
-  function canEditScoreboard() { return isStaff() || permAllows("scoreboard"); }
+  function canEditScoreboard() { return isAdmin() || permAllows("scoreboard"); }
+  /* 🎯 혼성 조편성: 관리자·상주임원(열쇠 기본 켜짐)·열쇠 권한을 받은 사람 */
+  function canOpenMixedGroups() { return isAdmin() || permAllows("mixedGroups"); }
   /* 되돌리기 힘든 삭제(계정·사진 등)는 오직 관리자 */
   function canDelete() { return isAdmin(); }
   /* 명단(3인조 팀) 삭제: 관리자·상주임원은 모든 클럽, 클럽장은 자기 클럽 팀만.
@@ -10107,7 +10117,8 @@
     if (k === "trio") return "3인조";
     if (k === "mixed") return "혼성";
     if (k === "scotch") return "2인조 스카치";
-    if (k === "scoreboard") return "실시간 순위";
+    if (k === "scoreboard") return "실시간 점수";
+    if (k === "mixedGroups" || k === "keyperm") return "🔑 열쇠 권한(조편성·실시간 점수)";
     return String(k || "").indexOf("custom_") === 0 ? "새 메뉴" : String(k || "");
   }
 
@@ -11372,7 +11383,8 @@
       /* 관리자·상주임원·클럽장 = 접수 메뉴 전체가 기본 선택. 일반 회원 = 모니터링 전용(전부 해제)
          — 🏆 실시간 순위만 예외로 기본 꺼짐(관리자가 콕 집어 켜 줄 때만 보입니다) */
       var on = role === "admin" || role === "officer" || role === "captain";
-      menus.forEach(function (m) { out[m.key] = (m.key === "scoreboard") ? false : on; });
+      menus.forEach(function (m) { out[m.key] = (m.key === "scoreboard") ? (role === "admin" || role === "officer") : on; });
+      out.mixedGroups = (role === "admin" || role === "officer");
       return out;
     }
     var curRole = curRole0;
@@ -11382,22 +11394,26 @@
       /* 저장된 perms 에서 false 로 꺼 둔 메뉴만 꺼진 상태로 보여 줍니다 (클럽장도 접수 메뉴 전체)
          — 🏆 실시간 순위는 저장된 true 일 때만 켜짐 */
       menus.forEach(function (m) {
-        state[m.key] = (m.key === "scoreboard") ? (permIn(savedPerms, m.key) === true) : (permIn(savedPerms, m.key) !== false);
+        state[m.key] = (m.key === "scoreboard") ? (permIn(savedPerms, "mixedGroups") !== null ? permIn(savedPerms, "mixedGroups") !== false || curRole === "captain" && permIn(savedPerms, "mixedGroups") === true : (permIn(savedPerms, m.key) === true || curRole === "officer")) : (permIn(savedPerms, m.key) !== false);
       });
+      state.mixedGroups = state.scoreboard;
     } else {
       /* 일반 회원: 예전에 켜 둔 권한이 남아 있어도 모니터링 전용이라 전부 꺼짐 */
       menus.forEach(function (m) { state[m.key] = false; });
+      state.mixedGroups = false;
     }
     /* 저장 전 상태 — 바뀐 것이 없으면 저장 버튼을 흐리게 둡니다(실수 저장 방지) */
     var initRole = curRole0;
     var initState = {};
     menus.forEach(function (m) { initState[m.key] = state[m.key]; });
+    initState.mixedGroups = state.mixedGroups;
     function isDirty() {
       if ((sel.value || "member") !== initRole) return true;
       if (clubValue() !== (p.club_name || "").trim()) return true;
       for (var i = 0; i < menus.length; i++) {
         if (state[menus[i].key] !== initState[menus[i].key]) return true;
       }
+      if (state.mixedGroups !== initState.mixedGroups) return true;
       return false;
     }
     function paintSave() {
@@ -11437,18 +11453,34 @@
         chip.addEventListener("click", function () {
           if (memberRole) return;
           state[key] = !state[key];
+          if (key === "scoreboard") state.mixedGroups = state[key];
           paintPerms();
           paintSave();
         });
         permRow.appendChild(chip);
       });
+      /* 🔑 열쇠 권한 칩: 혼성 조편성 + 실시간 점수를 한 번에 켜고 끕니다 */
+      var keyOn = !memberRole && state.mixedGroups === true;
+      var keyChip = el("button", "perm-chip" + (keyOn ? " on" : "") + (memberRole ? " locked" : ""), (keyOn ? "✓ " : "") + "🔑 열쇠 권한(조편성·실시간 점수)");
+      keyChip.type = "button";
+      keyChip.disabled = memberRole;
+      keyChip.setAttribute("aria-pressed", keyOn ? "true" : "false");
+      keyChip.title = memberRole ? "일반 회원은 열쇠 권한을 켤 수 없어요" : (keyOn ? "혼성 조편성·실시간 점수 허용 · 눌러서 끄기" : "혼성 조편성·실시간 점수 미허용 · 눌러서 켜기");
+      keyChip.addEventListener("click", function () {
+        if (memberRole) return;
+        state.mixedGroups = !state.mixedGroups;
+        state.scoreboard = state.mixedGroups;
+        paintPerms();
+        paintSave();
+      });
+      permRow.appendChild(keyChip);
       permsWrap.appendChild(permRow);
       if (memberRole) {
         permsWrap.appendChild(el("span", "cfg-help", "🔒 모니터링 전용 — 일반 회원은 명단을 볼 수만 있고 편집·추가·삭제는 안 됩니다. 클럽장으로 바꾸면 접수 메뉴가 전부 자동 선택됩니다."));
       } else if (role === "captain") {
         permsWrap.appendChild(el("span", "cfg-help", "클럽장을 고르면 위 접수 메뉴가 모두 자동 선택됩니다. 쓰지 않는 메뉴만 눌러 해제하세요. 3인조·커스텀 팀은 자기 클럽 명단만 고칠 수 있습니다."));
       } else if (staffRole) {
-        permsWrap.appendChild(el("span", "cfg-help", "관리자·상주임원은 기본으로 전체 메뉴가 켜져 있어요. 메뉴를 끄면 그 탭에서는 편집할 수 없습니다."));
+        permsWrap.appendChild(el("span", "cfg-help", "관리자·상주임원은 기본으로 전체 메뉴와 🔑 열쇠 권한(혼성 조편성·실시간 점수)이 켜져 있어요. 열쇠를 끄면 조편성과 실시간 점수가 함께 잠깁니다."));
       }
     }
 
@@ -11486,6 +11518,8 @@
       Object.keys(savedPerms).forEach(function (k) { permsOut[k] = savedPerms[k]; });
       delete permsOut.trio;   /* 예전 한 덩어리 키는 새 메뉴 키로 옮깁니다 */
       menus.forEach(function (m) { permsOut[m.key] = state[m.key] === true; });
+      permsOut.mixedGroups = state.mixedGroups === true;
+      permsOut.scoreboard = state.mixedGroups === true;
       updateMember(p, {
         role: role,
         club_name: clubValue(),
@@ -11497,6 +11531,7 @@
         p.club_name = clubValue();
         initRole = savedRole;
         menus.forEach(function (m) { initState[m.key] = state[m.key]; });
+        initState.mixedGroups = state.mixedGroups;
         paint();
       });
     });
