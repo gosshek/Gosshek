@@ -2957,7 +2957,8 @@
   .dsp-table tbody.alt tr.prow > td,.dsp-table tbody.alt tr.tsum > td{background:#fcfcfd}
   .dsp-table td.cpl{padding-left:8px}
   .dsp-table td.ctm{padding-left:8px}
-  .dsp-table td.ctm .tnm{letter-spacing:-.02em}
+  .dsp-table td.ctm .tnm{letter-spacing:-.02em;white-space:normal;overflow-wrap:anywhere;text-overflow:clip;line-height:1.12}
+  .dsp-table td.cpl{white-space:normal;overflow-wrap:anywhere;text-overflow:clip;line-height:1.12}
   .dsp-table td.ctm .ttg{margin-top:4px;padding:1px 7px;border-radius:999px;font-size:.62em}
   .dsp-table tr.tsum > td{background:#f7f8fa;border-top:1px solid #dfe3e8;padding-top:3px;padding-bottom:4px}
   .dsp-table tr.tsum > td.tslab{padding-left:8px;color:#6b7684;font-weight:900}
@@ -15948,6 +15949,58 @@
     return (cfg && cfg.layout === "4") ? 0.88 : 1;
   }
 
+  /* 이름 칸 너비 기준 글자 상한 — 혼성처럼 팀당 1줄이라 줄이 두꺼워져도
+     소속·선수 이름이 첫 글자만 남고 ...으로 잘리지 않게 합니다 */
+  function dspFsCap(c) {
+    var w = (c.rowsEl && c.rowsEl.clientWidth) || (c.el && c.el.clientWidth) || 0;
+    if (!w || w < 120) return 99;
+    var b = c.board || {};
+    var games = Number(b.games) === 3 ? 3 : 2;
+    var lay4 = !dspMobile() && (DSP.cfg || dspCfg()).layout === "4";
+    var fTm = games === 3 ? (lay4 ? .164 : .164) : (lay4 ? .18 : .196);
+    var fPl = games === 3 ? (lay4 ? .176 : .174) : (lay4 ? .195 : .21);
+    var maxTm = 3, maxPl = 3;
+    ((b.rows) || []).forEach(function (r) {
+      var tm = b.kind === "mixed" ? (r.team.club || "") : (r.team.event === "scotch" ? "12번 팀" : (r.team.name || ""));
+      tm = String(tm).replace(/\s+/g, "");
+      if (tm.length > maxTm) maxTm = tm.length;
+      (r.players || []).forEach(function (pp) {
+        var nm = String(pp.name || "").replace(/\s+/g, "");
+        if (nm.length > maxPl) maxPl = nm.length;
+      });
+      if (b.kind === "mixed") {
+        var mn = String(r.team.name || "").replace(/\s+/g, "");
+        if (mn.length > maxPl) maxPl = mn.length;
+      }
+    });
+    /* 한글 한 글자 ≈ 글자 크기 1배 너비 + 좌우 여백 */
+    var capTm = (w * fTm - 12) / maxTm;
+    var capPl = (w * fPl - 12) / maxPl;
+    return Math.max(9.5, Math.min(capTm, capPl));
+  }
+
+  /* 모든 종목 칸 글자 크기 통일 — 칸마다 팀 수·줄 수가 달라도
+     가장 작은 칸 기준으로 맞춰 같은 크기로 보이게 합니다.
+     한 화면 팀 수 설정을 바꾸면 모든 칸이 같이 조절됩니다. */
+  function dspApplyUnifiedFs() {
+    var fs = 99, rk = 99, ct = 99, cm = 99, any = false;
+    DSP.cells.forEach(function (c) {
+      if (!c.wantFs) return;
+      any = true;
+      if (c.wantFs < fs) fs = c.wantFs;
+      if (c.wantRk && c.wantRk < rk) rk = c.wantRk;
+      if (c.wantCt && c.wantCt < ct) ct = c.wantCt;
+      if (c.wantCm && c.wantCm < cm) cm = c.wantCm;
+    });
+    if (!any) return;
+    DSP.cells.forEach(function (c) {
+      c.el.style.setProperty("--fs", fs.toFixed(1) + "px");
+      if (rk < 99) c.el.style.setProperty("--rk", rk.toFixed(0) + "px");
+      if (ct < 99) c.el.style.setProperty("--ct", ct.toFixed(0) + "px");
+      if (cm < 99) c.el.style.setProperty("--cm", cm.toFixed(1) + "px");
+    });
+  }
+
   function dspFillCell(c) {
     if (!c || !c.rowsEl) return;
     var b = c.board || { rows: [], games: 2, kind: "card", fallback: true };
@@ -15965,6 +16018,7 @@
     var ppOn = dspPerPage((DSP.cfg || dspCfg()).perPage) > 0;
     c.el.setAttribute("data-pp", ppOn ? "1" : "0");
     var fs = mob ? (ppOn ? Math.max(9.5, Math.min(17, rh * 0.62)) : 11.5) : Math.max(10.5, Math.min(ppOn ? 32 : 24, rh * 0.68) * fsc);
+    fs = Math.min(fs, dspFsCap(c));
     var rk = mob ? (ppOn ? Math.max(15, Math.min(30, rh * 1.15)) : 19) : Math.max(20, Math.min(ppOn ? 58 : 46, rh * 1.9) * (fsc < 1 ? 0.85 : 1));
     var ct = mob ? 15.5 : Math.max(13, Math.min(26, rh * 0.6) * fsc);
     var cm = mob ? 9.5 : Math.max(9.5, Math.min(15, rh * 0.55) * (fsc < 1 ? 0.92 : 1));
@@ -15974,6 +16028,8 @@
     c.el.style.setProperty("--rk", rk.toFixed(0) + "px");
     c.el.style.setProperty("--ct", ct.toFixed(0) + "px");
     c.el.style.setProperty("--cm", cm.toFixed(1) + "px");
+    c.wantFs = fs; c.wantRk = rk; c.wantCt = ct; c.wantCm = cm;
+    dspApplyUnifiedFs();
     var keepScroll = c.rowsEl.scrollTop || c.scrollTop || 0;
     /* 점수·순위가 그대로면 표를 다시 그리지 않습니다 — 폴링 때마다 스크롤이 끊기던 문제 방지 */
     var sig = "";
@@ -16059,7 +16115,8 @@
         c.rh = Math.max(10, c.rh - cut);
         c.rhm = c.rh;
         c.el.style.setProperty("--rh", c.rh + "px");
-        c.el.style.setProperty("--fs", (dspMobile() ? (c.el.getAttribute("data-pp") === "1" ? Math.max(9.5, Math.min(14, c.rh * 0.6)) : 11.5) : Math.max(10, Math.min(26, c.rh * 0.72) * dspFontScale())).toFixed(1) + "px");
+        c.wantFs = Math.min(dspMobile() ? (c.el.getAttribute("data-pp") === "1" ? Math.max(9.5, Math.min(14, c.rh * 0.6)) : 11.5) : Math.max(10, Math.min(26, c.rh * 0.72) * dspFontScale()), dspFsCap(c));
+        dspApplyUnifiedFs();
       }
     });
   }
