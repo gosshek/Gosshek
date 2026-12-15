@@ -6334,10 +6334,11 @@
     pdfBtn.type = "button";
     pdfBtn.id = "mgPdfBtn";
     pdfBtn.addEventListener("click", mgPdfDownload);
-    var printBtn = el("button", "mg-btn ghost", "🖨️ A4 인쇄");
-    printBtn.type = "button";
-    printBtn.id = "mgPrintBtn";
-    printBtn.addEventListener("click", mgPrint);
+    var pngBtn = el("button", "mg-btn ghost", "🖼️ 그림 파일로 저장");
+    pngBtn.type = "button";
+    pngBtn.id = "mgPngBtn";
+    pngBtn.title = "12팀 명단을 한 장 그림(PNG)으로 저장합니다";
+    pngBtn.addEventListener("click", mgPngDownload);
     var randomBtn = el("button", "mg-btn random", "🎲 에버별 랜덤 배정");
     randomBtn.type = "button";
     randomBtn.id = "mgRandomBtn";
@@ -6350,7 +6351,7 @@
     acts.appendChild(saveBtn);
     acts.appendChild(randomBtn);
     acts.appendChild(pdfBtn);
-    acts.appendChild(printBtn);
+    acts.appendChild(pngBtn);
     acts.appendChild(clearBtn);
     wrap.appendChild(acts);
 
@@ -6576,14 +6577,56 @@
     });
   }
 
-  /* 🖨️ A4 인쇄 — PDF와 같은 한 장만 인쇄 창에 띄웁니다(메뉴·버튼 제외) */
-  function mgPrint() {
+  /* 🖼️ 그림 파일(PNG) 저장 — PDF와 같은 12팀 한 장을 그림으로 내려받습니다 */
+  function mgPngDownload() {
     if (MG.busy) return;
-    mgPdfBuild();
-    document.body.classList.add("sb-pdf-printing");
-    setTimeout(function () { try { window.print(); } catch (e) {} }, 150);
-    setTimeout(function () { document.body.classList.remove("sb-pdf-printing"); }, 60000);
-    toast("🖨️ 인쇄 창에서 A4 · 한 장으로 맞춰 인쇄해 주세요", 3600);
+    var btn = document.getElementById("mgPngBtn");
+    MG.busy = true;
+    if (btn) { btn.disabled = true; btn.textContent = "그림 만드는 중…"; }
+    function done() {
+      MG.busy = false;
+      if (btn) { btn.disabled = false; btn.textContent = "🖼️ 그림 파일로 저장"; }
+    }
+    sbEnsurePdfLibs().then(function () {
+      var pages = mgPdfBuild();
+      if (!pages.length) throw new Error("페이지 없음");
+      return window.html2canvas(pages[0].page, {
+        scale: 2.4, backgroundColor: "#ffffff", useCORS: true, logging: false,
+        width: 794, height: 1123
+      });
+    }).then(function (canvas) {
+      var name = mgPdfName().replace(/\.pdf$/, ".png");
+      function saveUrl(url, revoke) {
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        a.rel = "noopener";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () {
+          if (a.parentNode) a.parentNode.removeChild(a);
+          if (revoke) URL.revokeObjectURL(url);
+        }, 5000);
+      }
+      if (canvas.toBlob) {
+        canvas.toBlob(function (blob) {
+          if (!blob) { saveUrl(canvas.toDataURL("image/png"), false); }
+          else saveUrl(URL.createObjectURL(blob), true);
+          toast("🖼️ " + name + " 다운로드를 시작했어요", 3800);
+          sbPdfClearLater();
+          done();
+        }, "image/png");
+      } else {
+        saveUrl(canvas.toDataURL("image/png"), false);
+        toast("🖼️ " + name + " 다운로드를 시작했어요", 3800);
+        sbPdfClearLater();
+        done();
+      }
+    }).catch(function (err) {
+      if (window.console && console.error) console.error("[혼성 조편성 그림 저장]", err);
+      toast("그림 파일을 만들지 못했어요: " + (err && err.message ? err.message : ""), 4200);
+      done();
+    });
   }
 
   /* ---------- 🧩 관리자가 추가한 메뉴(탭) ---------- */
