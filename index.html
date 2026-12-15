@@ -2306,18 +2306,17 @@
   html[data-theme="dark"] .mg-dirtybar.dirty{background:rgba(251,191,36,.14);color:#fcd34d}
   html[data-theme="dark"] .mg-dirtybar.clean{background:rgba(52,211,153,.12);color:#6ee7b7}
   .mg-btn[disabled]{opacity:.5}
-  /* 조편성 아래 고정 저장 바 — 팀 카드를 아래로 내려 봐도 저장 버튼이 항상 보입니다 */
-  .mg-savebar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:10px;
-    background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    border:1.5px solid var(--border);border-radius:16px;padding:9px 10px 9px 14px;box-shadow:0 10px 28px -12px rgba(15,35,60,.45)}
-  .mg-savebar-text{flex:1;min-width:0;font-size:12.5px;font-weight:800;color:var(--text-muted);line-height:1.4;letter-spacing:-.02em}
-  .mg-savebar .mg-btn{flex:0 0 auto;min-width:168px;min-height:52px;font-size:16px;border-radius:13px}
-  .mg-savebar.dirty{border-color:rgba(240,68,82,.65)}
-  .mg-savebar.dirty .mg-savebar-text{color:#d92d3a}
-  .mg-savebar.dirty .mg-btn{animation:mgSavePulse 1.6s ease-in-out infinite}
-  @keyframes mgSavePulse{0%,100%{box-shadow:0 6px 16px -8px rgba(240,68,82,.9)}50%{box-shadow:0 6px 24px -4px rgba(240,68,82,1)}}
-  @media(prefers-reduced-motion:reduce){.mg-savebar.dirty .mg-btn{animation:none}}
-  @media(max-width:560px){.mg-savebar-text{display:none}.mg-savebar .mg-btn{flex:1;min-width:0}}
+  /* 조편성 저장 바 — 팀을 짜고 아래로 내려와도 항상 보이게 화면 아래 고정 */
+  .mg-save-dock{position:sticky;bottom:10px;z-index:60;display:flex;align-items:center;gap:10px;margin-top:2px;padding:10px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1.5px solid var(--border);border-radius:16px;box-shadow:0 14px 34px -14px rgba(25,31,40,.45)}
+  .mg-save-dock .mg-btn{flex:0 0 auto;min-width:210px;min-height:54px;font-size:16px;border-radius:13px}
+  .mg-save-dock-status{flex:1;min-width:0;font-size:12.5px;font-weight:800;color:var(--text-muted);letter-spacing:-.02em;line-height:1.45}
+  .mg-save-dock-status.dirty{color:#d92d3a}
+  .mg-save-dock-status.clean{color:#0b7a54}
+  @media(max-width:640px){
+    .mg-save-dock{bottom:8px;padding:8px;gap:8px}
+    .mg-save-dock .mg-btn{flex:1;min-width:0}
+    .mg-save-dock-status{flex:0 1 auto;font-size:11.5px}
+  }
   .mg-btn.sm{flex:0 0 auto;min-width:0;min-height:34px;padding:0 11px;font-size:11.5px;border-radius:9px}
   .mg-status{margin:9px 2px 0;font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:-.01em;line-height:1.5}
   .mg-status b{color:var(--text);font-weight:900}
@@ -3186,6 +3185,32 @@
     background:#3182f6;border-radius:14px;padding:12px 18px;box-shadow:0 4px 12px rgba(49,130,246,.24)}
   .mixed-add-person:hover{background:#1b64da}
   .mixed-addbar .mixed-add-hint{flex:1;min-width:0;display:flex;align-items:center;font-size:12.5px;font-weight:700;color:#8b95a1}
+  .mixed-add-guide{display:flex;align-items:center;gap:8px;margin:0 0 12px;background:#e8f3ff;border:1px solid #c7e0ff;
+    border-radius:14px;padding:13px 15px;font-size:14.5px;font-weight:800;color:#1b64da;line-height:1.45}
+  /* ---------- 혼성 에버 칸마다 바로 사람 추가 (수정 창 없이 카드 안에서) ---------- */
+  .mixed-group-add{margin-top:12px}
+  .mixed-group-add-btn{width:100%;min-height:54px;border:2px dashed #9ec5f8;background:#f4f9ff;color:#1b64da;cursor:pointer;
+    font-family:inherit;font-size:16px;font-weight:900;border-radius:14px;padding:13px 16px}
+  .mixed-group-add-btn:hover{background:#e8f3ff;border-color:#3182f6}
+  .mixed-inline-add{margin-top:12px;background:#f2f4f6;border:1px solid #e5e8eb;border-radius:16px;padding:14px}
+  .mixed-inline-title{font-size:15.5px;font-weight:900;color:#191f28;margin-bottom:4px}
+  .mixed-inline-sub{font-size:12.5px;font-weight:700;color:#6b7684;line-height:1.5;margin-bottom:12px}
+  .mixed-inline-done{background:#e6f7ee;border:1px solid #a9dfc0;color:#067647;border-radius:12px;
+    padding:11px 13px;font-size:14px;font-weight:900;line-height:1.45;margin-bottom:12px}
+  .mixed-inline-field{margin-bottom:10px}
+  .mixed-inline-field label{display:block;font-size:13px;font-weight:900;color:#4e5968;margin-bottom:6px}
+  .mixed-inline-field input,.mixed-inline-field select{width:100%;box-sizing:border-box;min-height:54px;border:1.5px solid #dfe3e8;
+    background:#fff;border-radius:13px;padding:12px 14px;font-family:inherit;font-size:16px;font-weight:700;color:#191f28}
+  .mixed-inline-field input:focus,.mixed-inline-field select:focus{outline:none;border-color:#3182f6;box-shadow:0 0 0 3px rgba(49,130,246,.16)}
+  .mixed-inline-field select:disabled{background:#eef1f4;color:#6b7684}
+  .mixed-inline-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .mixed-inline-save{width:100%;min-height:58px;border:0;cursor:pointer;font-family:inherit;font-size:17px;font-weight:900;color:#fff;
+    background:#3182f6;border-radius:15px;padding:15px 16px;box-shadow:0 5px 14px rgba(49,130,246,.28);margin-top:4px}
+  .mixed-inline-save:hover{background:#1b64da}
+  .mixed-inline-save:disabled{opacity:.55;cursor:default}
+  .mixed-inline-cancel{width:100%;min-height:48px;border:0;cursor:pointer;font-family:inherit;font-size:14.5px;font-weight:800;
+    color:#6b7684;background:transparent;border-radius:13px;padding:11px 16px;margin-top:6px}
+  @media (max-width:480px){.mixed-inline-two{grid-template-columns:1fr}}
   /* ---------- 혼성 명단 화면에서 바로 뽑는 A4 PDF ---------- */
   .mixed-pdfbar{display:flex;gap:8px;margin:0 0 12px}
   .mixed-pdf-btn{flex:0 0 auto;border:0;cursor:pointer;font-family:inherit;font-size:15px;font-weight:900;color:#fff;
@@ -5352,9 +5377,14 @@
     return wrap;
   }
 
-  /* 혼성 화면 위에 바로 보이는 ‘＋ 사람 추가’ — 수정 창 깊이 들어가지 않아도 됩니다 */
+  /* 혼성 화면 위 안내 — 에버별 보기에서는 아래 에버 칸마다 ‘＋ 사람 추가’가 바로 보입니다.
+     클럽별 보기에서는 예전처럼 수정 창의 빠른 입력줄을 엽니다. */
   function mixedAddBar() {
     if (!canEditMixed() || rosterLockedForMe()) return null;
+    if (mixedView === "avg") {
+      return el("div", "mixed-add-guide",
+        "👇 사람 넣을 때는 아래 에버 칸에서 ‘＋ 사람 추가’를 누르세요. 이름·클럽·에버만 적고 ‘넣고 저장하기’를 누르면 끝입니다.");
+    }
     var bar = el("div", "mixed-addbar");
     var b = el("button", "mixed-add-person", "＋ 사람 추가");
     b.type = "button";
@@ -5367,6 +5397,215 @@
     bar.appendChild(b);
     bar.appendChild(el("div", "mixed-add-hint", "에버와 클럽을 고르고 이름만 적으면 혼성 명단에 바로 들어갑니다"));
     return bar;
+  }
+
+  /* ================================================================
+     🧑 혼성 에버 칸마다 바로 사람 추가
+     · 수정 창을 열지 않고 카드 안에서 이름·클럽(11개 선택)·에버를 적습니다.
+     · ‘넣고 저장하기’ 한 번으로 그 에버 구간에 넣고 서버 저장까지 끝냅니다.
+     · 저장 뒤에는 같은 칸 입력칸이 열린 채로 남아 다음 사람을 바로 넣을 수 있습니다.
+     ================================================================ */
+  var mixedInlineAvg = "";       /* 지금 입력칸이 열려 있는 에버 구간 */
+  var mixedInlineClub = "";      /* 연속 입력 때 클럽 선택 유지 */
+  var mixedInlineDone = "";      /* 저장 완료 안내(다시 그려도 보임) */
+  var mixedInlinePending = "";   /* 저장 성공 토스트에 붙일 완료 문구 */
+  var mixedInlineFocus = false;  /* 다시 그린 뒤 이름칸에 커서 두기 */
+  var mixedInlineName = "";      /* 저장 실패 때 적은 이름이 사라지지 않게 */
+
+  function mixedAvgLabel(avg) {
+    return String(avg == null ? "" : avg).trim() || "미기재";
+  }
+  /* 적은 에버가 들어갈 구간: 187 → 180 구간, 205 → 200 구간. 비우면 지금 칸 구간 그대로 */
+  function mixedBucketOf(avgText, fallbackAvg) {
+    var n = avgNum(avgText);
+    if (n === null) return mixedAvgLabel(fallbackAvg);
+    return String(Math.floor(n / 10) * 10);
+  }
+
+  function mixedInlineAddSave(fromAvg, name, club, avgText) {
+    name = String(name || "").trim();
+    club = String(club || "").trim();
+    if (isCaptainScoped()) club = captainClub();
+    if (!name) { toast("이름을 먼저 적어 주세요", 3200); return false; }
+    if (!club) { toast("클럽을 골라 주세요", 3200); return false; }
+    if (rosterLockedForMe()) { toast(lockNoticeText(), 3600); return false; }
+    if (typeof draft !== "undefined" && draft && hasUnsaved()) {
+      paintUnsavedBar();
+      toast("저장 안 된 수정이 있어요. 화면 아래 ‘지금 저장’을 먼저 눌러 주세요.", 4600);
+      return false;
+    }
+    var bucket = mixedBucketOf(avgText, fromAvg);
+    var dup = false;
+    (MIXED || []).forEach(function (g) {
+      (g.players || []).forEach(function (pl) {
+        if (String(pl.name || "").trim() === name && String(pl.club || "").trim() === club) dup = true;
+      });
+    });
+    var doSave = function () {
+      mixedInlineName = name;
+      var sb = document.querySelector(".mixed-inline-save");
+      if (sb) { sb.disabled = true; sb.textContent = "저장 중…"; }
+      /* 편집 창을 열 때와 같은 초안을 만들어 기존 저장 흐름(권한·병합·로그)을 그대로 씁니다 */
+      draft = {
+        title: DATA.title || DEFAULT_TITLE,
+        subtitle: DATA.subtitle || DEFAULT_SUBTITLE,
+        year: DATA.year || 2026,
+        quarter: DATA.quarter || 4,
+        trio: clone(TRIO),
+        mixed: clone(MIXED),
+        scotch: clone(SCOTCH)
+      };
+      editTab = "mixed";
+      editFocus = null;
+      editLocked = false;
+      draftClubNames = draft.trio.map(function (c) { return c.club; });
+      auditBase = clone(draft);
+      markSavedBaseline();
+      var dest = null;
+      draft.mixed.forEach(function (g) {
+        if (!dest && mixedAvgLabel(g.avg) === bucket) dest = g;
+      });
+      if (!dest) { dest = { avg: bucket, players: [] }; draft.mixed.push(dest); }
+      if (!dest.players) dest.players = [];
+      dest.players.push({ name: name, club: club });
+      draft.mixed.sort(function (a, b) {
+        var na = avgNum(a.avg), nb = avgNum(b.avg);
+        if (na === null && nb === null) return 0;
+        if (na === null) return 1;
+        if (nb === null) return -1;
+        return nb - na;
+      });
+      mixedInlineAvg = bucket;
+      mixedInlineClub = club;
+      mixedInlineDone = "✓ " + name + " 님을 " + (bucket === "미기재" ? "에버 미기재" : bucket + " 에버") +
+        " 칸에 넣고 저장했어요. 다음 사람도 바로 넣을 수 있어요.";
+      mixedInlinePending = mixedInlineDone;
+      mixedInlineFocus = true;
+      if (searchInput) searchInput.value = "";
+      requestSaveRoster();
+    };
+    if (dup) {
+      askConfirm({
+        title: "같은 사람이 이미 있어요",
+        message: name + " 님(" + club + ")이 혼성 명단에 이미 있습니다.\n그래도 한 명 더 넣을까요?",
+        okText: "그래도 넣기",
+        cancelText: "취소"
+      }).then(function (ok) { if (ok) doSave(); });
+      return true;
+    }
+    doSave();
+    return true;
+  }
+
+  /* 에버 카드 아래 ‘＋ 사람 추가’ 버튼 / 열린 입력칸 */
+  function mixedGroupAddUi(group) {
+    if (!canEditMixed() || rosterLockedForMe()) return null;
+    var label = mixedAvgLabel(group.avg);
+    var wrap = el("div", "mixed-group-add");
+    if (mixedInlineAvg !== label) {
+      var b = el("button", "mixed-group-add-btn",
+        "＋ " + (label === "미기재" ? "에버 미기재" : label + " 에버") + "에 사람 추가");
+      b.type = "button";
+      b.setAttribute("aria-label", (label === "미기재" ? "에버 미기재" : label + " 에버") + " 구간에 사람 추가");
+      b.addEventListener("click", function () {
+        if (typeof draft !== "undefined" && draft && hasUnsaved()) {
+          paintUnsavedBar();
+          toast("저장 안 된 수정이 있어요. 화면 아래 ‘지금 저장’을 먼저 눌러 주세요.", 4600);
+          return;
+        }
+        mixedInlineAvg = label;
+        mixedInlineDone = "";
+        mixedInlineFocus = true;
+        render();
+      });
+      wrap.appendChild(b);
+      return wrap;
+    }
+
+    var box = el("div", "mixed-inline-add");
+    box.appendChild(el("div", "mixed-inline-title",
+      "🧑 " + (label === "미기재" ? "에버 미기재" : label + " 에버") + "에 사람 넣기"));
+    box.appendChild(el("div", "mixed-inline-sub",
+      "이름·클럽·에버만 적고 아래 큰 버튼을 누르면 바로 저장됩니다. 에버를 다르게 적으면 그 에버 구간으로 들어갑니다. (예: 187 → 180 에버)"));
+    if (mixedInlineDone) box.appendChild(el("div", "mixed-inline-done", mixedInlineDone));
+
+    var nameField = el("div", "mixed-inline-field");
+    var nameLab = el("label", null, "① 이름");
+    var nameInp = document.createElement("input");
+    nameInp.type = "text";
+    nameInp.placeholder = "이름을 적어 주세요";
+    nameInp.setAttribute("aria-label", "추가할 선수 이름");
+    nameInp.autocomplete = "off";
+    if (mixedInlineName) nameInp.value = mixedInlineName;
+    nameLab.htmlFor = nameInp.id = "mixedInlineName";
+    nameField.appendChild(nameLab);
+    nameField.appendChild(nameInp);
+    box.appendChild(nameField);
+
+    var two = el("div", "mixed-inline-two");
+    var clubField = el("div", "mixed-inline-field");
+    var clubLab = el("label", null, "② 클럽");
+    var clubSel = document.createElement("select");
+    clubSel.setAttribute("aria-label", "추가할 선수 클럽");
+    fillClubSelect(clubSel, isCaptainScoped() ? captainClub() : mixedInlineClub, { blank: "클럽을 골라 주세요" });
+    if (isCaptainScoped()) {
+      clubSel.value = captainClub();
+      clubSel.disabled = true;
+      clubSel.title = "내 클럽(" + captainClub() + ")으로 고정되어 있어요";
+    }
+    clubLab.htmlFor = clubSel.id = "mixedInlineClub";
+    clubField.appendChild(clubLab);
+    clubField.appendChild(clubSel);
+    two.appendChild(clubField);
+
+    var avgField = el("div", "mixed-inline-field");
+    var avgLab = el("label", null, "③ 에버");
+    var avgInp = document.createElement("input");
+    avgInp.type = "text";
+    avgInp.inputMode = "numeric";
+    avgInp.placeholder = "예: 187";
+    avgInp.value = label === "미기재" ? "" : label;
+    avgInp.setAttribute("aria-label", "추가할 선수 에버");
+    avgInp.autocomplete = "off";
+    avgLab.htmlFor = avgInp.id = "mixedInlineAvg";
+    avgField.appendChild(avgLab);
+    avgField.appendChild(avgInp);
+    two.appendChild(avgField);
+    box.appendChild(two);
+
+    var save = el("button", "mixed-inline-save", "💾 넣고 저장하기");
+    save.type = "button";
+    save.addEventListener("click", function () {
+      if (!String(nameInp.value || "").trim()) { toast("이름을 먼저 적어 주세요", 3200); nameInp.focus(); return; }
+      if (!isCaptainScoped() && !clubSel.value) { toast("클럽을 골라 주세요", 3200); clubSel.focus(); return; }
+      mixedInlineAddSave(label, nameInp.value, clubSel.value, avgInp.value);
+    });
+    [nameInp, avgInp].forEach(function (inp) {
+      inp.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); save.click(); }
+      });
+    });
+    box.appendChild(save);
+
+    var cancel = el("button", "mixed-inline-cancel", "닫기");
+    cancel.type = "button";
+    cancel.addEventListener("click", function () {
+      mixedInlineAvg = "";
+      mixedInlineDone = "";
+      mixedInlineName = "";
+      render();
+    });
+    box.appendChild(cancel);
+    wrap.appendChild(box);
+
+    if (mixedInlineFocus) {
+      mixedInlineFocus = false;
+      setTimeout(function () {
+        try { box.scrollIntoView({ block: "center" }); } catch (e) {}
+        nameInp.focus();
+      }, 60);
+    }
+    return wrap;
   }
 
   /* 혼성 명단 화면(에버별·클럽별)에서 참가자 전체 명단을 에버 구간별로 나눠
@@ -5714,10 +5953,11 @@
     var shown = 0;
     var dupNames = mixedDupNames();
     MIXED.forEach(function (group, gi) {
-      var players = group.players.filter(function (p) {
+      var players = (group.players || []).filter(function (p) {
         return matches(p.name + " " + p.club + " " + (p.note || "") + " " + group.avg, q);
       });
-      if (!players.length) return;
+      /* 빈 에버 칸도 검색 중이 아닐 때는 보여 줘서 그 칸에 바로 사람을 넣을 수 있게 합니다 */
+      if (!players.length && (q || !canEditMixed() || rosterLockedForMe())) return;
       shown += players.length;
 
       var card = el("section", "avg-card");
@@ -5754,9 +5994,11 @@
         list.appendChild(pill);
       });
       card.appendChild(list);
+      var addUi = mixedGroupAddUi(group);
+      if (addUi) card.appendChild(addUi);
       grid.appendChild(card);
     });
-    if (!shown) wrap.appendChild(emptyState());
+    if (!shown && !grid.children.length) wrap.appendChild(emptyState());
     else wrap.appendChild(grid);
     return wrap;
   }
@@ -6032,9 +6274,9 @@
     if (!canOpenMixedGroups()) { toast("🔑 열쇠 권한이 있어야 저장할 수 있어요"); return; }
     if (MG.busy) return;
     if (MG.loaded && !mgDirty()) { toast("✓ 이미 저장된 상태예요. 바뀐 내용이 없어요.", 3000); return; }
-    var btns = [document.getElementById("mgSaveBtn"), document.getElementById("mgSaveBtn2")];
+    var btns = document.querySelectorAll(".mg-save-btn");
     MG.busy = true;
-    btns.forEach(function (b) { if (b) { b.disabled = true; b.textContent = "저장 중…"; } });
+    btns.forEach(function (b) { b.disabled = true; b.textContent = "저장 중…"; });
     var payload = mgPayload();
     var uid = currentUserId();
     var author = (profile && profile.display_name) || "";
@@ -6050,12 +6292,12 @@
       MG.savedAt = payload.savedAt;
       MG.savedSig = mgStateSig();
       MG.status = "💾 <b>" + mgStamp(new Date()) + "</b> 조편성을 저장했어요. 모든 화면에 그대로 보여요.";
-      btns.forEach(function (b) { if (b) b.disabled = false; });
+      btns.forEach(function (b) { b.disabled = false; });
       toast("✅ 조편성을 저장했어요. 모든 화면에 반영됐어요.", 3600);
       mgPaint();
     }).catch(function (err) {
       MG.busy = false;
-      btns.forEach(function (b) { if (b) b.disabled = false; });
+      btns.forEach(function (b) { b.disabled = false; });
       toast("저장하지 못했어요: " + (err && err.message ? err.message : ""), 4200);
       mgPaint();
     });
@@ -6664,27 +6906,27 @@
     }
     var dirty = mgDirty();
     if (!MG.busy) {
-      [MG.ui.saveBtn, MG.ui.saveBtn2].forEach(function (b) {
+      (MG.ui.saveBtns || [MG.ui.saveBtn]).forEach(function (b) {
         if (!b) return;
-        b.textContent = dirty ? "💾 지금 저장 · 변경 있음" : (MG.loaded ? "✓ 저장됨" : "💾 조편성 저장하기");
+        b.textContent = dirty ? "💾 지금 저장 · 변경 있음" : (MG.loaded ? "✓ 저장됨" : "💾 조편성 저장");
         b.classList.toggle("save-dirty", dirty);
         b.classList.toggle("save-clean", !dirty && MG.loaded);
       });
     }
-    if (MG.ui.saveBar) {
-      MG.ui.saveBar.classList.toggle("dirty", dirty);
-      if (MG.ui.saveBarText) MG.ui.saveBarText.textContent = !MG.loaded
+    if (MG.ui.dockStatus) {
+      MG.ui.dockStatus.className = "mg-save-dock-status " + (dirty ? "dirty" : "clean");
+      MG.ui.dockStatus.textContent = !MG.loaded
         ? "조편성을 불러오는 중…"
         : dirty
-          ? "⚠️ 저장 안 된 변경이 있어요 — 눌러야 모든 화면에 반영돼요"
-          : "✓ 저장된 상태예요" + (MG.savedAt ? " · 마지막 저장 " + mgWhen(MG.savedAt) : "");
+          ? "⚠️ 저장 안 된 변경이 있어요"
+          : "✓ 저장됨" + (MG.savedAt ? " · 마지막 저장 " + mgWhen(MG.savedAt) : "");
     }
     if (MG.ui.dirtyBar) {
       MG.ui.dirtyBar.className = "mg-dirtybar " + (dirty ? "dirty" : "clean");
       MG.ui.dirtyBar.textContent = !MG.loaded
         ? "조편성을 불러오는 중…"
         : dirty
-          ? "⚠️ 저장 안 된 변경이 있어요 — 아래 고정된 [💾 지금 저장]을 눌러야 모든 화면에 반영돼요."
+          ? "⚠️ 저장 안 된 변경이 있어요 — 화면 아래 [💾 지금 저장]을 눌러야 모든 화면에 반영돼요."
           : "✓ 저장된 상태예요" + (MG.savedAt ? " · 마지막 저장 " + mgWhen(MG.savedAt) : "") + " — 바꾸면 여기에 변경 표시가 떠요.";
     }
     MG.ui.hint.innerHTML = "";
@@ -6789,7 +7031,7 @@
 
     /* 저장 · PDF · 초기화 */
     var acts = el("div", "mg-actions");
-    var saveBtn = el("button", "mg-btn primary", "💾 조편성 저장");
+    var saveBtn = el("button", "mg-btn primary mg-save-btn", "💾 조편성 저장");
     saveBtn.type = "button";
     saveBtn.id = "mgSaveBtn";
     saveBtn.addEventListener("click", mgSave);
@@ -6909,25 +7151,23 @@
     var leftNote = el("p", "mg-leftnote", "");
     wrap.appendChild(leftNote);
 
-    /* 아래 고정 저장 바 — 작업하고 아래로 내려와도 저장하기가 항상 보입니다 */
-    var saveBar = el("div", "mg-savebar");
-    var saveBarText = el("span", "mg-savebar-text", "");
-    saveBar.appendChild(saveBarText);
-    var saveBtn2 = el("button", "mg-btn primary", "💾 조편성 저장하기");
-    saveBtn2.type = "button";
-    saveBtn2.id = "mgSaveBtn2";
-    saveBtn2.setAttribute("aria-label", "조편성 저장하기");
-    saveBtn2.addEventListener("click", mgSave);
-    saveBar.appendChild(saveBtn2);
-    wrap.appendChild(saveBar);
+    /* 저장 바 — 스크롤을 내려 팀을 짜는 중에도 화면 아래에 항상 붙어 있습니다 */
+    var dock = el("div", "mg-save-dock");
+    var dockStatus = el("span", "mg-save-dock-status clean", "");
+    dock.appendChild(dockStatus);
+    var dockSaveBtn = el("button", "mg-btn primary mg-save-btn", "💾 조편성 저장");
+    dockSaveBtn.type = "button";
+    dockSaveBtn.id = "mgSaveDockBtn";
+    dockSaveBtn.addEventListener("click", mgSave);
+    dock.appendChild(dockSaveBtn);
+    wrap.appendChild(dock);
 
     MG.ui = {
       range: range, pill: pill,
       people: c1.v, assigned: c2.v, left: c3.v, leaders: c4.v,
       status: status, hint: hint, teams: teams, leftNote: leftNote,
       vAll: vAll, v1: v1, v2: v2, undoBtn: undoBtn, redoBtn: redoBtn,
-      saveBtn: saveBtn, saveBtn2: saveBtn2, saveBar: saveBar, saveBarText: saveBarText,
-      dirtyBar: dirtyBar, pick: null,
+      saveBtn: saveBtn, saveBtns: [saveBtn, dockSaveBtn], dockStatus: dockStatus, dirtyBar: dirtyBar, pick: null,
       poolTabs: poolTabs, poolList: poolList, poolSub: poolSub,
       poolAddBtn: poolAddBtn, poolClearBtn: poolClearBtn, poolTeamSel: poolTeamSel
     };
@@ -11128,6 +11368,9 @@
         }
       }
       setSaving(false);
+      /* 혼성 칸에서 바로 넣은 경우: 다시 그리기 전에 이름칸을 비워 같은 사람을 또 넣지 않게 */
+      if (typeof mixedInlinePending !== "undefined" && mixedInlinePending &&
+          typeof mixedInlineName !== "undefined") mixedInlineName = "";
       applyHeader();
       renderStats();
       render();
@@ -11138,13 +11381,22 @@
       if (auditEntries.length) writeAudit(auditEntries, "edit");
       /* 🔁 저장 뒤에도 같은 편집창에서 또 저장할 수 있으니, 지금 상태를 새 기준으로 둡니다 */
       auditBase = clone(draft);
-      toast((saveTab === "trio" && captainClub()
+      var inlineMsg = (typeof mixedInlinePending !== "undefined" && mixedInlinePending) ? mixedInlinePending : "";
+      if (typeof mixedInlinePending !== "undefined") mixedInlinePending = "";
+      if (inlineMsg && typeof mixedInlineName !== "undefined") mixedInlineName = "";
+      toast(inlineMsg || ((saveTab === "trio" && captainClub()
         ? captainClub() + " 명단을 저장했어요. 모든 사람 화면에 1초 안에 반영돼요."
         : "저장 완료! 모든 사람 화면에 1초 안에 반영돼요.") +
-        (removedN ? " 지운 클럽 " + removedN + "개도 DB에서 삭제했어요." : ""), 4200);
+        (removedN ? " 지운 클럽 " + removedN + "개도 DB에서 삭제했어요." : "")), 4600);
       loadOverrides(true).then(markDbState);
     }).catch(function (err) {
       setSaving(false);
+      if (typeof mixedInlinePending !== "undefined" && mixedInlinePending) {
+        mixedInlinePending = "";
+        mixedInlineDone = "";
+        render();
+        paintUnsavedBar();
+      }
       if (err && err.savedRoster) {
         showSaveError("명단은 저장됐지만, 지운 클럽을 DB에서 정리하지 못했어요: " + (err.message || "알 수 없는 오류") + " — 잠시 뒤 ‘저장’을 한 번 더 눌러 주세요.");
         loadOverrides(true).then(markDbState);
