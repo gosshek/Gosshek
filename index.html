@@ -3980,6 +3980,11 @@
           <button type="button" class="log-kind" data-kind="edit">✏️ 수정</button>
           <button type="button" class="log-kind" data-kind="register">📝 등록</button>
         </div>
+        <div class="log-kinds" id="logRoles" role="group" aria-label="대상 구분" style="margin-top:6px">
+          <button type="button" class="log-kind on" data-role="others">👥 다른 사람</button>
+          <button type="button" class="log-kind" data-role="admin">👑 관리자</button>
+          <button type="button" class="log-kind" data-role="all">모두 보기</button>
+        </div>
         <div class="log-search-row">
           <input type="date" id="logDate" aria-label="날짜로 찾기" title="날짜로 찾기" />
           <input type="search" id="logName" placeholder="🔍 이름 · 클럽 · 내용 검색" aria-label="이름이나 내용으로 검색" autocomplete="off" />
@@ -12229,7 +12234,7 @@
   /* ---------- 📜 활동 로그 (audit_logs) : 접속 · 수정 · 등록 ---------- */
   var auditBase = null;
   var LOG_PAGE = 50;
-  var logFilter = { kind: "all", date: "", range: "all", name: "" };
+  var logFilter = { kind: "all", role: "others", date: "", range: "all", name: "" };
   var logRows = [];
   var logLoading = false;
 
@@ -12415,6 +12420,8 @@
       "offset=" + (offset || 0)
     ];
     if (logFilter.kind !== "all") parts.push("kind=eq." + encodeURIComponent(logFilter.kind));
+    if (logFilter.role === "others") parts.push("user_role=neq.admin");
+    else if (logFilter.role === "admin") parts.push("user_role=eq.admin");
     var b = logRangeBounds();
     if (b.from) parts.push("created_at=gte." + encodeURIComponent(b.from));
     if (b.to) parts.push("created_at=lt." + encodeURIComponent(b.to));
@@ -17677,6 +17684,16 @@
       if (!b) return;
       logFilter.kind = b.getAttribute("data-kind") || "all";
       Array.prototype.forEach.call(logKinds.querySelectorAll(".log-kind"), function (x) {
+        x.classList.toggle("on", x === b);
+      });
+      reloadLogs();
+    });
+    var logRoles = document.getElementById("logRoles");
+    if (logRoles) logRoles.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest(".log-kind") : null;
+      if (!b) return;
+      logFilter.role = b.getAttribute("data-role") || "others";
+      Array.prototype.forEach.call(logRoles.querySelectorAll(".log-kind"), function (x) {
         x.classList.toggle("on", x === b);
       });
       reloadLogs();
