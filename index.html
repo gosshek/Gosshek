@@ -2896,6 +2896,11 @@
     font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
   /* ---------- 상단 바 ---------- */
   .dsp-head{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px 6px;min-width:0;background:#f2f4f6;position:relative;z-index:5}
+  @media (min-width:768px){
+    .dsp-head{padding:10px 48px 8px;gap:14px}
+    .dsp-head .dsp-title{margin-left:auto}
+    .dsp-head .dsp-clock{margin-left:auto}
+  }
   .dsp-title{font-size:clamp(18px,2.7vh,30px);letter-spacing:-.02em;font-weight:800;color:#191f28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .dsp-live{display:inline-flex;align-items:center;gap:6px;font-size:clamp(9px,1.25vh,13px);font-weight:900;letter-spacing:.06em;color:#0c9c62;flex:none}
   .dsp-live i{width:.62em;height:.62em;border-radius:50%;background:#12b76a;animation:dspPulse 2.4s infinite}
@@ -3510,7 +3515,7 @@
   .mg-actions{gap:6px;margin-top:8px}
   .dsp-table thead th:nth-child(2),.dsp-table:not([data-mixed="1"]):not([data-scotch="1"]) thead th:nth-child(3),
   .dsp-table td.ctm,.dsp-table td.cpl,.dsp-table tr.tsum > td.tslab{text-align:center !important;padding-left:3px !important;padding-right:3px !important}
-  .dsp-table tr.tsum > td.tslab{font-size:10.5px !important;font-weight:800 !important;color:#2b3440 !important}
+  .dsp-table tr.tsum > td.tslab{font-size:max(11.5px,calc(var(--fs) * .82)) !important;font-weight:800 !important;color:#2b3440 !important;letter-spacing:.06em !important}
   .sb-row.rk1 .sb-ptable tfoot td.c-nm,.sb-row.rk2 .sb-ptable tfoot td.c-nm,.sb-row.rk3 .sb-ptable tfoot td.c-nm{color:#333d4b}
   .signup-alert{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;max-width:min(94vw,460px);width:max-content;
     display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;
