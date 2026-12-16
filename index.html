@@ -8813,13 +8813,26 @@
       openModalEl = opens[opens.length - 1];
     }
   }
-  /* 편집 창은 저장하지 않은 초안을 남긴 채 닫을 수 있습니다 — 화면 아래 고정 바에서 언제든 저장할 수 있어요 */
+  /* 편집 창을 저장하지 않고 닫으려 하면 경고창으로 확인하고, 닫으면 초안을 비워 메인 화면에 저장 바가 남지 않게 합니다 */
   function closeAnyModal(node) {
     if (!node) return;
     if (node === editModal) {
-      var dirty = hasUnsaved();
-      closeModal(node);
-      if (dirty) toast("저장하지 않은 변경이 있어요 — 화면 아래 [지금 저장]을 누르면 저장돼요", 4600);
+      if (!hasUnsaved()) {
+        discardDraftClear();
+        closeModal(node);
+        return;
+      }
+      askConfirm({
+        title: "저장하지 않고 창을 닫을까요?",
+        message: "저장하지 않고 창을 닫으면 방금 입력한 내용이 모두 없어져요.\n정말 창을 닫을까요?",
+        okText: "저장 안 하고 닫기",
+        cancelText: "계속 수정",
+        danger: true
+      }).then(function (ok) {
+        if (!ok) return;
+        discardDraftClear();
+        closeModal(node);
+      });
       return;
     }
     closeModal(node);
