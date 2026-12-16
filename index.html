@@ -775,38 +775,24 @@
   .drag-ghost .dg-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .drag-ghost .dg-club{font-size:10.5px;font-weight:800;color:var(--accent-text);background:var(--accent-soft);border-radius:999px;padding:1px 7px;white-space:nowrap}
   .drag-ghost .dg-avg{font-size:10.5px;font-weight:800;color:var(--text-muted);white-space:nowrap}
-  /* ---------- 🔀 순서 바꾸기 (⠿ 끌기 + ▲▼ 버튼) ---------- */
-  /* 선수 한 칸 = 이름칸 + 그 아래 [⠿ ▲ ▼] — 이름칸 너비는 예전 그대로 둡니다 */
+  /* ---------- 🔀 순서 바꾸기 (⠿ 끌기만 — ▲▼ 버튼은 잘못 눌려 전부 없앴습니다) ---------- */
+  /* 선수 한 칸 = 이름칸 + 그 아래 [⠿] — 이름칸 너비는 예전 그대로 둡니다 */
   .nc-cell{display:flex;flex-direction:column;gap:2px;min-width:0}
   .nc-cell>.name-input{width:100%;min-width:0;padding-left:5px;padding-right:5px;text-align:center}
-  .nc-ctl{display:grid;grid-template-columns:1fr 1.35fr 1.35fr;gap:2px;margin-top:1px}
+  .nc-ctl{display:grid;grid-template-columns:1fr;gap:2px;margin-top:1px}
   .name-grip{
-    min-height:18px;display:flex;align-items:center;justify-content:center;
+    min-height:22px;display:flex;align-items:center;justify-content:center;
     border:1px solid var(--border);border-radius:6px;background:var(--surface);color:#9aa4b2;
     font-size:10px;line-height:1;cursor:grab;padding:0;
     touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
   }
   .name-grip:active,.name-grip.dragging{background:var(--accent-soft);border-color:var(--accent-2);color:var(--accent-text);cursor:grabbing}
-  .mv-btn{
-    height:18px;min-height:18px;padding:0;border:1px solid var(--border);border-radius:6px;background:var(--surface);
-    color:var(--text-muted);font-family:inherit;font-size:8px;font-weight:900;line-height:1;
-    display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;
-  }
-  .mv-btn:hover,.mv-btn:active{background:var(--accent-soft);color:var(--accent-text)}
-  .mv-btn[disabled]{opacity:.3;cursor:default;background:var(--surface)}
   .nc-cell.ord-drag-src{opacity:.55}
   .nc-cell.ord-drop .name-input,.nc-cell.ord-drop .p-name{border-color:var(--accent-2);box-shadow:inset 0 0 0 2px var(--accent-soft)}
   body.ord-dragging{cursor:grabbing}
   body.ord-dragging *{-webkit-user-select:none!important;user-select:none!important}
   .ep-rail{display:flex;flex-direction:column;align-items:center;gap:3px}
-  .ep-rail .drag-handle{width:100%;min-height:30px}
-  .ep-mv{
-    width:100%;height:19px;padding:0;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);
-    color:var(--text-muted);font-family:inherit;font-size:8.5px;font-weight:900;line-height:1;
-    display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;
-  }
-  .ep-mv:active{background:var(--accent-soft);color:var(--accent-text)}
-  .ep-mv[disabled]{opacity:.3;cursor:default}
+  .ep-rail .drag-handle{width:100%;min-height:44px}
   .edit-player.ord-drag-src{opacity:.55;border-style:dashed}
   .edit-player.ord-drop,.edit-player.ord-here{box-shadow:inset 0 0 0 2px var(--accent-soft);border-radius:11px}
   .edit-player{position:relative}
@@ -1385,11 +1371,6 @@
   .cfg-tabs{display:flex;flex-direction:column;gap:6px}
   .cfg-tab-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px;align-items:center;
     background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:6px}
-  .cfg-ord{display:flex;gap:2px}
-  .cfg-mini{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:7px;
-    width:27px;height:27px;font-size:12px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-family:inherit}
-  .cfg-mini:hover{background:var(--accent-soft)}
-  .cfg-mini:disabled{opacity:.35;cursor:default}
   .cfg-check{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:var(--text-muted);white-space:nowrap}
   .cfg-tab-cell{min-width:0;display:flex;flex-direction:column;gap:2px}
   .cfg-add{border:1px dashed var(--border);border-radius:12px;padding:9px;margin-top:9px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -1446,8 +1427,6 @@
     font-family:inherit;font-size:15px;font-weight:800;letter-spacing:-.03em;padding:5px 6px;min-height:34px}
   .cfg-item-name:hover{background:var(--surface)}
   .cfg-item-name:focus{background:var(--surface);box-shadow:0 0 0 2px rgba(49,130,246,.35);outline:none}
-  .cfg-item-head .cfg-ord{flex:0 0 auto;gap:2px}
-  .cfg-item-head .cfg-mini{width:24px;height:30px;font-size:10px;border-radius:7px;background:var(--surface)}
   .cfg-item-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .cfg-item-sum{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0;flex:1 1 140px}
   .cfg-sum-chip{font-size:10.5px;font-weight:800;color:var(--ts-sub);background:var(--surface);border-radius:999px;
@@ -2128,12 +2107,6 @@
     display:flex;align-items:center;justify-content:center;padding:0;touch-action:none;-webkit-user-select:none;user-select:none;
   }
   .sb-drag:active{cursor:grabbing;background:var(--accent-soft);color:var(--accent-text)}
-  .sb-mv{
-    width:32px;height:24px;flex:0 0 auto;border:1px solid var(--border);border-radius:8px;background:var(--surface);
-    color:var(--text-muted);font-family:inherit;font-size:10px;font-weight:900;line-height:1;cursor:pointer;padding:0;
-    display:flex;align-items:center;justify-content:center;touch-action:manipulation;
-  }
-  .sb-mv:active{background:var(--accent-soft);color:var(--accent-text)}
   .sb-pmain{min-width:0}
   .sb-pblock-top{display:flex;align-items:center;gap:8px}
   .sb-pidx{width:20px;height:20px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;color:var(--text-muted);flex:0 0 auto}
@@ -3222,10 +3195,6 @@
   .dsc-lab{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:800;color:#191f28;flex:1;min-width:0}
   .dsc-lab.dsc-plain{color:#4e5968;flex:0 0 auto}
   .dsc-cb{width:19px;height:19px;accent-color:#3182f6;flex:none}
-  .dsc-ord{display:flex;gap:5px;flex:none}
-  .dsc-btn{width:34px;height:32px;border:1px solid #e5e8eb;background:#fff;border-radius:10px;cursor:pointer;
-    font-size:13px;font-weight:900;color:#4e5968;font-family:inherit}
-  .dsc-btn:disabled{opacity:.32;cursor:default}
   .dsc-sec{width:74px;flex:none;text-align:center}
   .dsc-unit{font-size:14px;font-weight:800;color:#8b95a1;flex:none}
   .dsc-status{font-size:12.5px;font-weight:700;color:#8b95a1;line-height:1.5;margin-bottom:8px}
@@ -9476,8 +9445,7 @@
       if (n.classList.contains("scope-chip")) return;
       if (n.classList.contains("del-btn") || n.classList.contains("sn-btn-del") ||
           n.classList.contains("mini-btn") || n.classList.contains("unfav-btn") ||
-          n.classList.contains("tbd-btn") || n.classList.contains("card-edit") ||
-          n.classList.contains("mv-btn")) n.hidden = true;
+          n.classList.contains("tbd-btn") || n.classList.contains("card-edit")) n.hidden = true;
       n.disabled = true;
     });
     Array.prototype.forEach.call(editBody.querySelectorAll(".name-grip"), function (n) {
@@ -9715,7 +9683,6 @@
   /* ================================================================
      🔀 순서 바꾸기 도구 — 점수 입력 창과 같은 방식
         · ⠿ 손잡이를 끌어서(PC 마우스 · 모바일 터치 Pointer) 순서 바꾸기
-        · ▲ / ▼ 버튼으로 한 칸씩 바꾸기
      ================================================================ */
   function listMove(arr, from, to) {
     if (!arr) return false;
@@ -9798,7 +9765,7 @@
     handle.addEventListener("dragstart", function (e) { e.preventDefault(); });
   }
 
-  /* 선수 한 칸 = [⠿ 이름칸] + [▲ ▼] — 3인조·2인조 편집창에서 같이 씁니다 */
+  /* 선수 한 칸 = [⠿ 이름칸] — 3인조·2인조 편집창에서 같이 씁니다 (▲▼ 없음) */
   function orderCell(input, index, opts) {
     opts = opts || {};
     var wrap = el("div", "nc-cell");
@@ -9813,28 +9780,6 @@
     grip.setAttribute("aria-label", (opts.label || "선수") + " 끌어서 순서 바꾸기");
     grip.title = "끌어서 순서 바꾸기";
     mv.appendChild(grip);
-    var up = el("button", "mv-btn", "▲");
-    up.type = "button";
-    up.title = "앞으로(위로) 옮기기";
-    up.setAttribute("aria-label", (opts.label || "선수") + " 앞으로 옮기기");
-    var dn = el("button", "mv-btn", "▼");
-    dn.type = "button";
-    dn.title = "뒤로(아래로) 옮기기";
-    dn.setAttribute("aria-label", (opts.label || "선수") + " 뒤로 옮기기");
-    if (opts.upDisabled) up.disabled = true;
-    if (opts.downDisabled) dn.disabled = true;
-    up.addEventListener("click", function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (opts.onMove) opts.onMove(index, index - 1);
-    });
-    dn.addEventListener("click", function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (opts.onMove) opts.onMove(index, index + 1);
-    });
-    mv.appendChild(up);
-    mv.appendChild(dn);
     wrap.appendChild(mv);
 
     if (opts.onMove) orderDragBind(grip, wrap, { index: index, rows: opts.rows, container: opts.container, onMove: opts.onMove });
@@ -9978,9 +9923,7 @@
             label: (club.club || "클럽") + " " + label + " 선수 " + (k + 1),
             rows: trioCells,
             container: function () { return names; },
-            onMove: trioOrderMove,
-            upDisabled: k === 0,
-            downDisabled: k === tSize - 1
+            onMove: trioOrderMove
           });
           names.appendChild(cell);
           inputs.push(inp);
@@ -10176,28 +10119,6 @@
       }, 30);
     }
     toast((player.name ? player.name + " 님을 " : "선수를 ") + "에버 " + target + " 줄로 옮겼어요. ‘저장’을 누르면 반영됩니다.", 3400);
-  }
-
-  /* 같은 에버 줄 안에서 선수 순서 바꾸기 (▲▼ 버튼) */
-  function mixedOrderMove(group, idx, dir) {
-    if (!group || !group.players) return;
-    var to = idx + dir;
-    if (to < 0 || to >= group.players.length) return;
-    var who = group.players[idx];
-    if (!listMove(group.players, idx, to)) return;
-    var gi = draft.mixed.indexOf(group);
-    renderEditor();
-    markNeedsSave();
-    queueUnsavedRefresh();
-    if (gi >= 0) {
-      setTimeout(function () {
-        var box = editBody.querySelector('.edit-avg[data-gi="' + gi + '"]');
-        var rows = box ? box.querySelectorAll(".edit-player") : [];
-        var target = rows[to];
-        if (target && target.scrollIntoView) target.scrollIntoView({ block: "nearest" });
-      }, 20);
-    }
-    toast(((who && who.name) ? who.name + " 님" : "선수") + " 순서를 " + (to + 1) + "번째로 바꿨어요 · ‘저장’을 누르면 반영됩니다", 2400);
   }
 
   /* ---------- 혼성 선수 드래그 이동 ----------
@@ -10611,7 +10532,7 @@
         row.setAttribute("data-gi", String(gi));
         var fields = el("div", "ep-fields");
 
-        /* ⠿ 드래그 손잡이 + ▲▼ 순서 버튼 (한 줄 = 선수 한 명) */
+        /* ⠿ 드래그 손잡이만 (한 줄 = 선수 한 명, ▲▼ 없음) */
         var rail = el("div", "ep-rail");
         var handle = el("span", "drag-handle", "⠿");
         handle.setAttribute("role", "button");
@@ -10619,29 +10540,7 @@
         handle.setAttribute("draggable", "true");
         handle.setAttribute("aria-label", (p.name || "선수") + " 끌어서 순서 바꾸기 · 다른 에버 줄로 옮기기");
         handle.title = "끌어서 순서 바꾸기 · 다른 에버 줄로 옮기기";
-        var upBtn = el("button", "ep-mv", "▲");
-        upBtn.type = "button";
-        upBtn.title = "위로 올리기";
-        upBtn.setAttribute("aria-label", (p.name || "선수") + " 위로 올리기");
-        upBtn.disabled = pi === 0;
-        var dnBtn = el("button", "ep-mv", "▼");
-        dnBtn.type = "button";
-        dnBtn.title = "아래로 내리기";
-        dnBtn.setAttribute("aria-label", (p.name || "선수") + " 아래로 내리기");
-        dnBtn.disabled = pi >= group.players.length - 1;
-        upBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          e.stopPropagation();
-          mixedOrderMove(group, pi, -1);
-        });
-        dnBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          e.stopPropagation();
-          mixedOrderMove(group, pi, 1);
-        });
         rail.appendChild(handle);
-        rail.appendChild(upBtn);
-        rail.appendChild(dnBtn);
         row.appendChild(rail);
 
         var nameInp = document.createElement("input");
@@ -13176,7 +13075,7 @@
   /* ================================================================
      ⚙️ 대회설정 2.0 — 위쪽 알약 탭으로 갈라서 한 화면에 한 가지만
      · 기본 정보 / 종목·경기 / 정원·접수 / 경기요강 / 백업·복원
-     · 종목은 카드 한 장에 [이름 · 요약 · ✏️수정 / 🗑삭제 / ▲▼순서]만 남깁니다
+     · 종목은 카드 한 장에 [이름 · 요약 · ✏️수정 / 🗑삭제]만 남깁니다
      · 삭제는 초안에만 반영되고, 💾 설정 저장을 눌러야 실제로 사라집니다
        (📋 경기요강·📝 추가접수·🏆 실시간 순위는 앱의 기본 화면이라 지울 수 없습니다)
      ================================================================ */
@@ -13364,31 +13263,6 @@
   function cfgItemCard(t, i) {
     var item = el("div", "cfg-item" + (t.visible === false ? " off" : ""));
     var head = el("div", "cfg-item-head");
-
-    var ord = el("div", "cfg-ord");
-    var up = el("button", "cfg-mini", "▲");
-    up.type = "button";
-    up.disabled = i === 0;
-    up.setAttribute("aria-label", (t.label || "종목") + " 위로 이동");
-    up.title = "위로";
-    up.addEventListener("click", function () {
-      var a = cfgDraft.tabs;
-      var tmp = a[i - 1]; a[i - 1] = a[i]; a[i] = tmp;
-      renderConfigUI();
-    });
-    var down = el("button", "cfg-mini", "▼");
-    down.type = "button";
-    down.disabled = i === cfgDraft.tabs.length - 1;
-    down.setAttribute("aria-label", (t.label || "종목") + " 아래로 이동");
-    down.title = "아래로";
-    down.addEventListener("click", function () {
-      var a = cfgDraft.tabs;
-      var tmp = a[i + 1]; a[i + 1] = a[i]; a[i] = tmp;
-      renderConfigUI();
-    });
-    ord.appendChild(up);
-    ord.appendChild(down);
-    head.appendChild(ord);
 
     var name = document.createElement("input");
     name.type = "text";
@@ -16924,7 +16798,7 @@
     openModal(scoreModalEl);
   }
 
-  /* 선수 한 명 입력 카드 — 왼쪽 손잡이(⠿)로 순서를 끌어 바꾸고 ▲▼로도 옮깁니다.
+  /* 선수 한 명 입력 카드 — 왼쪽 손잡이(⠿)로만 순서를 끌어 바꿉니다 (▲▼ 없음).
      순서는 저장할 때 그대로 players 배열 순서가 되어 순위표·PDF 기록지의 ‘순서’가 됩니다. */
   function sbPlayerBlock(team, p, i, games) {
     var box = el("div", "sb-pblock");
@@ -16936,16 +16810,6 @@
     handle.title = "끌어서 선수 순서 바꾸기";
     handle.setAttribute("aria-label", (i + 1) + "번 선수 — 끌어서 순서 바꾸기");
     rail.appendChild(handle);
-    var up = el("button", "sb-mv", "▲");
-    up.type = "button";
-    up.title = "위로 올리기";
-    up.setAttribute("aria-label", (i + 1) + "번 선수를 위로 올리기");
-    rail.appendChild(up);
-    var dn = el("button", "sb-mv", "▼");
-    dn.type = "button";
-    dn.title = "아래로 내리기";
-    dn.setAttribute("aria-label", (i + 1) + "번 선수를 아래로 내리기");
-    rail.appendChild(dn);
     box.appendChild(rail);
 
     var main = el("div", "sb-pmain");
@@ -17007,8 +16871,6 @@
     main.appendChild(g);
     box.appendChild(main);
 
-    up.addEventListener("click", function () { sbMovePlayer(i, i - 1); });
-    dn.addEventListener("click", function () { sbMovePlayer(i, i + 1); });
     sbAttachPlayerDrag(handle, box, i);
     return box;
   }
@@ -18110,7 +17972,7 @@
     var set = el("button", "dsp-set-btn", "⚙️ 설정");
     set.type = "button";
     set.id = "dspSetBtn";
-    set.setAttribute("aria-label", "스코어보드 설정 — 보여줄 칸·순서·자동 넘김");
+    set.setAttribute("aria-label", "스코어보드 설정 — 보여줄 칸·자동 넘김");
     set.addEventListener("click", dspOpenSettings);
     set.hidden = !isAdmin();
     head.appendChild(set);
@@ -18735,17 +18597,6 @@
     m.classList.add("open");
     m.setAttribute("aria-hidden", "false");
   }
-  function dspMoveCell(idx, dir) {
-    var d = DSP.draft;
-    if (!d) return;
-    var to = idx + dir;
-    if (to < 0 || to >= d.order.length) return;
-    var tmp = d.order[idx];
-    d.order[idx] = d.order[to];
-    d.order[to] = tmp;
-    dspPaintSettings();
-    dspPreviewSettings();
-  }
   function dspPaintSettings() {
     var m = document.getElementById("dspCfgModal");
     var d = DSP.draft;
@@ -18780,7 +18631,7 @@
       if (n === 1) return "지금은 1개 체크 · 한 종목이 크게 나옵니다";
       return "지금은 " + n + "개 체크 · " + n + "칸으로 나옵니다";
     }
-    body.appendChild(dscCap(1, "보여줄 종목 · 순서", "체크한 수만큼 칸 자동"));
+    body.appendChild(dscCap(1, "보여줄 종목", "체크한 수만큼 칸 자동"));
     var summary = el("div", "dsc-summary", dscColumnSummary());
     summary.id = "dscColumnSummary";
     body.appendChild(summary);
@@ -18805,20 +18656,6 @@
       lab.appendChild(cb);
       lab.appendChild(el("span", null, it.label + " (" + (it.ev === "scotch" ? scotchCount() : dspBoardFor(it).rows.length) + "팀)"));
       row.appendChild(lab);
-      var ord = el("div", "dsc-ord");
-      var up = el("button", "dsc-btn", "▲");
-      up.type = "button";
-      up.setAttribute("aria-label", it.label + " 위로");
-      up.disabled = idx === 0;
-      up.addEventListener("click", function () { dspMoveCell(idx, -1); });
-      var dn = el("button", "dsc-btn", "▼");
-      dn.type = "button";
-      dn.setAttribute("aria-label", it.label + " 아래로");
-      dn.disabled = idx === d.order.length - 1;
-      dn.addEventListener("click", function () { dspMoveCell(idx, 1); });
-      ord.appendChild(up);
-      ord.appendChild(dn);
-      row.appendChild(ord);
       body.appendChild(row);
     });
 
