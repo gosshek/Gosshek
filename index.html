@@ -3557,28 +3557,29 @@
     font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
   .print-fmt-btn.on{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(49,130,246,.22)}
   /* 🖨️ 토스 라운드 스타일 명단·조편성 (A4 1장) */
-  .sbp-page.tossp{background:#f2f4f6;padding:22px 24px 16px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",sans-serif}
-  .tossp-head{flex:none;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:8px;padding:0 4px}
-  .tossp-sub{font-size:11.5px;font-weight:700;color:#6b7684;margin-bottom:2px}
-  .tossp-title{font-size:24px;font-weight:800;color:#191f28;letter-spacing:-.03em;line-height:1.2}
-  .tossp-badge{display:inline-block;background:#e8f3ff;color:#1b64da;font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
-  .tossp-meta{text-align:right;font-size:11px;font-weight:700;color:#6b7684;line-height:1.35}
-  .tossp-card{flex:1;min-height:0;overflow:hidden;background:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 2px 12px rgba(25,31,40,.05);display:flex;flex-direction:column;overflow:hidden}
-  .tossp-cols2{flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .tossp-table{width:100%;height:auto;border-collapse:separate;border-spacing:0 3px;table-layout:fixed}
-  .tossp-table th{background:#f2f4f6;color:#4e5968;font-size:11.5px;font-weight:800;padding:6px 6px;text-align:center;border:0}
+  .sbp-page.tossp{background:#f2f4f6;padding:10px 12px 8px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",sans-serif}
+  .tossp-head{flex:none;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:6px;padding:0 4px}
+  .tossp-sub{font-size:12px;font-weight:700;color:#4e5968;margin-bottom:2px}
+  .tossp-title{font-size:25px;font-weight:900;color:#191f28;letter-spacing:-.03em;line-height:1.15}
+  .tossp-badge{display:inline-block;background:#e8f3ff;color:#1b64da;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
+  .tossp-meta{text-align:right;font-size:11.5px;font-weight:700;color:#4e5968;line-height:1.35}
+  .tossp-card{flex:1;min-height:0;overflow:hidden;background:#fff;border-radius:16px;padding:8px 10px;box-shadow:0 2px 12px rgba(25,31,40,.05);display:flex;flex-direction:column}
+  .tossp-cols2{flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .tossp-table{width:100%;height:100%;border-collapse:separate;border-spacing:0 2.5px;table-layout:fixed}
+  .tossp-table th{background:#eef2f6;color:#333d4b;font-size:13.5px;font-weight:900;padding:7px 6px;text-align:center;border:0;border-right:1px solid #d5dce4}
   .tossp-table th:first-child{border-radius:9px 0 0 9px}
-  .tossp-table th:last-child{border-radius:0 9px 9px 0}
-  .tossp-table td{background:#f9fafb;padding:4.5px 6px;font-size:12.5px;font-weight:700;color:#191f28;vertical-align:middle;text-align:center;border-top:1px solid #eef1f4;border-bottom:1px solid #eef1f4}
-  .tossp-table td:first-child{border-left:1px solid #eef1f4;border-radius:10px 0 0 10px}
-  .tossp-table td:last-child{border-right:1px solid #eef1f4;border-radius:0 10px 10px 0}
-  .tossp-club{font-weight:900;color:#191f28;font-size:13px}
-  .tossp-no{font-weight:900;color:#3182f6;font-size:12.5px}
+  .tossp-table th:last-child{border-radius:0 9px 9px 0;border-right:0}
+  .tossp-table td{background:#f9fafb;padding:4px 6px;font-size:13px;font-weight:700;color:#191f28;vertical-align:middle;text-align:center;border-top:1px solid #e5e8eb;border-bottom:1px solid #e5e8eb;border-right:1px solid #e5e8eb}
+  .tossp-table td:first-child{border-left:1px solid #e5e8eb;border-radius:10px 0 0 10px}
+  .tossp-table td:last-child{border-right:1px solid #e5e8eb;border-radius:0 10px 10px 0}
+  .tossp-club{font-weight:900;color:#191f28;font-size:13.5px}
+  .tossp-no{font-weight:900;color:#3182f6;font-size:13px}
   .tossp-slot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 4px;line-height:1.25}
-  .tossp-pill{display:inline-block;background:#f9fafb;border:0;border-radius:8px;padding:3px 8px;font-size:12.5px;font-weight:700;color:#191f28;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .tossp-pill.avg i{font-style:normal;color:#1b64da;font-size:10.5px;margin-left:3px}
-  .tossp-muted{color:#8b95a1;font-size:11.5px;font-weight:700}
-  .tossp-foot{flex:none;display:flex;justify-content:space-between;align-items:center;padding:10px 4px 0;font-size:11px;font-weight:600;color:#8b95a1}
+  .tossp-pill{display:inline-block;background:#fff;border:1px solid #dfe4ea;border-radius:7px;padding:2px 7px;font-size:12.5px;font-weight:800;color:#191f28;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tossp-pill.avg i{font-style:normal;color:#1b64da;font-size:11px;margin-left:3px}
+  .tossp-muted{color:#6b7684;font-size:12px;font-weight:800}
+  .tossp-absent{display:inline-block;background:#fff1f2;color:#e11d48;border:1px solid #fecdd3;border-radius:7px;padding:2px 9px;font-size:12px;font-weight:800}
+  .tossp-foot{flex:none;display:flex;justify-content:space-between;align-items:center;padding:5px 4px 0;font-size:10.5px;font-weight:700;color:#6b7684}
   .tossp-note{font-size:10.5px;font-weight:600;color:#8b95a1}
   .sbp-page.tossp.tight .tossp-table td{padding:4px 6px;font-size:12px}
   .sbp-page.tossp.tight .tossp-pill{font-size:11.5px;padding:2px 6px}
@@ -16739,12 +16740,12 @@
     }
     function renderSlotCell(slot) {
       var td = el("td", null);
-      if (!slot || !isTeamAttending(slot)) { td.appendChild(el("span", "tossp-muted", "–")); return td; }
+      if (!slot || !isTeamAttending(slot)) { td.appendChild(el("span", "tossp-absent", "불참")); return td; }
       var members = flatMembers(slot);
       if (members.length) {
         var box = el("div", "tossp-slot");
         members.forEach(function (nm) {
-          if (!nm || isAbsentText(nm)) { box.appendChild(el("span", "tossp-muted", "미정")); return; }
+          if (!nm || isAbsentText(nm)) { box.appendChild(el("span", "tossp-absent", "불참")); return; }
           box.appendChild(el("span", "tossp-pill", nm));
         });
         td.appendChild(box);
@@ -16752,7 +16753,8 @@
         return td;
       }
       var lbl = String(slot.label || "미정").trim();
-      td.appendChild(el("span", "tossp-muted", lbl));
+      if (isAbsentText(lbl)) td.appendChild(el("span", "tossp-absent", "불참"));
+      else td.appendChild(el("span", "tossp-muted", lbl));
       return td;
     }
 
