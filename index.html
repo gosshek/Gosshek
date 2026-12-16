@@ -2221,14 +2221,14 @@
   .sbp-page.land .sbp-head{padding-bottom:4px;margin-bottom:8px}
   .sbp-page.land .sbp-title{font-size:16px}
   .sbp-page.land .sbp-kicker{font-size:21px}
-  .sbp-land-grid{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1.22fr) minmax(0,.82fr) minmax(0,.74fr);gap:8px}
+  .sbp-land-grid{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1.12fr) minmax(0,.92fr) minmax(0,.84fr);gap:8px}
   .sbp-land-sec{min-width:0;display:flex;flex-direction:column}
   .sbp-land-title{font-size:13.5px;font-weight:900;color:#0f4c81;text-align:center;padding:4px 2px 5px;
     background:#e6ebf1;border:1px solid #222;border-bottom:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sbp-land-table{width:100%;border-collapse:collapse;table-layout:fixed}
   .sbp-land-table th,.sbp-land-table td{border:1px solid #444;text-align:center;vertical-align:middle;
     padding:2px 2px;font-size:var(--land-fs,10.5px);line-height:1.15;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .sbp-land-table th{background:#f1f4f8;font-size:9.5px;font-weight:900;padding:3px 1px}
+  .sbp-land-table th{background:#f1f4f8;font-size:9px;font-weight:900;letter-spacing:-.04em;padding:3px 0;text-overflow:clip}
   .sbp-land-table td.lr{font-weight:900}
   .sbp-land-table td.ln{text-align:left;font-weight:900;padding-left:4px;padding-right:3px}
   .sbp-land-table td.ln small{display:block;font-size:8px;font-weight:700;color:#555;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -16374,10 +16374,10 @@
       var table = el("table", "sbp-land-table");
       var cg = document.createElement("colgroup");
       var isTrioSec = sec.ev === "trio";
-      var rankW = isTrioSec ? 7.5 : 9;
-      var nameW = isTrioSec ? (sec.games >= 3 ? 39 : 44) : (sec.games >= 3 ? 32 : 36);
-      var hcW = isTrioSec ? 8.5 : 9;
-      var gameW = isTrioSec ? (sec.games >= 3 ? 11 : 13) : (sec.games >= 3 ? 11.5 : 14.5);
+      var rankW = isTrioSec ? 8 : 10;
+      var nameW = isTrioSec ? (sec.games >= 3 ? 38.5 : 43.5) : (sec.games >= 3 ? 30 : 34);
+      var hcW = isTrioSec ? 8.5 : 11;
+      var gameW = isTrioSec ? (sec.games >= 3 ? 11 : 13) : (sec.games >= 3 ? 11.5 : 14);
       [rankW, nameW, hcW].concat(Array(sec.games).fill(gameW)).concat([100 - rankW - nameW - hcW - sec.games * gameW])
         .forEach(function (w) {
           var col = document.createElement("col");
