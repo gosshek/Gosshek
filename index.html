@@ -3026,9 +3026,23 @@
   .dsp-table tbody.alt tr.tsum > td{background:#e4eaf1}
   /* 1·2·3위 금·은·동 글라스(반투명 유리) 배경 — 팀 블록(tbody) 전체에 한 번만, 설정에서 끄면 흰 배경
      · 줄·칸마다 따로 칠하면 그라데이션이 줄마다 다시 시작돼 끊겨 보이므로, 배경은 블록 전체에 하나만 깔고 내부 칸은 투명하게 둔다 */
-  .dsp-root[data-glass="1"] .dsp-table tbody.rk1{background:linear-gradient(135deg,rgba(255,214,64,.5),rgba(255,255,255,.55) 55%,rgba(224,164,5,.45))}
-  .dsp-root[data-glass="1"] .dsp-table tbody.rk2{background:linear-gradient(135deg,rgba(176,190,205,.55),rgba(255,255,255,.55) 55%,rgba(140,158,178,.5))}
-  .dsp-root[data-glass="1"] .dsp-table tbody.rk3{background:linear-gradient(135deg,rgba(205,127,50,.46),rgba(255,255,255,.55) 55%,rgba(180,104,44,.42))}
+  @keyframes dspMedalWave{
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+  }
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk1{
+    background:linear-gradient(135deg,rgba(255,214,64,.52) 0%,rgba(255,248,210,.76) 34%,rgba(255,214,64,.42) 54%,rgba(224,164,5,.50) 76%,rgba(255,242,178,.68) 100%);
+    background-size:260% 260%;animation:dspMedalWave 6s ease-in-out infinite}
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk2{
+    background:linear-gradient(135deg,rgba(176,190,205,.54) 0%,rgba(246,249,253,.82) 34%,rgba(168,182,198,.44) 54%,rgba(134,152,172,.52) 76%,rgba(235,242,248,.70) 100%);
+    background-size:260% 260%;animation:dspMedalWave 6.5s ease-in-out infinite}
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk3{
+    background:linear-gradient(135deg,rgba(212,136,64,.48) 0%,rgba(255,228,200,.72) 34%,rgba(205,127,50,.38) 54%,rgba(175,98,38,.48) 76%,rgba(248,208,170,.64) 100%);
+    background-size:260% 260%;animation:dspMedalWave 7s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){
+    .dsp-root[data-glass="1"] .dsp-table tbody.rk1,.dsp-root[data-glass="1"] .dsp-table tbody.rk2,.dsp-root[data-glass="1"] .dsp-table tbody.rk3{animation:none}
+  }
   .dsp-root[data-glass="1"] .dsp-table tbody.rk1 > tr > td,
   .dsp-root[data-glass="1"] .dsp-table tbody.rk2 > tr > td,
   .dsp-root[data-glass="1"] .dsp-table tbody.rk3 > tr > td{background:transparent;backdrop-filter:none}
