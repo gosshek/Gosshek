@@ -2217,23 +2217,23 @@
   .sbp-note{font-size:9.5px;font-weight:700;color:#555;line-height:1.4}
   .sbp-pageno{font-size:10px;font-weight:800;color:#333;white-space:nowrap;text-align:right}
   /* 🖨️ 전체 순위 가로 A4 한 장 — 3인조 1·2조/3조/스카치/혼성을 네 칸으로 나란히 */
-  .sbp-page.land{width:1123px;height:794px;padding:14px 16px 10px}
+  .sbp-page.land{width:1123px;height:794px;padding:14px 16px 10px;overflow:hidden}
   .sbp-page.land .sbp-head{padding-bottom:4px;margin-bottom:8px}
   .sbp-page.land .sbp-title{font-size:16px}
   .sbp-page.land .sbp-kicker{font-size:21px}
-  .sbp-land-grid{flex:1;min-height:0;display:grid;grid-template-columns:1.08fr .92fr 1.08fr .92fr;gap:10px}
+  .sbp-land-grid{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1.22fr) minmax(0,.82fr) minmax(0,.74fr);gap:8px}
   .sbp-land-sec{min-width:0;display:flex;flex-direction:column}
-  .sbp-land-title{font-size:14px;font-weight:900;color:#0f4c81;text-align:center;padding:4px 2px 5px;
+  .sbp-land-title{font-size:13.5px;font-weight:900;color:#0f4c81;text-align:center;padding:4px 2px 5px;
     background:#e6ebf1;border:1px solid #222;border-bottom:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sbp-land-table{width:100%;border-collapse:collapse;table-layout:fixed}
   .sbp-land-table th,.sbp-land-table td{border:1px solid #444;text-align:center;vertical-align:middle;
     padding:2px 2px;font-size:var(--land-fs,10.5px);line-height:1.15;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sbp-land-table th{background:#f1f4f8;font-size:9.5px;font-weight:900;padding:3px 1px}
   .sbp-land-table td.lr{font-weight:900}
-  .sbp-land-table td.ln{text-align:left;font-weight:900;padding-left:5px}
-  .sbp-land-table td.ln small{display:block;font-size:8.5px;font-weight:700;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .sbp-land-table td.lg{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;padding-right:5px}
-  .sbp-land-table td.lt{font-weight:900;font-variant-numeric:tabular-nums;text-align:right;padding-right:5px;background:#f7f9fb}
+  .sbp-land-table td.ln{text-align:left;font-weight:900;padding-left:4px;padding-right:3px}
+  .sbp-land-table td.ln small{display:block;font-size:8px;font-weight:700;color:#555;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sbp-land-table td.lg{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;padding-right:3px;letter-spacing:-.03em;text-overflow:clip}
+  .sbp-land-table td.lt{font-weight:900;font-variant-numeric:tabular-nums;text-align:right;padding-right:3px;letter-spacing:-.03em;text-overflow:clip;background:#f7f9fb}
   .sbp-land-table td.le{color:#888}
   .sbp-page.land .sbp-foot{padding-top:5px}
   /* 3인조(12팀/장)·스카치(18팀/장) A4 1페이지 여백 없이 크게 채우는 규격 */
@@ -16373,10 +16373,12 @@
       box.appendChild(el("div", "sbp-land-title", sec.title + " (" + sec.rows.length + "팀)"));
       var table = el("table", "sbp-land-table");
       var cg = document.createElement("colgroup");
-      var nameW = sec.games >= 3 ? 34 : 38;
-      var hcW = 9;
-      var gameW = sec.games >= 3 ? 11.5 : 14;
-      [8, nameW, hcW].concat(Array(sec.games).fill(gameW)).concat([100 - 8 - nameW - hcW - sec.games * gameW])
+      var isTrioSec = sec.ev === "trio";
+      var rankW = isTrioSec ? 7.5 : 9;
+      var nameW = isTrioSec ? (sec.games >= 3 ? 39 : 44) : (sec.games >= 3 ? 32 : 36);
+      var hcW = isTrioSec ? 8.5 : 9;
+      var gameW = isTrioSec ? (sec.games >= 3 ? 11 : 13) : (sec.games >= 3 ? 11.5 : 14.5);
+      [rankW, nameW, hcW].concat(Array(sec.games).fill(gameW)).concat([100 - rankW - nameW - hcW - sec.games * gameW])
         .forEach(function (w) {
           var col = document.createElement("col");
           col.style.width = w + "%";
