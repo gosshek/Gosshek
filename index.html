@@ -2158,9 +2158,16 @@
   .sb-pnm input::placeholder{color:#c2c8d0;font-weight:600}
   .sb-hc{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:var(--text-muted);flex:0 0 auto}
   .sb-hc input{
-    width:48px;height:34px;border:1px solid var(--border);border-radius:9px;background:var(--surface);
+    width:56px;height:34px;border:1px solid var(--border);border-radius:9px;background:var(--surface);
     color:var(--accent-text);text-align:center;font-family:inherit;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;
   }
+  .sb-hc-sign{
+    width:30px;height:34px;flex:0 0 auto;border:1px solid var(--border);border-radius:9px;background:var(--surface);
+    color:var(--accent-text);font-family:inherit;font-size:15px;font-weight:900;line-height:1;cursor:pointer;padding:0;
+    display:flex;align-items:center;justify-content:center;-webkit-user-select:none;user-select:none;touch-action:manipulation;
+  }
+  .sb-hc-sign:active{background:var(--accent-soft)}
+  .sb-hc-sign.on{background:var(--accent-soft);border-color:var(--accent-2)}
   .sb-ginputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
   .sb-gfld{min-width:0}
   .sb-gfld span{display:block;font-size:10px;font-weight:800;color:var(--text-muted);margin:0 0 3px 2px;letter-spacing:.02em}
@@ -18003,13 +18010,30 @@
     var hcInput = document.createElement("input");
     hcInput.type = "text";
     hcInput.setAttribute("inputmode", "numeric");
-    hcInput.setAttribute("pattern", "[0-9]*");
-    hcInput.maxLength = 2;
+    hcInput.setAttribute("pattern", "-?[0-9]*");
+    /* 마이너스 핸디(-30·-20·-10)까지 들어가게 3자리 — 2자리면 "-30"이 잘립니다 */
+    hcInput.maxLength = 3;
     hcInput.setAttribute("data-hc", String(i));
     hcInput.value = p.handicap === null ? "" : String(p.handicap || "");
     hcInput.placeholder = "0";
     hcInput.setAttribute("aria-label", (p.name || (i + 1) + "번 선수") + " 개인 핸디");
     hc.appendChild(hcInput);
+    /* 폰 숫자 키패드에는 - 키가 없는 경우가 있어 부호 전환 버튼을 둡니다 (30 ↔ -30) */
+    var hcSign = el("button", "sb-hc-sign", "±");
+    hcSign.type = "button";
+    hcSign.title = "핸디 부호 바꾸기 (마이너스 핸디 -30·-20·-10)";
+    hcSign.setAttribute("aria-label", (p.name || (i + 1) + "번 선수") + " 핸디 부호 바꾸기");
+    function paintHcSign() { hcSign.classList.toggle("on", String(hcInput.value || "").indexOf("-") === 0); }
+    paintHcSign();
+    hcSign.addEventListener("click", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var v = String(hcInput.value || "").trim();
+      hcInput.value = v.indexOf("-") === 0 ? v.slice(1) : ("-" + v);
+      paintHcSign();
+      sbRecalcLive();
+    });
+    hcInput.addEventListener("input", paintHcSign);
+    hc.appendChild(hcSign);
     top.appendChild(hc);
     main.appendChild(top);
 
@@ -18080,6 +18104,7 @@
         ? "혼성 점수는 만점 제한이 없어 300점을 넘어도 그대로 넣을 수 있어요. 빈칸은 ‘아직 입력 안 함(–)’, 0 은 직접 넣은 0점입니다. 핸디는 집계하는 게임마다 한 번씩 더해집니다."
         : "점수는 0~300 사이 숫자만 넣을 수 있어요. 빈칸은 ‘아직 입력 안 함(–)’, 0 은 직접 넣은 0점입니다. 핸디는 집계하는 게임마다 한 번씩 더해집니다." +
           (team.event === "trio" && Number(team.group) === 3 ? " 3조 선수 옆 에버는 혼성 명단 에버를 그대로 표시한 것입니다." : "");
+    note += " 핸디는 마이너스(-30·-20·-10)도 넣을 수 있고, ± 버튼으로 부호를 바꿉니다.";
     scoreBodyEl.appendChild(el("p", "sb-sheet-note", note));
     var errBox = el("div", "sb-err");
     errBox.id = "sbErr";
