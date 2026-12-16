@@ -5252,6 +5252,29 @@
   function sbEffectiveHandicap(p) {
     return Number(p && p.handicap) || 0;
   }
+  /* 플러스 핸디는 기존대로 게임마다, 마이너스 핸디(분기 시상팀 -30·-20·-10)는
+     팀 합계에서 한 번만 뺍니다. 여러 명 칸에 마이너스를 넣어도 가장 큰 마이너스
+     하나만 한 번 적용되니, 입력할 때는 한 명 칸에만 넣으면 됩니다. */
+  function sbPlusHandicap(p) {
+    return Math.max(0, sbEffectiveHandicap(p));
+  }
+  function sbMinusHandicap(p) {
+    return Math.min(0, sbEffectiveHandicap(p));
+  }
+  function sbTeamMinusHandicap(players) {
+    var m = 0;
+    (players || []).forEach(function (p) { m = Math.min(m, sbMinusHandicap(p)); });
+    return m;
+  }
+  /* 마이너스를 개인 합계에 한 번 얹을 선수 — 가장 큰 마이너스를 넣은 첫 선수 */
+  function sbMinusHandicapOwner(players) {
+    var m = sbTeamMinusHandicap(players);
+    if (!m) return -1;
+    for (var i = 0; i < (players || []).length; i++) {
+      if (sbMinusHandicap(players[i]) === m) return i;
+    }
+    return -1;
+  }
   function sbHcText(hc) {
     hc = Number(hc) || 0;
     return hc > 0 ? "+" + hc : (hc < 0 ? String(hc) : "–");
@@ -16569,7 +16592,11 @@
     return out;
   }
 
-  /* 팀 합계 = 설정된 게임(2 또는 3) 각각의 (점수 + 개인 핸디) 합 — 핸디는 게임마다 한 번씩 */
+  /* 팀 합계 = 게임별 (원점수 + 플러스 핸디) 합 + 마이너스 핸디 한 번
+     · 플러스 핸디는 기존대로 선수별·게임마다 더합니다.
+     · 마이너스 핸디(-30·-20·-10)는 게임 수와 상관없이 팀 합계에서 한 번만 뺍니다.
+     · per[i].hc / per[i].total 은 플러스 핸디만 담고, r.hc 는 마이너스까지 합친
+       팀 전체 핸디(원점수 합 + r.hc = 팀 합계)입니다. */
   function sbCalc(team) {
     var games = sbGamesFor(team.event);
     var players = sbPlayers(team);
@@ -16577,7 +16604,7 @@
     for (var pi = 0; pi < games; pi++) per.push({ raw: 0, hc: 0, total: 0, n: 0 });
     var entered = false;
     players.forEach(function (p) {
-      var hc = sbEffectiveHandicap(p);
+      var hc = sbPlusHandicap(p);
       [p.g1, p.g2, p.g3].forEach(function (v, i) {
         if (i >= games) return;
         if (v === null || v === undefined || v === "") return;
@@ -16589,7 +16616,13 @@
     });
     var total = 0, hc = 0;
     for (var i = 0; i < games; i++) { total += per[i].total; hc += per[i].hc; }
-    return { team: team, players: players, per: per, total: total, hc: hc, entered: entered };
+    var minusOnce = entered ? sbTeamMinusHandicap(players) : 0;
+    total += minusOnce;
+    hc += minusOnce;
+    return {
+      team: team, players: players, per: per, total: total, hc: hc, entered: entered,
+      minusOnce: minusOnce, minusOwner: sbMinusHandicapOwner(players)
+    };
   }
 
   function sbRanked(list) {
@@ -16787,9 +16820,11 @@
     return out;
   }
 
-  /* 선수 한 명의 개인 합계 = 선택된 게임들의 (원점수 + 개인 핸디) 합 */
-  function sbPlayerTotal(p, games) {
-    var hc = sbEffectiveHandicap(p), total = 0, entered = false;
+  /* 선수 한 명의 개인 합계 = 게임별 (원점수 + 플러스 핸디) 합 + 마이너스 한 번
+     minusOnce 는 팀 마이너스를 얹을 선수(주인)에게만 넘깁니다 — 선수 개인 합계를
+     다 더하면 팀 합계와 맞습니다. */
+  function sbPlayerTotal(p, games, minusOnce) {
+    var hc = sbPlusHandicap(p), total = 0, entered = false;
     for (var gi = 0; gi < games; gi++) {
       var v = p["g" + (gi + 1)];
       if (v === null || v === undefined || v === "") continue;
@@ -16797,6 +16832,7 @@
       if (!isFinite(n)) continue;
       total += n + hc; entered = true;
     }
+    if (entered) total += Number(minusOnce) || 0;
     return { total: total, entered: entered };
   }
 
@@ -16842,7 +16878,7 @@
       }
       if (teamMode) {
         /* 선수 칸에도 개인 합계를 채웁니다 (선수 3명 합 = 맨 아래 팀 합계) */
-        var pt = sbPlayerTotal(p, games);
+        var pt = sbPlayerTotal(p, games, pi === r.minusOwner ? r.minusOnce : 0);
         tr.appendChild(el("td", "sbp-tot sbp-itot" + (pt.entered ? "" : " sbp-empty"), pt.entered ? sbFmt(pt.total) : "–"));
       } else {
         tr.appendChild(el("td", "sbp-tot", r.entered ? sbFmt(r.total) : "–"));
@@ -16997,8 +17033,8 @@
     var foot = el("div", "sbp-foot");
     foot.appendChild(el("div", "sbp-note",
       ev === "mixedteam"
-        ? "※ 혼성 나인핀 = 각 팀 팀장 1명의 점수(원점수 + 개인 핸디) 합 · 팀장 이름으로 한 줄씩"
-        : "※ 개인 합계 = 원점수 + 개인 핸디(게임마다) · 팀 합계 = 선수 개인 합계의 합 · " +
+        ? "※ 혼성 나인핀 = 각 팀 팀장 1명의 점수 합 · 플러스 핸디는 게임마다, 마이너스 핸디는 합계에서 한 번만 · 팀장 이름으로 한 줄씩"
+        : "※ 플러스 핸디는 게임마다, 마이너스 핸디(-30·-20·-10)는 팀 합계에서 한 번만 · 팀 합계 = 선수 개인 합계의 합 · " +
           (ev === "trio" ? "3인조" : ev === "scotch" ? "2인조 스카치" : "혼성 나인핀")));
     var pageno = el("div", "sbp-pageno", "");
     foot.appendChild(pageno);
@@ -17198,7 +17234,7 @@
     });
     page.appendChild(grid);
     var foot = el("div", "sbp-foot");
-    foot.appendChild(el("div", "sbp-note", "※ 게임 점수는 원점수 합계 · 총점은 개인 핸디 포함 · 혼성 나인핀은 팀장 1명 점수"));
+    foot.appendChild(el("div", "sbp-note", "※ 게임 점수는 원점수 합계 · 총점은 핸디 포함(플러스는 게임마다, 마이너스는 팀 합계에서 한 번만) · 혼성 나인핀은 팀장 1명 점수"));
     foot.appendChild(el("div", "sbp-pageno", "전체 순위 · 1 / 1쪽 (가로 A4)"));
     page.appendChild(foot);
     stage.appendChild(page);
@@ -18004,9 +18040,10 @@
       for (var gi = 0; gi < games; gi++) {
         var v = p["g" + (gi + 1)];
         var has = (v !== null && v !== undefined && v !== "");
-        if (has) { psum += Number(v) + hc; pany = true; }
+        if (has) { psum += Number(v) + sbPlusHandicap(p); pany = true; }
         tr.appendChild(el("td", has ? "" : "none", has ? sbFmt(Number(v)) : "–"));
       }
+      if (pany && pi === r.minusOwner) psum += r.minusOnce || 0;
       tr.appendChild(el("td", "cs" + (pany ? "" : " none"), pany ? sbFmt(psum) : "–"));
       tbody.appendChild(tr);
     });
@@ -18091,13 +18128,13 @@
       var vals = [];
       for (var gi = 0; gi < games; gi++) {
         var v = p["g" + (gi + 1)];
-        vals.push((gi + 1) + "게임 " + (v === null || v === undefined ? "–" : (Number(v) + sbEffectiveHandicap(p))));
+        vals.push((gi + 1) + "게임 " + (v === null || v === undefined ? "–" : (Number(v) + sbPlusHandicap(p))));
       }
       line.appendChild(el("span", "sb-pvals", vals.join(" · ")));
       d.appendChild(line);
     });
-    var raw = 0, hc = 0;
-    for (var i = 0; i < games; i++) { raw += r.per[i].raw; hc += r.per[i].hc; }
+    var raw = 0, hc = r.hc || 0;
+    for (var i = 0; i < games; i++) { raw += r.per[i].raw; }
     d.appendChild(el("div", "sb-pnote", "원점수 " + sbFmt(raw) + " + 핸디 " + sbFmt(hc) + " = " + sbFmt(r.total)));
     if (r.team.event === "mixed" && r.team.avg) d.appendChild(el("div", "sb-pnote", "에버 " + r.team.avg));
     return d;
@@ -18307,10 +18344,10 @@
     var note = team.event === "mixed" && team.key.indexOf("mixedteam:") === 0
       ? "혼성은 이 팀의 대표 1명 점수만 입력합니다(" + games + "게임). 팀원 전원 점수는 받지 않고, 순위도 대표 점수 합계(게임 점수 + 핸디)로 매깁니다. 혼성 점수는 만점 제한이 없어 300점을 넘어도 그대로 넣을 수 있어요."
       : team.event === "mixed"
-        ? "혼성 점수는 만점 제한이 없어 300점을 넘어도 그대로 넣을 수 있어요. 빈칸은 ‘아직 입력 안 함(–)’, 0 은 직접 넣은 0점입니다. 핸디는 집계하는 게임마다 한 번씩 더해집니다."
-        : "점수는 0~300 사이 숫자만 넣을 수 있어요. 빈칸은 ‘아직 입력 안 함(–)’, 0 은 직접 넣은 0점입니다. 핸디는 집계하는 게임마다 한 번씩 더해집니다." +
+        ? "혼성 점수는 만점 제한이 없어 300점을 넘어도 그대로 넣을 수 있어요. 빈칸은 ‘아직 입력 안 함(–)’, 0 은 직접 넣은 0점입니다. 플러스 핸디는 게임마다 더해지고, 마이너스 핸디는 합계에서 한 번만 빠집니다."
+        : "점수는 0~300 사이 숫자만 넣을 수 있어요. 빈칸은 ‘아직 입력 안 함(–)’, 0 은 직접 넣은 0점입니다. 플러스 핸디는 게임마다 더해지고, 마이너스 핸디는 팀 합계에서 한 번만 빠집니다." +
           (team.event === "trio" && Number(team.group) === 3 ? " 3조 선수 옆 에버는 혼성 명단 에버를 그대로 표시한 것입니다." : "");
-    note += " 핸디는 마이너스(-30·-20·-10)도 넣을 수 있고, ± 버튼으로 부호를 바꿉니다.";
+    note += " 분기 시상팀 마이너스(-30·-20·-10)는 한 명 칸에만 넣으세요 — 팀 합계에서 한 번만 빠집니다(± 버튼으로 부호 변경).";
     scoreBodyEl.appendChild(el("p", "sb-sheet-note", note));
     var errBox = el("div", "sb-err");
     errBox.id = "sbErr";
@@ -19310,15 +19347,14 @@
         var has = (v !== null && v !== undefined && v !== "");
         tr.appendChild(dspTd("numv gv" + (has ? "" : " off"), has ? sbFmt(v) : "–"));
       }
-      var pt = sbPlayerTotal(p, games);
+      var pt = sbPlayerTotal(p, games, pi === r.minusOwner ? r.minusOnce : 0);
       tr.appendChild(dspTd("numv csum" + (pt.entered ? "" : " off"), pt.entered ? sbFmt(pt.total) : "–"));
       tb.appendChild(tr);
     });
     var sr = document.createElement("tr");
     sr.className = "tsum";
     sr.appendChild(dspTd("tslab", "합계"));
-    var hcSum = 0;
-    for (var hi = 0; hi < games; hi++) hcSum += (r.per[hi] || {}).hc || 0;
+    var hcSum = r.hc || 0;   /* 플러스(게임마다) + 마이너스(한 번) = 팀 전체 핸디 */
     sr.appendChild(dspTd("numv hcv" + (hcSum !== 0 ? "" : " off"), sbHcText(hcSum)));
     for (var gj = 0; gj < games; gj++) {
       var per = r.per[gj] || { n: 0, raw: 0, total: 0 };
