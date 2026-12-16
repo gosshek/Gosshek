@@ -3671,8 +3671,8 @@
     </div>
 
     <div class="sheet-foot">
-      <button type="button" class="ghost" id="cancelEditBtn" title="저장하지 않고 닫기">취소</button>
       <button type="button" class="primary" id="saveBtn">💾 저장</button>
+      <button type="button" class="ghost" id="cancelEditBtn" title="저장하지 않고 닫기">취소</button>
       <div class="save-hint" id="saveHint" hidden></div>
     </div>
   </div>
@@ -8904,7 +8904,7 @@
     }
     document.body.classList.toggle("unsaved-on", on);
     if (saveBtn && !saveBtn.disabled && !editLocked) {
-      saveBtn.textContent = on ? "💾 지금 저장 (변경 있음)" : saveLabel();
+      saveBtn.textContent = saveLabel();
     }
     return on;
   }
