@@ -9328,8 +9328,12 @@
     if (addClub && permAllows("mixed")) { editTab = "mixed"; editScope = "all"; }
     if (wantQuickAdd) { editTab = "mixed"; editScope = "all"; editFocus = null; }
     /* 보고 있는 탭에 맞춰 입력칸 범위를 정합니다: 1·2조 탭 → 1·2조만 / 3조 탭 → 3조만
-       (3인조 권한을 한쪽만 받았으면 받은 쪽만 보여 줍니다) */
+       (1·2조 탭에서 2조만 참가한 팀의 [수정]을 눌렀으면 2조를 바로 엽니다) */
     editScope = currentTab === "trio3" ? "g3" : "g1";
+    if (editTab === "trio" && editScope === "g1" && editFocus && typeof editFocus.index === "number") {
+      var fi = draft.trio[editFocus.index];
+      if (fi && !isTeamAttending(fi.g1) && isTeamAttending(fi.g2)) editScope = "g2";
+    }
     if (editTab === "trio" && !isAdmin()) {
       if (!permAllows("trio12")) editScope = "g3";
       else if (!permAllows("trio3") && editScope === "g3") editScope = "g1";
