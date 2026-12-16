@@ -2485,7 +2485,6 @@
   .mgp-table td{font-size:20px;padding:2.3px 0;border-bottom:1px solid #f4f6f8;vertical-align:middle;line-height:1.16}
   .mgp-table tr:last-child td{border-bottom:0}
   .mgp-table .n{font-weight:800;color:#191f28;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mgp-check{display:inline-block;flex:none;width:14px;height:14px;border:1.5px solid #cbd5e1;border-radius:5px;background:#fff;vertical-align:-2px;margin-right:6px}
   .mgp-avg-badge{display:inline-block;font-size:11.5px;font-weight:800;color:#1b64da;background:#e8f3ff;border-radius:999px;padding:2px 8px;font-variant-numeric:tabular-nums}
   .mgp-avg-badge.none{color:#8b95a1;background:#f2f4f6}
   .mgp-table .n.e{color:#b0b8c1;font-weight:700;font-size:15px;text-align:center}
@@ -2519,7 +2518,6 @@
   .mxp-sectitle .cnt{margin-left:auto;font-size:12px;font-weight:800}
   .mxp-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--mxp-colgap,20px)}
   .mxp-prow{display:flex;align-items:center;gap:var(--mxp-gap,8px);min-height:var(--mxp-row,35px);padding:2px 2px;border-bottom:1px solid #f2f4f6;min-width:0}
-  .mxp-check{flex:none;width:var(--mxp-check,16px);height:var(--mxp-check,16px);border:1.5px solid #cbd5e1;border-radius:6px;background:#fff}
   .mxp-name{font-size:var(--mxp-name,19px);font-weight:800;letter-spacing:-.03em;color:#191f28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
   .mxp-club{font-size:var(--mxp-club,12.5px);font-weight:700;color:#6b7684;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mxp-note{font-size:10.5px;font-weight:700;color:#d97706;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3591,7 +3589,6 @@
   .tossp-no{font-weight:900;color:#3182f6;font-size:13px}
   .tossp-slot{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:3px 12px;line-height:1.3}
   .tossp-pill{display:inline-flex;align-items:center;gap:7px;background:transparent;border:0;border-radius:0;padding:2px 0;font-size:15px;font-weight:800;letter-spacing:-.02em;color:#191f28;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .tossp-pill::before{content:"";flex:none;width:15px;height:15px;border:1.5px solid #cbd5e1;border-radius:5px;background:#fff}
   .tossp-pill.avg i{font-style:normal;color:#1b64da;background:#e8f3ff;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:800;margin-left:2px;font-variant-numeric:tabular-nums}
   .tossp-muted{color:#6b7684;font-size:12px;font-weight:800}
   .tossp-absent{display:inline-block;background:#fff1f2;color:#e11d48;border:1px solid #fecdd3;border-radius:7px;padding:2px 9px;font-size:12px;font-weight:800}
@@ -3678,6 +3675,55 @@
     .mixed-add-person{width:auto;font-size:14px;padding:0 16px}
     .sheet-foot .primary{width:auto;min-height:40px;font-size:15px}
   }
+
+  /* ================================================================
+     표 디자인 통일 (2026-12-17)
+     · 표 안 체크칸 제거 (위에서 요소·::before 삭제)
+     · 머리글·모든 셀 가로/세로 중앙정렬 (PC·모바일 동일)
+     · 열 사이 얇은 연회색 세로 구분선 (마지막 열 제외)
+     · 표 크기·행 높이·글자 크기·색상 테마·데이터·기능은 그대로
+     ================================================================ */
+  .g-table.g-table th,.g-table.g-table td,
+  .sb-ptable.sb-ptable th,.sb-ptable.sb-ptable td,
+  .sbp-table.sbp-table th,.sbp-table.sbp-table td,
+  .sbp-land-table.sbp-land-table th,.sbp-land-table.sbp-land-table td,
+  .mgp-table.mgp-table th,.mgp-table.mgp-table td,
+  .tossp-table.tossp-table th,.tossp-table.tossp-table td,
+  .dsp-table.dsp-table th,.dsp-table.dsp-table td{
+    text-align:center !important;vertical-align:middle !important;
+    border-right:1px solid #e5e8eb !important;
+  }
+  .g-table.g-table th:last-child,.g-table.g-table td:last-child,
+  .sb-ptable.sb-ptable th:last-child,.sb-ptable.sb-ptable td:last-child,
+  .sbp-table.sbp-table th:last-child,.sbp-table.sbp-table td:last-child,
+  .sbp-land-table.sbp-land-table th:last-child,.sbp-land-table.sbp-land-table td:last-child,
+  .mgp-table.mgp-table th:last-child,.mgp-table.mgp-table td:last-child,
+  .tossp-table.tossp-table th:last-child,.tossp-table.tossp-table td:last-child,
+  .dsp-table.dsp-table th:last-child,.dsp-table.dsp-table td:last-child{
+    border-right:0 !important;
+  }
+  /* 연파랑 머리글 띠 안 세로선은 띠 색과 어울리게 */
+  .sbp-table.sbp-table th,.tossp-table.tossp-table th{border-right-color:#d5e4f5 !important}
+  .sbp-table.sbp-table th:last-child,.tossp-table.tossp-table th:last-child{border-right:0 !important}
+  /* 왼쪽/오른쪽 쏠림 패딩을 좌우 대칭으로 — 중앙이 셀 정중앙에 오게 */
+  .sb-ptable.sb-ptable th.c-nm,.sb-ptable.sb-ptable td.c-nm,
+  .dsp-table.dsp-table td.cpl,.dsp-table.dsp-table td.ctm,
+  .dsp-table.dsp-table td.numv,.dsp-table.dsp-table tr.tsum > td.tslab,
+  .sbp-land-table.sbp-land-table td.ln,.sbp-land-table.sbp-land-table td.lg,
+  .sbp-land-table.sbp-land-table td.lt{
+    padding-left:3px !important;padding-right:3px !important;
+  }
+  /* 셀 안 이름 묶음도 가운데로 */
+  .tossp-slot{justify-content:center}
+  .tossp-pill{justify-content:center;text-align:center}
+  /* 혼성 에버별·클럽별 명단(PDF/그림): 체크칸 없이 이름·클럽·에버를 가운데로,
+     항목 사이와 사람 열 사이에 얇은 세로 구분선 */
+  .mxp-grid{column-gap:0}
+  .mxp-prow{justify-content:center;padding-left:10px;padding-right:10px}
+  .mxp-prow.mxp-colsep{border-right:1px solid #e5e8eb}
+  .mxp-name,.mxp-club,.mxp-note{text-align:center}
+  .mxp-club,.mxp-note{border-left:1px solid #eef1f4;padding-left:8px}
+  .mxp-avg{margin-left:0;border-left:1px solid #eef1f4}
 
 </style>
 <script>
@@ -6119,7 +6165,7 @@
 
   /* 혼성 명단 화면(에버별·클럽별)에서 참가자 전체 명단을 에버 구간별로 나눠
      A4 PDF로 뽑습니다. 선별용이라 구간마다 인원수·이름·에버·소속 클럽이
-     크게 나오고, 이름 옆 체크칸에 표시하며 고를 수 있습니다.
+     크게 나오고, 이름·클럽·에버가 한눈에 보입니다.
      조편성 화면의 12팀 A4 PDF와는 별개이며, 열쇠 권한자에게만 보입니다. */
   function mixedPdfBar() {
     if (!canOpenMixedGroups()) return null;
@@ -6211,7 +6257,6 @@
 
   function mixedAvgPdfPlayerRow(p) {
     var row = el("div", "mxp-prow");
-    row.appendChild(el("span", "mxp-check"));
     row.appendChild(el("span", "mxp-name", p.name));
     row.appendChild(el("span", "mxp-club", p.club));
     if (p.note) row.appendChild(el("span", "mxp-note", p.note));
@@ -6264,7 +6309,6 @@
       page.style.setProperty("--mxp-club", fit.club + "px");
       page.style.setProperty("--mxp-avg", fit.avg + "px");
       page.style.setProperty("--mxp-row", fit.row + "px");
-      page.style.setProperty("--mxp-check", fit.check + "px");
       page.style.setProperty("--mxp-sec", fit.sec + "px");
       page.style.setProperty("--mxp-secpad", fit.secPad + "px");
       page.style.setProperty("--mxp-secgap", fit.secGap + "px");
@@ -6322,6 +6366,7 @@
         var added = 0;
         while (idx < g.players.length) {
           var prow = mixedAvgPdfPlayerRow(g.players[idx]);
+          if (added % fit.cols < fit.cols - 1) prow.classList.add("mxp-colsep");
           grid.appendChild(prow);
           if (overflows() && added > 0) {
             grid.removeChild(prow);
@@ -7891,7 +7936,6 @@
       var tr = document.createElement("tr");
       if (lead && p.key === lead.key) tr.className = "lead";
       var ntd = el("td", "n");
-      ntd.appendChild(el("span", "mgp-check"));
       ntd.appendChild(document.createTextNode((lead && p.key === lead.key ? "👑 " : "") + p.name));
       tr.appendChild(ntd);
       tr.appendChild(el("td", "c", (p.club && p.club !== "소속없음" ? p.club : "")));
