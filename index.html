@@ -6806,7 +6806,7 @@
       /* 불러오는 사이에 더 새 조편성이 이미 적용됐으면 옛 저장본으로 덮지 않습니다 */
       if (plan && MG.savedAt && plan.savedAt && plan.savedAt < MG.savedAt) {
         MG.loaded = true; MG.loading = false;
-        if (mixedView === "groups" || DISPLAY_MODE) render();
+        if (mixedView === "groups" || DISPLAY_MODE || (tabByKey(currentTab) || {}).kind === "scoreboard") render();
         return;
       }
       if (plan) {
@@ -6820,7 +6820,7 @@
         MG.status = "아직 저장본이 없어 <b>빈 12팀</b>으로 시작했어요. 팀 카드의 <b>+ 선수 추가</b>를 눌러 한 명씩 넣어 주세요.";
       }
       MG.loaded = true; MG.loading = false;
-      if (mixedView === "groups" || DISPLAY_MODE) render();
+      if (mixedView === "groups" || DISPLAY_MODE || (tabByKey(currentTab) || {}).kind === "scoreboard") render();
     }).catch(function () {
       if (!MG.teams.length) {
         MG.teamCount = MG_TEAMS; MG.group1 = MG_G1;
@@ -6829,7 +6829,7 @@
       }
       MG.loaded = true; MG.loading = false;
       MG.status = "저장본을 불러오지 못했어요. 지금 화면은 <b>빈 12팀</b>이고, 저장은 그대로 할 수 있어요.";
-      if (mixedView === "groups" || DISPLAY_MODE) render();
+      if (mixedView === "groups" || DISPLAY_MODE || (tabByKey(currentTab) || {}).kind === "scoreboard") render();
     });
   }
 
@@ -16720,10 +16720,12 @@
     }
     top.appendChild(tools);
 
+    var mixedLoading = ev === "mixed" && !MG.loaded;
     var scopeText = ev === "trio"
       ? (sbSegCurrent(ev).short + " 순위")
       : (ev === "scotch" ? "2인조 스카치"
-        : (mixedTeams && mixedTeams.length ? "혼성 나인핀 · 대표 점수" : "혼성 나인핀 · 개인전"));
+        : (mixedLoading ? "혼성 나인핀 · 조편성 불러오는 중…"
+          : (mixedTeams && mixedTeams.length ? "혼성 나인핀 · 대표 점수" : "혼성 나인핀 · 개인전")));
     var scopeLine = el("div", "sb-scope");
     scopeLine.appendChild(el("b", null, scopeText));
     scopeLine.appendChild(el("span", null, " · " + games + "게임 집계 · 원점수+핸디"));
@@ -16734,7 +16736,15 @@
     /* 🔍 이름 검색 — 선수·팀·클럽·대표 이름으로 바로 찾기 */
     wrap.appendChild(sbSearchBar());
 
-    if (mixedTeams && mixedTeams.length) {
+    if (mixedLoading) {
+      /* 조편성을 불러오기 전에는 개인 순위를 보여 주지 않습니다 — 그 사이 개인 키로
+         입력하면 대표 순위에 안 잡히는 점수가 생깁니다. 불러오면 자동으로 바뀝니다. */
+      var loadBox = el("section", "sb-board");
+      var loadList = el("div", "sb-list");
+      loadList.appendChild(el("div", "sb-empty", "조편성을 불러오는 중이에요. 잠시만 기다려 주세요."));
+      loadBox.appendChild(loadList);
+      wrap.appendChild(loadBox);
+    } else if (mixedTeams && mixedTeams.length) {
       var tmView = {
         id: "mixedteam", label: "혼성 나인핀 · 대표 점수 순위", short: "혼성 대표", groups: null,
         list: mixedTeams.map(function (r) { return r.team; })
@@ -17112,6 +17122,11 @@
     if (!session) { toast("먼저 로그인해 주세요"); openAuth("admin"); return; }
     var team = sbFindTeam(teamKey);
     if (!team) return;
+    if (team.key.indexOf("mixed:") === 0 && !MG.loaded) {
+      try { mgEnsurePlan(); } catch (e) {}
+      toast("조편성을 불러오는 중이에요. 잠시 뒤 대표 점수로 입력해 주세요.", 3600);
+      return;
+    }
     SB_EDIT_KEY = teamKey;
     SB_SHEET_MODE = "input";
     SB_DRAFT_PLAYERS = null;
@@ -17469,6 +17484,10 @@
     if (!canEditScoreboard()) { toast("점수를 입력할 권한이 없어요"); return; }
     var team = sbFindTeam(SB_EDIT_KEY);
     if (!team) return;
+    if (team.key.indexOf("mixed:") === 0 && !MG.loaded) {
+      toast("조편성을 불러오는 중이에요. 잠시 뒤 대표 점수로 입력해 주세요.", 3600);
+      return;
+    }
     /* 허용 범위(혼성 무제한·그 외 0~300)를 벗어난 칸이 있으면 저장하지 않습니다 */
     var bad = sbScoreErrors();
     if (bad.length) {
@@ -18155,6 +18174,9 @@
       b.rows = sbRanked(sbTeamList("trio").filter(function (t) { return it.groups.indexOf(t.group) >= 0; }));
     } else if (it.ev === "scotch") {
       b.rows = sbRanked(sbTeamList("scotch"));
+    } else if (!MG.loaded) {
+      /* 조편성 로딩 중에는 개인 순위를 잠깐 보여 주지 않습니다 */
+      b.rows = []; b.loading = true;
     } else {
       var teams = sbMixedTeamList(games);
       if (teams && teams.length) b.rows = teams;
@@ -18587,7 +18609,8 @@
     c.bp = plan.bp; c.pages = plan.pages; c.rh = plan.rh;
     if (c.page >= c.pages) c.page = 0;
     var entered = rows.filter(function (r) { return r.entered; }).length;
-    c.metaEl.textContent = b.games + "게임 · " + (c.it.ev === "scotch" ? scotchCount() : rows.length) + "팀" + (entered ? " · " + entered + "팀 입력" : " · 입력 전");
+    c.metaEl.textContent = b.loading ? "조편성 불러오는 중…"
+      : b.games + "게임 · " + (c.it.ev === "scotch" ? scotchCount() : rows.length) + "팀" + (entered ? " · " + entered + "팀 입력" : " · 입력 전");
     c.pgEl.textContent = c.pages > 1 ? (c.page + 1) + "/" + c.pages : "";
     /* 줄 높이에 맞춰 글자 크기를 같이 키우고 줄입니다 (멀리서도 읽히는 크기 유지) */
     var rh = plan.rh;
@@ -18618,7 +18641,8 @@
     c.rowsEl.innerHTML = "";
     if (!rows.length) {
       c.rowsEl.appendChild(el("div", "dsp-empty",
-        b.kind === "mixed" ? "아직 혼성 순위가 없습니다" : "아직 이 종목 순위가 없습니다"));
+        b.loading ? "조편성을 불러오는 중이에요"
+          : (b.kind === "mixed" ? "아직 혼성 순위가 없습니다" : "아직 이 종목 순위가 없습니다")));
       return;
     }
     var slice = rows;   /* 전 팀을 한 표에 넣고 칸 안에서 스크롤합니다 */
