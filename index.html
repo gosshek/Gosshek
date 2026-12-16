@@ -1943,6 +1943,7 @@
   .sb-scope{margin-top:6px;font-size:11.5px;font-weight:700;color:var(--text-muted);line-height:1.45;letter-spacing:-.01em}
   .sb-scope b{color:var(--text);font-weight:800}
   .sb-tools{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .sb-pdf-pair{display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap}
   .sb-set{
     flex:0 0 auto;border:1px solid var(--border);background:var(--surface-2);color:var(--text);
     font-family:inherit;font-size:11.5px;font-weight:800;border-radius:9px;padding:6px 10px;cursor:pointer;
@@ -2234,6 +2235,28 @@
   .sbp-land-table td.lt{font-weight:900;font-variant-numeric:tabular-nums;text-align:right;padding-right:5px;background:#f7f9fb}
   .sbp-land-table td.le{color:#888}
   .sbp-page.land .sbp-foot{padding-top:5px}
+  /* 3인조(12팀/장)·스카치(18팀/장) A4 1페이지 맞춤 콤팩트 규격 */
+  .sbp-page.sbp-trio{padding:16px 20px 12px}
+  .sbp-page.sbp-trio .sbp-head{padding-bottom:4px;margin-bottom:5px}
+  .sbp-page.sbp-trio .sbp-title{font-size:16px}
+  .sbp-page.sbp-trio .sbp-kicker{font-size:19px}
+  .sbp-page.sbp-trio .sbp-table th,.sbp-page.sbp-trio .sbp-table td{padding:1.5px 2px;font-size:11.5px;line-height:1.15}
+  .sbp-page.sbp-trio .sbp-table td.sbp-rank{font-size:13px}
+  .sbp-page.sbp-trio .sbp-table td.sbp-club,.sbp-page.sbp-trio .sbp-table td.sbp-name{padding:1.5px 4px;font-size:11.5px}
+  .sbp-page.sbp-trio .sbp-table td.sbp-tot{font-size:12px}
+  .sbp-page.sbp-trio .sbp-table tr.sbp-sum td{padding:1.5px 2px;font-size:11px}
+  .sbp-page.sbp-trio .sbp-table tr.sbp-sum td.sbp-tot{font-size:12px}
+  .sbp-page.sbp-scotch{padding:14px 20px 10px}
+  .sbp-page.sbp-scotch .sbp-head{padding-bottom:3px;margin-bottom:4px}
+  .sbp-page.sbp-scotch .sbp-title{font-size:15px}
+  .sbp-page.sbp-scotch .sbp-kicker{font-size:18px}
+  .sbp-page.sbp-scotch .sbp-venue,.sbp-page.sbp-scotch .sbp-line,.sbp-page.sbp-scotch .sbp-sub{font-size:10px;margin-top:1px}
+  .sbp-page.sbp-scotch .sbp-table th,.sbp-page.sbp-scotch .sbp-table td{padding:1px 2px;font-size:10.5px;line-height:1.12}
+  .sbp-page.sbp-scotch .sbp-table td.sbp-rank{font-size:12px}
+  .sbp-page.sbp-scotch .sbp-table td.sbp-club,.sbp-page.sbp-scotch .sbp-table td.sbp-name{padding:1px 4px;font-size:10.5px}
+  .sbp-page.sbp-scotch .sbp-table td.sbp-tot{font-size:11px}
+  .sbp-page.sbp-scotch .sbp-table tr.sbp-sum td{padding:1px 2px;font-size:10px}
+  .sbp-page.sbp-scotch .sbp-table tr.sbp-sum td.sbp-tot{font-size:11px}
   /* PDF 도구를 못 불러왔을 때만 쓰는 마지막 수단(인쇄) — 이때도 기록지만 나옵니다 */
   @media print{
     @page{size:A4 portrait;margin:0}
@@ -16117,7 +16140,7 @@
   }
 
   function sbPdfPage(view, ev, games) {
-    var page = el("div", "sbp-page");
+    var page = el("div", "sbp-page" + (ev === "trio" ? " sbp-trio" : ev === "scotch" ? " sbp-scotch" : ""));
     var g = (CONFIG && CONFIG.guide) || {};
     var head = el("div", "sbp-head");
     head.appendChild(el("div", "sbp-title", sbPrintTitleText()));
@@ -16182,20 +16205,27 @@
     var ev = SB_EVENT, games = sbGamesFor(ev);
     var stage = sbPdfStage();
     var out = [];
-    /* 혼성은 조편성 12팀이 있으면 팀장 한 줄씩(팀 합계)으로 — 없으면 개인 순위 그대로 */
+    /* 혼성은 조편성 12팀이 있으면 팀장 한 줄씩(팀 합계)으로 — 12팀씩 페이지 분할 */
     if (ev === "mixed") {
       var trows = sbMixedTeamList(games);
       if (trows) {
         var tv = { id: "mixedteam", label: "혼성(나인핀) 대표 점수 순위", short: "혼성 팀", groups: null, list: [] };
-        var tinfo = sbPdfPage(tv, "mixedteam", games);
-        stage.appendChild(tinfo.page);
-        trows.forEach(function (r) {
-          sbMixedTeamRows(r, games).forEach(function (tr) { tinfo.tbody.appendChild(tr); });
+        var mPages = [];
+        for (var mi = 0; mi < trows.length || mi === 0; mi += 12) {
+          var tinfo = sbPdfPage(tv, "mixedteam", games);
+          stage.appendChild(tinfo.page);
+          trows.slice(mi, mi + 12).forEach(function (r) {
+            sbMixedTeamRows(r, games).forEach(function (tr) { tinfo.tbody.appendChild(tr); });
+          });
+          mPages.push(tinfo);
+        }
+        mPages.forEach(function (p, idx) {
+          p.pageno.textContent = sbPrintLabel("mixedteam", tv) + " · " + (idx + 1) + " / " + mPages.length + "쪽";
         });
-        tinfo.pageno.textContent = sbPrintLabel("mixedteam", tv) + " · 1 / 1쪽";
-        return [tinfo];
+        return mPages;
       }
     }
+    var maxPerPage = (ev === "scotch") ? 18 : 12;
     sbViews(ev).forEach(function (view) {
       var blocks = sbRanked(view.list).map(function (r) { return sbPdfTeamRows(r, ev, games); });
       var i = 0, docPages = [];
@@ -16203,7 +16233,7 @@
         var info = sbPdfPage(view, ev, games);
         stage.appendChild(info.page);
         var added = 0;
-        while (i < blocks.length) {
+        while (i < blocks.length && added < maxPerPage) {
           var block = blocks[i];
           block.forEach(function (tr) { info.tbody.appendChild(tr); });
           /* 팀(선수 전원 + 팀 합계)이 한 덩어리로 들어가지 않으면 다음 페이지로 넘깁니다 */
@@ -16557,16 +16587,18 @@
       dspBtn.addEventListener("click", openDisplay);
       tools.appendChild(dspBtn);
     }
-    var pdfBtn = el("button", "sb-set sb-pdf", "📄 PDF 저장");
+    var pdfPair = el("span", "sb-pdf-pair");
+    var pdfBtn = el("button", "sb-set sb-pdf", "📄 PDF저장");
     pdfBtn.type = "button";
     pdfBtn.setAttribute("aria-label", "지금 보고 있는 순위표를 PDF 파일로 다운로드");
     pdfBtn.addEventListener("click", sbPdfDownload);
-    tools.appendChild(pdfBtn);
-    var allPdfBtn = el("button", "sb-set sb-pdf-all", "🖨️ 전체 순위 가로 PDF");
+    pdfPair.appendChild(pdfBtn);
+    var allPdfBtn = el("button", "sb-set sb-pdf-all", "🖨️ 전체PDF저장");
     allPdfBtn.type = "button";
     allPdfBtn.setAttribute("aria-label", "3인조 1·2조, 3조, 스카치, 혼성 전체 순위를 가로 A4 한 장 PDF로 다운로드");
     allPdfBtn.addEventListener("click", function () { sbPdfAllDownload(allPdfBtn); });
-    tools.appendChild(allPdfBtn);
+    pdfPair.appendChild(allPdfBtn);
+    tools.appendChild(pdfPair);
     top.appendChild(tools);
 
     var scopeText = ev === "trio"
@@ -18143,7 +18175,7 @@
     var clk = el("div", "dsp-clock", dspClockText());
     clk.id = "dspClock";
     head.appendChild(clk);
-    var allPdf = el("button", "dsp-set-btn", "🖨️ 전체 순위 가로 PDF");
+    var allPdf = el("button", "dsp-set-btn", "🖨️ 전체PDF저장");
     allPdf.type = "button";
     allPdf.id = "dspAllPdfBtn";
     allPdf.setAttribute("aria-label", "전체 순위를 가로 A4 한 장 PDF로 다운로드");
