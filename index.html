@@ -3646,6 +3646,14 @@
   .sbp-page.tossp.tighter .tossp-pill{font-size:12.5px;padding:1px 0}
   .sbp-page.tossp.tighter .tossp-club{font-size:11.5px}
   .sbp-page.tossp.tighter .tossp-title{font-size:20px}
+  /* 2인조 스카치 명단(PDF/그림) 전용 — 클럽명이 잘리지 않게
+     · 글씨체를 Pretendard 계열로 바꾸고, 클럽명은 이름보다 살짝 작게 파란색으로
+     · 한 줄 강제(nowrap·ellipsis)를 풀어 좁으면 클럽명이 아래 줄로 자연스럽게 넘어갑니다 */
+  .sbp-page.tossp-scotch{font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+  .tossp-scotch .tossp-table td{padding:4px 4px}
+  .tossp-pill.scotch{flex-wrap:wrap;gap:1px 5px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.18;letter-spacing:-.03em}
+  .tossp-pill.scotch .tossp-pname{white-space:nowrap;font-weight:800;color:#191f28}
+  .tossp-pill.scotch .tossp-pclub{font-style:normal;font-size:.78em;font-weight:700;color:#3182f6;letter-spacing:-.03em;word-break:keep-all;overflow-wrap:anywhere}
   /* 실시간 순위표 + 전광판 1·2·3위 금·은·동 메탈 대각선 물결 그라데이션 (은은하고 천천히) */
   .sb-row.rk1,.sb-row.top1{
     background:linear-gradient(135deg,rgba(255,212,68,.15) 0%,rgba(255,249,224,.34) 35%,rgba(245,188,42,.12) 56%,rgba(255,240,180,.28) 80%,rgba(245,188,42,.14) 100%) !important;
@@ -17581,7 +17589,7 @@
         return !isEmptySlot(t && t.p1) || !isEmptySlot(t && t.p2);
       });
       if (!srows.length) return [];
-      var spage = el("div", "sbp-page tossp");
+      var spage = el("div", "sbp-page tossp tossp-scotch");
       density(spage, Math.ceil(srows.length / 2));
       spage.appendChild(makeHead("2인조 스카치 참가 명단", srows.length + "팀"));
       var half = Math.ceil(srows.length / 2);
@@ -17589,11 +17597,11 @@
       [0, half].forEach(function (start, ci) {
         var slice = ci === 0 ? srows.slice(0, half) : srows.slice(half);
         var cbox = el("div", "tossp-card");
-        cbox.style.padding = "10px 12px";
+        cbox.style.padding = "8px 8px";
         var tb = el("table", "tossp-table");
         tb.style.borderSpacing = "0 4px";
         var cg = document.createElement("colgroup");
-        ["16%", "42%", "42%"].forEach(function (w) { var c = document.createElement("col"); c.style.width = w; cg.appendChild(c); });
+        ["11%", "44.5%", "44.5%"].forEach(function (w) { var c = document.createElement("col"); c.style.width = w; cg.appendChild(c); });
         tb.appendChild(cg);
         var thd = document.createElement("thead");
         var htr = document.createElement("tr");
@@ -17608,8 +17616,9 @@
             var td = el("td", null);
             if (isEmptySlot(pair[0])) td.appendChild(el("span", "tossp-muted", "–"));
             else {
-              var pill = el("span", "tossp-pill", playerText(pair[0]));
-              if (String(pair[1] || "").trim()) pill.appendChild(el("i", null, String(pair[1]).trim()));
+              var pill = el("span", "tossp-pill scotch");
+              pill.appendChild(el("span", "tossp-pname", playerText(pair[0])));
+              if (String(pair[1] || "").trim()) pill.appendChild(el("i", "tossp-pclub", String(pair[1]).trim()));
               td.appendChild(pill);
             }
             tr.appendChild(td);
