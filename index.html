@@ -2182,79 +2182,78 @@
      웹페이지 머리글·메뉴·버튼·그림자는 1도 들어가지 않고, 표만 고해상도로 캡처해 .pdf 파일로 저장합니다. */
   #sbPdfStage{position:fixed;left:-10000px;top:0;width:794px;z-index:-1;pointer-events:none}
   .sbp-page{
-    width:794px;height:1123px;padding:20px 24px 14px;box-sizing:border-box;background:#fff;color:#111;
-    font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Nanum Gothic",system-ui,-apple-system,sans-serif;
+    width:794px;height:1123px;padding:22px 26px 16px;box-sizing:border-box;background:#f2f4f6;color:#191f28;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
     display:flex;flex-direction:column;
   }
   .sbp-page,.sbp-page *{box-sizing:border-box}
-  .sbp-head{text-align:center;border-bottom:2.5px solid #111;padding:0 0 5px;margin:0 0 7px}
-  .sbp-title{font-size:18px;font-weight:900;letter-spacing:-.05em;line-height:1.2;color:#111;word-break:keep-all}
-  .sbp-kicker{font-size:22px;font-weight:900;letter-spacing:-.045em;line-height:1.15;color:#0f4c81;margin-top:1px;word-break:keep-all}
-  .sbp-venue{font-size:11.5px;font-weight:800;color:#333;margin-top:2px}
-  .sbp-line{display:flex;justify-content:space-between;gap:12px;font-size:11px;font-weight:700;color:#222;margin-top:4px}
-  .sbp-sub{font-size:10.5px;font-weight:700;color:#444;margin-top:1px}
-  .sbp-table{width:100%;border-collapse:collapse;table-layout:fixed}
+  .sbp-head{text-align:left;border-bottom:0;padding:2px 4px 10px;margin:0 0 10px}
+  .sbp-title{font-size:13px;font-weight:700;letter-spacing:-.02em;line-height:1.3;color:#6b7684;word-break:keep-all}
+  .sbp-kicker{font-size:25px;font-weight:800;letter-spacing:-.03em;line-height:1.2;color:#191f28;margin-top:2px;word-break:keep-all}
+  .sbp-venue{font-size:11.5px;font-weight:600;color:#8b95a1;margin-top:3px}
+  .sbp-line{display:flex;justify-content:space-between;gap:12px;font-size:11px;font-weight:600;color:#8b95a1;margin-top:6px}
+  .sbp-sub{font-size:10.5px;font-weight:600;color:#8b95a1;margin-top:2px}
+  .sbp-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(25,31,40,.05)}
   .sbp-table th,.sbp-table td{
-    border:1px solid #222;text-align:center;vertical-align:middle;padding:3.5px 2px;
-    font-size:13.5px;line-height:1.2;color:#111;word-break:keep-all;
+    border:0;border-bottom:1px solid #f2f4f6;text-align:center;vertical-align:middle;padding:3px 2px;
+    font-size:13px;line-height:1.18;color:#333d4b;word-break:keep-all;
   }
-  .sbp-table th{background:#e6ebf1;font-size:11.5px;font-weight:900;letter-spacing:.01em;padding:4px 2px;white-space:nowrap}
-  .sbp-table td.sbp-rank{font-size:15px;font-weight:900}
-  .sbp-table td.sbp-club{font-size:12.5px;font-weight:900;text-align:center;padding:3.5px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sbp-table th{background:#f9fafb;font-size:11px;font-weight:700;letter-spacing:-.01em;padding:7px 2px;white-space:nowrap;color:#6b7684;border-bottom:1px solid #eef1f4}
+  .sbp-table td.sbp-rank{font-size:15px;font-weight:800;color:#3182f6}
+  .sbp-table td.sbp-club{font-size:12.5px;font-weight:800;text-align:center;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#191f28}
   .sbp-table td.sbp-teamno{font-size:12.5px;font-weight:800;text-align:center;padding:3.5px 2px;color:#333;white-space:nowrap}
-  .sbp-table td.sbp-name{font-size:13.5px;font-weight:900;text-align:center;padding:3.5px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sbp-table td.sbp-name{font-size:13px;font-weight:700;text-align:center;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#191f28}
   .sbp-table td.sbp-no{font-size:11.5px;font-weight:700;color:#444;font-variant-numeric:tabular-nums}
   .sbp-table td.sbp-num{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
   .sbp-table td.sbp-hc{font-size:11px;font-weight:700;color:#333;font-variant-numeric:tabular-nums}
-  .sbp-table td.sbp-tot{font-size:14px;font-weight:900;font-variant-numeric:tabular-nums}
+  .sbp-table td.sbp-tot{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;color:#191f28}
   .sbp-table td.sbp-itot{font-size:13px;font-weight:800;color:#123c63}
   .sbp-table td.sbp-empty{color:#888}
-  .sbp-table tr.sbp-sum td{background:#f1f4f8;font-weight:900;font-size:12.5px;padding:3px 2px;border-bottom:2px solid #222}
+  .sbp-table tr.sbp-sum td{background:#e8f3ff;font-weight:800;font-size:12px;padding:3px 2px;border-bottom:1px solid #d6e9ff;color:#1b64da}
   .sbp-table tr.sbp-sum td.sbp-sumlabel{font-size:11px;letter-spacing:-.01em;font-weight:800}
   .sbp-table tr.sbp-sum td.sbp-tot{font-size:14px}
-  .sbp-table tbody tr:last-child td{border-bottom:1px solid #222}
+  .sbp-table tbody tr:last-child td{border-bottom:0}
   .sbp-foot{margin-top:auto;padding-top:6px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-  .sbp-note{font-size:9.5px;font-weight:700;color:#555;line-height:1.4}
-  .sbp-pageno{font-size:10px;font-weight:800;color:#333;white-space:nowrap;text-align:right}
+  .sbp-note{font-size:9.5px;font-weight:600;color:#8b95a1;line-height:1.4}
+  .sbp-pageno{font-size:10px;font-weight:700;color:#8b95a1;white-space:nowrap;text-align:right}
   /* 🖨️ 전체 순위 가로 A4 한 장 — 3인조 1·2조/3조/스카치/혼성을 네 칸으로 나란히 */
-  .sbp-page.land{width:1123px;height:794px;padding:14px 16px 10px;overflow:hidden}
+  .sbp-page.land{width:1123px;height:794px;padding:18px 20px 12px;overflow:hidden}
   .sbp-page.land .sbp-head{padding-bottom:4px;margin-bottom:8px}
   .sbp-page.land .sbp-title{font-size:16px}
   .sbp-page.land .sbp-kicker{font-size:21px}
   .sbp-land-grid{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1.12fr) minmax(0,.92fr) minmax(0,.84fr);gap:8px}
   .sbp-land-sec{min-width:0;display:flex;flex-direction:column}
-  .sbp-land-title{font-size:13.5px;font-weight:900;color:#0f4c81;text-align:center;padding:4px 2px 5px;
-    background:#e6ebf1;border:1px solid #222;border-bottom:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .sbp-land-table{width:100%;border-collapse:collapse;table-layout:fixed}
-  .sbp-land-table th,.sbp-land-table td{border:1px solid #444;text-align:center;vertical-align:middle;
-    padding:2px 2px;font-size:var(--land-fs,10.5px);line-height:1.15;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .sbp-land-table th{background:#f1f4f8;font-size:9px;font-weight:900;letter-spacing:-.04em;padding:3px 0;text-overflow:clip}
-  .sbp-land-table td.lr{font-weight:900}
-  .sbp-land-table td.ln{text-align:left;font-weight:900;padding-left:4px;padding-right:3px}
+  .sbp-land-sec{background:#fff;border-radius:14px;padding:8px 8px 4px;box-shadow:0 2px 10px rgba(25,31,40,.05)}
+  .sbp-land-title{font-size:13px;font-weight:800;color:#191f28;text-align:left;padding:2px 4px 6px;
+    background:transparent;border:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sbp-land-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
+  .sbp-land-table th,.sbp-land-table td{border:0;border-bottom:1px solid #f2f4f6;text-align:center;vertical-align:middle;
+    padding:2px 2px;font-size:var(--land-fs,10.5px);line-height:1.15;color:#333d4b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sbp-land-table th{background:#f9fafb;font-size:9px;font-weight:700;letter-spacing:-.02em;padding:4px 0;text-overflow:clip;color:#6b7684;border-radius:6px}
+  .sbp-land-table td.lr{font-weight:800;color:#3182f6}
+  .sbp-land-table td.ln{text-align:left;font-weight:700;padding-left:4px;padding-right:3px;color:#191f28}
   .sbp-land-table td.ln small{display:block;font-size:8px;font-weight:700;color:#555;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sbp-land-table td.lg{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;padding-right:3px;letter-spacing:-.03em;text-overflow:clip}
-  .sbp-land-table td.lt{font-weight:900;font-variant-numeric:tabular-nums;text-align:right;padding-right:3px;letter-spacing:-.03em;text-overflow:clip;background:#f7f9fb}
+  .sbp-land-table td.lt{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;padding-right:3px;letter-spacing:-.03em;text-overflow:clip;color:#191f28}
   .sbp-land-table td.le{color:#888}
   .sbp-page.land .sbp-foot{padding-top:5px}
   /* 3인조(12팀/장)·스카치(18팀/장) A4 1페이지 여백 없이 크게 채우는 규격 */
-  .sbp-page.sbp-trio{padding:14px 18px 10px}
-  .sbp-page.sbp-trio .sbp-head{padding-bottom:4px;margin-bottom:5px}
-  .sbp-page.sbp-trio .sbp-title{font-size:16px}
-  .sbp-page.sbp-trio .sbp-kicker{font-size:19px}
-  .sbp-page.sbp-trio .sbp-table th,.sbp-page.sbp-trio .sbp-table td{padding:3.2px 2px;font-size:13px;line-height:1.2}
-  .sbp-page.sbp-trio .sbp-table td.sbp-rank{font-size:14.5px}
-  .sbp-page.sbp-trio .sbp-table td.sbp-club,.sbp-page.sbp-trio .sbp-table td.sbp-name{padding:3.2px 5px;font-size:13px}
-  .sbp-page.sbp-trio .sbp-table td.sbp-tot{font-size:13.5px}
-  .sbp-page.sbp-trio .sbp-table tr.sbp-sum td{padding:3px 2px;font-size:12.5px}
-  .sbp-page.sbp-trio .sbp-table tr.sbp-sum td.sbp-tot{font-size:13.5px}
-  .sbp-page.sbp-scotch{padding:12px 18px 10px}
-  .sbp-page.sbp-scotch .sbp-head{padding-bottom:3px;margin-bottom:4px}
-  .sbp-page.sbp-scotch .sbp-title{font-size:15.5px}
-  .sbp-page.sbp-scotch .sbp-kicker{font-size:18.5px}
+  .sbp-page.sbp-trio{padding:18px 22px 12px}
+  .sbp-page.sbp-trio .sbp-head{padding-bottom:8px;margin-bottom:8px}
+  .sbp-page.sbp-trio .sbp-kicker{font-size:23px}
+  .sbp-page.sbp-trio .sbp-table th,.sbp-page.sbp-trio .sbp-table td{padding:2.1px 2px;font-size:12.2px;line-height:1.16}
+  .sbp-page.sbp-trio .sbp-table td.sbp-rank{font-size:14px}
+  .sbp-page.sbp-trio .sbp-table td.sbp-club,.sbp-page.sbp-trio .sbp-table td.sbp-name{padding:2.1px 5px;font-size:12.2px}
+  .sbp-page.sbp-trio .sbp-table td.sbp-tot{font-size:13px}
+  .sbp-page.sbp-trio .sbp-table tr.sbp-sum td{padding:2.1px 2px;font-size:11.8px}
+  .sbp-page.sbp-trio .sbp-table tr.sbp-sum td.sbp-tot{font-size:13px}
+  .sbp-page.sbp-scotch{padding:16px 22px 12px}
+  .sbp-page.sbp-scotch .sbp-head{padding-bottom:7px;margin-bottom:7px}
+  .sbp-page.sbp-scotch .sbp-kicker{font-size:22px}
   .sbp-page.sbp-scotch .sbp-venue,.sbp-page.sbp-scotch .sbp-line,.sbp-page.sbp-scotch .sbp-sub{font-size:10px;margin-top:1px}
-  .sbp-page.sbp-scotch .sbp-table th,.sbp-page.sbp-scotch .sbp-table td{padding:2.7px 2px;font-size:12.2px;line-height:1.18}
-  .sbp-page.sbp-scotch .sbp-table td.sbp-rank{font-size:13.5px}
-  .sbp-page.sbp-scotch .sbp-table td.sbp-club,.sbp-page.sbp-scotch .sbp-table td.sbp-name{padding:2.7px 5px;font-size:12.2px}
+  .sbp-page.sbp-scotch .sbp-table th,.sbp-page.sbp-scotch .sbp-table td{padding:1.9px 2px;font-size:11.6px;line-height:1.16}
+  .sbp-page.sbp-scotch .sbp-table td.sbp-rank{font-size:13px}
+  .sbp-page.sbp-scotch .sbp-table td.sbp-club,.sbp-page.sbp-scotch .sbp-table td.sbp-name{padding:1.9px 5px;font-size:11.6px}
   .sbp-page.sbp-scotch .sbp-table td.sbp-tot{font-size:12.8px}
   .sbp-page.sbp-scotch .sbp-table tr.sbp-sum td{padding:2.5px 2px;font-size:11.8px}
   .sbp-page.sbp-scotch .sbp-table tr.sbp-sum td.sbp-tot{font-size:12.8px}
@@ -3558,13 +3557,13 @@
     font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
   .print-fmt-btn.on{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(49,130,246,.22)}
   /* 🖨️ 토스 라운드 스타일 명단·조편성 (A4 1장) */
-  .sbp-page.tossp{background:#f2f4f6;padding:14px 18px 10px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",sans-serif}
+  .sbp-page.tossp{background:#f2f4f6;padding:22px 24px 16px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",sans-serif}
   .tossp-head{flex:none;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:8px;padding:0 4px}
   .tossp-sub{font-size:11.5px;font-weight:700;color:#6b7684;margin-bottom:2px}
-  .tossp-title{font-size:21px;font-weight:900;color:#191f28;letter-spacing:-.03em;line-height:1.15}
+  .tossp-title{font-size:24px;font-weight:800;color:#191f28;letter-spacing:-.03em;line-height:1.2}
   .tossp-badge{display:inline-block;background:#e8f3ff;color:#1b64da;font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
   .tossp-meta{text-align:right;font-size:11px;font-weight:700;color:#6b7684;line-height:1.35}
-  .tossp-card{flex:1;min-height:0;overflow:hidden;background:#fff;border-radius:18px;padding:10px 12px;box-shadow:0 2px 12px rgba(25,31,40,.05);display:flex;flex-direction:column}
+  .tossp-card{flex:1;min-height:0;overflow:hidden;background:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 2px 12px rgba(25,31,40,.05);display:flex;flex-direction:column;overflow:hidden}
   .tossp-cols2{flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .tossp-table{width:100%;height:auto;border-collapse:separate;border-spacing:0 3px;table-layout:fixed}
   .tossp-table th{background:#f2f4f6;color:#4e5968;font-size:11.5px;font-weight:800;padding:6px 6px;text-align:center;border:0}
@@ -3576,10 +3575,18 @@
   .tossp-club{font-weight:900;color:#191f28;font-size:13px}
   .tossp-no{font-weight:900;color:#3182f6;font-size:12.5px}
   .tossp-slot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 4px;line-height:1.25}
-  .tossp-pill{display:inline-block;background:#fff;border:1px solid #e5e8eb;border-radius:7px;padding:1.5px 6px;font-size:11.5px;font-weight:800;color:#191f28}
+  .tossp-pill{display:inline-block;background:#f9fafb;border:0;border-radius:8px;padding:3px 8px;font-size:12.5px;font-weight:700;color:#191f28;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tossp-pill.avg i{font-style:normal;color:#1b64da;font-size:10.5px;margin-left:3px}
   .tossp-muted{color:#8b95a1;font-size:11.5px;font-weight:700}
-  .tossp-foot{flex:none;display:flex;justify-content:space-between;align-items:center;padding:6px 4px 0;font-size:10.5px;font-weight:700;color:#8b95a1}
+  .tossp-foot{flex:none;display:flex;justify-content:space-between;align-items:center;padding:10px 4px 0;font-size:11px;font-weight:600;color:#8b95a1}
+  .tossp-note{font-size:10.5px;font-weight:600;color:#8b95a1}
+  .sbp-page.tossp.tight .tossp-table td{padding:4px 6px;font-size:12px}
+  .sbp-page.tossp.tight .tossp-pill{font-size:11.5px;padding:2px 6px}
+  .sbp-page.tossp.tight .tossp-club{font-size:12.5px}
+  .sbp-page.tossp.tighter .tossp-table td{padding:2.5px 5px;font-size:11px}
+  .sbp-page.tossp.tighter .tossp-pill{font-size:10.5px;padding:1px 5px}
+  .sbp-page.tossp.tighter .tossp-club{font-size:11.5px}
+  .sbp-page.tossp.tighter .tossp-title{font-size:20px}
   /* 실시간 순위표 + 전광판 1·2·3위 금·은·동 메탈 대각선 물결 그라데이션 (은은하고 천천히) */
   .sb-row.rk1,.sb-row.top1{
     background:linear-gradient(135deg,rgba(255,212,68,.15) 0%,rgba(255,249,224,.34) 35%,rgba(245,188,42,.12) 56%,rgba(255,240,180,.28) 80%,rgba(245,188,42,.14) 100%) !important;
@@ -6107,9 +6114,9 @@
     b.setAttribute("aria-label", "PDF 메뉴");
     b.addEventListener("click", function () { menu.hidden = !menu.hidden; });
     bar.appendChild(b);
-    [["에버별 명단", function (btn) { mixedAvgPdfDownload(btn, "avg"); }],
-     ["클럽별 명단", function (btn) { mixedAvgPdfDownload(btn, "club"); }],
-     ["🎟️ 캡슐 (전체 참가자)", function (btn) { mixedCapsulePdfDownload(btn); }]].forEach(function (pair) {
+    [["에버별 명단", function (btn) { mixedAvgPdfDownload(btn, "avg", fmt); }],
+     ["클럽별 명단", function (btn) { mixedAvgPdfDownload(btn, "club", fmt); }],
+     ["🎟️ 캡슐 (전체 참가자)", function (btn) { mixedCapsulePdfDownload(btn, fmt); }]].forEach(function (pair) {
       var m = el("button", null, pair[0]);
       m.type = "button";
       m.addEventListener("click", function () { menu.hidden = true; pair[1](b); });
@@ -6123,8 +6130,10 @@
   function mixedClubPdfGroups() {
     var data = mixedByClub();
     return data.order.map(function (club) {
-      var players = data.map[club].map(function (p) {
-        return { name: p.name, club: "", avg: avgNum(p.avg), note: p.note || "" };
+      var players = data.map[club].filter(function (p) {
+        return String(p.name || "").trim();
+      }).map(function (p) {
+        return { name: String(p.name).trim(), club: "", avg: avgNum(p.avg), note: p.note || "" };
       });
       players.sort(function (a, b) {
         if (a.avg == null && b.avg != null) return 1;
@@ -6138,6 +6147,7 @@
 
   var mixedAvgPdfBusy = false;
   var pdfStageBusy = false;   /* 모든 PDF·그림 만들기가 같은 무대(#sbPdfStage)를 써서 공용으로 막습니다 */
+  var pdfStageGen = 0;        /* 무대 세대 — 이전 작업의 정리 타이머가 새 작업을 지우지 않게 */
 
   /* 지금 화면의 혼성 명단(MIXED)을 에버 구간별로 정리합니다.
      구간은 높은 에버부터, 미기재는 맨 뒤. 구간 안에서는 에버 높은 순,
@@ -6313,7 +6323,7 @@
     return pages;
   }
 
-  function mixedAvgPdfDownload(btn, mode) {
+  function mixedAvgPdfDownload(btn, mode, fmt) {
     if (mixedAvgPdfBusy || pdfStageBusy) { toast("PDF를 만드는 중이에요. 잠시만 기다려 주세요."); return; }
     var groups = mode === "club" ? mixedClubPdfGroups() : mixedAvgPdfGroups();
     var total = groups.reduce(function (a, g) { return a + g.players.length; }, 0);
@@ -6325,14 +6335,14 @@
       mixedAvgPdfBusy = false; pdfStageBusy = false;
       if (btn) { btn.disabled = false; btn.textContent = label || "📄 PDF ▾"; }
     }
-    sbEnsurePdfLibs().then(function () {
+    sbEnsurePdfLibs(fmt).then(function () {
       var pages = mixedAvgPdfBuild(groups, mode === "club" ? "혼성 클럽별 명단" : "혼성 에버별 명단");
       if (!pages.length) throw new Error("페이지 없음");
-      return sbPdfRender(pages);
+      return sbPdfRender(pages, fmt);
     }).then(function (pdf) {
       var name = mixedAvgPdfName().replace("에버별명단", mode === "club" ? "클럽별명단" : "에버별명단");
       if (!sbPdfSave(pdf, name)) throw new Error("저장이 막혔어요");
-      toast("📄 " + name + " 다운로드를 시작했어요", 3800);
+      toast((fmt === "png" ? "🖼️ " : "📄 ") + (fmt === "png" ? name.replace(/\.pdf$/i, ".png") : name) + " 다운로드를 시작했어요", 3800);
       sbPdfClearLater();
       done();
     }).catch(function (err) {
@@ -6415,12 +6425,20 @@
       name = String(name || "").trim();
       if (!name || isPendingName(name)) return;
       var key = name.replace(/\s+/g, "");
-      if (map[key]) {
-        if (!map[key].club && club) map[key].club = club;
-        if (map[key].avg == null && avg != null) map[key].avg = avg;
+      var clubT = String(club || "").trim();
+      /* 동명이인(클럽이 다른 같은 이름)은 따로 넣습니다. 클럽을 모르는 쪽(스카치)은 기존 사람으로 봅니다 */
+      var exist = null;
+      out.forEach(function (x) {
+        if (exist) return;
+        if (x.name.replace(/\s+/g, "") !== key) return;
+        if (!x.club || !clubT || x.club === clubT) exist = x;
+      });
+      if (exist) {
+        if (!exist.club && clubT) exist.club = clubT;
+        if (exist.avg == null && avg != null) exist.avg = avg;
         return;
       }
-      var p = { name: name, club: String(club || "").trim(), avg: avg == null ? null : avg };
+      var p = { name: name, club: clubT, avg: avg == null ? null : avg };
       map[key] = p;
       out.push(p);
     }
@@ -6428,7 +6446,9 @@
       g.players.forEach(function (p) { add(p.name, p.club === "소속없음" ? "" : p.club, p.avg); });
     });
     (TRIO || []).forEach(function (c) {
+      if (!c) return;
       ["g1", "g2", "g3"].forEach(function (k) {
+        if (!isTeamAttending(c[k])) return;
         ((c[k] && c[k].members) || []).forEach(function (raw) {
           var sp = spacedNames(String(raw || "").trim());
           if (sp) sp.forEach(function (n) { add(n, c.club, null); });
@@ -6441,7 +6461,7 @@
     return out;
   }
 
-  function mixedCapsulePdfDownload(btn) {
+  function mixedCapsulePdfDownload(btn, fmt) {
     if (mixedAvgPdfBusy || pdfStageBusy) { toast("PDF를 만드는 중이에요. 잠시만 기다려 주세요."); return; }
     var players = capsuleAllPlayers();
     if (!players.length) { toast("참가자가 아직 없어요."); return; }
@@ -6452,14 +6472,14 @@
       mixedAvgPdfBusy = false; pdfStageBusy = false;
       if (btn) { btn.disabled = false; btn.textContent = label || "📄 PDF ▾"; }
     }
-    sbEnsurePdfLibs().then(function () {
+    sbEnsurePdfLibs(fmt).then(function () {
       var pages = mixedCapsulePdfBuild(players);
       if (!pages.length) throw new Error("페이지 없음");
-      return sbPdfRender(pages);
+      return sbPdfRender(pages, fmt);
     }).then(function (pdf) {
       var name = mixedCapsulePdfName();
       if (!sbPdfSave(pdf, name)) throw new Error("저장이 막혔어요");
-      toast("🎟️ " + name + " 다운로드를 시작했어요", 3800);
+      toast("🎟️ " + (fmt === "png" ? name.replace(/\.pdf$/i, ".png") : name) + " 다운로드를 시작했어요", 3800);
       sbPdfClearLater();
       done();
     }).catch(function (err) {
@@ -6476,6 +6496,8 @@
     }
     var wrap = el("div", "mixed-wrap");
     wrap.appendChild(mixedViewBar());
+    var pdfBar = mixedPdfBar();
+    if (pdfBar) wrap.appendChild(pdfBar);
     var ab = mixedAddBar();
     if (ab) wrap.appendChild(ab);
     if (mixedView === "club") {
@@ -7678,6 +7700,11 @@
     saveBtn.type = "button";
     saveBtn.id = "mgSaveBtn";
     saveBtn.addEventListener("click", mgSave);
+    var pdfBtn = el("button", "mg-btn ghost", "📄 PDF");
+    pdfBtn.type = "button";
+    pdfBtn.id = "mgPdfBtn";
+    pdfBtn.title = "12팀 명단을 A4 한 장 PDF로 저장합니다";
+    pdfBtn.addEventListener("click", function () { mgPdfDownload(pdfBtn); });
     var pngBtn = el("button", "mg-btn ghost", "🖼️ 그림");
     pngBtn.type = "button";
     pngBtn.id = "mgPngBtn";
@@ -7693,6 +7720,7 @@
     clearBtn.title = "12팀 전체를 비웁니다 — 되돌리기와 다릅니다";
     clearBtn.addEventListener("click", mgClearAll);
     acts.appendChild(randomBtn);
+    acts.appendChild(pdfBtn);
     acts.appendChild(pngBtn);
     acts.appendChild(clearBtn);
     wrap.appendChild(acts);
@@ -7830,19 +7858,27 @@
     var box = el("div", "mgp-team" + (g === 2 ? " g2" : ""));
     var lead = mgTeamRep(t);
     var th = el("div", "mgp-th");
-    th.innerHTML = "<b>" + mgTeamTitle(t, no) + "</b>" +
-      "<span class=\"m\">" + g + "조 · " + stat.size + "명 · 평균 <i>" + mgF1(stat.avg) + "</i></span>";
+    th.appendChild(el("b", null, mgTeamTitle(t, no)));
+    var mspan = el("span", "m", g + "조 · " + stat.size + "명 · 평균 ");
+    mspan.appendChild(el("i", null, mgF1(stat.avg)));
+    th.appendChild(mspan);
     box.appendChild(th);
-    var rows = [];
-    t.slice().sort(mgTeamCmp).forEach(function (p) {
-      rows.push("<tr class=\"" + (lead && p.key === lead.key ? "lead" : "") + "\">" +
-        "<td class=\"n\">" + (lead && p.key === lead.key ? "👑 " : "") + p.name + "</td>" +
-        "<td class=\"c\">" + (p.club && p.club !== "소속없음" ? p.club : "") + "</td>" +
-        "<td class=\"a" + (p.avg == null ? " none" : "") + "\">" + (p.avg == null ? "—" : p.avg) + "</td></tr>");
-    });
-    if (!rows.length) rows.push("<tr><td class=\"n e\" colspan=\"3\">선수 없음</td></tr>");
     var table = el("table", "mgp-table");
-    table.innerHTML = "<tbody>" + rows.join("") + "</tbody>";
+    var tbody = document.createElement("tbody");
+    var sorted = t.slice().sort(mgTeamCmp);
+    if (!sorted.length) {
+      var etr = document.createElement("tr");
+      var etd = el("td", "n e", "선수 없음"); etd.colSpan = 3; etr.appendChild(etd); tbody.appendChild(etr);
+    }
+    sorted.forEach(function (p) {
+      var tr = document.createElement("tr");
+      if (lead && p.key === lead.key) tr.className = "lead";
+      tr.appendChild(el("td", "n", (lead && p.key === lead.key ? "👑 " : "") + p.name));
+      tr.appendChild(el("td", "c", (p.club && p.club !== "소속없음" ? p.club : "")));
+      tr.appendChild(el("td", "a" + (p.avg == null ? " none" : ""), p.avg == null ? "—" : String(p.avg)));
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
     box.appendChild(table);
     return box;
   }
@@ -7869,7 +7905,7 @@
     var page = el("div", "sbp-page mgp-page");
     var maxN = 0;
     MG.teams.forEach(function (t) { if (t.length > maxN) maxN = t.length; });
-    if (maxN >= 8) page.classList.add("tight");
+    if (maxN >= 7) page.classList.add("tight");
     var s = mgSummary(MG.teams);
     var assigned = mgAssignedCount();
     var head = el("div", "mgp-head");
@@ -7897,12 +7933,20 @@
     stage.innerHTML = "";
     var pg = mgPdfPage();
     stage.appendChild(pg);
-    /* 넘치면 조금 더 촘촘하게 — 그래도 한 페이지(1장)입니다 */
-    if (pg.scrollHeight > pg.clientHeight + 1) pg.classList.add("tight");
-    if (pg.scrollHeight > pg.clientHeight + 1) pg.classList.add("tighter");
+    /* 넘치면 조금 더 촘촘하게 — 페이지뿐 아니라 팀 박스마다 겹침을 검사합니다 */
+    function mgOver() {
+      if (pg.scrollHeight > pg.clientHeight + 1) return true;
+      var boxes = pg.querySelectorAll(".mgp-team");
+      for (var i = 0; i < boxes.length; i++) {
+        if (boxes[i].scrollHeight > boxes[i].clientHeight + 1) return true;
+      }
+      return false;
+    }
+    if (mgOver()) pg.classList.add("tight");
+    if (mgOver()) pg.classList.add("tighter");
     return [{ page: pg }];   /* sbPdfRender 는 {page} 묶음을 받습니다 */
   }
-  function mgPdfDownload(btnArg) {
+  function mgPdfDownload(btnArg, fmt) {
     if (MG.busy || pdfStageBusy) { toast("PDF를 만드는 중이에요. 잠시만 기다려 주세요."); return; }
     var btn = (btnArg && btnArg.nodeType === 1) ? btnArg : document.getElementById("mgPdfBtn");
     var btnLabel = btn ? btn.textContent : "";
@@ -7915,15 +7959,15 @@
     /* 명단 화면에서 눌렀으면 저장된 조편성부터 불러온 뒤 뽑습니다 */
     mgEnsureReady().then(function () {
       if (!mgAssignedCount()) throw new Error("아직 조편성에 배정된 선수가 없어요. 조편성에서 팀을 짜고 저장한 뒤 뽑아 주세요.");
-      return sbEnsurePdfLibs();
+      return sbEnsurePdfLibs(fmt);
     }).then(function () {
       var pages = mgPdfBuild();
       if (!pages.length) throw new Error("페이지 없음");
-      return sbPdfRender(pages);
+      return sbPdfRender(pages, fmt);
     }).then(function (pdf) {
       var name = mgPdfName();
       if (!sbPdfSave(pdf, name)) throw new Error("저장이 막혔어요");
-      toast("📄 " + name + " 다운로드를 시작했어요", 3800);
+      toast((fmt === "png" ? "🖼️ " : "📄 ") + (fmt === "png" ? name.replace(/\.pdf$/i, ".png") : name) + " 다운로드를 시작했어요", 3800);
       sbPdfClearLater();
       done();
     }).catch(function (err) {
@@ -8855,7 +8899,7 @@
       if (isAdmin()) return true;
       return (t.kind === "scoreboard" || t.key === "scoreboard") && permAllows("scoreboard");
     });
-    if (isStaff() && !list.some(function (t) { return t.kind === "print" || t.key === "print"; })) {
+    if ((isStaff() || canOpenMixedGroups()) && !list.some(function (t) { return t.kind === "print" || t.key === "print"; })) {
       list.push({ key: "print", kind: "print", label: "🖨️ 출력", visible: true, adminOnly: true });
     }
     if (!list.length) list = [{ key: "guide", label: BUILTIN_LABEL.guide, kind: "guide", visible: true }];
@@ -8871,14 +8915,14 @@
       var lastRow = rem > 0 && idx >= list.length - rem;
       var span = Math.round(12 / (lastRow ? rem : cols));
       /* 🔒 조별 잠긴 종목은 탭에도 표시해 모두에게 보이게 합니다 */
-      var lockMark = rosterLockOn(t.kind) ? " 🔒" : ((t.adminOnly && isAdmin()) ? " 🔒" : "");
+      var lockMark = rosterLockOn(t.kind) ? " 🔒" : ((t.adminOnly && isAdmin() && t.kind === "scoreboard") ? " 🔒" : "");
       var b = el("button", "tab-btn" + (t.key === currentTab ? " active" : ""), t.label + lockMark);
       b.type = "button";
       try { b.style.setProperty("--tab-span", String(span)); } catch (e) {}
       b.setAttribute("role", "tab");
       b.setAttribute("aria-selected", t.key === currentTab ? "true" : "false");
       b.setAttribute("data-tab", t.key);
-      if (t.adminOnly && isAdmin()) b.title = "관리자만 보이는 메뉴입니다 (⚙️ 대회설정에서 공개로 바꿀 수 있어요)";
+      if (t.adminOnly && isAdmin() && t.kind === "scoreboard") b.title = "관리자만 보이는 메뉴입니다 (⚙️ 대회설정에서 공개로 바꿀 수 있어요)";
       b.addEventListener("click", function () {
         /* 탭을 바꿈면 위 검색어도 같이 지웁니다 — 다른 탭에서 명단이 통째로 사라져 보이던 문제 */
         resetSearchOnTabChange();
@@ -15992,17 +16036,21 @@
   function sbLoadScript(src) {
     return new Promise(function (resolve, reject) {
       var s = document.createElement("script");
+      var done = false;
+      var timer = setTimeout(function () {
+        if (!done) { done = true; reject(new Error("PDF 도구를 불러오지 못했어요 (시간 초과)")); }
+      }, 15000);
       s.src = src;
       s.async = true;
-      s.onload = function () { resolve(); };
-      s.onerror = function () { reject(new Error("load fail: " + src)); };
+      s.onload = function () { if (!done) { done = true; clearTimeout(timer); resolve(); } };
+      s.onerror = function () { if (!done) { done = true; clearTimeout(timer); reject(new Error("load fail: " + src)); } };
       document.head.appendChild(s);
     });
   }
-  function sbEnsurePdfLibs() {
+  function sbEnsurePdfLibs(fmt) {
     var jobs = [];
     if (typeof window.html2canvas !== "function") jobs.push(sbLoadScript(SBP_LIBS.html2canvas));
-    if (!(window.jspdf && window.jspdf.jsPDF)) jobs.push(sbLoadScript(SBP_LIBS.jspdf));
+    if (fmt !== "png" && !(window.jspdf && window.jspdf.jsPDF)) jobs.push(sbLoadScript(SBP_LIBS.jspdf));
     return Promise.all(jobs);
   }
 
@@ -16224,6 +16272,7 @@
     }
     st.innerHTML = "";
     st.style.width = "";
+    pdfStageGen++;
     return st;
   }
 
@@ -16289,8 +16338,8 @@
   }
 
   /* 지금 보고 있는 묶음(1조만 · 1·2조 통합 …)만 A4 페이지로 페이징합니다 */
-  function sbPdfBuild() {
-    var ev = SB_EVENT, games = sbGamesFor(ev);
+  function sbPdfBuild(evArg, segArg) {
+    var ev = evArg || SB_EVENT, games = sbGamesFor(ev);
     var stage = sbPdfStage();
     var out = [];
     /* 혼성은 조편성 12팀이 있으면 팀장 한 줄씩(팀 합계)으로 — 12팀씩 페이지 분할 */
@@ -16313,8 +16362,11 @@
         return mPages;
       }
     }
-    var maxPerPage = (ev === "scotch") ? 18 : 12;
-    sbViews(ev).forEach(function (view) {
+    var maxPerPage = (ev === "scotch") ? 18 : (ev === "mixed" ? 36 : 12);
+    var segObj = null;
+    sbSegments(ev).forEach(function (sg) { if (sg.id === segArg) segObj = sg; });
+    var views = segObj ? [sbSegView(segObj, ev)] : sbViews(ev);
+    views.forEach(function (view) {
       var blocks = sbRanked(view.list).map(function (r) { return sbPdfTeamRows(r, ev, games); });
       var i = 0, docPages = [];
       do {
@@ -16344,14 +16396,16 @@
     return out;
   }
 
-  function sbPdfFileName() {
+  function sbPdfFileName(evArg, segArg) {
+    var ev = evArg || SB_EVENT;
     var d = new Date();
     function p(n) { return (n < 10 ? "0" : "") + n; }
-    var evName = SB_EVENT === "trio" ? "3인조" : SB_EVENT === "scotch" ? "2인조스카치" : "혼성";
-    /* 3인조는 파일 이름에도 조 묶음을 넣어 서로 구분되게 — 예: …_3인조_1조_20261213.pdf */
+    var evName = ev === "trio" ? "3인조" : ev === "scotch" ? "2인조스카치" : "혼성";
     var seg = "";
-    if (SB_EVENT === "trio") {
-      var v = sbViews("trio")[0];
+    if (ev === "trio") {
+      var segObj = null;
+      sbSegments("trio").forEach(function (sg) { if (sg.id === segArg) segObj = sg; });
+      var v = segObj ? sbSegView(segObj, "trio") : sbViews("trio")[0];
       var short = (v && v.short ? v.short : "").replace(/\s+/g, "");
       if (short) seg = "_" + short;
     }
@@ -16392,11 +16446,16 @@
     var stage = sbPdfStage();
     stage.style.width = "1123px";
     var secs = sbPdfAllSections();
-    var maxRows = 1;
-    secs.forEach(function (sec) { if (sec.rows.length > maxRows) maxRows = sec.rows.length; });
     var page = el("div", "sbp-page land");
-    /* 가장 많은 종목(스카치 35팀 등)이 한 장에 다 들어가게 글자 크기를 맞춥니다 */
-    var fs = Math.min(11, Math.max(7.5, (628 / (maxRows + 1) - 5) / 1.15));
+    /* 종목마다 행 높이(선수명단 두 번째 줄 포함)가 달라, 가장 빡빡한 종목 기준으로 글자를 맞춥니다 */
+    var fs = 11;
+    secs.forEach(function (sec) {
+      var rows = Math.max(1, sec.rows.length);
+      var subH = (sec.ev === "trio" || sec.ev === "mixed") ? 9.5 : 0;
+      var need = ((618 / rows) - 5 - subH) / 1.15;
+      if (need < fs) fs = need;
+    });
+    fs = Math.min(11, Math.max(7, fs));
     page.style.setProperty("--land-fs", fs.toFixed(1) + "px");
     var g = (CONFIG && CONFIG.guide) || {};
     var head = el("div", "sbp-head");
@@ -16473,7 +16532,7 @@
     function p(n) { return (n < 10 ? "0" : "") + n; }
     return "진우볼링_전체순위_가로A4_" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + ".pdf";
   }
-  function sbPdfAllDownload(btnArg) {
+  function sbPdfAllDownload(btnArg, fmt) {
     if (sbPdfBusy || pdfStageBusy) { toast("PDF를 만드는 중이에요. 잠시만 기다려 주세요."); return; }
     sbPdfBusy = true; pdfStageBusy = true;
     var btn = (btnArg && btnArg.nodeType === 1) ? btnArg : document.querySelector(".sb-pdf-all");
@@ -16486,15 +16545,15 @@
       if (msg && typeof toast === "function") toast(msg, ok ? 3200 : 5200);
       if (ok) sbPdfClearLater();
     }
-    sbEnsurePdfLibs().then(function () {
+    sbEnsurePdfLibs(fmt).then(function () {
       return mgEnsureReady();
     }).then(function () {
       pages = sbPdfAllBuild();
-      return sbPdfRender(pages);
+      return sbPdfRender(pages, fmt);
     }).then(function (pdf) {
       var name = sbPdfAllFileName();
       if (!sbPdfSave(pdf, name)) throw new Error("save blocked");
-      finish("🖨️ " + name + " 다운로드를 시작했어요", true);
+      finish((fmt === "png" ? "🖼️ " : "🖨️ ") + (fmt === "png" ? name.replace(/\.pdf$/i, ".png") : name) + " 다운로드를 시작했어요", true);
     }).catch(function (err) {
       try { if (!pages.length) pages = sbPdfAllBuild(); } catch (e) {}
       if (pages.length) {
@@ -16507,8 +16566,8 @@
   }
 
   var PRINT_FMT = "pdf";
-  function sbPdfRender(pages) {
-    var asPng = PRINT_FMT === "png";
+  function sbPdfRender(pages, fmt) {
+    var asPng = fmt === "png";
     var Ctor = window.jspdf && window.jspdf.jsPDF;
     var firstLand = !!(pages[0] && pages[0].land);
     var pdf = (!asPng && Ctor) ? new Ctor({ unit: "mm", format: "a4", orientation: firstLand ? "landscape" : "portrait", compress: true }) : null;
@@ -16592,56 +16651,52 @@
   window.addEventListener("afterprint", sbPdfPrintDone);
 
   function sbPdfClearLater() {
+    var gen = pdfStageGen;
     setTimeout(function () {
+      if (gen !== pdfStageGen || pdfStageBusy) return;
       var st = document.getElementById("sbPdfStage");
       if (st && !document.body.classList.contains("sb-pdf-printing")) st.innerHTML = "";
     }, 9000);
   }
 
-  function sbPdfDownload(evArg, segArg, btnArg) {
+  function sbPdfDownload(evArg, segArg, btnArg, fmt) {
     if (sbPdfBusy || pdfStageBusy) { toast("PDF를 만드는 중이에요. 잠시만 기다려 주세요."); return; }
-    var prevEv = SB_EVENT;
-    var prevSeg = SB_SEG.trio;
-    if (evArg) SB_EVENT = evArg;
-    if (segArg) SB_SEG.trio = segArg;
-    if (!SB_EVENT) { SB_EVENT = prevEv; SB_SEG.trio = prevSeg; return; }
+    var ev = evArg || SB_EVENT;
+    var seg = segArg || SB_SEG.trio;
+    if (!ev) return;
     sbPdfBusy = true; pdfStageBusy = true;
     var btn = (btnArg && btnArg.nodeType === 1) ? btnArg : document.querySelector(".sb-pdf");
     var label = btn ? btn.textContent : "";
-    if (btn) { btn.disabled = true; btn.textContent = "PDF 만드는 중…"; }
+    if (btn) { btn.disabled = true; btn.textContent = fmt === "png" ? "그림 만드는 중…" : "PDF 만드는 중…"; }
     var pages = [];
     function finish(msg, ok) {
       sbPdfBusy = false; pdfStageBusy = false;
-      SB_EVENT = prevEv;
-      SB_SEG.trio = prevSeg;
       if (btn) { btn.disabled = false; btn.textContent = label; }
       if (msg) toast(msg, ok ? 3200 : 5200);
       if (ok) sbPdfClearLater();
     }
-    sbEnsurePdfLibs().then(function () {
-      if (SB_EVENT === "mixed") return mgEnsureReady();
+    sbEnsurePdfLibs(fmt).then(function () {
+      if (ev === "mixed") return mgEnsureReady();
     }).then(function () {
-      pages = sbPdfBuild();
+      pages = sbPdfBuild(ev, seg);
       if (!pages.length) throw new Error("no pages");
-      return sbPdfRender(pages);
+      return sbPdfRender(pages, fmt);
     }).then(function (pdf) {
-      var name = sbPdfFileName();
+      var name = sbPdfFileName(ev, seg);
       if (!sbPdfSave(pdf, name)) throw new Error("save blocked");
-      finish("📄 " + name + " 다운로드를 시작했어요", true);
+      finish((fmt === "png" ? "🖼️ " : "📄 ") + (fmt === "png" ? name.replace(/\.pdf$/i, ".png") : name) + " 다운로드를 시작했어요", true);
     }).catch(function (err) {
-      /* PDF 도구를 못 불러왔거나 저장이 막힌 경우 — 기록지만 인쇄 창으로 */
       try {
-        if (!pages.length) pages = sbPdfBuild();
+        if (!pages.length) pages = sbPdfBuild(ev, seg);
       } catch (e) {}
-      if (pages.length) {
+      if (pages.length && fmt !== "png") {
         finish("PDF 저장이 막혀 인쇄 창으로 대신해요 — ‘PDF로 저장’을 골라 주세요", false);
         sbPdfPrintFallback();
       } else {
-        finish("PDF를 만들지 못했어요: " + (err && err.message ? err.message : "") + " — 잠시 뒤 다시 눌러 주세요", false);
+        finish("만들지 못했어요: " + (err && err.message ? err.message : "") + " — 잠시 뒤 다시 눌러 주세요", false);
       }
     });
   }
-
   function rosterListPdfBuild(kind) {
     var stage = sbPdfStage();
     var g = (CONFIG && CONFIG.guide) || {};
@@ -16668,19 +16723,32 @@
       head.appendChild(meta);
       return head;
     }
+    function flatMembers(slot) {
+      var out = [];
+      ((slot && slot.members) || []).forEach(function (raw) {
+        var nm = playerText(raw);
+        var sp = spacedNames(nm);
+        if (sp) sp.forEach(function (n) { out.push(n); });
+        else if (nm) out.push(nm);
+      });
+      return out;
+    }
+    function density(page, rows) {
+      if (rows > 20) page.classList.add("tighter");
+      else if (rows > 14) page.classList.add("tight");
+    }
     function renderSlotCell(slot) {
       var td = el("td", null);
-      if (!slot) { td.appendChild(el("span", "tossp-muted", "–")); return td; }
-      if (slot.members && Array.isArray(slot.members) && slot.members.length) {
+      if (!slot || !isTeamAttending(slot)) { td.appendChild(el("span", "tossp-muted", "–")); return td; }
+      var members = flatMembers(slot);
+      if (members.length) {
         var box = el("div", "tossp-slot");
-        slot.members.forEach(function (p) {
-          var nm = playerText(p);
+        members.forEach(function (nm) {
           if (!nm || isAbsentText(nm)) { box.appendChild(el("span", "tossp-muted", "미정")); return; }
-          var pill = el("span", "tossp-pill" + (p && typeof p === "object" && p.avg ? " avg" : ""), nm);
-          if (p && typeof p === "object" && p.avg) pill.appendChild(el("i", null, String(p.avg)));
-          box.appendChild(pill);
+          box.appendChild(el("span", "tossp-pill", nm));
         });
         td.appendChild(box);
+        if (slot.note) td.appendChild(el("div", "tossp-note", String(slot.note)));
         return td;
       }
       var lbl = String(slot.label || "미정").trim();
@@ -16690,12 +16758,11 @@
 
     if (kind === "trio12") {
       var rows12 = (TRIO || []).filter(function (c) {
-        var a1 = c.g1 && ((c.g1.members && c.g1.members.length) || (c.g1.label && !isAbsentText(c.g1.label)));
-        var a2 = c.g2 && ((c.g2.members && c.g2.members.length) || (c.g2.label && !isAbsentText(c.g2.label)));
-        return a1 || a2;
+        return c && (isTeamAttending(c.g1) || isTeamAttending(c.g2));
       });
       if (!rows12.length) return [];
       var page = el("div", "sbp-page tossp");
+      density(page, rows12.length);
       page.appendChild(makeHead("3인조 1·2조 참가 명단", rows12.length + "개 클럽"));
       var card = el("div", "tossp-card");
       var table = el("table", "tossp-table");
@@ -16728,16 +16795,14 @@
     } else if (kind === "trio3") {
       var rows3 = [];
       (TRIO || []).forEach(function (c) {
-        var slot = c.g3;
-        if (!slot) return;
-        if (slot.members && Array.isArray(slot.members) && slot.members.length) {
-          rows3.push({ club: c.club, players: slot.members, label: "" });
-        } else if (slot.label && !isAbsentText(slot.label)) {
-          rows3.push({ club: c.club, players: [], label: String(slot.label) });
-        }
+        if (!c || !isTeamAttending(c.g3)) return;
+        var members = flatMembers(c.g3);
+        if (members.length) rows3.push({ club: c.club, players: members, label: "" });
+        else rows3.push({ club: c.club, players: [], label: String(c.g3.label || "미정") });
       });
       if (!rows3.length) return [];
       var page3 = el("div", "sbp-page tossp");
+      density(page3, rows3.length);
       page3.appendChild(makeHead("3인조 3조 참가 명단", rows3.length + "팀"));
       var card3 = el("div", "tossp-card");
       var table3 = el("table", "tossp-table");
@@ -16755,15 +16820,20 @@
         tr.appendChild(el("td", "tossp-no", String(idx + 1)));
         tr.appendChild(el("td", "tossp-club", r.club));
         if (r.players.length) {
+          var size = Math.max(3, r.players.length);
           for (var pi = 0; pi < 3; pi++) {
-            var p = r.players[pi];
-            var nm = playerText(p);
+            var nm = r.players[pi] || "";
             var td = el("td", null);
             if (!nm || isAbsentText(nm)) td.appendChild(el("span", "tossp-muted", "미정"));
             else {
-              var pill = el("span", "tossp-pill" + (p && typeof p === "object" && p.avg ? " avg" : ""), nm);
-              if (p && typeof p === "object" && p.avg) pill.appendChild(el("i", null, String(p.avg)));
+              var clean = sbCleanName(nm);
+              var avg = trio3AvgOf(clean, r.club);
+              var pill = el("span", "tossp-pill" + (avg ? " avg" : ""), clean || nm);
+              if (avg) pill.appendChild(el("i", null, String(avg)));
               td.appendChild(pill);
+              if (pi === 2 && r.players.length > 3) {
+                td.appendChild(el("div", "tossp-note", "+ " + r.players.slice(3).join(" · ")));
+              }
             }
             tr.appendChild(td);
           }
@@ -16785,11 +16855,12 @@
       stage.appendChild(page3);
       pages.push({ page: page3 });
     } else {
-      var srows = ((SCOTCH && SCOTCH.teams) || []).filter(function (t) {
+      var srows = scotchList().filter(function (t) {
         return !isEmptySlot(t && t.p1) || !isEmptySlot(t && t.p2);
       });
       if (!srows.length) return [];
       var spage = el("div", "sbp-page tossp");
+      density(spage, Math.ceil(srows.length / 2));
       spage.appendChild(makeHead("2인조 스카치 참가 명단", srows.length + "팀"));
       var half = Math.ceil(srows.length / 2);
       var cols = el("div", "tossp-cols2");
@@ -16810,7 +16881,7 @@
         var tbd = document.createElement("tbody");
         slice.forEach(function (t, idx) {
           var tr = document.createElement("tr");
-          tr.appendChild(el("td", "tossp-no", String(start + idx + 1)));
+          tr.appendChild(el("td", "tossp-no", String(t.no || (start + idx + 1))));
           tr.appendChild(el("td", null, isEmptySlot(t && t.p1) ? "–" : playerText(t.p1)));
           tr.appendChild(el("td", null, isEmptySlot(t && t.p2) ? "–" : playerText(t.p2)));
           tbd.appendChild(tr);
@@ -16830,28 +16901,28 @@
     return pages;
   }
 
-  function rosterListPdfDownload(kind, btn) {
-    if (sbPdfBusy) return;
-    sbPdfBusy = true;
+  function rosterListPdfDownload(kind, btn, fmt) {
+    if (sbPdfBusy || pdfStageBusy) { toast("PDF를 만드는 중이에요. 잠시만 기다려 주세요."); return; }
+    sbPdfBusy = true; pdfStageBusy = true;
     var label = btn ? btn.textContent : "";
     if (btn) { btn.disabled = true; btn.textContent = "만드는 중…"; }
     function finish(msg, ok) {
-      sbPdfBusy = false;
+      sbPdfBusy = false; pdfStageBusy = false;
       if (btn) { btn.disabled = false; btn.textContent = label; }
       if (msg) toast(msg, ok ? 3200 : 5200);
       if (ok) sbPdfClearLater();
     }
-    sbEnsurePdfLibs().then(function () {
+    sbEnsurePdfLibs(fmt).then(function () {
       var pages = rosterListPdfBuild(kind);
       if (!pages.length) throw new Error("명단이 아직 없어요");
-      return sbPdfRender(pages);
+      return sbPdfRender(pages, fmt);
     }).then(function (out) {
       var d = new Date();
       function p(n) { return (n < 10 ? "0" : "") + n; }
       var tag = kind === "trio12" ? "3인조_1·2조명단" : kind === "trio3" ? "3인조_3조명단" : "스카치명단";
       var name = "진우볼링_" + tag + "_" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + ".pdf";
       if (!sbPdfSave(out, name)) throw new Error("저장이 막혔어요");
-      finish((PRINT_FMT === "png" ? "🖼️ 그림파일" : "📄 PDF") + " 다운로드를 시작했어요", true);
+      finish((fmt === "png" ? "🖼️ 그림파일" : "📄 PDF") + " 다운로드를 시작했어요", true);
     }).catch(function (err) {
       finish("만들지 못했어요: " + (err && err.message ? err.message : ""), false);
     });
@@ -16859,7 +16930,10 @@
 
   function renderPrintCenter() {
     var wrap = el("div", "print-center");
-    if (!isStaff()) { wrap.appendChild(el("div", "print-sub", "관리자·상주임원만 볼 수 있어요.")); return wrap; }
+    var canRank = canEditScoreboard();
+    var canMixed = canOpenMixedGroups();
+    if (!isStaff() && !canMixed) { wrap.appendChild(el("div", "print-sub", "관리자·상주임원·열쇠 권한자만 볼 수 있어요.")); return wrap; }
+    var fmt = PRINT_FMT;
 
     var fmtBar = el("div", "print-fmt-bar");
     [
@@ -16884,7 +16958,7 @@
 
     var hero = el("button", "print-hero", PRINT_FMT === "png" ? "🖼️ 전체 순위 그림 (가로 1장)" : "🖨️ 전체 순위 PDF (가로 A4 1장)");
     hero.type = "button";
-    hero.addEventListener("click", function () { sbPdfAllDownload(hero); });
+    hero.addEventListener("click", function () { sbPdfAllDownload(hero, fmt); });
     rankCard.appendChild(hero);
 
     rankCard.appendChild(el("div", "print-sec", "3인조 (1장 12팀)"));
@@ -16892,7 +16966,7 @@
     [["1조", "g1"], ["2조", "g2"], ["3조", "g3"]].forEach(function (it) {
       var b = el("button", "print-btn", (PRINT_FMT === "png" ? "🖼️ " : "📄 ") + it[0]);
       b.type = "button";
-      b.addEventListener("click", function () { sbPdfDownload("trio", it[1], b); });
+      b.addEventListener("click", function () { sbPdfDownload("trio", it[1], b, fmt); });
       gTrio.appendChild(b);
     });
     rankCard.appendChild(gTrio);
@@ -16902,7 +16976,7 @@
     [["1·2조 통합", "g12"], ["전체 통합", "all"]].forEach(function (it) {
       var b = el("button", "print-btn", (PRINT_FMT === "png" ? "🖼️ " : "📄 ") + it[0]);
       b.type = "button";
-      b.addEventListener("click", function () { sbPdfDownload("trio", it[1], b); });
+      b.addEventListener("click", function () { sbPdfDownload("trio", it[1], b, fmt); });
       gTrioSum.appendChild(b);
     });
     rankCard.appendChild(gTrioSum);
@@ -16911,14 +16985,14 @@
     var gOther = el("div", "print-grid");
     var bSc = el("button", "print-btn", (PRINT_FMT === "png" ? "🖼️ " : "📄 ") + "2인조 스카치");
     bSc.type = "button";
-    bSc.addEventListener("click", function () { sbPdfDownload("scotch", null, bSc); });
+    bSc.addEventListener("click", function () { sbPdfDownload("scotch", null, bSc, fmt); });
     gOther.appendChild(bSc);
     var bMx = el("button", "print-btn", (PRINT_FMT === "png" ? "🖼️ " : "📄 ") + "혼성(나인핀)");
     bMx.type = "button";
-    bMx.addEventListener("click", function () { sbPdfDownload("mixed", null, bMx); });
+    bMx.addEventListener("click", function () { sbPdfDownload("mixed", null, bMx, fmt); });
     gOther.appendChild(bMx);
     rankCard.appendChild(gOther);
-    wrap.appendChild(rankCard);
+    if (canRank) wrap.appendChild(rankCard);
 
     var listCard = el("section", "print-card");
     var lHead = el("div", "print-head");
@@ -16929,14 +17003,14 @@
     var ico = PRINT_FMT === "png" ? "🖼️ " : "📄 ";
     var gList = el("div", "print-grid");
     [
-      [ico + "3인조 1·2조 명단", function (btn) { rosterListPdfDownload("trio12", btn); }],
-      [ico + "3인조 3조 명단", function (btn) { rosterListPdfDownload("trio3", btn); }],
-      [ico + "2인조 스카치 명단", function (btn) { rosterListPdfDownload("scotch", btn); }],
-      [ico + "혼성 에버별 명단", function (btn) { mixedAvgPdfDownload(btn, "avg"); }],
-      [ico + "혼성 클럽별 명단", function (btn) { mixedAvgPdfDownload(btn, "club"); }],
-      ["🎟️ 캡슐 뽑기 (전체)", function (btn) { mixedCapsulePdfDownload(btn); }],
-      [ico + "혼성 조편성 12팀", function (btn) { mgPdfDownload(btn); }]
-    ].forEach(function (pair) {
+      [ico + "3인조 1·2조 명단", function (btn) { rosterListPdfDownload("trio12", btn, fmt); }, isStaff()],
+      [ico + "3인조 3조 명단", function (btn) { rosterListPdfDownload("trio3", btn, fmt); }, isStaff()],
+      [ico + "2인조 스카치 명단", function (btn) { rosterListPdfDownload("scotch", btn, fmt); }, isStaff()],
+      [ico + "혼성 에버별 명단", function (btn) { mixedAvgPdfDownload(btn, "avg", fmt); }, canMixed],
+      [ico + "혼성 클럽별 명단", function (btn) { mixedAvgPdfDownload(btn, "club", fmt); }, canMixed],
+      [(fmt === "png" ? "🖼️ " : "🎟️ ") + "캡슐 뽑기 (전체)", function (btn) { mixedCapsulePdfDownload(btn, fmt); }, canMixed],
+      [ico + "혼성 조편성 12팀", function (btn) { mgPdfDownload(btn, fmt); }, canMixed]
+    ].filter(function (pair) { return pair[2]; }).forEach(function (pair) {
       var b = el("button", "print-btn", pair[0]);
       b.type = "button";
       b.addEventListener("click", function () { pair[1](b); });
