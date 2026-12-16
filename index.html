@@ -3451,9 +3451,9 @@
   .save-hint{display:none !important}
   #editModal .title-fold{display:none !important}
   .sheet-head{padding:13px 54px 10px}
-  .sheet-foot{padding:8px 12px calc(8px + env(safe-area-inset-bottom));gap:8px;flex-wrap:nowrap}
-  .sheet-foot .ghost{flex:0 0 84px;min-height:40px;padding:0 10px;font-size:14px}
-  .sheet-foot .primary,.sheet.toss-sheet .sheet-foot .primary{flex:1;min-height:40px;padding:0 14px;font-size:15px;width:auto}
+  .sheet-foot,.sheet.toss-sheet .sheet-foot{flex-direction:row;align-items:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom));gap:8px;flex-wrap:nowrap}
+  .sheet-foot .ghost,.sheet.toss-sheet .sheet-foot .ghost{flex:0 0 72px;width:auto;min-height:40px;height:40px;padding:0 10px;font-size:14px;border-radius:12px}
+  .sheet-foot .primary,.sheet.toss-sheet .sheet-foot .primary{flex:1;min-height:40px;height:40px;padding:0 14px;font-size:15px;width:auto;border-radius:12px}
   .name-input,.state-input,.p-name,.p-club,.p-note,.avg-input,.club-input,.qa-input,.te-input,.te-select,.edit-search{
     min-height:44px;font-size:16px;padding:9px 10px;border-radius:10px}
   .club-input{font-size:17px}
