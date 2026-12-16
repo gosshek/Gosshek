@@ -4574,6 +4574,7 @@
     return key === "scotch" ? 36 : 12;
   }
   function tabByKey(key) {
+    if (key === "print") return { key: "print", kind: "print", label: "🖨️ 출력", visible: true, adminOnly: true };
     for (var i = 0; i < CONFIG.tabs.length; i++) if (CONFIG.tabs[i].key === key) return CONFIG.tabs[i];
     return null;
   }
@@ -8711,7 +8712,7 @@
     contentEl.innerHTML = "";
     var tab = tabByKey(currentTab);
     var kind = tab ? tab.kind : "guide";
-    var fb = tab ? formatBar(tab) : null;
+    var fb = (tab && kind !== "print") ? formatBar(tab) : null;
     if (fb) contentEl.appendChild(fb);
     /* 🔒 잠긴 조는 메인 화면 맨 위에도 짧게 안내합니다 — 버튼·툴팁만으로는 헷갈립니다.
        관리자·상주임원 본인도 잠금을 먼저 풀어야 수정·추가·에버 입력·조편성 변경이 됩니다. */
