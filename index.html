@@ -17285,17 +17285,9 @@
           ? "2인조 스카치에 등록된 팀이 아직 없어요."
           : (ev === "mixed" ? "혼성 명단에 등록된 선수가 아직 없어요." : "이 조에 참가한 팀이 아직 없어요."))));
     } else {
-      var showAll = !!SB_SHOW_ALL[view.id] || !!q;
-      (showAll ? rows : rows.slice(0, 10)).forEach(function (r) { list.appendChild(sbRow(r, ev, games)); });
+      rows.forEach(function (r) { list.appendChild(sbRow(r, ev, games)); });
     }
     box.appendChild(list);
-
-    if (!q && rows.length > 10) {
-      var more = el("button", "sb-more", SB_SHOW_ALL[view.id] ? "접어서 10위까지만 보기" : "전체 " + rows.length + unit + " 보기");
-      more.type = "button";
-      more.addEventListener("click", function () { SB_SHOW_ALL[view.id] = !SB_SHOW_ALL[view.id]; render(); });
-      box.appendChild(more);
-    }
     return box;
   }
 
