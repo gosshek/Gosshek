@@ -3113,12 +3113,12 @@
   /* 순위는 실시간 화면처럼 원형 배지 — 숫자는 크게 유지 */
   .dsp-table td.crk{color:#5b6675;background:radial-gradient(circle,#e4e8ed 0 68%,transparent 69%) center/1.42em 1.42em no-repeat}
   .dsp-table td.crk.none{color:#b5bec8;background:radial-gradient(circle,#f2f4f6 0 68%,transparent 69%) center/1.42em 1.42em no-repeat}
-  .dsp-root[data-glass] .dsp-table tbody.rk1 > tr > td.crk{color:#fff;
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk1 > tr > td.crk{color:#fff;
     background:radial-gradient(circle at 35% 30%,#ffd35c,#e89310 72%,transparent 73%) center/1.42em 1.42em no-repeat;
     filter:drop-shadow(0 4px 6px rgba(232,147,16,.45))}
-  .dsp-root[data-glass] .dsp-table tbody.rk2 > tr > td.crk{color:#fff;
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk2 > tr > td.crk{color:#fff;
     background:radial-gradient(circle at 35% 30%,#c3ccd8,#8a94a6 72%,transparent 73%) center/1.42em 1.42em no-repeat}
-  .dsp-root[data-glass] .dsp-table tbody.rk3 > tr > td.crk{color:#fff;
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk3 > tr > td.crk{color:#fff;
     background:radial-gradient(circle at 35% 30%,#d99a68,#a9552a 72%,transparent 73%) center/1.42em 1.42em no-repeat}
   .dsp-root[data-glass="0"] .dsp-table tbody.rk1 > tr > td,.dsp-root[data-glass="0"] .dsp-table tbody.rk2 > tr > td,.dsp-root[data-glass="0"] .dsp-table tbody.rk3 > tr > td{background:transparent}
   .dsp-root[data-glass="0"] .dsp-table tbody.rk1 > tr > td.ctm,.dsp-root[data-glass="0"] .dsp-table tbody.rk2 > tr > td.ctm,.dsp-root[data-glass="0"] .dsp-table tbody.rk3 > tr > td.ctm{background:transparent}
@@ -3560,13 +3560,13 @@
   .dsp-root[data-glass="1"] .dsp-table tbody.alt.rk1 > tr > td:not(.crk),
   .dsp-root[data-glass="1"] .dsp-table tbody.alt.rk2 > tr > td:not(.crk),
   .dsp-root[data-glass="1"] .dsp-table tbody.alt.rk3 > tr > td:not(.crk){background:transparent !important}
-  .dsp-root[data-glass="1"] .dsp-table tbody.rk1 > tr{
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk1{
     background:linear-gradient(135deg,rgba(255,210,64,.24) 0%,rgba(255,250,226,.50) 35%,rgba(242,184,38,.18) 56%,rgba(255,242,186,.42) 80%,rgba(242,184,38,.22) 100%) !important;
     background-size:260% 260% !important;animation:dspMedalWave 12s ease-in-out infinite !important}
-  .dsp-root[data-glass="1"] .dsp-table tbody.rk2 > tr{
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk2{
     background:linear-gradient(135deg,rgba(168,184,204,.26) 0%,rgba(248,251,255,.56) 35%,rgba(150,166,188,.18) 56%,rgba(232,239,248,.46) 80%,rgba(164,180,200,.24) 100%) !important;
     background-size:260% 260% !important;animation:dspMedalWave 13s ease-in-out infinite !important}
-  .dsp-root[data-glass="1"] .dsp-table tbody.rk3 > tr{
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk3{
     background:linear-gradient(135deg,rgba(214,138,70,.23) 0%,rgba(255,234,214,.48) 35%,rgba(190,114,48,.16) 56%,rgba(248,214,182,.40) 80%,rgba(208,130,62,.21) 100%) !important;
     background-size:260% 260% !important;animation:dspMedalWave 14s ease-in-out infinite !important}
   .dsp-root[data-glass="1"] .dsp-table tbody.rk1 tr.tsum > td:not(.crk),
@@ -3575,6 +3575,12 @@
   .dsp-root[data-glass="1"] .dsp-table tbody.rk1,
   .dsp-root[data-glass="1"] .dsp-table tbody.rk2,
   .dsp-root[data-glass="1"] .dsp-table tbody.rk3{clip-path:inset(1.5px 0 round 12px)}
+  @media (prefers-reduced-motion:reduce){
+    .sb-row.rk1,.sb-row.top1,.sb-row.rk2,.sb-row.rk3,
+    .dsp-root[data-glass="1"] .dsp-table tbody.rk1,
+    .dsp-root[data-glass="1"] .dsp-table tbody.rk2,
+    .dsp-root[data-glass="1"] .dsp-table tbody.rk3{animation:none !important}
+  }
   .mg-btn{min-width:0;min-height:40px;font-size:13.5px;padding:0 10px;border-radius:11px}
   .mg-sum{padding:10px 13px}
   .mg-sum-range{font-size:19px}
@@ -3949,7 +3955,7 @@
     <div class="sheet-head">
       <div>
         <div class="sheet-title" id="authTitle">클럽 로그인</div>
-        <div class="sheet-sub" id="authSubTitle">클럽명과 비밀번호만 입력하면 됩니다.</div>
+        <div class="sheet-sub" id="authSubTitle">클럽·이름·비밀번호를 입력하면 됩니다.</div>
       </div>
       <button type="button" class="icon-btn" data-close="authModal" aria-label="닫기">✕</button>
     </div>
@@ -5073,6 +5079,7 @@
       input: { value: manual || fromMixed || "", placeholder: "예: 187", label: name + " 에버" }
     }).then(function (val) {
       if (val === null) return;
+      if (rosterLockedForMe("trio3")) { toast(lockNoticeText("trio3"), 3600); return; }
       var v = String(val || "").trim();
       if (v && !/^\d+(\.\d+)?$/.test(v)) { toast("에버는 숫자만 적어 주세요 (예: 187)"); return; }
       var next = clone(CONFIG || {});
@@ -6091,6 +6098,7 @@
   }
 
   var mixedAvgPdfBusy = false;
+  var pdfStageBusy = false;   /* 모든 PDF·그림 만들기가 같은 무대(#sbPdfStage)를 써서 공용으로 막습니다 */
 
   /* 지금 화면의 혼성 명단(MIXED)을 에버 구간별로 정리합니다.
      구간은 높은 에버부터, 미기재는 맨 뒤. 구간 안에서는 에버 높은 순,
@@ -6267,15 +6275,15 @@
   }
 
   function mixedAvgPdfDownload(btn, mode) {
-    if (mixedAvgPdfBusy) return;
+    if (mixedAvgPdfBusy || pdfStageBusy) { toast("PDF를 만드는 중이에요. 잠시만 기다려 주세요."); return; }
     var groups = mode === "club" ? mixedClubPdfGroups() : mixedAvgPdfGroups();
     var total = groups.reduce(function (a, g) { return a + g.players.length; }, 0);
     if (!total) { toast("혼성 명단에 선수가 아직 없어요."); return; }
     var label = btn ? btn.textContent : "";
-    mixedAvgPdfBusy = true;
+    mixedAvgPdfBusy = true; pdfStageBusy = true;
     if (btn) { btn.disabled = true; btn.textContent = "PDF 만드는 중…"; }
     function done() {
-      mixedAvgPdfBusy = false;
+      mixedAvgPdfBusy = false; pdfStageBusy = false;
       if (btn) { btn.disabled = false; btn.textContent = label || "📄 PDF ▾"; }
     }
     sbEnsurePdfLibs().then(function () {
@@ -6395,14 +6403,14 @@
   }
 
   function mixedCapsulePdfDownload(btn) {
-    if (mixedAvgPdfBusy) return;
+    if (mixedAvgPdfBusy || pdfStageBusy) { toast("PDF를 만드는 중이에요. 잠시만 기다려 주세요."); return; }
     var players = capsuleAllPlayers();
     if (!players.length) { toast("참가자가 아직 없어요."); return; }
     var label = btn ? btn.textContent : "";
-    mixedAvgPdfBusy = true;
+    mixedAvgPdfBusy = true; pdfStageBusy = true;
     if (btn) { btn.disabled = true; btn.textContent = "PDF 만드는 중…"; }
     function done() {
-      mixedAvgPdfBusy = false;
+      mixedAvgPdfBusy = false; pdfStageBusy = false;
       if (btn) { btn.disabled = false; btn.textContent = label || "📄 PDF ▾"; }
     }
     sbEnsurePdfLibs().then(function () {
@@ -6838,6 +6846,7 @@
     var author = (profile && profile.display_name) || "";
     ensureFresh().then(function (s) {
       if (!s) throw new Error("로그인이 만료됐어요. 다시 로그인해 주세요.");
+      if (rosterLockedForMe("mixed")) throw new Error(lockNoticeText("mixed"));
       return supaFetch("/rest/v1/roster_data", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" },
@@ -7855,13 +7864,13 @@
     return [{ page: pg }];   /* sbPdfRender 는 {page} 묶음을 받습니다 */
   }
   function mgPdfDownload(btnArg) {
-    if (MG.busy) return;
+    if (MG.busy || pdfStageBusy) { toast("PDF를 만드는 중이에요. 잠시만 기다려 주세요."); return; }
     var btn = (btnArg && btnArg.nodeType === 1) ? btnArg : document.getElementById("mgPdfBtn");
     var btnLabel = btn ? btn.textContent : "";
-    MG.busy = true;
+    MG.busy = true; pdfStageBusy = true;
     if (btn) { btn.disabled = true; btn.textContent = "PDF 만드는 중…"; }
     function done() {
-      MG.busy = false;
+      MG.busy = false; pdfStageBusy = false;
       if (btn) { btn.disabled = false; btn.textContent = btnLabel || "📄 PDF"; }
     }
     /* 명단 화면에서 눌렀으면 저장된 조편성부터 불러온 뒤 뽑습니다 */
@@ -7887,12 +7896,12 @@
 
   /* 🖼️ 그림 파일(PNG) 저장 — PDF와 같은 12팀 한 장을 그림으로 내려받습니다 */
   function mgPngDownload() {
-    if (MG.busy) return;
+    if (MG.busy || pdfStageBusy) { toast("그림을 만드는 중이에요. 잠시만 기다려 주세요."); return; }
     var btn = document.getElementById("mgPngBtn");
-    MG.busy = true;
+    MG.busy = true; pdfStageBusy = true;
     if (btn) { btn.disabled = true; btn.textContent = "그림 만드는 중…"; }
     function done() {
-      MG.busy = false;
+      MG.busy = false; pdfStageBusy = false;
       if (btn) { btn.disabled = false; btn.textContent = "🖼️ 그림"; }
     }
     sbEnsurePdfLibs().then(function () {
@@ -9624,8 +9633,9 @@
           n.classList.contains("tbd-btn") || n.classList.contains("card-edit")) n.hidden = true;
       n.disabled = true;
     });
-    Array.prototype.forEach.call(editBody.querySelectorAll(".name-grip"), function (n) {
+    Array.prototype.forEach.call(editBody.querySelectorAll(".name-grip, .drag-handle"), function (n) {
       n.style.pointerEvents = "none"; n.style.opacity = ".35";
+      n.removeAttribute("draggable");
     });
     saveBtn.disabled = true;
     saveBtn.textContent = "🔒 " + ROSTER_LOCK_LABEL[currentEditLockKey()] + " 잠김 — 잠금을 풀어야 수정 가능";
@@ -10277,6 +10287,7 @@
   }
   /* 선수를 다른 에버 줄로 이동 — 없는 에버는 새로 만들고, 빈 그룹은 정리 */
   function movePlayerToAvg(group, player, targetAvg) {
+    if (rosterLockedForMe("mixed")) return;
     var target = String(targetAvg || "").trim() || "미기재";
     var from = group.players.indexOf(player);
     if (from >= 0) group.players.splice(from, 1);
@@ -10422,6 +10433,7 @@
 
   function mixedDragEnd(commit) {
     if (!mixedDrag) return;
+    if (rosterLockedForMe("mixed")) commit = false;   /* 🔒 잠긴 혼성은 드래그로도 초안을 못 바꿉니다 */
     var st = mixedDrag;
     var rowEl = commit ? st.hoverRow : null;
     var box = commit ? st.hover : null;
@@ -11677,6 +11689,9 @@
     if (!sel) return;
     var keep = sel.value;
     sel.innerHTML = "";
+    var ph = document.createElement("option");
+    ph.value = ""; ph.textContent = "클럽을 선택하세요";
+    sel.appendChild(ph);
     TRIO.forEach(function (c) {
       if (!c.club) return;
       var o = document.createElement("option");
@@ -11707,14 +11722,14 @@
     document.getElementById("authTitle").textContent = admin ? "관리자 로그인" : (signup ? "클럽 계정 만들기" : "클럽 로그인");
     document.getElementById("authSubTitle").textContent = admin
       ? "이메일과 비밀번호로 로그인합니다."
-      : "클럽명과 비밀번호만 입력하면 됩니다.";
+      : "클럽·이름·비밀번호를 입력하면 됩니다.";
     document.getElementById("authPassword").setAttribute("autocomplete", signup ? "new-password" : "current-password");
     document.getElementById("authClubNote").innerHTML = signup
       ? "가입하면 <b>회원</b>으로 시작해요. 관리자가 <b>👥 권한</b>에서 <b>클럽장</b>·<b>상주임원</b>으로 올리면 명단을 고칠 수 있습니다."
       : "가입할 때 쓴 <b>클럽·이름·비밀번호</b>를 그대로 넣어 주세요. 계정이 없으면 <b>처음 가입</b>을 누르세요.";
     document.getElementById("authHint").innerHTML = admin
       ? "관리자 이메일 계정으로 로그인합니다."
-      : "클럽 비밀번호는 클럽장끼리 공유하세요. 잊으면 관리자에게 알려 주세요.";
+      : "비밀번호는 본인만 아는 개인 비밀번호예요. 잊으면 관리자에게 알려 주세요.";
     var err2 = document.getElementById("authError2");
     err2.textContent = "";
     err2.classList.remove("show");
@@ -12484,7 +12499,10 @@
       "offset=" + (offset || 0)
     ];
     if (logFilter.kind !== "all") parts.push("kind=eq." + encodeURIComponent(logFilter.kind));
-    if (logFilter.role === "others") parts.push("user_role=neq.admin");
+    if (logFilter.role === "others") {
+      var myLogId = currentUserId();
+      if (myLogId) parts.push("user_id=neq." + encodeURIComponent(myLogId));
+    }
     else if (logFilter.role === "admin") parts.push("user_role=eq.admin");
     var b = logRangeBounds();
     if (b.from) parts.push("created_at=gte." + encodeURIComponent(b.from));
@@ -13213,11 +13231,13 @@
   var configModal = document.getElementById("configModal");
   var configBodyEl = document.getElementById("configBody");
   var cfgDraft = null;
+  var cfgBase = null;   /* 설정창을 열 때의 값 — 안 건드린 항목은 최신 값을 유지합니다 */
 
   function openConfig() {
     if (!isAdmin()) { toast("관리자만 대회설정을 열 수 있어요"); return; }
     if (!session) { toast("먼저 관리자로 로그인해 주세요"); openAuth("admin"); return; }
     cfgDraft = clone(CONFIG);
+    cfgBase = clone(CONFIG);
     if (!Array.isArray(cfgDraft.removed)) cfgDraft.removed = [];
     cfgDraft.title = CONFIG.title || DATA.title || DEFAULT_TITLE;
     cfgDraft.subtitle = CONFIG.subtitle || DATA.subtitle || DEFAULT_SUBTITLE;
@@ -14056,6 +14076,13 @@
 
   function saveConfigAll() {
     if (!isAdmin()) { toast("관리자만 저장할 수 있어요"); return; }
+    /* 설정창을 열어 둔 사이 다른 사람이 바꾼 잠금·3조 에버·스코어보드 설정은,
+       이 창에서 직접 건드리지 않았으면 최신 값 그대로 둡니다 (옛 값으로 덮기 방지) */
+    if (cfgDraft && cfgBase && CONFIG) {
+      ["rosterLocks", "rosterLocked", "trio3Avg", "display"].forEach(function (k) {
+        if (CONFIG[k] !== undefined && JSON.stringify(cfgDraft[k]) === JSON.stringify(cfgBase[k])) cfgDraft[k] = clone(CONFIG[k]);
+      });
+    }
     var btn = document.getElementById("configSaveBtn");
     var changed = cfgDiffSummary(CONFIG, normalizeConfig(cfgDraft));
     btn.disabled = true;
@@ -16131,7 +16158,7 @@
     no.title = r.size + "명 팀";
     tr.appendChild(no);
     tr.appendChild(el("td", "sbp-name", r.leader ? r.leader + " 팀" : "팀장 미정"));
-    tr.appendChild(el("td", "sbp-hc", r.hc > 0 ? "+" + r.hc : "–"));
+    tr.appendChild(el("td", "sbp-hc", r.hc ? (r.hc > 0 ? "+" + r.hc : String(r.hc)) : "–"));
     for (var gi = 0; gi < games; gi++) {
       var pr = r.per[gi];
       tr.appendChild(el("td", "sbp-num" + (pr.n ? "" : " sbp-empty"), pr.n ? sbFmt(pr.raw) : "–"));
@@ -16380,7 +16407,7 @@
         if (lab.sub) tdName.appendChild(el("small", null, lab.sub));
         tdName.title = lab.main + (lab.sub ? " · " + lab.sub : "");
         tr.appendChild(tdName);
-        tr.appendChild(el("td", "lg" + (r.hc > 0 ? "" : " le"), r.hc > 0 ? "+" + r.hc : "–"));
+        tr.appendChild(el("td", "lg" + (r.hc ? "" : " le"), r.hc ? (r.hc > 0 ? "+" + r.hc : String(r.hc)) : "–"));
         for (var g2 = 0; g2 < sec.games; g2++) {
           var per = r.per[g2] || { n: 0, raw: 0, total: 0 };
           tr.appendChild(el("td", "lg" + (per.n ? "" : " le"), per.n ? sbFmt(per.raw) : "–"));
@@ -16394,7 +16421,7 @@
     });
     page.appendChild(grid);
     var foot = el("div", "sbp-foot");
-    foot.appendChild(el("div", "sbp-note", "※ 게임 점수와 총점은 개인 핸디 포함 팀 합계 · 혼성 나인핀은 팀장 1명 점수"));
+    foot.appendChild(el("div", "sbp-note", "※ 게임 점수는 원점수 합계 · 총점은 개인 핸디 포함 · 혼성 나인핀은 팀장 1명 점수"));
     foot.appendChild(el("div", "sbp-pageno", "전체 순위 · 1 / 1쪽 (가로 A4)"));
     page.appendChild(foot);
     stage.appendChild(page);
@@ -16406,14 +16433,14 @@
     return "진우볼링_전체순위_가로A4_" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + ".pdf";
   }
   function sbPdfAllDownload(btnArg) {
-    if (sbPdfBusy) return;
-    sbPdfBusy = true;
+    if (sbPdfBusy || pdfStageBusy) { toast("PDF를 만드는 중이에요. 잠시만 기다려 주세요."); return; }
+    sbPdfBusy = true; pdfStageBusy = true;
     var btn = (btnArg && btnArg.nodeType === 1) ? btnArg : document.querySelector(".sb-pdf-all");
     var label = btn ? btn.textContent : "";
     if (btn) { btn.disabled = true; btn.textContent = "PDF 만드는 중…"; }
     var pages = [];
     function finish(msg, ok) {
-      sbPdfBusy = false;
+      sbPdfBusy = false; pdfStageBusy = false;
       if (btn) { btn.disabled = false; btn.textContent = label; }
       if (msg && typeof toast === "function") toast(msg, ok ? 3200 : 5200);
       if (ok) sbPdfClearLater();
@@ -16508,19 +16535,19 @@
   }
 
   function sbPdfDownload(evArg, segArg, btnArg) {
-    if (sbPdfBusy) return;
+    if (sbPdfBusy || pdfStageBusy) { toast("PDF를 만드는 중이에요. 잠시만 기다려 주세요."); return; }
     var prevEv = SB_EVENT;
     var prevSeg = SB_SEG.trio;
     if (evArg) SB_EVENT = evArg;
     if (segArg) SB_SEG.trio = segArg;
     if (!SB_EVENT) { SB_EVENT = prevEv; SB_SEG.trio = prevSeg; return; }
-    sbPdfBusy = true;
+    sbPdfBusy = true; pdfStageBusy = true;
     var btn = (btnArg && btnArg.nodeType === 1) ? btnArg : document.querySelector(".sb-pdf");
     var label = btn ? btn.textContent : "";
     if (btn) { btn.disabled = true; btn.textContent = "PDF 만드는 중…"; }
     var pages = [];
     function finish(msg, ok) {
-      sbPdfBusy = false;
+      sbPdfBusy = false; pdfStageBusy = false;
       SB_EVENT = prevEv;
       SB_SEG.trio = prevSeg;
       if (btn) { btn.disabled = false; btn.textContent = label; }
@@ -16553,6 +16580,7 @@
 
   function renderPrintCenter() {
     var wrap = el("div", "print-center");
+    if (!isStaff()) { wrap.appendChild(el("div", "print-sub", "관리자·상주임원만 볼 수 있어요.")); return wrap; }
 
     var rankCard = el("section", "print-card");
     var rHead = el("div", "print-head");
@@ -16697,7 +16725,7 @@
     var scopeLine = el("div", "sb-scope");
     scopeLine.appendChild(el("b", null, scopeText));
     scopeLine.appendChild(el("span", null, " · " + games + "게임 집계 · 원점수+핸디"));
-    if (!isStaff()) scopeLine.appendChild(el("span", "sb-hint-inline", " · 점수는 핸디 포함"));
+    if (!isStaff()) scopeLine.appendChild(el("span", "sb-hint-inline", " · 총점은 핸디 포함"));
     top.appendChild(scopeLine);
     wrap.appendChild(top);
 
@@ -17236,7 +17264,7 @@
       var isTrio3b = team.event === "trio" && Number(team.group) === 3;
       var p = {
         name: pname2,
-        handicap: Math.max(0, Math.min(99, Number(hcInp && hcInp.value) || 0)),
+        handicap: Math.max(-99, Math.min(99, Number(hcInp && hcInp.value) || 0)),
         avg: isTrio3b ? trio3AvgOf(pname2, team.club) : ""
       };
       for (var gi = 0; gi < games; gi++) {
@@ -17277,7 +17305,9 @@
       inp.setAttribute("data-bound", "1");
       var numeric = inp.hasAttribute("data-hc") || inp.hasAttribute("data-game");
       inp.addEventListener("input", function () {
-        if (numeric) inp.value = inp.value.replace(/[^0-9]/g, "");
+        /* 핸디는 마이너스(-30 등)도 넣을 수 있게 맨 앞 - 하나만 남깁니다 */
+        if (inp.hasAttribute("data-hc")) inp.value = inp.value.replace(/[^0-9-]/g, "").replace(/(?!^)-/g, "");
+        else if (numeric) inp.value = inp.value.replace(/[^0-9]/g, "");
         sbRecalcLive();
       });
     });
@@ -17346,6 +17376,12 @@
   function sbPreviewRank(key) {
     var team = sbFindTeam(key);
     if (!team) return null;
+    /* 혼성 대표 팀(mixedteam:)은 개인 순위 목록에 없어 대표 팀 목록에서 순위를 찾습니다 */
+    if (String(key).indexOf("mixedteam:") === 0) {
+      var trows = sbMixedTeamList(sbGamesFor("mixed")) || [];
+      for (var ti = 0; ti < trows.length; ti++) if (trows[ti].team.key === key) return trows[ti].rank;
+      return null;
+    }
     /* 점수 입력 중에는 그 팀이 속한 묶음(조) 안에서의 순위를 보여 줍니다 */
     var views = sbAllViews(team.event);
     for (var i = 0; i < views.length; i++) {
@@ -17463,6 +17499,7 @@
         body: JSON.stringify(body)
       });
     }).then(function () {
+      try { writeAudit([{ action: "점수 저장", target: team.name, summary: "[점수] " + team.name + " 점수 저장" }], "score"); } catch (e) {}
       SB_DRAFT_PLAYERS = null;
       closeModal(scoreModalEl);
       return loadScores(true).then(function () {
@@ -19069,6 +19106,10 @@
   function dspSaveSettings(btn, keepOpen) {
     var d = DSP.draft;
     if (!d) return;
+    if (!Object.keys(d.on || {}).some(function (k) { return d.on[k]; })) {
+      toast("보여줄 종목을 하나 이상 켜 주세요.", 3600);
+      return;
+    }
     var cfg = dspNormCfg({ order: d.order, on: d.on, auto: d.auto, sec: d.sec, glass: d.glass !== false, perPage: d.perPage, perPageBy: d.perPageBy, saved: true, savedAt: Date.now() });
     cfg.saved = true;
     try { localStorage.setItem(DSP_LOCAL_KEY, JSON.stringify(cfg)); } catch (e) {}
@@ -19087,6 +19128,7 @@
     next.display = cfg;
     if (typeof saveSiteConfig === "function" && isAdmin()) {
       saveSiteConfig(next).then(function () {
+        try { writeAudit([{ action: "스코어보드 설정", target: "스코어보드", summary: "[설정] 스코어보드 설정 저장" }], "edit"); } catch (e) {}
         done(keepOpen ? "적용했어요 · 다른 모니터에도 그대로 적용됩니다" : "저장했어요 · 다른 모니터에도 그대로 적용됩니다");
         if (!keepOpen) setTimeout(dspCloseSettings, 900);
       }).catch(function (err) {
