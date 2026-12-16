@@ -1,6 +1,6 @@
 /* 진우볼링 상주클럽 명단 — 홈 화면 앱 실행용 서비스 워커
    항상 네트워크를 먼저 시도하고, 실패했을 때만 마지막으로 받은 화면을 보여줍니다. */
-var CACHE = "jinwoo-roster-v56";
+var CACHE = "jinwoo-roster-v58";
 var SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", function (event) {

@@ -1170,7 +1170,20 @@
   .scotch-edit-head .te-label{margin:0}
   .scotch-edit-count{flex:1 1 100%;font-size:12px;font-weight:800;color:var(--text-muted)}
   .scotch-edit-count b{color:var(--accent-text);font-size:13px;font-variant-numeric:tabular-nums}
-  .scotch-edit-row{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--border)}
+  .scotch-edit-row{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:start;padding:5px 0;border-bottom:1px dashed var(--border)}
+  .scotch-p-club{font-size:11px;font-weight:800;color:var(--text-muted);margin-left:5px;white-space:nowrap}
+  .scotch-slot{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .scotch-club-input{width:100%;min-width:0;font:inherit;font-size:12.5px;font-weight:700;color:var(--text-muted);
+    background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:6px 8px;text-align:center}
+  .scotch-club-input:focus{outline:2px solid color-mix(in srgb, var(--accent) 45%, transparent);outline-offset:1px}
+  .scotch-pick{display:flex;flex-direction:column;gap:4px}
+  .scotch-pick-warn{font-size:11px;font-weight:800;color:#b45309;line-height:1.4}
+  html[data-theme="dark"] .scotch-pick-warn{color:#fcd34d}
+  .scotch-pick-btn{font:inherit;font-size:12px;font-weight:750;text-align:left;color:var(--accent-text);
+    background:var(--accent-soft);border:1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+    border-radius:9px;padding:6px 8px;cursor:pointer;line-height:1.35;overflow-wrap:anywhere}
+  .scotch-pick-btn:active{transform:translateY(1px)}
+  .scotch-pick-btn small{display:block;font-size:10.5px;font-weight:700;color:var(--text-muted)}
   .scotch-edit-row:last-child{border-bottom:0}
   .scotch-edit-no{font-size:12px;font-weight:900;color:var(--text-muted);text-align:center;font-variant-numeric:tabular-nums}
   .scotch-edit-row.filled .scotch-edit-no{color:var(--accent-text);background:var(--accent-soft);border-radius:6px}
@@ -2103,10 +2116,6 @@
   .sb-phc{font-size:10px;font-weight:800;color:var(--accent-text);white-space:nowrap}
   .sb-pvals{font-weight:700;color:var(--text-muted);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
   .sb-pnote{font-size:10px;font-weight:700;color:var(--text-muted);margin-top:1px}
-  .sb-more{
-    width:100%;border:0;border-top:1px solid var(--border);background:transparent;color:var(--accent-text);
-    font-family:inherit;font-size:12px;font-weight:800;padding:10px;cursor:pointer;
-  }
   .sb-empty{padding:26px 14px;text-align:center;font-size:12px;font-weight:600;color:var(--text-muted);line-height:1.55}
   .sb-loading{padding:30px 14px;text-align:center;font-size:12px;font-weight:700;color:var(--text-muted)}
 
@@ -5533,13 +5542,74 @@
     var list = ((SCOTCH && SCOTCH.teams) || []).map(function (t, i) {
       if (!t) return null;
       var no = Number(t.no) || (i + 1);
-      var o = { no: no, p1: String(t.p1 || "").trim(), p2: String(t.p2 || "").trim() };
+      var o = { no: no, p1: String(t.p1 || "").trim(), p2: String(t.p2 || "").trim(),
+        c1: String(t.c1 || "").trim(), c2: String(t.c2 || "").trim(),
+        ref1: String(t.ref1 || "").trim(), ref2: String(t.ref2 || "").trim() };
       return o;
     }).filter(Boolean);
     list.sort(function (a, b) { return a.no - b.no; });
     return list;
   }
   function scotchCount() { return scotchList().filter(scotchTeamFilled).length; }
+
+  /* 👥 스카치 선수 후보 — 기존 명단(혼성·3인조·스카치)의 개별 레코드를 그대로 모읍니다.
+     이름만으로 자동 연결하지 않습니다. 동명이인은 클럽·구분 정보와 함께 전부 보여 주고,
+     관리자가 직접 고른 레코드만 ref1/ref2에 남습니다. 기존 데이터는 합치거나 지우지 않습니다. */
+  function scotchPlayerCandidates(extraTeams) {
+    var out = [], byKey = {};
+    function add(name, club, detail, key) {
+      name = String(name || "").trim().replace(/\(.*?\)/g, "").trim();
+      club = String(club || "").trim();
+      if (!name || /^(미정|미접수|불참|미기재)$/.test(name)) return;
+      if (byKey[key]) {
+        if (detail && byKey[key].detail.indexOf(detail) === -1) byKey[key].detail += " · " + detail;
+        return;
+      }
+      var rec = { name: name, club: club, detail: detail || "", key: key };
+      byKey[key] = rec;
+      out.push(rec);
+    }
+    (MIXED || []).forEach(function (g) {
+      (g.players || []).forEach(function (pl) {
+        add(pl && pl.name, pl && pl.club, "혼성 에버 " + String((g && g.avg) || "미기재"),
+          "mixed|" + String((pl && pl.name) || "").trim() + "|" + String((pl && pl.club) || "").trim() + "|" + String((g && g.avg) || ""));
+      });
+    });
+    (TRIO || []).forEach(function (c) {
+      [["g1", "3인조 1조"], ["g2", "3인조 2조"], ["g3", "3인조 3조"]].forEach(function (pair) {
+        var grp = c && c[pair[0]];
+        ((grp && grp.members) || []).forEach(function (raw) {
+          var nm = String(raw || "").trim();
+          var sp = (typeof spacedNames === "function") ? spacedNames(nm) : null;
+          (sp || [nm]).forEach(function (n) {
+            add(n, c && c.club, pair[1],
+              "trio|" + String(n || "").replace(/\(.*?\)/g, "").trim() + "|" + String((c && c.club) || "").trim());
+          });
+        });
+      });
+    });
+    var teams = Array.isArray(extraTeams) ? extraTeams : scotchList();
+    teams.forEach(function (t) {
+      if (!t) return;
+      add(t.p1, t.c1, "스카치 " + t.no + "번 선수 1", "scotch|" + t.no + "|p1");
+      add(t.p2, t.c2, "스카치 " + t.no + "번 선수 2", "scotch|" + t.no + "|p2");
+    });
+    return out;
+  }
+  /* 이름이 정확히 같은 후보들 — 클럽이 여럿이면 동명이인이라 자동 선택하지 않습니다 */
+  function scotchExactCandidates(name, extraTeams) {
+    var q = String(name || "").trim().replace(/\s+/g, "");
+    if (!q) return [];
+    return scotchPlayerCandidates(extraTeams).filter(function (r) {
+      return r.name.replace(/\s+/g, "") === q;
+    });
+  }
+  function scotchUniqueClub(name, extraTeams) {
+    var clubs = {};
+    scotchExactCandidates(name, extraTeams).forEach(function (r) { if (r.club) clubs[r.club] = true; });
+    var list = Object.keys(clubs);
+    return list.length === 1 ? list[0] : "";
+  }
 
   /* 🙋 여구함: 예전 단일 문자열(memo: "여구함: 김보성(조이)")도 목록으로 읽어 줍니다.
      저장은 memoList(배열) + memo(호환용 문자열) 두 가지를 같이 씁니다. */
@@ -5579,7 +5649,9 @@
     arr.forEach(function (t, i) {
       if (!t) return;
       var no = Number(t.no) || (i + 1);
-      var team = { no: no, p1: String(t.p1 || "").trim(), p2: String(t.p2 || "").trim() };
+      var team = { no: no, p1: String(t.p1 || "").trim(), p2: String(t.p2 || "").trim(),
+        c1: String(t.c1 || "").trim(), c2: String(t.c2 || "").trim(),
+        ref1: String(t.ref1 || "").trim(), ref2: String(t.ref2 || "").trim() };
       byNo[no] = team;
     });
     var limit = Math.max(capacity, 36);
@@ -5629,9 +5701,10 @@
     return bar;
   }
 
-  function scotchNameLine(name) {
+  function scotchNameLine(name, club) {
     var line = el("div", "scotch-p");
     line.appendChild(document.createTextNode(name || ""));
+    if (String(club || "").trim()) line.appendChild(el("span", "scotch-p-club", String(club).trim()));
     return line;
   }
 
@@ -5678,6 +5751,10 @@
       if (!team) { team = { no: t.no, p1: "", p2: "" }; draft.scotch.teams.push(team); }
       team.p1 = names[0] || "";
       team.p2 = names[1] || "";
+      /* 클럽명은 동명이인이 아닐 때만 기존 명단에서 불러옵니다. 여럿이면 편집창에서 직접 골라야 합니다 */
+      team.c1 = scotchUniqueClub(team.p1, draft.scotch.teams);
+      team.c2 = scotchUniqueClub(team.p2, draft.scotch.teams);
+      team.ref1 = ""; team.ref2 = "";
       requestSaveRoster();
     });
   }
@@ -5700,8 +5777,8 @@
         });
       }
     } else {
-      body.appendChild(scotchNameLine(t.p1));
-      if (t.p2) body.appendChild(scotchNameLine(t.p2));
+      body.appendChild(scotchNameLine(t.p1, t.c1));
+      if (t.p2) body.appendChild(scotchNameLine(t.p2, t.c2));
       else body.appendChild(el("span", "scotch-p tbd", "미정"));
     }
     card.appendChild(body);
@@ -5712,7 +5789,7 @@
     var wrap = el("div", "scotch-wrap");
     wrap.appendChild(scotchBar());
     var list = scotchList().filter(function (t) {
-      return matches([String(t.no), t.p1, t.p2].join(" "), q);
+      return matches([String(t.no), t.p1, t.c1, t.p2, t.c2].join(" "), q);
     });
     if (!list.length) { wrap.appendChild(emptyState()); return wrap; }
     var grid = el("div", "scotch-grid");
@@ -6518,7 +6595,7 @@
         });
       });
     });
-    scotchList().forEach(function (t) { add(t.p1, "", null); add(t.p2, "", null); });
+    scotchList().forEach(function (t) { add(t.p1, t.c1, null); add(t.p2, t.c2, null); });
     out.sort(function (a, b) { return a.name.localeCompare(b.name, "ko"); });
     return out;
   }
@@ -8211,8 +8288,8 @@
         var b = el("div", "scotch-players");
         if (!t.p1 && !t.p2) b.appendChild(el("span", "scotch-open-text", "접수 가능"));
         else {
-          if (t.p1) b.appendChild(scotchNameLine(t.p1));
-          b.appendChild(t.p2 ? scotchNameLine(t.p2) : el("span", "scotch-p tbd", "미정"));
+          if (t.p1) b.appendChild(scotchNameLine(t.p1, t.c1));
+          b.appendChild(t.p2 ? scotchNameLine(t.p2, t.c2) : el("span", "scotch-p tbd", "미정"));
         }
         card.appendChild(b);
         gridp.appendChild(card);
@@ -10641,6 +10718,8 @@
     }
 
     head.appendChild(editField("마감 안내", sc.deadline || "", "예: 12/14까지", function (v) { sc.deadline = v; }));
+    head.appendChild(el("div", "scotch-edit-hint",
+      "선수 이름을 적으면 기존 명단에서 찾아 클럽을 보여 줘요. 동명이인은 목록에서 직접 골라 주세요. 클럽명은 선수마다 따로 고칠 수 있고, 이 대회 참가 기준이라 회원 정보와 분리해 저장돼요."));
 
     /* 🙋 여구함: 여러 명을 넣고, 고치고, ✕로 빼는 목록 (예전 문자열 memo와 호환) */
     if (!Array.isArray(sc.memoList)) sc.memoList = scotchMemoList(sc);
@@ -10729,6 +10808,7 @@
       slotOwners.forEach(function (o, n) {
         var inp = slotInputs[n];
         if (inp) o.t[o.key] = String(inp.value || "");
+        if (o.clubInp) o.t[o.clubKey] = String(o.clubInp.value || "");
       });
       Array.prototype.forEach.call(list.children, function (rowEl) {
         if (rowEl.__team) rowEl.classList.toggle("filled", scotchTeamFilled(rowEl.__team));
@@ -10739,9 +10819,13 @@
       if (from === to) return;
       var a = slotInputs[from], b = slotInputs[to];
       if (!a || !b) return;
-      var tmp = a.value;
-      a.value = b.value;
-      b.value = tmp;
+      var oa = slotOwners[from], ob = slotOwners[to];
+      var tmp = a.value; a.value = b.value; b.value = tmp;
+      if (oa && ob && oa.clubInp && ob.clubInp) {
+        var tc = oa.clubInp.value; oa.clubInp.value = ob.clubInp.value; ob.clubInp.value = tc;
+        var tr = oa.t[oa.refKey] || ""; oa.t[oa.refKey] = ob.t[ob.refKey] || ""; ob.t[ob.refKey] = tr;
+        var td = oa.clubInp.dataset.autoClub || ""; oa.clubInp.dataset.autoClub = ob.clubInp.dataset.autoClub || ""; ob.clubInp.dataset.autoClub = td;
+      }
       scotchSyncAll();
       markNeedsSave();
       queueUnsavedRefresh();
@@ -10749,27 +10833,101 @@
     (sc.teams || []).forEach(function (t, i) {
       if (!t) return;
       if (!t.no) t.no = i + 1;
-      if (!matches([String(t.no), t.p1 || "", t.p2 || ""].join(" "), editFilter)) return;
+      if (!matches([String(t.no), t.p1 || "", t.c1 || "", t.p2 || "", t.c2 || ""].join(" "), editFilter)) return;
       var row = el("div", "scotch-edit-row" + (scotchTeamFilled(t) ? " filled" : ""));
       row.__team = t;
       row.appendChild(el("span", "scotch-edit-no", String(t.no)));
-      [["p1", "선수 1"], ["p2", "선수 2"]].forEach(function (pair) {
-        var key = pair[0];
+      [["p1", "c1", "ref1", "선수 1"], ["p2", "c2", "ref2", "선수 2"]].forEach(function (pair) {
+        var key = pair[0], clubKey = pair[1], refKey = pair[2];
+        var slot = el("div", "scotch-slot");
         var inp = document.createElement("input");
         inp.className = "name-input";
         inp.type = "text";
-        inp.placeholder = pair[1];
+        inp.placeholder = pair[3] + " 이름 검색·입력";
         inp.value = t[key] || "";
-        inp.setAttribute("aria-label", "2인조 스카치 " + t.no + "번 " + pair[1]);
+        inp.setAttribute("aria-label", "2인조 스카치 " + t.no + "번 " + pair[3]);
+        var clubInp = document.createElement("input");
+        clubInp.className = "scotch-club-input";
+        clubInp.type = "text";
+        clubInp.placeholder = pair[3] + " 클럽명";
+        clubInp.value = t[clubKey] || "";
+        clubInp.setAttribute("list", "clubOptions");
+        clubInp.setAttribute("aria-label", "2인조 스카치 " + t.no + "번 " + pair[3] + " 클럽명");
+        clubInp.addEventListener("input", function () {
+          t[clubKey] = clubInp.value;
+          clubInp.dataset.autoClub = "";
+        });
+        var pick = el("div", "scotch-pick");
+        pick.hidden = true;
+        function paintPick() {
+          var q = String(inp.value || "").trim();
+          pick.innerHTML = "";
+          if (!q) { pick.hidden = true; return; }
+          var selfKey = "scotch|" + t.no + "|" + key;
+          var exact = scotchExactCandidates(q, sc.teams).filter(function (r) { return r.key !== selfKey; });
+          var clubs = {};
+          exact.forEach(function (r) { if (r.club) clubs[r.club] = true; });
+          var clubList = Object.keys(clubs);
+          /* 동명이인(클럽이 여럿)이면 자동 선택하지 않고 목록에서 직접 고르게 합니다 */
+          if (clubList.length > 1 && !t[refKey]) {
+            pick.appendChild(el("div", "scotch-pick-warn",
+              "동명이인이에요 — 클럽을 보고 직접 골라 주세요"));
+          }
+          var qKey = q.replace(/\s+/g, "");
+          var shown = scotchPlayerCandidates(sc.teams).filter(function (r) {
+            return r.key !== selfKey && r.name.replace(/\s+/g, "").indexOf(qKey) !== -1;
+          }).slice(0, 8);
+          shown.forEach(function (r) {
+            var btn = el("button", "scotch-pick-btn");
+            btn.type = "button";
+            btn.appendChild(document.createTextNode(r.name + (r.club ? " · " + r.club : " · 클럽 미기재")));
+            if (r.detail) btn.appendChild(el("small", null, r.detail));
+            btn.addEventListener("mousedown", function (e) { e.preventDefault(); });
+            btn.addEventListener("click", function () {
+              inp.value = r.name;
+              t[key] = r.name;
+              clubInp.value = r.club || "";
+              clubInp.dataset.autoClub = "";
+              t[clubKey] = r.club || "";
+              t[refKey] = r.key;
+              row.classList.toggle("filled", scotchTeamFilled(t));
+              updateCount();
+              markNeedsSave();
+              paintPick();
+            });
+            pick.appendChild(btn);
+          });
+          pick.hidden = !pick.children.length;
+        }
         inp.addEventListener("input", function () {
           t[key] = inp.value;
+          t[refKey] = "";
+          /* 클럽이 비었거나 자동 불러온 값이면, 동명이인이 아닐 때만 기존 클럽을 불러옵니다 */
+          if (!clubInp.value || clubInp.dataset.autoClub) {
+            var selfKey2 = "scotch|" + t.no + "|" + key;
+            var clubSet = {};
+            scotchExactCandidates(inp.value, sc.teams).forEach(function (r) {
+              if (r.key !== selfKey2 && r.club) clubSet[r.club] = true;
+            });
+            var clubKeys = Object.keys(clubSet);
+            var uc = clubKeys.length === 1 ? clubKeys[0] : "";
+            clubInp.value = uc;
+            clubInp.dataset.autoClub = uc ? "1" : "";
+            t[clubKey] = uc;
+          }
           row.classList.toggle("filled", scotchTeamFilled(t));
           updateCount();
+          paintPick();
         });
+        inp.addEventListener("focus", paintPick);
+        inp.addEventListener("blur", function () { setTimeout(function () { pick.hidden = true; }, 180); });
+        slot.appendChild(inp);
+        slot.appendChild(clubInp);
+        slot.appendChild(pick);
         var slotIdx = slotInputs.length;
         slotInputs.push(inp);
-        slotOwners.push({ t: t, key: key });
-        row.appendChild(orderCell(inp, slotIdx, { noCtl: true }));
+        slotOwners.push({ t: t, key: key, clubKey: clubKey, refKey: refKey, clubInp: clubInp });
+        row.appendChild(orderCell(slot, slotIdx, { noCtl: true }));
       });
       list.appendChild(row);
     });
@@ -11168,6 +11326,13 @@
         memoList: memoList,
         teams: (((draft.scotch && draft.scotch.teams) || [])).map(function (t, i) {
           var o = { no: Number(t && t.no) || (i + 1), p1: String((t && t.p1) || "").trim(), p2: String((t && t.p2) || "").trim() };
+          /* 선수별 클럽명(대회 참가 기준)·선택한 기존 레코드는 있을 때만 저장합니다 */
+          var c1 = String((t && t.c1) || "").trim(), c2 = String((t && t.c2) || "").trim();
+          var ref1 = String((t && t.ref1) || "").trim(), ref2 = String((t && t.ref2) || "").trim();
+          if (c1) o.c1 = c1;
+          if (c2) o.c2 = c2;
+          if (ref1) o.ref1 = ref1;
+          if (ref2) o.ref2 = ref2;
           return o;
         })
       }
@@ -12589,7 +12754,8 @@
       ((sc && sc.teams) || []).forEach(function (t) {
         var no = Number(t && t.no);
         if (!no) return;
-        m[no] = String((t && t.p1) || "").trim() + "|" + String((t && t.p2) || "").trim();
+        m[no] = String((t && t.p1) || "").trim() + "(" + String((t && t.c1) || "").trim() + ")|" +
+          String((t && t.p2) || "").trim() + "(" + String((t && t.c2) || "").trim() + ")";
       });
       return m;
     }
@@ -15837,7 +16003,6 @@
   var SCORES = {};
   var SCORES_LOADED = false;
   var SCORES_LOADING = false;
-  var SB_SHOW_ALL = {};
   var SB_Q = "";           /* 🏆 실시간 순위 — 이름 검색어(탭을 벗어나면 지움) */
   var SB_SEG = {};        /* 화면에 보여 줄 순위 묶음: { trio: "g12", scotch: "scotch", mixed: "mixed" } */
   var SB_OPEN = {};
@@ -16949,10 +17114,14 @@
         slice.forEach(function (t, idx) {
           var tr = document.createElement("tr");
           tr.appendChild(el("td", "tossp-no", String(t.no || (start + idx + 1))));
-          [t && t.p1, t && t.p2].forEach(function (px) {
+          [[t && t.p1, t && t.c1], [t && t.p2, t && t.c2]].forEach(function (pair) {
             var td = el("td", null);
-            if (isEmptySlot(px)) td.appendChild(el("span", "tossp-muted", "–"));
-            else td.appendChild(el("span", "tossp-pill", playerText(px)));
+            if (isEmptySlot(pair[0])) td.appendChild(el("span", "tossp-muted", "–"));
+            else {
+              var pill = el("span", "tossp-pill", playerText(pair[0]));
+              if (String(pair[1] || "").trim()) pill.appendChild(el("i", null, String(pair[1]).trim()));
+              td.appendChild(pill);
+            }
             tr.appendChild(td);
           });
           tbd.appendChild(tr);
@@ -17218,7 +17387,6 @@
       b.addEventListener("click", function () {
         if (SB_SEG[ev] === s.id) return;
         SB_SEG[ev] = s.id;
-        SB_SHOW_ALL = {};
         SB_Q = "";
         render();
       });
