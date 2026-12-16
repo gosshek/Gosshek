@@ -2449,76 +2449,75 @@
   body.mg-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 
   /* ── A4 조편성표 (.sbp-page 안에서만) — 1조·2조 12팀이 한 장에 ──────── */
-  .mgp-page{padding:11px 13px 7px}
-  .mgp-head{border-bottom:3px solid #0f4c81;padding-bottom:5px;margin-bottom:6px}
+  .mgp-page{padding:14px 16px 10px;background:#f2f4f6}
+  .mgp-head{border-bottom:0;padding-bottom:6px;margin-bottom:6px}
   .mgp-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-  .mgp-eyebrow{font-size:10px;font-weight:800;color:#6b7a8c;letter-spacing:.02em}
-  .mgp-title{font-size:27px;font-weight:900;letter-spacing:-.05em;color:#0f4c81;line-height:1.05;margin-top:2px}
-  .mgp-meta{text-align:right;font-size:10.5px;font-weight:800;color:#374151;line-height:1.45;padding-bottom:2px}
-  .mgp-body{flex:1;display:flex;flex-direction:column;gap:6px;justify-content:flex-start;padding-top:0px}
+  .mgp-eyebrow{font-size:11px;font-weight:700;color:#6b7684;letter-spacing:-.01em}
+  .mgp-title{font-size:25px;font-weight:900;letter-spacing:-.04em;color:#191f28;line-height:1.1;margin-top:2px}
+  .mgp-meta{text-align:right;font-size:11px;font-weight:700;color:#6b7684;line-height:1.45;padding-bottom:2px}
+  .mgp-body{flex:1;display:flex;flex-direction:column;gap:8px;justify-content:flex-start;padding-top:0px}
   .mgp-group{flex:1;display:flex;flex-direction:column;min-height:0}
-  .mgp-gtitle{display:flex;align-items:center;gap:7px;margin:0 0 4px;color:#111;flex:none}
+  .mgp-gtitle{display:flex;align-items:center;gap:7px;margin:0 0 6px;color:#191f28;flex:none}
   .mgp-gtitle b{font-size:16px;font-weight:900;letter-spacing:-.03em}
-  .mgp-gtitle .b{color:#fff;background:#0f4c81;border-radius:4px;padding:2px 8px;font-size:11.5px;font-weight:900;letter-spacing:-.02em}
-  .mgp-gtitle .b.g2{background:#0b7a54}
-  .mgp-gtitle .s{margin-left:auto;font-size:10.5px;font-weight:800;color:#4b5563}
-  .mgp-grid{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:5px}
-  .mgp-team{border:1.5px solid #b9c9da;border-top:5px solid #0f4c81;border-radius:6px;padding:4px 7px 2px;break-inside:avoid;background:#fff;display:flex;flex-direction:column;min-height:0}
-  .mgp-team.g2{border-top-color:#0b7a54}
-  .mgp-th{display:flex;align-items:baseline;gap:5px;border-bottom:1.5px solid #e3e9f0;padding-bottom:2px;margin-bottom:1px;flex:none}
-  .mgp-th b{font-size:17px;font-weight:900;letter-spacing:-.03em;color:#0f4c81;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mgp-team.g2 .mgp-th b{color:#0b6b4a}
-  .mgp-th .m{margin-left:auto;font-size:10px;font-weight:800;color:#4b5563;white-space:nowrap}
-  .mgp-th .m i{font-style:normal;color:#0f4c81}
+  .mgp-gtitle .b{color:#fff;background:#3182f6;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800;letter-spacing:-.02em}
+  .mgp-gtitle .b.g2{background:#0ca678}
+  .mgp-gtitle .s{margin-left:auto;font-size:11px;font-weight:700;color:#6b7684}
+  .mgp-grid{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:7px}
+  .mgp-team{border:0;border-radius:16px;padding:7px 9px 5px;break-inside:avoid;background:#fff;box-shadow:0 2px 10px rgba(25,31,40,.06);display:flex;flex-direction:column;min-height:0}
+  .mgp-team.g2{border-top:0}
+  .mgp-th{display:flex;align-items:baseline;gap:5px;border-bottom:1px solid #eef1f4;padding-bottom:4px;margin-bottom:3px;flex:none}
+  .mgp-th b{font-size:16.5px;font-weight:900;letter-spacing:-.03em;color:#1b64da;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mgp-team.g2 .mgp-th b{color:#0b7a54}
+  .mgp-th .m{margin-left:auto;font-size:10px;font-weight:700;color:#6b7684;white-space:nowrap}
+  .mgp-th .m i{font-style:normal;color:#3182f6}
   .mgp-table{width:100%;border-collapse:collapse;table-layout:fixed}
-  .mgp-table td{font-size:21px;padding:2.6px 0;border-bottom:1px solid #f2f5f8;vertical-align:middle;line-height:1.16}
+  .mgp-table td{font-size:20px;padding:2.3px 0;border-bottom:1px solid #f4f6f8;vertical-align:middle;line-height:1.16}
   .mgp-table tr:last-child td{border-bottom:0}
-  .mgp-table .n{font-weight:800;color:#111;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mgp-table .n.e{color:#9ca3af;font-weight:700;font-size:15px;text-align:center}
-  .mgp-table .lead .n{color:#0f4c81;font-weight:900}
-  .mgp-table .lead td{background:#eef5fc}
-  .mgp-table .c{color:#6b7280;font-size:11.5px;font-weight:800;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px;width:27%}
-  .mgp-table .a{text-align:right;font-weight:800;color:#4b5563;font-size:12px;width:17%;font-variant-numeric:tabular-nums}
-  .mgp-table .a.none{color:#9ca3af;font-weight:700}
-  .mgp-page.tight .mgp-table td{font-size:19px;padding:1.9px 0}
+  .mgp-table .n{font-weight:800;color:#191f28;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mgp-table .n.e{color:#b0b8c1;font-weight:700;font-size:15px;text-align:center}
+  .mgp-table .lead .n{color:#1b64da;font-weight:900}
+  .mgp-table .lead td{background:#eef5ff}
+  .mgp-table .c{color:#6b7684;font-size:11.5px;font-weight:700;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px;width:27%}
+  .mgp-table .a{text-align:right;font-weight:800;color:#4e5968;font-size:12px;width:17%;font-variant-numeric:tabular-nums}
+  .mgp-table .a.none{color:#b0b8c1;font-weight:700}
+  .mgp-page.tight .mgp-table td{font-size:18.5px;padding:1.8px 0}
   .mgp-page.tight .mgp-table .a{font-size:11px}
   .mgp-page.tight .mgp-th b{font-size:15px}
-  .mgp-page.tighter .mgp-table td{font-size:18px;padding:1.4px 0}
+  .mgp-page.tighter .mgp-table td{font-size:17.5px;padding:1.3px 0}
   .mgp-page.tight .mgp-table .c{font-size:10.5px}
   .mgp-page.tighter .mgp-table .c{font-size:10px}
   .mgp-page.tighter .mgp-th b{font-size:14px}
-  .mgp-foot{border-top:1.5px solid #e5e8eb;margin-top:7px;padding-top:4px;display:flex;justify-content:space-between;font-size:9.5px;color:#8b95a3;font-weight:700}
-  /* ── A4 혼성 에버별 전체 명단 (.sbp-page 안에서만) — 선별용, 구간별·큰 이름·체크칸 ── */
-  /* 크기는 --mxp-* 변수로 인원수에 맞춰 자동 조절됩니다 (한 장, 많으면 두 장) */
-  .mxp-page{padding:14px 20px 9px}
-  .mxp-head{flex:none;border-bottom:3px solid #0f4c81;padding-bottom:6px;margin-bottom:8px}
+  .mgp-foot{border-top:0;margin-top:6px;padding-top:2px;display:flex;justify-content:space-between;font-size:10px;color:#8b95a1;font-weight:700}
+  /* ── A4 혼성 에버별 전체 명단 (.sbp-page 안에서만) — 토스 라운드 스타일 ── */
+  .mxp-page{padding:16px 20px 10px;background:#f2f4f6}
+  .mxp-head{flex:none;border-bottom:0;padding-bottom:6px;margin-bottom:8px}
   .mxp-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-  .mxp-eyebrow{font-size:10.5px;font-weight:800;color:#6b7a8c;letter-spacing:.02em}
-  .mxp-title{font-size:var(--mxp-title,29px);font-weight:900;letter-spacing:-.05em;color:#0f4c81;line-height:1.05;margin-top:2px}
-  .mxp-meta{white-space:pre-line;text-align:right;font-size:11.5px;font-weight:800;color:#374151;line-height:1.5;padding-bottom:2px}
-  .mxp-summary{margin-top:5px;font-size:var(--mxp-summary,12px);font-weight:800;color:#374151;line-height:1.45}
-  .mxp-summary b{color:#0f4c81}
+  .mxp-eyebrow{font-size:11px;font-weight:700;color:#6b7684;letter-spacing:-.01em}
+  .mxp-title{font-size:var(--mxp-title,27px);font-weight:900;letter-spacing:-.04em;color:#191f28;line-height:1.08;margin-top:2px}
+  .mxp-meta{white-space:pre-line;text-align:right;font-size:11px;font-weight:700;color:#6b7684;line-height:1.5;padding-bottom:2px}
+  .mxp-summary{margin-top:5px;font-size:var(--mxp-summary,12px);font-weight:700;color:#4e5968;line-height:1.45}
+  .mxp-summary b{color:#1b64da}
   .mxp-body{flex:1 1 auto;min-height:0;overflow:hidden}
-  .mxp-sec{margin-bottom:var(--mxp-secgap,11px)}
-  .mxp-sectitle{display:flex;align-items:center;gap:8px;background:#0f4c81;color:#fff;border-radius:6px;padding:var(--mxp-secpad,5px) 12px;margin-bottom:2px}
-  .mxp-sectitle.none{background:#6b7a8c}
-  .mxp-sectitle b{font-size:var(--mxp-sec,18px);font-weight:900;letter-spacing:-.03em;line-height:1.2}
-  .mxp-sectitle .cnt{margin-left:auto;font-size:12px;font-weight:900}
-  .mxp-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--mxp-colgap,22px)}
-  .mxp-prow{display:flex;align-items:center;gap:var(--mxp-gap,8px);min-height:var(--mxp-row,37px);padding:2px 2px;border-bottom:1px solid #e8eef4;min-width:0}
-  .mxp-check{flex:none;width:var(--mxp-check,16px);height:var(--mxp-check,16px);border:2px solid #9db4c8;border-radius:4px;background:#fff}
-  .mxp-name{font-size:var(--mxp-name,20px);font-weight:900;letter-spacing:-.03em;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
-  .mxp-club{font-size:var(--mxp-club,13px);font-weight:800;color:#4b5563;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mxp-note{font-size:10.5px;font-weight:800;color:#b45309;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mxp-avg{margin-left:auto;flex:none;font-size:var(--mxp-avg,12.5px);font-weight:900;color:#0f4c81;background:#eef5fc;border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums}
-  .mxp-avg.none{color:#8b95a3;background:#f2f4f6}
-  .mxp-foot{flex:none;border-top:1.5px solid #e5e8eb;margin-top:7px;padding-top:4px;display:flex;justify-content:space-between;font-size:9.5px;color:#8b95a3;font-weight:700}
-  /* ── A4 혼성 캡슐 뽑기 (.sbp-page 안에서만) — 점선 따라 잘라 접어 캡슐에 넣는 종이 조각, 전원 한 장 ── */
-  .cap-page{padding:14px 18px 9px}
-  .cap-head{flex:none;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:3px solid #b45309;padding-bottom:6px;margin-bottom:9px}
-  .cap-title{font-size:26px;font-weight:900;letter-spacing:-.05em;color:#b45309;line-height:1.05}
-  .cap-meta{white-space:pre-line;text-align:right;font-size:11.5px;font-weight:800;color:#374151;line-height:1.5}
-  .cap-grid{flex:1 1 auto;min-height:0;display:grid;gap:5px}
+  .mxp-sec{margin-bottom:var(--mxp-secgap,10px);background:#fff;border-radius:16px;padding:7px 11px 5px;box-shadow:0 2px 10px rgba(25,31,40,.05)}
+  .mxp-sectitle{display:flex;align-items:center;gap:8px;background:#e8f3ff;color:#1b64da;border-radius:10px;padding:var(--mxp-secpad,5px) 12px;margin-bottom:4px}
+  .mxp-sectitle.none{background:#f2f4f6;color:#4e5968}
+  .mxp-sectitle b{font-size:var(--mxp-sec,17px);font-weight:900;letter-spacing:-.03em;line-height:1.2}
+  .mxp-sectitle .cnt{margin-left:auto;font-size:12px;font-weight:800}
+  .mxp-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--mxp-colgap,20px)}
+  .mxp-prow{display:flex;align-items:center;gap:var(--mxp-gap,8px);min-height:var(--mxp-row,35px);padding:2px 2px;border-bottom:1px solid #f2f4f6;min-width:0}
+  .mxp-check{flex:none;width:var(--mxp-check,16px);height:var(--mxp-check,16px);border:1.5px solid #cbd5e1;border-radius:6px;background:#fff}
+  .mxp-name{font-size:var(--mxp-name,19px);font-weight:800;letter-spacing:-.03em;color:#191f28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+  .mxp-club{font-size:var(--mxp-club,12.5px);font-weight:700;color:#6b7684;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mxp-note{font-size:10.5px;font-weight:700;color:#d97706;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mxp-avg{margin-left:auto;flex:none;font-size:var(--mxp-avg,12.5px);font-weight:800;color:#1b64da;background:#e8f3ff;border-radius:999px;padding:2px 8px;font-variant-numeric:tabular-nums}
+  .mxp-avg.none{color:#8b95a1;background:#f2f4f6}
+  .mxp-foot{flex:none;border-top:0;margin-top:6px;padding-top:2px;display:flex;justify-content:space-between;font-size:10px;color:#8b95a1;font-weight:700}
+  /* ── A4 혼성 캡슐 뽑기 (.sbp-page 안에서만) ── */
+  .cap-page{padding:16px 18px 10px;background:#f2f4f6}
+  .cap-head{flex:none;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:0;padding-bottom:6px;margin-bottom:8px}
+  .cap-title{font-size:25px;font-weight:900;letter-spacing:-.04em;color:#191f28;line-height:1.08}
+  .cap-meta{white-space:pre-line;text-align:right;font-size:11px;font-weight:700;color:#6b7684;line-height:1.5}
+  .cap-grid{flex:1 1 auto;min-height:0;display:grid;gap:6px}
   .cap-cell{border:1.6px dashed #8a8a8a;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px 4px;min-width:0;min-height:0;overflow:hidden;background:#fff}
   .cap-cell.empty{border-color:#d4d4d4}
   .cap-name{font-size:var(--cap-name,22px);font-weight:900;letter-spacing:-.03em;color:#111;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
