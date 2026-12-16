@@ -3488,6 +3488,12 @@
   .dsp-table td.ctm,.dsp-table td.cpl,.dsp-table tr.tsum > td.tslab{text-align:center !important;padding-left:3px !important;padding-right:3px !important}
   .dsp-table tr.tsum > td.tslab{font-size:10.5px !important;font-weight:800 !important;color:#2b3440 !important}
   .sb-row.rk1 .sb-ptable tfoot td.c-nm,.sb-row.rk2 .sb-ptable tfoot td.c-nm,.sb-row.rk3 .sb-ptable tfoot td.c-nm{color:#333d4b}
+  .signup-alert{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;max-width:min(94vw,460px);width:max-content;
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;
+    background:#191f28;color:#fff;font-size:13.5px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+  .signup-alert button{border:0;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit}
+  .signup-alert .sa-go{background:#3182f6;color:#fff}
+  .signup-alert .sa-ok{background:rgba(255,255,255,.16);color:#fff}
   /* 실시간 순위표 + 전광판 1·2·3위 금·은·동 메탈 대각선 물결 그라데이션 (은은하고 천천히) */
   .sb-row.rk1,.sb-row.top1{
     background:linear-gradient(135deg,rgba(255,212,68,.15) 0%,rgba(255,249,224,.34) 35%,rgba(245,188,42,.12) 56%,rgba(255,240,180,.28) 80%,rgba(245,188,42,.14) 100%) !important;
@@ -11694,7 +11700,7 @@
     b.textContent = on ? "처리 중…" : (admin ? "이메일로 로그인" : (signup ? "이 클럽으로 가입" : "로그인"));
   }
 
-  function afterAuthOK() {
+  function afterAuthOK(isSignup) {
     var pw1 = document.getElementById("authPassword");
     var pw2 = document.getElementById("authPassword2");
     if (pw1) pw1.value = "";
@@ -11708,10 +11714,19 @@
     var msg = (profile.display_name || "회원") + " 님 환영해요 · " + roleLabel(profile.role);
     if (profile.role === "member") msg += " · 관리자 승인 후 명단 수정이 열립니다";
     toast(msg, 4200);
-    /* 📜 로그: 로그인 기록 + 접속자 표시 갱신 */
+    /* 📜 로그: 로그인 기록 + 회원가입 기록 + 접속자 표시 갱신 */
+    if (isSignup && profile) {
+      writeAudit([{
+        kind: "register",
+        action: "회원가입",
+        target: "계정",
+        summary: "[회원가입] " + (profile.club_name ? profile.club_name + " " : "") + (profile.display_name || "회원") + " 가입"
+      }], "register");
+    }
     logAccess("login");
     try { trackPresence(); } catch (e) {}
     paintPresenceBadge();
+    try { checkNewSignups(); } catch (e) {}
   }
 
   function submitClubAuth() {
@@ -11730,7 +11745,7 @@
     job.then(function () {
       setAuthBusy(false, false, signup);
       if (!profile) { authFail("가입이 접수됐어요. 이메일 확인 후 로그인해 주세요."); return; }
-      afterAuthOK();
+      afterAuthOK(signup);
     }).catch(function (err) {
       setAuthBusy(false, false, signup);
       var msg = err && err.message ? err.message : "로그인하지 못했어요.";
@@ -19051,10 +19066,74 @@
         /* 📜 로그: 이 화면에 들어온 것도 접속 기록으로 남깁니다(화면마다 한 번) */
         logAccess("open");
         try { trackPresence(); paintPresence(); } catch (e) {}
+        try { checkNewSignups(); } catch (e) {}
       });
     }).then(bootTick, bootTick);
   } else {
     bootTick();
+  }
+
+  var SIGNUP_SEEN_KEY = "jinwoo-last-signup-at";
+  var signupPollTimer = null;
+  function showSignupAlert(rows, latestAt) {
+    var old = document.getElementById("signupAlertBar");
+    if (old) old.remove();
+    if (!rows || !rows.length) return;
+    var first = rows[0];
+    var who = (first.display_name || "새 회원") + (first.club_name ? " (" + first.club_name + ")" : "");
+    var text = "🆕 새 회원가입: " + who + (rows.length > 1 ? " 외 " + (rows.length - 1) + "명" : "");
+    var bar = document.createElement("div");
+    bar.id = "signupAlertBar";
+    bar.className = "signup-alert";
+    var span = document.createElement("span");
+    span.textContent = text;
+    var goBtn = document.createElement("button");
+    goBtn.type = "button";
+    goBtn.className = "sa-go";
+    goBtn.textContent = "권한 관리";
+    goBtn.onclick = function () {
+      try { localStorage.setItem(SIGNUP_SEEN_KEY, latestAt); } catch (e) {}
+      bar.remove();
+      try { openRoles(); } catch (e) {}
+    };
+    var okBtn = document.createElement("button");
+    okBtn.type = "button";
+    okBtn.className = "sa-ok";
+    okBtn.textContent = "확인";
+    okBtn.onclick = function () {
+      try { localStorage.setItem(SIGNUP_SEEN_KEY, latestAt); } catch (e) {}
+      bar.remove();
+    };
+    bar.appendChild(span);
+    bar.appendChild(goBtn);
+    bar.appendChild(okBtn);
+    document.body.appendChild(bar);
+  }
+  function checkNewSignups() {
+    if (!isAdmin() || DISPLAY_MODE) return;
+    if (!signupPollTimer) {
+      signupPollTimer = setInterval(function () {
+        if (isAdmin() && !document.hidden) checkNewSignups();
+      }, 60000);
+    }
+    supaFetch("/rest/v1/profiles?select=id,display_name,club_name,role,created_at&order=created_at.desc&limit=10")
+      .then(function (rows) {
+        if (!Array.isArray(rows) || !rows.length) return;
+        var latestAt = String(rows[0].created_at || "");
+        if (!latestAt) return;
+        var seenAt = "";
+        try { seenAt = localStorage.getItem(SIGNUP_SEEN_KEY) || ""; } catch (e) {}
+        if (!seenAt) {
+          try { localStorage.setItem(SIGNUP_SEEN_KEY, latestAt); } catch (e) {}
+          return;
+        }
+        var myId = currentUserId();
+        var fresh = rows.filter(function (r) {
+          return r && r.created_at && String(r.created_at) > seenAt && r.id !== myId;
+        });
+        if (fresh.length) showSignupAlert(fresh, latestAt);
+      })
+      .catch(function () {});
   }
 
   startRealtime();
