@@ -9141,6 +9141,23 @@
       if (can3) pairs.push(["g3", "3조"]);
       if (!pairs.length) pairs = [["g1", "1조"]];
     }
+    /* 특정 팀 [수정]으로 열었을 때는 그 팀이 접수한 조만 탭에 띄우고,
+       안 접수한 조는 "+ 1조 추가" / "+ 2조 추가" 버튼으로 필요할 때만 엽니다. */
+    var addableGroups = [];
+    var focusClub = (editFocus && editFocus.tab === "trio" && typeof editFocus.index === "number" && draft && draft.trio)
+      ? draft.trio[editFocus.index] : null;
+    if (focusClub && currentTab !== "trio3") {
+      var activePairs = pairs.filter(function (p) {
+        if (p[0] === "g1" || p[0] === "g2") return isTeamAttending(focusClub[p[0]]);
+        return true;
+      });
+      if (activePairs.length) {
+        pairs.forEach(function (p) {
+          if ((p[0] === "g1" || p[0] === "g2") && !isTeamAttending(focusClub[p[0]])) addableGroups.push(p);
+        });
+        pairs = activePairs;
+      }
+    }
     if (!pairs.some(function (p) { return p[0] === editScope; })) editScope = pairs[0][0];
     pairs.forEach(function (p) {
       var b = el("button", "scope-chip" + (editScope === p[0] ? " active" : ""), p[1]);
@@ -9154,6 +9171,22 @@
       });
       bar.appendChild(b);
     });
+    if (focusClub && addableGroups.length && !rosterLockedForMe("trio12")) {
+      addableGroups.forEach(function (p) {
+        var ab = el("button", "scope-chip", "＋ " + p[1] + " 추가");
+        ab.type = "button";
+        ab.style.borderStyle = "dashed";
+        ab.addEventListener("click", function () {
+          focusClub[p[0]] = { label: "미정" };
+          editScope = p[0];
+          if (editFocus) editFocusBarTextRefresh();
+          editorChrome();
+          renderEditor();
+          markNeedsSave();
+        });
+        bar.appendChild(ab);
+      });
+    }
     return bar;
   }
 
