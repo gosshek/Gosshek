@@ -1942,8 +1942,9 @@
   .sb-saved{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sb-scope{margin-top:6px;font-size:11.5px;font-weight:700;color:var(--text-muted);line-height:1.45;letter-spacing:-.01em}
   .sb-scope b{color:var(--text);font-weight:800}
-  .sb-tools{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:8px;flex-wrap:wrap}
-  .sb-pdf-pair{display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap}
+  .sb-tools{display:flex;align-items:center;justify-content:stretch;gap:5px;margin-top:8px;flex-wrap:nowrap;width:100%}
+  .sb-tools .sb-set{flex:1 1 0;min-width:0;padding:0 5px;height:32px;font-size:12px;white-space:nowrap;justify-content:center;text-align:center}
+  .sb-pdf-pair{display:contents}
   .sb-set{
     flex:0 0 auto;border:1px solid var(--border);background:var(--surface-2);color:var(--text);
     font-family:inherit;font-size:11.5px;font-weight:800;border-radius:9px;padding:6px 10px;cursor:pointer;
@@ -16581,7 +16582,7 @@
     }
     /* 📺 스코어보드 모드: 관리자·‘실시간 순위’ 권한을 받은 임원 — 새 탭으로 ?display=1 열기 */
     if (canOpenDisplay()) {
-      var dspBtn = el("button", "sb-set sb-display", "📺 스코어보드 모드");
+      var dspBtn = el("button", "sb-set sb-display", "📺 스코어보드");
       dspBtn.type = "button";
       dspBtn.setAttribute("aria-label", "모니터용 스코어보드 화면을 새 탭으로 열기");
       dspBtn.addEventListener("click", openDisplay);
