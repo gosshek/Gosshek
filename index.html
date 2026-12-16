@@ -2236,28 +2236,28 @@
   .sbp-land-table td.lt{font-weight:900;font-variant-numeric:tabular-nums;text-align:right;padding-right:5px;background:#f7f9fb}
   .sbp-land-table td.le{color:#888}
   .sbp-page.land .sbp-foot{padding-top:5px}
-  /* 3인조(12팀/장)·스카치(18팀/장) A4 1페이지 맞춤 콤팩트 규격 */
-  .sbp-page.sbp-trio{padding:16px 20px 12px}
+  /* 3인조(12팀/장)·스카치(18팀/장) A4 1페이지 여백 없이 크게 채우는 규격 */
+  .sbp-page.sbp-trio{padding:14px 18px 10px}
   .sbp-page.sbp-trio .sbp-head{padding-bottom:4px;margin-bottom:5px}
   .sbp-page.sbp-trio .sbp-title{font-size:16px}
   .sbp-page.sbp-trio .sbp-kicker{font-size:19px}
-  .sbp-page.sbp-trio .sbp-table th,.sbp-page.sbp-trio .sbp-table td{padding:1.5px 2px;font-size:11.5px;line-height:1.15}
-  .sbp-page.sbp-trio .sbp-table td.sbp-rank{font-size:13px}
-  .sbp-page.sbp-trio .sbp-table td.sbp-club,.sbp-page.sbp-trio .sbp-table td.sbp-name{padding:1.5px 4px;font-size:11.5px}
-  .sbp-page.sbp-trio .sbp-table td.sbp-tot{font-size:12px}
-  .sbp-page.sbp-trio .sbp-table tr.sbp-sum td{padding:1.5px 2px;font-size:11px}
-  .sbp-page.sbp-trio .sbp-table tr.sbp-sum td.sbp-tot{font-size:12px}
-  .sbp-page.sbp-scotch{padding:14px 20px 10px}
+  .sbp-page.sbp-trio .sbp-table th,.sbp-page.sbp-trio .sbp-table td{padding:3.2px 2px;font-size:13px;line-height:1.2}
+  .sbp-page.sbp-trio .sbp-table td.sbp-rank{font-size:14.5px}
+  .sbp-page.sbp-trio .sbp-table td.sbp-club,.sbp-page.sbp-trio .sbp-table td.sbp-name{padding:3.2px 5px;font-size:13px}
+  .sbp-page.sbp-trio .sbp-table td.sbp-tot{font-size:13.5px}
+  .sbp-page.sbp-trio .sbp-table tr.sbp-sum td{padding:3px 2px;font-size:12.5px}
+  .sbp-page.sbp-trio .sbp-table tr.sbp-sum td.sbp-tot{font-size:13.5px}
+  .sbp-page.sbp-scotch{padding:12px 18px 10px}
   .sbp-page.sbp-scotch .sbp-head{padding-bottom:3px;margin-bottom:4px}
-  .sbp-page.sbp-scotch .sbp-title{font-size:15px}
-  .sbp-page.sbp-scotch .sbp-kicker{font-size:18px}
+  .sbp-page.sbp-scotch .sbp-title{font-size:15.5px}
+  .sbp-page.sbp-scotch .sbp-kicker{font-size:18.5px}
   .sbp-page.sbp-scotch .sbp-venue,.sbp-page.sbp-scotch .sbp-line,.sbp-page.sbp-scotch .sbp-sub{font-size:10px;margin-top:1px}
-  .sbp-page.sbp-scotch .sbp-table th,.sbp-page.sbp-scotch .sbp-table td{padding:1px 2px;font-size:10.5px;line-height:1.12}
-  .sbp-page.sbp-scotch .sbp-table td.sbp-rank{font-size:12px}
-  .sbp-page.sbp-scotch .sbp-table td.sbp-club,.sbp-page.sbp-scotch .sbp-table td.sbp-name{padding:1px 4px;font-size:10.5px}
-  .sbp-page.sbp-scotch .sbp-table td.sbp-tot{font-size:11px}
-  .sbp-page.sbp-scotch .sbp-table tr.sbp-sum td{padding:1px 2px;font-size:10px}
-  .sbp-page.sbp-scotch .sbp-table tr.sbp-sum td.sbp-tot{font-size:11px}
+  .sbp-page.sbp-scotch .sbp-table th,.sbp-page.sbp-scotch .sbp-table td{padding:2.7px 2px;font-size:12.2px;line-height:1.18}
+  .sbp-page.sbp-scotch .sbp-table td.sbp-rank{font-size:13.5px}
+  .sbp-page.sbp-scotch .sbp-table td.sbp-club,.sbp-page.sbp-scotch .sbp-table td.sbp-name{padding:2.7px 5px;font-size:12.2px}
+  .sbp-page.sbp-scotch .sbp-table td.sbp-tot{font-size:12.8px}
+  .sbp-page.sbp-scotch .sbp-table tr.sbp-sum td{padding:2.5px 2px;font-size:11.8px}
+  .sbp-page.sbp-scotch .sbp-table tr.sbp-sum td.sbp-tot{font-size:12.8px}
   /* PDF 도구를 못 불러왔을 때만 쓰는 마지막 수단(인쇄) — 이때도 기록지만 나옵니다 */
   @media print{
     @page{size:A4 portrait;margin:0}
@@ -15950,44 +15950,40 @@
         if (noW > 8) noW -= 1.5;
         lead = 100 - 7 - noW - totW - games * (gw0 + hw0);
       }
-      var outM = [{ w: 7 }, { w: noW }, { w: lead }];
-      for (var k = 0; k < games; k++) { outM.push({ w: gw0 }); outM.push({ w: hw0 }); }
+      var outM = [{ w: 7 }, { w: noW }, { w: lead }, { w: hw0 }];
+      for (var k = 0; k < games; k++) outM.push({ w: gw0 });
       outM.push({ w: totW });
       return outM;
     }
     if (ev === "mixed") {
-      /* 혼성 개인 순위: 순위 | 성명 | (게임·핸디)… | 총점 — 소속 열 없음 */
-      var mgw = 12.5, mhw = 8.5, mtot = 13;
-      var mname = 100 - 7 - mtot - games * (mgw + mhw);
-      while (mname < 24 && (mgw > 8 || mhw > 6)) {
-        if (mgw > 8) mgw -= 1.2;
-        if (mhw > 6) mhw -= 0.8;
-        mname = 100 - 7 - mtot - games * (mgw + mhw);
-      }
-      var outP = [{ w: 7 }, { w: mname }];
-      for (var mk = 0; mk < games; mk++) { outP.push({ w: mgw }); outP.push({ w: mhw }); }
+      /* 혼성 개인 순위: 순위 | 성명 | 핸디 | 게임… | 총점 — 소속 열 없음 */
+      var mgw = 13.5, mhw = 9, mtot = 13.5;
+      var mname = 100 - 7 - mtot - mhw - games * mgw;
+      var outP = [{ w: 7 }, { w: mname }, { w: mhw }];
+      for (var mk = 0; mk < games; mk++) outP.push({ w: mgw });
       outP.push({ w: mtot });
       return outP;
     }
     if (ev === "scotch") {
       var nameW = 28;                                  /* 성명 */
-      var hcW = 9.5;                                  /* 핸디 */
-      var gW = (100 - fixed - nameW - games * hcW) / games;   /* 게임 점수 — 남는 폭 전부 */
+      var hcW = 9.5;                                   /* 핸디 */
+      var gW = (100 - fixed - nameW - hcW) / games;    /* 게임 점수 — 남는 폭 전부 */
       var out = [{ w: 6 }, { w: nameW }];
       if (withNo) out.push({ w: 5 });
-      for (var i = 0; i < games; i++) { out.push({ w: gW }); out.push({ w: hcW }); }
+      out.push({ w: hcW });
+      for (var i = 0; i < games; i++) out.push({ w: gW });
       out.push({ w: 12.5 });
       return out;
     }
-    var g = 11.5;         /* 게임 점수 */
+    var g = 12.5;         /* 게임 점수 */
     var h = 8.5;          /* 핸디 */
-    var rest = 100 - fixed - games * (g + h);
-    if (rest < 30) { g -= 1.2; h -= 0.9; rest = 100 - fixed - games * (g + h); }
-    /* 3게임이면 열이 둘 늘어 소속 칸이 좁아집니다 — 소속(팀·조)이 잘리지 않게 조금 더 나띴 줍니다 */
+    var rest = 100 - fixed - h - games * g;
+    if (rest < 30) { g -= 1.2; rest = 100 - fixed - h - games * g; }
     var club = rest * (games >= 3 ? 0.5 : 0.42), name = rest - club;
     var out = [{ w: 6 }, { w: club }, { w: name }];
     if (withNo) out.push({ w: 5 });
-    for (var i = 0; i < games; i++) { out.push({ w: g }); out.push({ w: h }); }
+    out.push({ w: h });
+    for (var i = 0; i < games; i++) out.push({ w: g });
     out.push({ w: 12.5 });
     return out;
   }
@@ -16039,11 +16035,11 @@
       tr.appendChild(el("td", "sbp-name", sbPdfName(p, ev, pi) +
         (ev === "trio" && r.team.group === 3 && p.avg ? " (에버 " + p.avg + ")" : "")));
       if (teamMode) tr.appendChild(el("td", "sbp-no", String(pi + 1)));
+      tr.appendChild(el("td", "sbp-hc", sbHcText(hc)));
       for (var gi = 0; gi < games; gi++) {
         var v = p["g" + (gi + 1)];
         var has = (v !== null && v !== undefined && v !== "");
         tr.appendChild(el("td", "sbp-num" + (has ? "" : " sbp-empty"), has ? String(v) : "–"));
-        tr.appendChild(el("td", "sbp-hc", sbHcText(hc)));
       }
       if (teamMode) {
         /* 선수 칸에도 개인 합계를 채웁니다 (선수 3명 합 = 맨 아래 팀 합계) */
@@ -16059,10 +16055,10 @@
       sr.className = "sbp-sum";
       sr.appendChild(el("td", "sbp-sumlabel", "팀 합계"));
       sr.appendChild(el("td", "sbp-no", ""));
+      sr.appendChild(el("td", "sbp-hc", sbHcText(r.hc)));
       for (var g2 = 0; g2 < games; g2++) {
         var pr = r.per[g2];
         sr.appendChild(el("td", "sbp-num" + (pr.n ? "" : " sbp-empty"), pr.n ? sbFmt(pr.raw) : "–"));
-        sr.appendChild(el("td", "sbp-hc", sbHcText(pr.hc)));
       }
       sr.appendChild(el("td", "sbp-tot", r.entered ? sbFmt(r.total) : "–"));
       rows.push(sr);
@@ -16127,10 +16123,10 @@
     no.title = r.size + "명 팀";
     tr.appendChild(no);
     tr.appendChild(el("td", "sbp-name", r.leader ? r.leader + " 팀" : "팀장 미정"));
+    tr.appendChild(el("td", "sbp-hc", r.hc > 0 ? "+" + r.hc : "–"));
     for (var gi = 0; gi < games; gi++) {
       var pr = r.per[gi];
       tr.appendChild(el("td", "sbp-num" + (pr.n ? "" : " sbp-empty"), pr.n ? sbFmt(pr.raw) : "–"));
-      tr.appendChild(el("td", "sbp-hc", pr.hc > 0 ? "+" + pr.hc : "–"));
     }
     tr.appendChild(el("td", "sbp-tot", r.entered ? sbFmt(r.total) : "–"));
     return [tr];
@@ -16187,9 +16183,9 @@
       : ev === "scotch" ? ["순위", "성명", "순서"]
       : ["순위", "소속", "성명", "순서"];
     cols.forEach(function (x) { htr.appendChild(el("th", null, x)); });
+    htr.appendChild(el("th", null, "핸디"));
     for (var i = 0; i < games; i++) {
       htr.appendChild(el("th", null, (i + 1) + "게임"));
-      htr.appendChild(el("th", null, "핸디"));
     }
     htr.appendChild(el("th", null, "총점"));
     thead.appendChild(htr);
@@ -16342,9 +16338,10 @@
       box.appendChild(el("div", "sbp-land-title", sec.title + " (" + sec.rows.length + "팀)"));
       var table = el("table", "sbp-land-table");
       var cg = document.createElement("colgroup");
-      var nameW = sec.games >= 3 ? 40 : 46;
-      var gameW = sec.games >= 3 ? 13 : 15;
-      [9, nameW].concat(Array(sec.games).fill(gameW)).concat([100 - 9 - nameW - sec.games * gameW])
+      var nameW = sec.games >= 3 ? 34 : 38;
+      var hcW = 9;
+      var gameW = sec.games >= 3 ? 11.5 : 14;
+      [8, nameW, hcW].concat(Array(sec.games).fill(gameW)).concat([100 - 8 - nameW - hcW - sec.games * gameW])
         .forEach(function (w) {
           var col = document.createElement("col");
           col.style.width = w + "%";
@@ -16353,7 +16350,7 @@
       table.appendChild(cg);
       var thead = document.createElement("thead");
       var htr = document.createElement("tr");
-      ["순위", "팀"].forEach(function (t) { htr.appendChild(el("th", null, t)); });
+      ["순위", "팀", "핸디"].forEach(function (t) { htr.appendChild(el("th", null, t)); });
       for (var gi = 0; gi < sec.games; gi++) htr.appendChild(el("th", null, (gi + 1) + "게임"));
       htr.appendChild(el("th", null, "총점"));
       thead.appendChild(htr);
@@ -16362,7 +16359,7 @@
       if (!sec.rows.length) {
         var etr = document.createElement("tr");
         var etd = el("td", "le", "아직 순위가 없습니다");
-        etd.colSpan = 3 + sec.games;
+        etd.colSpan = 4 + sec.games;
         etr.appendChild(etd);
         tbody.appendChild(etr);
       }
@@ -16375,9 +16372,10 @@
         if (lab.sub) tdName.appendChild(el("small", null, lab.sub));
         tdName.title = lab.main + (lab.sub ? " · " + lab.sub : "");
         tr.appendChild(tdName);
+        tr.appendChild(el("td", "lg" + (r.hc > 0 ? "" : " le"), r.hc > 0 ? "+" + r.hc : "–"));
         for (var g2 = 0; g2 < sec.games; g2++) {
-          var per = r.per[g2] || { n: 0, total: 0 };
-          tr.appendChild(el("td", "lg" + (per.n ? "" : " le"), per.n ? sbFmt(per.total) : "–"));
+          var per = r.per[g2] || { n: 0, raw: 0, total: 0 };
+          tr.appendChild(el("td", "lg" + (per.n ? "" : " le"), per.n ? sbFmt(per.raw) : "–"));
         }
         tr.appendChild(el("td", "lt" + (r.entered ? "" : " le"), r.entered ? sbFmt(r.total) : "–"));
         tbody.appendChild(tr);
