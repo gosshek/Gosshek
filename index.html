@@ -16624,12 +16624,20 @@
     var stage = sbPdfStage();
     var g = (CONFIG && CONFIG.guide) || {};
     var pages = [];
+    function playerText(x) {
+      if (x && typeof x === "object") return String(x.name || "").trim();
+      return String(x || "").trim();
+    }
+    function isEmptySlot(x) {
+      var s = playerText(x);
+      return !s || isAbsentText(s);
+    }
     if (kind === "trio") {
       [1, 2, 3].forEach(function (grp) {
         var rows = [];
         (TRIO || []).forEach(function (c) {
           var arr = (grp === 1 ? c.g1 : grp === 2 ? c.g2 : c.g3) || [];
-          var filled = arr.filter(function (x) { return !isAbsent(x); });
+          var filled = arr.filter(function (x) { return !isEmptySlot(x); });
           if (filled.length) rows.push({ club: c.club + " · " + grp + "조", players: arr });
         });
         if (!rows.length) return;
@@ -16646,6 +16654,11 @@
           head.appendChild(ln);
           page.appendChild(head);
           var table = el("table", "sbp-table");
+          var cg = document.createElement("colgroup");
+          ["8%", "26%", "22%", "22%", "22%"].forEach(function (w) {
+            var c = document.createElement("col"); c.style.width = w; cg.appendChild(c);
+          });
+          table.appendChild(cg);
           var thead = document.createElement("thead");
           var htr = document.createElement("tr");
           ["번호", "소속(팀)", "선수 1", "선수 2", "선수 3"].forEach(function (h) { htr.appendChild(el("th", null, h)); });
@@ -16654,13 +16667,13 @@
           var tbody = document.createElement("tbody");
           slice.forEach(function (r, idx) {
             var tr = document.createElement("tr");
-            tr.appendChild(el("td", "sbp-no", String(i + idx + 1)));
+            tr.appendChild(el("td", "sbp-rank", String(i + idx + 1)));
             tr.appendChild(el("td", "sbp-club", r.club));
             for (var pi = 0; pi < 3; pi++) {
               var p = r.players[pi];
-              var nm = p && typeof p === "object" ? (p.name || "") : String(p || "");
+              var nm = playerText(p);
               var av = p && typeof p === "object" && p.avg ? " (" + p.avg + ")" : "";
-              tr.appendChild(el("td", "sbp-name", (nm && !isAbsent(nm)) ? (nm + av) : "–"));
+              tr.appendChild(el("td", "sbp-name", (!isEmptySlot(p)) ? (nm + av) : "–"));
             }
             tbody.appendChild(tr);
           });
@@ -16675,8 +16688,8 @@
         }
       });
     } else {
-      var srows = (SCOTCH || []).filter(function (t) {
-        return !isAbsent(t.p1) || !isAbsent(t.p2);
+      var srows = ((SCOTCH && SCOTCH.teams) || []).filter(function (t) {
+        return !isEmptySlot(t && t.p1) || !isEmptySlot(t && t.p2);
       });
       for (var si = 0; si < srows.length; si += 24) {
         var sslice = srows.slice(si, si + 24);
@@ -16691,6 +16704,11 @@
         shead.appendChild(sln);
         spage.appendChild(shead);
         var stable = el("table", "sbp-table");
+        var scg = document.createElement("colgroup");
+        ["12%", "44%", "44%"].forEach(function (w) {
+          var c = document.createElement("col"); c.style.width = w; scg.appendChild(c);
+        });
+        stable.appendChild(scg);
         var sthead = document.createElement("thead");
         var shtr = document.createElement("tr");
         ["번호", "선수 1", "선수 2"].forEach(function (h) { shtr.appendChild(el("th", null, h)); });
@@ -16699,9 +16717,9 @@
         var stbody = document.createElement("tbody");
         sslice.forEach(function (t, idx) {
           var tr = document.createElement("tr");
-          tr.appendChild(el("td", "sbp-no", String(si + idx + 1)));
-          tr.appendChild(el("td", "sbp-name", isAbsent(t.p1) ? "–" : String(t.p1 || "–")));
-          tr.appendChild(el("td", "sbp-name", isAbsent(t.p2) ? "–" : String(t.p2 || "–")));
+          tr.appendChild(el("td", "sbp-rank", String(si + idx + 1)));
+          tr.appendChild(el("td", "sbp-name", isEmptySlot(t && t.p1) ? "–" : playerText(t.p1)));
+          tr.appendChild(el("td", "sbp-name", isEmptySlot(t && t.p2) ? "–" : playerText(t.p2)));
           stbody.appendChild(tr);
         });
         stable.appendChild(stbody);
