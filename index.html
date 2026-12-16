@@ -6480,6 +6480,12 @@
     });
     mgBuildPlayers();
     if (!prev.length || MG.sig === prevSig) return false;
+    /* 아직 손대지 않은 저장본(스코어보드·조회 화면)은 잘려 나간 배열 대신
+       원본 저장본(MG.rawPlan)으로 다시 매칭해야 초기 명단에 없던 팀장도 살아납니다. */
+    if (MG.rawPlan && (DISPLAY_MODE || MG.savedSig === mgStateSigFrom(prev))) {
+      mgApplyPlan(MG.rawPlan);
+      return true;
+    }
     var used = {};
     MG.teams = prev.map(function (recs) {
       var out = [];
@@ -6588,6 +6594,7 @@
   }
 
   function mgApplyPlan(plan) {
+    MG.rawPlan = plan;
     MG.teamCount = MG_TEAMS; MG.group1 = MG_G1;
     mgBuildPlayers();
     var teams = mgEmptyTeams(), leaderKeys = {}, used = {};
@@ -6621,6 +6628,12 @@
     MG.savedAt = plan.savedAt || null;
     MG.undo = []; MG.redo = [];
     MG.savedSig = mgStateSig();
+  }
+  function mgStateSigFrom(teamsArr) {
+    return JSON.stringify({
+      t: (teamsArr || []).map(function (t) { return t.map(function (p) { return p.key; }); }),
+      l: Object.keys(MG.leaderKeys).sort()
+    });
   }
   /* 저장된 상태와 지금 화면이 같은지 — 저장 버튼·변경 표시 기준 */
   function mgStateSig() {
@@ -11677,6 +11690,7 @@
     var touched = false;
     var configRow = null;
     var mixedGroupsRow = null;
+    var mixedUpdated = false;
     /* 2인조 스카치: DB에 저장본이 없으면 index.html 기본 명단을 그대로 보여줍니다 */
     SCOTCH = clone(BASE_SCOTCH);
     overrideRows.forEach(function (r) {
@@ -11697,7 +11711,7 @@
       } else if (r.id === "mixed_groups") {
         mixedGroupsRow = r;
       } else if (r.id === "mixed") {
-        if (r.data && Array.isArray(r.data.groups) && r.data.groups.length) { MIXED = r.data.groups; touched = true; }
+        if (r.data && Array.isArray(r.data.groups) && r.data.groups.length) { MIXED = r.data.groups; mixedUpdated = true; touched = true; }
       } else if (r.id === "scotch") {
         if (r.data && Array.isArray(r.data.teams) && r.data.teams.length) { SCOTCH = normalizeScotch(r.data); touched = true; }
       } else if (r.id.indexOf("club:") === 0) {
@@ -11738,7 +11752,7 @@
           (DISPLAY_MODE || (!MG.loading && !(MG.loaded && mgDirty())))) {
         var planSavedAt = plan.savedAt || mixedGroupsRow.updated_at || null;
         if (planSavedAt && MG.localSavedAt && planSavedAt >= MG.localSavedAt) MG.localSavedAt = null;
-        if (planSavedAt && planSavedAt !== MG.savedAt &&
+        if (planSavedAt && (planSavedAt !== MG.savedAt || mixedUpdated) &&
             !(MG.localSavedAt && planSavedAt < MG.localSavedAt)) {
           var planCopy = {};
           Object.keys(plan).forEach(function (k) { planCopy[k] = plan[k]; });
@@ -11751,6 +11765,7 @@
       }
     } catch (e) {}
     if (!planApplied) { try { mgEnsurePlan(); } catch (e) {} }
+    if (DISPLAY_MODE && touched) { try { DSP.key = ""; dspRender(false); } catch (e) {} }
     return touched;
   }
 
