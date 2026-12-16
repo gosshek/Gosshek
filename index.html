@@ -17993,8 +17993,8 @@
     for (var hi = 0; hi < games; hi++) hcSum += (r.per[hi] || {}).hc || 0;
     sr.appendChild(dspTd("numv hcv" + (hcSum !== 0 ? "" : " off"), sbHcText(hcSum)));
     for (var gj = 0; gj < games; gj++) {
-      var per = r.per[gj] || { n: 0, total: 0 };
-      sr.appendChild(dspTd("numv gv" + (per.n ? "" : " off"), per.n ? sbFmt(per.total) : "–"));
+      var per = r.per[gj] || { n: 0, raw: 0, total: 0 };
+      sr.appendChild(dspTd("numv gv" + (per.n ? "" : " off"), per.n ? sbFmt(per.raw) : "–"));
     }
     sr.appendChild(dspTd("numv csum" + (r.entered ? "" : " off"), r.entered ? sbFmt(r.total) : "–"));
     tb.appendChild(sr);
