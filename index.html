@@ -1184,6 +1184,23 @@
     border-radius:9px;padding:6px 8px;cursor:pointer;line-height:1.35;overflow-wrap:anywhere}
   .scotch-pick-btn:active{transform:translateY(1px)}
   .scotch-pick-btn small{display:block;font-size:10.5px;font-weight:700;color:var(--text-muted)}
+  /* 선수 선택 버튼 — 이름 칸에 치지 않고 혼성 명단에서 골라 넣습니다 */
+  .scotch-select-btn{width:100%;min-width:0;min-height:44px;font:inherit;font-size:15px;font-weight:800;
+    color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:11px;
+    padding:8px 26px 8px 8px;text-align:center;cursor:pointer;position:relative;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .scotch-select-btn::after{content:"▾";position:absolute;right:9px;top:50%;transform:translateY(-50%);
+    font-size:12px;font-weight:900;color:var(--text-muted)}
+  .scotch-select-btn.empty{color:var(--text-muted);font-weight:750;border-style:dashed}
+  .scotch-select-btn:active{transform:translateY(1px)}
+  .scotch-select-btn[disabled]{cursor:default;opacity:.65}
+  .scotch-direct-input{width:100%}
+  .scotch-pick-foot{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--border);background:var(--surface-2)}
+  .scotch-pick-foot button{flex:1;min-height:44px;border-radius:12px;font-family:inherit;
+    font-size:13px;font-weight:850;cursor:pointer;border:1px solid var(--border);
+    background:var(--surface);color:var(--text);padding:0 8px}
+  .scotch-pick-foot button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
   .scotch-edit-row:last-child{border-bottom:0}
   .scotch-edit-no{font-size:12px;font-weight:900;color:var(--text-muted);text-align:center;font-variant-numeric:tabular-nums}
   .scotch-edit-row.filled .scotch-edit-no{color:var(--accent-text);background:var(--accent-soft);border-radius:6px}
@@ -5611,6 +5628,146 @@
     return list.length === 1 ? list[0] : "";
   }
 
+  /* 👥 혼성 DB 선수 목록 — 스카치 선수는 여기서 골라 넣습니다.
+     동명이인은 클럽·에버가 다른 카드로 전부 나오고, 자동으로 고르지 않습니다. */
+  function scotchMixedPlayers() {
+    var src = (typeof draft !== "undefined" && draft && Array.isArray(draft.mixed)) ? draft.mixed : (MIXED || []);
+    var out = [], byKey = {};
+    (src || []).forEach(function (g) {
+      var avg = String((g && g.avg) || "미기재").trim() || "미기재";
+      ((g && g.players) || []).forEach(function (pl) {
+        var name = String((pl && pl.name) || "").trim().replace(/\(.*?\)/g, "").trim();
+        var club = String((pl && pl.club) || "").trim();
+        if (!name || /^(미정|미접수|불참|미기재)$/.test(name)) return;
+        var key = "mixed|" + name + "|" + club + "|" + avg;
+        if (byKey[key]) return;
+        byKey[key] = true;
+        out.push({ name: name, club: club, avg: avg, key: key,
+          detail: "혼성 에버 " + avg });
+      });
+    });
+    out.sort(function (a, b) {
+      var d = (Number(b.avg) || 0) - (Number(a.avg) || 0);
+      if (d) return d;
+      return a.name.localeCompare(b.name, "ko") || a.club.localeCompare(b.club, "ko");
+    });
+    return out;
+  }
+  function scotchMixedExact(name) {
+    var q = String(name || "").trim().replace(/\s+/g, "");
+    if (!q) return [];
+    return scotchMixedPlayers().filter(function (r) {
+      return r.name.replace(/\s+/g, "") === q;
+    });
+  }
+  /* 선수 선택 창 — 검색해서 이름을 누르면 이름·클럽이 자동으로 들어갑니다.
+     명단에 없는 사람은 아래 [직접 입력]으로 넣을 수 있습니다. */
+  function openScotchPlayerPicker(opts) {
+    opts = opts || {};
+    var old = document.querySelector(".scotch-pick-ov");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var players = scotchMixedPlayers();
+    var ov = el("div", "mgpick scotch-pick-ov");
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-modal", "true");
+    ov.setAttribute("aria-label", opts.title || "선수 선택");
+    var card = el("div", "mgpick-card");
+    var head = el("div", "mgpick-head");
+    var htxt = el("div", "mgpick-htxt");
+    htxt.appendChild(el("div", "mgpick-title", opts.title || "선수 선택"));
+    htxt.appendChild(el("div", "mgpick-sub",
+      "혼성 명단에서 골라 주세요 · 이름·클럽이 자동으로 들어갑니다 · 동명이인은 클럽·에버를 보고 직접 골라 주세요"));
+    head.appendChild(htxt);
+    var x = el("button", "mgpick-x", "✕");
+    x.type = "button";
+    x.setAttribute("aria-label", "닫기");
+    head.appendChild(x);
+    card.appendChild(head);
+    var sw = el("div", "mgpick-search");
+    sw.appendChild(el("span", "mgpick-search-ico", "🔍"));
+    var si = document.createElement("input");
+    si.type = "search";
+    si.className = "mgpick-search-input";
+    si.value = opts.search || "";
+    si.placeholder = "이름 또는 클럽으로 검색";
+    si.setAttribute("aria-label", "선수 검색");
+    si.autocomplete = "off";
+    sw.appendChild(si);
+    card.appendChild(sw);
+    var list = el("div", "mgpick-list");
+    card.appendChild(list);
+    var foot = el("div", "scotch-pick-foot");
+    var directBtn = el("button", null, "✏️ 명단에 없음 · 직접 입력");
+    directBtn.type = "button";
+    foot.appendChild(directBtn);
+    var clearBtn = null;
+    if (opts.allowClear) {
+      clearBtn = el("button", null, opts.clearText || "비우기");
+      clearBtn.type = "button";
+      foot.appendChild(clearBtn);
+    }
+    var cancelBtn = el("button", "primary", "취소");
+    cancelBtn.type = "button";
+    foot.appendChild(cancelBtn);
+    card.appendChild(foot);
+    ov.appendChild(card);
+    var done = false;
+    function close() {
+      document.removeEventListener("keydown", onKey, true);
+      if (ov.parentNode) ov.parentNode.removeChild(ov);
+    }
+    function finish(fn, arg) {
+      if (done) return;
+      done = true;
+      close();
+      if (fn) fn(arg);
+    }
+    function onKey(e) {
+      if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); finish(opts.onCancel); }
+    }
+    document.addEventListener("keydown", onKey, true);
+    x.addEventListener("click", function () { finish(opts.onCancel); });
+    cancelBtn.addEventListener("click", function () { finish(opts.onCancel); });
+    directBtn.addEventListener("click", function () { finish(opts.onDirect); });
+    if (clearBtn) clearBtn.addEventListener("click", function () { finish(opts.onClear); });
+    ov.addEventListener("click", function (e) { if (e.target === ov) finish(opts.onCancel); });
+    function paint() {
+      var q = String(si.value || "").trim().toLowerCase().replace(/\s+/g, "");
+      var pool = players.filter(function (r) {
+        if (!q) return true;
+        return (r.name + r.club).toLowerCase().replace(/\s+/g, "").indexOf(q) !== -1;
+      });
+      list.innerHTML = "";
+      if (!pool.length) {
+        list.appendChild(el("div", "mgpick-none",
+          players.length
+            ? "‘" + si.value + "’와 맞는 선수가 혼성 명단에 없어요.\n아래 [직접 입력]으로 넣어 주세요."
+            : "혼성 명단이 비어 있어요.\n아래 [직접 입력]으로 넣어 주세요."));
+        return;
+      }
+      pool.forEach(function (r) {
+        var sel = !!(opts.currentRef && opts.currentRef === r.key);
+        var row = el("button", "mgpick-row" + (sel ? " sel" : ""));
+        row.type = "button";
+        row.title = r.name + " · " + (r.club || "클럽 미기재") + " · 에버 " + r.avg;
+        row.setAttribute("aria-label", r.name + " " + (r.club || "클럽 미기재") + " 에버 " + r.avg + " 선택");
+        row.appendChild(el("span", "n", (sel ? "✓ " : "") + r.name));
+        row.appendChild(el("span", "c", (r.club || "클럽 미기재") + " · " + r.avg));
+        row.addEventListener("click", function () { finish(opts.onPick, r); });
+        list.appendChild(row);
+      });
+    }
+    si.addEventListener("input", paint);
+    document.body.appendChild(ov);
+    paint();
+    /* 폰에서는 키보드가 바로 뜨지 않게 검색칸을 자동으로 잡지 않습니다 (선택이 기본) */
+    try {
+      if (window.matchMedia && window.matchMedia("(pointer:fine)").matches) {
+        si.focus(); if (si.value) si.select();
+      }
+    } catch (e) {}
+  }
+
   /* 🙋 여구함: 예전 단일 문자열(memo: "여구함: 김보성(조이)")도 목록으로 읽어 줍니다.
      저장은 memoList(배열) + memo(호환용 문자열) 두 가지를 같이 씁니다. */
   function scotchMemoText(list) {
@@ -5708,7 +5865,8 @@
     return line;
   }
 
-  /* 접수 가능 칸을 누르면 이름만 적어 바로 등록합니다 */
+  /* 접수 가능 칸을 누르면 혼성 명단에서 선수 1·2를 골라 바로 등록합니다.
+     키보드로 치지 않고 선택이 기본이고, 명단에 없는 사람만 직접 입력합니다. */
   function scotchQuickRegister(t) {
     if (!canEditScotch()) return;
     if (rosterLockedForMe("scotch")) { toast(lockNoticeText("scotch")); return; }
@@ -5717,45 +5875,83 @@
       toast("저장 안 된 수정이 있어요. 화면 아래 ‘지금 저장’을 먼저 눌러 주세요.", 4200);
       return;
     }
-    askInput({
-      title: t.no + "번 팀 등록",
-      message: "선수 2명 이름을 적어 주세요.",
-      input: { value: "", placeholder: "예: 홍길동, 김철수", label: "선수 이름" },
-      okText: "등록"
-    }).then(function (typed) {
-      if (typed === null) return;
-      var names = String(typed || "").split(/[,/·]+/).map(function (x) { return x.trim(); }).filter(Boolean);
-      if (names.length === 1) {
-        var sp = spacedNames(names[0]);
-        if (sp) names = sp;
-      }
-      if (!names.length) { toast("이름을 적어 주세요"); return; }
-      draft = {
-        title: DATA.title || DEFAULT_TITLE,
-        subtitle: DATA.subtitle || DEFAULT_SUBTITLE,
-        year: DATA.year || 2026,
-        quarter: DATA.quarter || 4,
-        trio: clone(TRIO),
-        mixed: clone(MIXED),
-        scotch: clone(SCOTCH)
-      };
-      editTab = "scotch";
-      editFocus = null;
-      editLocked = false;
-      draftClubNames = draft.trio.map(function (c) { return c.club; });
-      auditBase = clone(draft);
-      markSavedBaseline();
-      if (!draft.scotch || !Array.isArray(draft.scotch.teams)) draft.scotch = normalizeScotch(draft.scotch);
-      var team = null;
-      draft.scotch.teams.forEach(function (x) { if (Number(x.no) === Number(t.no)) team = x; });
-      if (!team) { team = { no: t.no, p1: "", p2: "" }; draft.scotch.teams.push(team); }
-      team.p1 = names[0] || "";
-      team.p2 = names[1] || "";
-      /* 클럽명은 동명이인이 아닐 때만 기존 명단에서 불러옵니다. 여럿이면 편집창에서 직접 골라야 합니다 */
-      team.c1 = scotchUniqueClub(team.p1, draft.scotch.teams);
-      team.c2 = scotchUniqueClub(team.p2, draft.scotch.teams);
-      team.ref1 = ""; team.ref2 = "";
-      requestSaveRoster();
+    var picks = [null, null];
+    function directPick(idx, next) {
+      askInput({
+        title: t.no + "번 팀 선수 " + (idx + 1) + " 직접 입력",
+        message: "혼성 명단에 없는 선수 이름을 적어 주세요.",
+        input: { value: "", placeholder: "예: 홍길동", label: "선수 이름" },
+        okText: "다음"
+      }).then(function (typed) {
+        var name = String(typed || "").trim();
+        if (!name) { if (typed !== null) toast("이름을 적어 주세요"); return; }
+        var exact = scotchMixedExact(name);
+        var clubs = {};
+        exact.forEach(function (r) { if (r.club) clubs[r.club] = true; });
+        if (Object.keys(clubs).length > 1) {
+          /* 동명이인은 자동으로 정하지 않고 선택창에서 클럽을 보고 고르게 합니다 */
+          toast("동명이인이에요 — 클럽을 보고 직접 골라 주세요", 3600);
+          openScotchPlayerPicker({
+            title: t.no + "번 팀 선수 " + (idx + 1) + " 선택",
+            search: name,
+            allowClear: idx === 1,
+            clearText: "선수 2 없이 등록",
+            onPick: function (r) { picks[idx] = r; next(); },
+            onDirect: function () {
+              picks[idx] = { name: name, club: "", key: "" };
+              next();
+            },
+            onClear: function () { picks[idx] = null; next(); },
+            onCancel: function () {}
+          });
+          return;
+        }
+        picks[idx] = { name: name, club: scotchUniqueClub(name), key: "" };
+        next();
+      });
+    }
+    function pickSlot(idx, next) {
+      openScotchPlayerPicker({
+        title: t.no + "번 팀 선수 " + (idx + 1) + " 선택",
+        allowClear: idx === 1,
+        clearText: "선수 2 없이 등록",
+        onPick: function (r) { picks[idx] = r; next(); },
+        onDirect: function () { directPick(idx, next); },
+        onClear: function () { picks[idx] = null; next(); },
+        onCancel: function () {}
+      });
+    }
+    pickSlot(0, function () {
+      pickSlot(1, function () {
+        if (!picks[0] && !picks[1]) return;
+        draft = {
+          title: DATA.title || DEFAULT_TITLE,
+          subtitle: DATA.subtitle || DEFAULT_SUBTITLE,
+          year: DATA.year || 2026,
+          quarter: DATA.quarter || 4,
+          trio: clone(TRIO),
+          mixed: clone(MIXED),
+          scotch: clone(SCOTCH)
+        };
+        editTab = "scotch";
+        editFocus = null;
+        editLocked = false;
+        draftClubNames = draft.trio.map(function (c) { return c.club; });
+        auditBase = clone(draft);
+        markSavedBaseline();
+        if (!draft.scotch || !Array.isArray(draft.scotch.teams)) draft.scotch = normalizeScotch(draft.scotch);
+        var team = null;
+        draft.scotch.teams.forEach(function (x) { if (Number(x.no) === Number(t.no)) team = x; });
+        if (!team) { team = { no: t.no, p1: "", p2: "" }; draft.scotch.teams.push(team); }
+        team.p1 = picks[0] ? picks[0].name : "";
+        team.p2 = picks[1] ? picks[1].name : "";
+        /* 고른 선수의 클럽이 자동으로 들어가고, 선택 기록(ref)도 같이 저장됩니다 */
+        team.c1 = picks[0] ? (picks[0].club || "") : "";
+        team.c2 = picks[1] ? (picks[1].club || "") : "";
+        team.ref1 = picks[0] ? (picks[0].key || "") : "";
+        team.ref2 = picks[1] ? (picks[1].key || "") : "";
+        requestSaveRoster();
+      });
     });
   }
 
@@ -10719,7 +10915,7 @@
 
     head.appendChild(editField("마감 안내", sc.deadline || "", "예: 12/14까지", function (v) { sc.deadline = v; }));
     head.appendChild(el("div", "scotch-edit-hint",
-      "선수 이름을 적으면 기존 명단에서 찾아 클럽을 보여 줘요. 동명이인은 목록에서 직접 골라 주세요. 클럽명은 선수마다 따로 고칠 수 있고, 이 대회 참가 기준이라 회원 정보와 분리해 저장돼요."));
+      "선수 칸을 누르면 혼성 명단에서 골라 넣을 수 있어요. 이름·클럽이 자동으로 들어가고, 동명이인은 클럽·에버를 보고 직접 골라 주세요. 명단에 없는 사람만 직접 입력하세요. 클럽명은 선수마다 따로 고칠 수 있어요."));
 
     /* 🙋 여구함: 여러 명을 넣고, 고치고, ✕로 빼는 목록 (예전 문자열 memo와 호환) */
     if (!Array.isArray(sc.memoList)) sc.memoList = scotchMemoList(sc);
@@ -10827,6 +11023,7 @@
         var td = oa.clubInp.dataset.autoClub || ""; oa.clubInp.dataset.autoClub = ob.clubInp.dataset.autoClub || ""; ob.clubInp.dataset.autoClub = td;
       }
       scotchSyncAll();
+      slotOwners.forEach(function (o) { if (o.paint) o.paint(); });
       markNeedsSave();
       queueUnsavedRefresh();
     }
@@ -10840,12 +11037,17 @@
       [["p1", "c1", "ref1", "선수 1"], ["p2", "c2", "ref2", "선수 2"]].forEach(function (pair) {
         var key = pair[0], clubKey = pair[1], refKey = pair[2];
         var slot = el("div", "scotch-slot");
+        /* 선수 칸은 치는 칸이 아니라 선택 버튼입니다 — 누르면 혼성 명단에서 고릅니다.
+           명단에 없는 사람만 선택창의 [직접 입력]으로 이름 칸이 열립니다. */
+        var selectBtn = el("button", "scotch-select-btn");
+        selectBtn.type = "button";
+        selectBtn.setAttribute("aria-label", "2인조 스카치 " + t.no + "번 " + pair[3] + " 선택");
         var inp = document.createElement("input");
-        inp.className = "name-input";
+        inp.className = "name-input scotch-direct-input";
         inp.type = "text";
-        inp.placeholder = pair[3] + " 이름 검색·입력";
+        inp.placeholder = pair[3] + " 이름 직접 입력";
         inp.value = t[key] || "";
-        inp.setAttribute("aria-label", "2인조 스카치 " + t.no + "번 " + pair[3]);
+        inp.setAttribute("aria-label", "2인조 스카치 " + t.no + "번 " + pair[3] + " 직접 입력");
         var clubInp = document.createElement("input");
         clubInp.className = "scotch-club-input";
         clubInp.type = "text";
@@ -10856,77 +11058,108 @@
         clubInp.addEventListener("input", function () {
           t[clubKey] = clubInp.value;
           clubInp.dataset.autoClub = "";
+          paintSlot();
         });
         var pick = el("div", "scotch-pick");
         pick.hidden = true;
-        function paintPick() {
-          var q = String(inp.value || "").trim();
-          pick.innerHTML = "";
-          if (!q) { pick.hidden = true; return; }
-          var selfKey = "scotch|" + t.no + "|" + key;
-          var exact = scotchExactCandidates(q, sc.teams).filter(function (r) { return r.key !== selfKey; });
+        /* 기존 값이 혼성 명단에 없으면 직접 입력한 사람으로 보고 입력칸을 열어 둡니다 */
+        var directMode = false;
+        (function initMode() {
+          var cur = String(t[key] || "").trim();
+          if (!cur) return;
+          if (t[refKey]) return;
+          var exact = scotchMixedExact(cur);
+          if (!exact.length) { directMode = true; return; }
+          var curClub = String(t[clubKey] || "").trim();
+          if (curClub && !exact.some(function (r) { return r.club === curClub; })) directMode = true;
+        })();
+        function homonymClubs() {
           var clubs = {};
-          exact.forEach(function (r) { if (r.club) clubs[r.club] = true; });
-          var clubList = Object.keys(clubs);
-          /* 동명이인(클럽이 여럿)이면 자동 선택하지 않고 목록에서 직접 고르게 합니다 */
-          if (clubList.length > 1 && !t[refKey]) {
+          scotchMixedExact(inp.value).forEach(function (r) { if (r.club) clubs[r.club] = true; });
+          return Object.keys(clubs);
+        }
+        function paintSlot() {
+          var name = String(inp.value || "").trim();
+          selectBtn.textContent = name || (pair[3] + " 선택");
+          selectBtn.classList.toggle("empty", !name);
+          selectBtn.title = name
+            ? name + " — 눌러서 혼성 명단에서 다시 고르기"
+            : "혼성 명단에서 " + pair[3] + " 고르기";
+          inp.hidden = !directMode;
+          pick.innerHTML = "";
+          /* 동명이인인데 아직 안 골랐으면(선택 기록 없음) 클럽을 보고 고르라고 알려 줍니다 */
+          if (name && !t[refKey] && homonymClubs().length > 1 &&
+              homonymClubs().indexOf(String(clubInp.value || "").trim()) === -1) {
             pick.appendChild(el("div", "scotch-pick-warn",
-              "동명이인이에요 — 클럽을 보고 직접 골라 주세요"));
+              "동명이인이에요 — 위 칸을 눌러 클럽·에버를 보고 직접 골라 주세요"));
           }
-          var qKey = q.replace(/\s+/g, "");
-          var shown = scotchPlayerCandidates(sc.teams).filter(function (r) {
-            return r.key !== selfKey && r.name.replace(/\s+/g, "").indexOf(qKey) !== -1;
-          }).slice(0, 8);
-          shown.forEach(function (r) {
-            var btn = el("button", "scotch-pick-btn");
-            btn.type = "button";
-            btn.appendChild(document.createTextNode(r.name + (r.club ? " · " + r.club : " · 클럽 미기재")));
-            if (r.detail) btn.appendChild(el("small", null, r.detail));
-            btn.addEventListener("mousedown", function (e) { e.preventDefault(); });
-            btn.addEventListener("click", function () {
-              inp.value = r.name;
-              t[key] = r.name;
-              clubInp.value = r.club || "";
+          pick.hidden = !pick.children.length;
+          row.classList.toggle("filled", scotchTeamFilled(t));
+        }
+        function applyPick(r) {
+          directMode = false;
+          inp.value = r.name;
+          t[key] = r.name;
+          clubInp.value = r.club || "";
+          clubInp.dataset.autoClub = "";
+          t[clubKey] = r.club || "";
+          t[refKey] = r.key || "";
+          updateCount();
+          markNeedsSave();
+          paintSlot();
+        }
+        selectBtn.addEventListener("click", function () {
+          if (rosterLockedForMe("scotch")) { toast(lockNoticeText("scotch")); return; }
+          openScotchPlayerPicker({
+            title: t.no + "번 팀 " + pair[3] + " 선택",
+            search: homonymClubs().length > 1 && !t[refKey] ? String(inp.value || "").trim() : "",
+            currentRef: t[refKey] || "",
+            allowClear: !!String(inp.value || "").trim(),
+            clearText: "비우기",
+            onPick: applyPick,
+            onDirect: function () {
+              directMode = true;
+              t[refKey] = "";
+              paintSlot();
+              try { inp.focus(); inp.select(); } catch (e) {}
+            },
+            onClear: function () {
+              directMode = false;
+              inp.value = "";
+              t[key] = "";
+              clubInp.value = "";
               clubInp.dataset.autoClub = "";
-              t[clubKey] = r.club || "";
-              t[refKey] = r.key;
-              row.classList.toggle("filled", scotchTeamFilled(t));
+              t[clubKey] = "";
+              t[refKey] = "";
               updateCount();
               markNeedsSave();
-              paintPick();
-            });
-            pick.appendChild(btn);
+              paintSlot();
+            },
+            onCancel: function () {}
           });
-          pick.hidden = !pick.children.length;
-        }
+        });
         inp.addEventListener("input", function () {
           t[key] = inp.value;
           t[refKey] = "";
-          /* 클럽이 비었거나 자동 불러온 값이면, 동명이인이 아닐 때만 기존 클럽을 불러옵니다 */
+          /* 직접 입력해도 동명이인이 아닐 때만 혼성 명단 클럽을 자동으로 불러옵니다 */
           if (!clubInp.value || clubInp.dataset.autoClub) {
-            var selfKey2 = "scotch|" + t.no + "|" + key;
-            var clubSet = {};
-            scotchExactCandidates(inp.value, sc.teams).forEach(function (r) {
-              if (r.key !== selfKey2 && r.club) clubSet[r.club] = true;
-            });
-            var clubKeys = Object.keys(clubSet);
+            var clubKeys = homonymClubs();
             var uc = clubKeys.length === 1 ? clubKeys[0] : "";
             clubInp.value = uc;
             clubInp.dataset.autoClub = uc ? "1" : "";
             t[clubKey] = uc;
           }
-          row.classList.toggle("filled", scotchTeamFilled(t));
           updateCount();
-          paintPick();
+          paintSlot();
         });
-        inp.addEventListener("focus", paintPick);
-        inp.addEventListener("blur", function () { setTimeout(function () { pick.hidden = true; }, 180); });
+        slot.appendChild(selectBtn);
         slot.appendChild(inp);
         slot.appendChild(clubInp);
         slot.appendChild(pick);
+        paintSlot();
         var slotIdx = slotInputs.length;
         slotInputs.push(inp);
-        slotOwners.push({ t: t, key: key, clubKey: clubKey, refKey: refKey, clubInp: clubInp });
+        slotOwners.push({ t: t, key: key, clubKey: clubKey, refKey: refKey, clubInp: clubInp, paint: paintSlot });
         row.appendChild(orderCell(slot, slotIdx, { noCtl: true }));
       });
       list.appendChild(row);
