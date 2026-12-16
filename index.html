@@ -3172,14 +3172,26 @@
     .dsp-body[data-cols="4"] .dsp-table thead th:nth-child(n+4){padding-right:5px}
     .dsp-body[data-cols="4"] .dsp-table td.cpl,.dsp-body[data-cols="4"] .dsp-table td.ctm{padding-left:5px}
   }
-  /* ---------- 메뉴(종목 제목·머리글·설정) 다듬기 ---------- */
-  .dsp-cell-head{position:relative;padding-left:12px}
-  .dsp-cell-head::before{content:"";position:absolute;left:0;top:2px;bottom:10px;width:4px;border-radius:99px;
-    background:linear-gradient(180deg,#3182f6,#1b64da)}
-  .dsp-cell-title{font-weight:900}
-  .dsp-cell-meta{color:#6b7684;font-weight:800}
-  .dsp-table thead th{background:linear-gradient(180deg,#f7f9fc,#eef2f7);color:#4e5968;
-    box-shadow:inset 0 -1px 0 #dfe3e8}
+  /* ---------- 메뉴(종목 제목·머리글·설정) 토스 스타일 통일 & 4칸 일직선 정렬 ---------- */
+  .dsp-cell{border-radius:18px !important;box-shadow:0 2px 12px rgba(25,31,40,.05),0 0 0 1px rgba(25,31,40,.05)}
+  .dsp-cell-head{position:relative;padding:2px 4px 8px !important;align-items:center !important;gap:6px}
+  .dsp-cell-head::before{display:none}
+  .dsp-cell-title{font-weight:900;color:#191f28}
+  .dsp-cell-meta{color:#6b7684;font-weight:700;background:#f2f4f6;border-radius:999px;padding:3px 9px}
+  .dsp-cell-pg{background:#e8f3ff;color:#1b64da;border-radius:999px;padding:3px 9px;font-weight:800}
+  .dsp-table{border:0 !important}
+  .dsp-table thead th{background:#f2f4f6 !important;color:#4e5968;border:0 !important;box-shadow:none !important;
+    font-weight:800;letter-spacing:-.01em}
+  .dsp-table thead th:first-child{border-radius:10px 0 0 10px !important}
+  .dsp-table thead th:last-child{border-radius:0 10px 10px 0 !important;color:#191f28}
+  @media (min-width:768px){
+    .dsp-body[data-cols="4"] .dsp-cell{padding:12px 10px 10px !important}
+    .dsp-body[data-cols="4"] .dsp-cell-head{min-height:32px;padding:0 2px 8px !important}
+    .dsp-body[data-cols="4"] .dsp-cell-title{font-size:15.5px !important;line-height:1.2}
+    .dsp-body[data-cols="4"] .dsp-cell-meta{font-size:11px !important;line-height:1.2}
+    .dsp-body[data-cols="4"] .dsp-cell-pg{font-size:11px !important;line-height:1.2}
+    .dsp-body[data-cols="4"] .dsp-table thead th{height:28px !important;font-size:11px !important;padding-top:0 !important;padding-bottom:0 !important}
+  }
   .dsp-table thead th:nth-child(4){color:#1b64da}
   .dsp-table thead th:nth-child(7){color:#191f28}
   /* 3게임이면 열이 하나 늘어 총점이 8번째입니다 — 색을 제자리(총점)로 돌립니다 */
