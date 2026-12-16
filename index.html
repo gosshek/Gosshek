@@ -3518,6 +3518,24 @@
   .signup-alert button{border:0;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit}
   .signup-alert .sa-go{background:#3182f6;color:#fff}
   .signup-alert .sa-ok{background:rgba(255,255,255,.16);color:#fff}
+  /* 🖨️ 출력 센터 (관리자·상주임원 전용) */
+  .print-center{display:flex;flex-direction:column;gap:12px}
+  .print-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px}
+  .print-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .print-title{font-size:16px;font-weight:900;color:var(--text)}
+  .print-sub{font-size:12px;font-weight:700;color:var(--text-muted)}
+  .print-hero{width:100%;min-height:46px;border:0;border-radius:12px;background:var(--accent);color:#fff;
+    font-family:inherit;font-size:15px;font-weight:900;cursor:pointer;margin-bottom:10px;
+    display:flex;align-items:center;justify-content:center;gap:6px}
+  .print-hero:disabled{opacity:.55;cursor:default}
+  .print-sec{font-size:12px;font-weight:800;color:var(--text-muted);margin:10px 0 6px}
+  .print-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .print-grid.cols3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .print-btn{min-height:42px;padding:8px 10px;border:1px solid var(--border);border-radius:11px;
+    background:var(--surface-2);color:var(--text);font-family:inherit;font-size:13.5px;font-weight:800;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center}
+  .print-btn:hover{border-color:var(--accent);color:var(--accent-text)}
+  .print-btn:disabled{opacity:.55;cursor:default}
   /* 실시간 순위표 + 전광판 1·2·3위 금·은·동 메탈 대각선 물결 그라데이션 (은은하고 천천히) */
   .sb-row.rk1,.sb-row.top1{
     background:linear-gradient(135deg,rgba(255,212,68,.15) 0%,rgba(255,249,224,.34) 35%,rgba(245,188,42,.12) 56%,rgba(255,240,180,.28) 80%,rgba(245,188,42,.14) 100%) !important;
@@ -6402,8 +6420,6 @@
     }
     var wrap = el("div", "mixed-wrap");
     wrap.appendChild(mixedViewBar());
-    var pb = mixedPdfBar();
-    if (pb) wrap.appendChild(pb);
     var ab = mixedAddBar();
     if (ab) wrap.appendChild(ab);
     if (mixedView === "club") {
@@ -7605,10 +7621,6 @@
     saveBtn.type = "button";
     saveBtn.id = "mgSaveBtn";
     saveBtn.addEventListener("click", mgSave);
-    var pdfBtn = el("button", "mg-btn primary", "📄 PDF");
-    pdfBtn.type = "button";
-    pdfBtn.id = "mgPdfBtn";
-    pdfBtn.addEventListener("click", mgPdfDownload);
     var pngBtn = el("button", "mg-btn ghost", "🖼️ 그림");
     pngBtn.type = "button";
     pngBtn.id = "mgPngBtn";
@@ -7624,7 +7636,6 @@
     clearBtn.title = "12팀 전체를 비웁니다 — 되돌리기와 다릅니다";
     clearBtn.addEventListener("click", mgClearAll);
     acts.appendChild(randomBtn);
-    acts.appendChild(pdfBtn);
     acts.appendChild(pngBtn);
     acts.appendChild(clearBtn);
     wrap.appendChild(acts);
@@ -8714,6 +8725,7 @@
     if (kind === "trio12") contentEl.appendChild(renderTrio12(query));
     else if (kind === "trio3") contentEl.appendChild(renderTrio3(query));
     else if (kind === "scoreboard") contentEl.appendChild(renderScoreboard());
+    else if (kind === "print") contentEl.appendChild(renderPrintCenter());
     else if (kind === "mixed") contentEl.appendChild(renderMixed(query));
     else if (kind === "scotch") contentEl.appendChild(renderScotch(query));
     else if (kind === "photos") contentEl.appendChild(renderBoard());
@@ -8729,8 +8741,9 @@
     var photos = kind === "photos";
     var page = kind === "custom-page";
     var scoreboard = kind === "scoreboard";
+    var printTab = kind === "print";
     var mgView = kind === "mixed" && mixedView === "groups" && canOpenMixedGroups();
-    searchBox.hidden = guide || photos || page || scoreboard || mgView;
+    searchBox.hidden = guide || photos || page || scoreboard || printTab || mgView;
     if (document.body) document.body.classList.toggle("sb-mode", scoreboard);
     /* 좁은 화면에서 탭이 가로로 넘칠 때 지금 탭이 보이게 (레이아웃이 바뀐 뒤 한 번 더) */
     setTimeout(revealActiveTab, 40);
@@ -8785,6 +8798,9 @@
       if (isAdmin()) return true;
       return (t.kind === "scoreboard" || t.key === "scoreboard") && permAllows("scoreboard");
     });
+    if (isStaff() && !list.some(function (t) { return t.kind === "print" || t.key === "print"; })) {
+      list.push({ key: "print", kind: "print", label: "🖨️ 출력", visible: true, adminOnly: true });
+    }
     if (!list.length) list = [{ key: "guide", label: BUILTIN_LABEL.guide, kind: "guide", visible: true }];
     var found = false;
     list.forEach(function (t) { if (t.key === currentTab) found = true; });
@@ -16484,16 +16500,22 @@
     }, 9000);
   }
 
-  function sbPdfDownload() {
+  function sbPdfDownload(evArg, segArg, btnArg) {
     if (sbPdfBusy) return;
-    if (!SB_EVENT) return;
+    var prevEv = SB_EVENT;
+    var prevSeg = SB_SEG.trio;
+    if (evArg) SB_EVENT = evArg;
+    if (segArg) SB_SEG.trio = segArg;
+    if (!SB_EVENT) { SB_EVENT = prevEv; SB_SEG.trio = prevSeg; return; }
     sbPdfBusy = true;
-    var btn = document.querySelector(".sb-pdf");
+    var btn = (btnArg && btnArg.nodeType === 1) ? btnArg : document.querySelector(".sb-pdf");
     var label = btn ? btn.textContent : "";
     if (btn) { btn.disabled = true; btn.textContent = "PDF 만드는 중…"; }
     var pages = [];
     function finish(msg, ok) {
       sbPdfBusy = false;
+      SB_EVENT = prevEv;
+      SB_SEG.trio = prevSeg;
       if (btn) { btn.disabled = false; btn.textContent = label; }
       if (msg) toast(msg, ok ? 3200 : 5200);
       if (ok) sbPdfClearLater();
@@ -16520,6 +16542,77 @@
         finish("PDF를 만들지 못했어요: " + (err && err.message ? err.message : "") + " — 잠시 뒤 다시 눌러 주세요", false);
       }
     });
+  }
+
+  function renderPrintCenter() {
+    var wrap = el("div", "print-center");
+
+    var rankCard = el("section", "print-card");
+    var rHead = el("div", "print-head");
+    rHead.appendChild(el("div", "print-title", "🏆 실시간 순위 PDF"));
+    rHead.appendChild(el("div", "print-sub", "A4 바로 저장"));
+    rankCard.appendChild(rHead);
+
+    var hero = el("button", "print-hero", "🖨️ 전체 순위 PDF (가로 A4 1장)");
+    hero.type = "button";
+    hero.addEventListener("click", function () { sbPdfAllDownload(hero); });
+    rankCard.appendChild(hero);
+
+    rankCard.appendChild(el("div", "print-sec", "3인조 (1장 12팀)"));
+    var gTrio = el("div", "print-grid cols3");
+    [["1조", "g1"], ["2조", "g2"], ["3조", "g3"]].forEach(function (it) {
+      var b = el("button", "print-btn", "📄 " + it[0]);
+      b.type = "button";
+      b.addEventListener("click", function () { sbPdfDownload("trio", it[1], b); });
+      gTrio.appendChild(b);
+    });
+    rankCard.appendChild(gTrio);
+
+    var gTrioSum = el("div", "print-grid");
+    gTrioSum.style.marginTop = "8px";
+    [["1·2조 통합", "g12"], ["전체 통합", "all"]].forEach(function (it) {
+      var b = el("button", "print-btn", "📄 " + it[0]);
+      b.type = "button";
+      b.addEventListener("click", function () { sbPdfDownload("trio", it[1], b); });
+      gTrioSum.appendChild(b);
+    });
+    rankCard.appendChild(gTrioSum);
+
+    rankCard.appendChild(el("div", "print-sec", "스카치 (1장 18팀) · 혼성 (1장 12팀)"));
+    var gOther = el("div", "print-grid");
+    var bSc = el("button", "print-btn", "📄 2인조 스카치");
+    bSc.type = "button";
+    bSc.addEventListener("click", function () { sbPdfDownload("scotch", null, bSc); });
+    gOther.appendChild(bSc);
+    var bMx = el("button", "print-btn", "📄 혼성(나인핀)");
+    bMx.type = "button";
+    bMx.addEventListener("click", function () { sbPdfDownload("mixed", null, bMx); });
+    gOther.appendChild(bMx);
+    rankCard.appendChild(gOther);
+    wrap.appendChild(rankCard);
+
+    var listCard = el("section", "print-card");
+    var lHead = el("div", "print-head");
+    lHead.appendChild(el("div", "print-title", "📋 명단 · 조편성 PDF"));
+    lHead.appendChild(el("div", "print-sub", "혼성 · 뽑기"));
+    listCard.appendChild(lHead);
+
+    var gList = el("div", "print-grid");
+    [
+      ["📄 혼성 에버별 명단", function (btn) { mixedAvgPdfDownload(btn, "avg"); }],
+      ["📄 혼성 클럽별 명단", function (btn) { mixedAvgPdfDownload(btn, "club"); }],
+      ["🎟️ 캡슐 뽑기 (전체)", function (btn) { mixedCapsulePdfDownload(btn); }],
+      ["📄 혼성 조편성 12팀", function (btn) { mgPdfDownload(btn); }]
+    ].forEach(function (pair) {
+      var b = el("button", "print-btn", pair[0]);
+      b.type = "button";
+      b.addEventListener("click", function () { pair[1](b); });
+      gList.appendChild(b);
+    });
+    listCard.appendChild(gList);
+    wrap.appendChild(listCard);
+
+    return wrap;
   }
 
   /* ---------- 순위표 화면 ---------- */
@@ -16588,18 +16681,6 @@
       dspBtn.addEventListener("click", openDisplay);
       tools.appendChild(dspBtn);
     }
-    var pdfPair = el("span", "sb-pdf-pair");
-    var pdfBtn = el("button", "sb-set sb-pdf", "📄 PDF저장");
-    pdfBtn.type = "button";
-    pdfBtn.setAttribute("aria-label", "지금 보고 있는 순위표를 PDF 파일로 다운로드");
-    pdfBtn.addEventListener("click", sbPdfDownload);
-    pdfPair.appendChild(pdfBtn);
-    var allPdfBtn = el("button", "sb-set sb-pdf-all", "🖨️ 전체PDF저장");
-    allPdfBtn.type = "button";
-    allPdfBtn.setAttribute("aria-label", "3인조 1·2조, 3조, 스카치, 혼성 전체 순위를 가로 A4 한 장 PDF로 다운로드");
-    allPdfBtn.addEventListener("click", function () { sbPdfAllDownload(allPdfBtn); });
-    pdfPair.appendChild(allPdfBtn);
-    tools.appendChild(pdfPair);
     top.appendChild(tools);
 
     var scopeText = ev === "trio"
