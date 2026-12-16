@@ -16636,63 +16636,71 @@
       [1, 2, 3].forEach(function (grp) {
         var rows = [];
         (TRIO || []).forEach(function (c) {
-          var arr = (grp === 1 ? c.g1 : grp === 2 ? c.g2 : c.g3) || [];
-          var filled = arr.filter(function (x) { return !isEmptySlot(x); });
-          if (filled.length) rows.push({ club: c.club + " · " + grp + "조", players: arr });
+          var slot = grp === 1 ? c.g1 : grp === 2 ? c.g2 : c.g3;
+          if (!slot) return;
+          if (slot.members && Array.isArray(slot.members) && slot.members.length) {
+            rows.push({ club: c.club, players: slot.members, label: "" });
+          } else if (slot.label && !isAbsentText(slot.label)) {
+            rows.push({ club: c.club, players: [], label: String(slot.label) });
+          }
         });
         if (!rows.length) return;
-        for (var i = 0; i < rows.length; i += 16) {
-          var slice = rows.slice(i, i + 16);
-          var page = el("div", "sbp-page sbp-trio");
-          var head = el("div", "sbp-head");
-          head.appendChild(el("div", "sbp-title", sbPrintTitleText()));
-          head.appendChild(el("div", "sbp-kicker", "3인조 " + grp + "조 참가 명단 (" + rows.length + "팀)"));
-          head.appendChild(el("div", "sbp-venue", g.venue || "진우볼링장"));
-          var ln = el("div", "sbp-line");
-          ln.appendChild(el("span", null, "일시 : " + (g.dateText || sbPrintNow())));
-          ln.appendChild(el("span", null, "출력 : " + sbPrintNow()));
-          head.appendChild(ln);
-          page.appendChild(head);
-          var table = el("table", "sbp-table");
-          var cg = document.createElement("colgroup");
-          ["8%", "26%", "22%", "22%", "22%"].forEach(function (w) {
-            var c = document.createElement("col"); c.style.width = w; cg.appendChild(c);
-          });
-          table.appendChild(cg);
-          var thead = document.createElement("thead");
-          var htr = document.createElement("tr");
-          ["번호", "소속(팀)", "선수 1", "선수 2", "선수 3"].forEach(function (h) { htr.appendChild(el("th", null, h)); });
-          thead.appendChild(htr);
-          table.appendChild(thead);
-          var tbody = document.createElement("tbody");
-          slice.forEach(function (r, idx) {
-            var tr = document.createElement("tr");
-            tr.appendChild(el("td", "sbp-rank", String(i + idx + 1)));
-            tr.appendChild(el("td", "sbp-club", r.club));
+        var page = el("div", "sbp-page sbp-trio");
+        var head = el("div", "sbp-head");
+        head.appendChild(el("div", "sbp-title", sbPrintTitleText()));
+        head.appendChild(el("div", "sbp-kicker", "3인조 " + grp + "조 참가 명단 (" + rows.length + "팀)"));
+        head.appendChild(el("div", "sbp-venue", g.venue || "진우볼링장"));
+        var ln = el("div", "sbp-line");
+        ln.appendChild(el("span", null, "일시 : " + (g.dateText || sbPrintNow())));
+        ln.appendChild(el("span", null, "출력 : " + sbPrintNow()));
+        head.appendChild(ln);
+        page.appendChild(head);
+        var table = el("table", "sbp-table");
+        if (rows.length > 16) table.style.fontSize = "11.5px";
+        var cg = document.createElement("colgroup");
+        ["8%", "24%", "22.6%", "22.6%", "22.8%"].forEach(function (w) {
+          var c = document.createElement("col"); c.style.width = w; cg.appendChild(c);
+        });
+        table.appendChild(cg);
+        var thead = document.createElement("thead");
+        var htr = document.createElement("tr");
+        ["번호", "소속(팀)", "선수 1", "선수 2", "선수 3"].forEach(function (h) { htr.appendChild(el("th", null, h)); });
+        thead.appendChild(htr);
+        table.appendChild(thead);
+        var tbody = document.createElement("tbody");
+        rows.forEach(function (r, idx) {
+          var tr = document.createElement("tr");
+          tr.appendChild(el("td", "sbp-rank", String(idx + 1)));
+          tr.appendChild(el("td", "sbp-club", r.club));
+          if (r.players.length) {
             for (var pi = 0; pi < 3; pi++) {
               var p = r.players[pi];
               var nm = playerText(p);
               var av = p && typeof p === "object" && p.avg ? " (" + p.avg + ")" : "";
               tr.appendChild(el("td", "sbp-name", (!isEmptySlot(p)) ? (nm + av) : "–"));
             }
-            tbody.appendChild(tr);
-          });
-          table.appendChild(tbody);
-          page.appendChild(table);
-          var foot = el("div", "sbp-foot");
-          foot.appendChild(el("div", "sbp-note", "※ 3인조 " + grp + "조 참가 팀 명단"));
-          foot.appendChild(el("div", "sbp-pageno", "3인조 " + grp + "조 명단"));
-          page.appendChild(foot);
-          stage.appendChild(page);
-          pages.push({ page: page, foot: foot, pageno: foot.lastChild });
-        }
+          } else {
+            var td = el("td", "sbp-name", r.label || "미정");
+            td.colSpan = 3;
+            td.style.color = "#6b7684";
+            tr.appendChild(td);
+          }
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        page.appendChild(table);
+        var foot = el("div", "sbp-foot");
+        foot.appendChild(el("div", "sbp-note", "※ 3인조 " + grp + "조 참가 팀 명단"));
+        foot.appendChild(el("div", "sbp-pageno", "3인조 " + grp + "조 명단"));
+        page.appendChild(foot);
+        stage.appendChild(page);
+        pages.push({ page: page, foot: foot, pageno: foot.lastChild });
       });
     } else {
       var srows = ((SCOTCH && SCOTCH.teams) || []).filter(function (t) {
         return !isEmptySlot(t && t.p1) || !isEmptySlot(t && t.p2);
       });
-      for (var si = 0; si < srows.length; si += 24) {
-        var sslice = srows.slice(si, si + 24);
+      if (srows.length) {
         var spage = el("div", "sbp-page sbp-scotch");
         var shead = el("div", "sbp-head");
         shead.appendChild(el("div", "sbp-title", sbPrintTitleText()));
@@ -16703,29 +16711,35 @@
         sln.appendChild(el("span", null, "출력 : " + sbPrintNow()));
         shead.appendChild(sln);
         spage.appendChild(shead);
+        var half = Math.ceil(srows.length / 2);
         var stable = el("table", "sbp-table");
         var scg = document.createElement("colgroup");
-        ["12%", "44%", "44%"].forEach(function (w) {
+        ["9%", "20.5%", "20.5%", "9%", "20.5%", "20.5%"].forEach(function (w) {
           var c = document.createElement("col"); c.style.width = w; scg.appendChild(c);
         });
         stable.appendChild(scg);
         var sthead = document.createElement("thead");
         var shtr = document.createElement("tr");
-        ["번호", "선수 1", "선수 2"].forEach(function (h) { shtr.appendChild(el("th", null, h)); });
+        ["번호", "선수 1", "선수 2", "번호", "선수 1", "선수 2"].forEach(function (h) { shtr.appendChild(el("th", null, h)); });
         sthead.appendChild(shtr);
         stable.appendChild(sthead);
         var stbody = document.createElement("tbody");
-        sslice.forEach(function (t, idx) {
+        for (var si = 0; si < half; si++) {
+          var l = srows[si];
+          var r = srows[si + half];
           var tr = document.createElement("tr");
-          tr.appendChild(el("td", "sbp-rank", String(si + idx + 1)));
-          tr.appendChild(el("td", "sbp-name", isEmptySlot(t && t.p1) ? "–" : playerText(t.p1)));
-          tr.appendChild(el("td", "sbp-name", isEmptySlot(t && t.p2) ? "–" : playerText(t.p2)));
+          tr.appendChild(el("td", "sbp-rank", String(si + 1)));
+          tr.appendChild(el("td", "sbp-name", l && !isEmptySlot(l.p1) ? playerText(l.p1) : "–"));
+          tr.appendChild(el("td", "sbp-name", l && !isEmptySlot(l.p2) ? playerText(l.p2) : "–"));
+          tr.appendChild(el("td", "sbp-rank", r ? String(si + half + 1) : ""));
+          tr.appendChild(el("td", "sbp-name", r ? (isEmptySlot(r.p1) ? "–" : playerText(r.p1)) : ""));
+          tr.appendChild(el("td", "sbp-name", r ? (isEmptySlot(r.p2) ? "–" : playerText(r.p2)) : ""));
           stbody.appendChild(tr);
-        });
+        }
         stable.appendChild(stbody);
         spage.appendChild(stable);
         var sfoot = el("div", "sbp-foot");
-        sfoot.appendChild(el("div", "sbp-note", "※ 2인조 스카치 참가 팀 명단"));
+        sfoot.appendChild(el("div", "sbp-note", "※ 2인조 스카치 참가 팀 명단 (총 " + srows.length + "팀)"));
         sfoot.appendChild(el("div", "sbp-pageno", "스카치 명단"));
         spage.appendChild(sfoot);
         stage.appendChild(spage);
