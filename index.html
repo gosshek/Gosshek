@@ -4379,12 +4379,15 @@
       var tabLabel = cfgStr(t.label).trim() || (builtin ? BUILTIN_LABEL[key] : CUSTOM_KIND_LABEL[kind]);
       /* 예전에 저장된 기본 이름(📸 사진첩)은 새 기본 이름으로 보여 줍니다. 관리자가 직접 바꿔 저장한 이름은 그대로 둡니다. */
       if (key === "photos" && tabLabel === "📸 사진첩") tabLabel = BUILTIN_LABEL.photos;
+      /* 📋 경기요강·📝 추가접수·게시판은 기본 화면이라 항상 표시합니다.
+         게시판은 추가접수 마감과 상관없이 보여야 하므로, 예전에 저장된 visible:false·adminOnly:true 여도 살립니다. */
+      var alwaysShow = (key === "guide" || key === "photos");
       out.tabs.push({
         key: key,
         kind: kind,
         label: tabLabel,
-        visible: t.visible !== false,
-        adminOnly: t.adminOnly === true || (t.adminOnly === undefined && key === "scoreboard"),
+        visible: alwaysShow ? true : t.visible !== false,
+        adminOnly: alwaysShow ? false : (t.adminOnly === true || (t.adminOnly === undefined && key === "scoreboard")),
         cap: cfgNum(t.cap),
         desc: cfgStr(t.desc),
         format: normalizeFormat(t.format, key, kind)
@@ -8558,6 +8561,15 @@
     var kind = tab ? tab.kind : "guide";
     var fb = tab ? formatBar(tab) : null;
     if (fb) contentEl.appendChild(fb);
+    /* 🔒 잠긴 조는 메인 화면 맨 위에도 짧게 안내합니다 — 버튼·툴팁만으로는 헷갈립니다.
+       관리자·상주임원 본인도 잠금을 먼저 풀어야 수정·추가·에버 입력·조편성 변경이 됩니다. */
+    if (ROSTER_LOCK_KEYS.indexOf(kind) >= 0 && rosterLockOn(kind)) {
+      var lockWhat = kind === "trio3" ? "수정·추가·에버 입력은"
+        : kind === "mixed" ? "수정·추가·조편성 변경은" : "수정·추가는";
+      contentEl.appendChild(el("div", "lock-banner",
+        "🔒 " + ROSTER_LOCK_LABEL[kind] + " 명단이 잠겨 있어요 — " + lockWhat +
+        " 관리자·상주임원이 잠금을 먼저 풀어야 해요 (본인도 마찬가지)"));
+    }
     if (kind === "trio12") contentEl.appendChild(renderTrio12(query));
     else if (kind === "trio3") contentEl.appendChild(renderTrio3(query));
     else if (kind === "scoreboard") contentEl.appendChild(renderScoreboard());
@@ -13315,19 +13327,26 @@
     name.addEventListener("input", function () { t.label = name.value; });
     head.appendChild(name);
 
-    var sw = el("label", "cfg-switch");
-    var cb = document.createElement("input");
-    cb.type = "checkbox";
-    cb.checked = t.visible !== false;
-    cb.setAttribute("aria-label", (t.label || "종목") + " 메뉴에 표시");
-    sw.appendChild(cb);
-    sw.appendChild(el("span", "cfg-tr"));
-    sw.appendChild(el("span", "cfg-switch-tx", "표시"));
-    cb.addEventListener("change", function () {
-      t.visible = cb.checked;
-      renderConfigUI();
-    });
-    head.appendChild(sw);
+    if (t.key === "guide" || t.key === "photos") {
+      /* 기본 화면은 숨길 수 없습니다 — 게시판이 마감 뒤 사라지지 않게 */
+      t.visible = true;
+      t.adminOnly = false;
+      head.appendChild(el("span", "cfg-lock", "항상 표시"));
+    } else {
+      var sw = el("label", "cfg-switch");
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = t.visible !== false;
+      cb.setAttribute("aria-label", (t.label || "종목") + " 메뉴에 표시");
+      sw.appendChild(cb);
+      sw.appendChild(el("span", "cfg-tr"));
+      sw.appendChild(el("span", "cfg-switch-tx", "표시"));
+      cb.addEventListener("change", function () {
+        t.visible = cb.checked;
+        renderConfigUI();
+      });
+      head.appendChild(sw);
+    }
     item.appendChild(head);
 
     var foot = el("div", "cfg-item-foot");
