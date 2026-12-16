@@ -2468,11 +2468,11 @@
   .mgp-meta{text-align:right;font-size:11px;font-weight:700;color:#6b7684;line-height:1.45;padding-bottom:2px}
   .mgp-body{flex:1;display:flex;flex-direction:column;gap:8px;justify-content:flex-start;padding-top:0px}
   .mgp-group{flex:1;display:flex;flex-direction:column;min-height:0}
-  .mgp-gtitle{display:flex;align-items:center;gap:7px;margin:0 0 6px;color:#191f28;flex:none}
-  .mgp-gtitle b{font-size:16px;font-weight:900;letter-spacing:-.03em}
+  .mgp-gtitle{display:flex;align-items:center;gap:8px;margin:0 0 6px;color:#1b64da;flex:none;background:#e8f3ff;border-radius:10px;padding:6px 12px}
+  .mgp-gtitle b{font-size:17px;font-weight:900;letter-spacing:-.03em}
   .mgp-gtitle .b{color:#fff;background:#3182f6;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800;letter-spacing:-.02em}
   .mgp-gtitle .b.g2{background:#0ca678}
-  .mgp-gtitle .s{margin-left:auto;font-size:11px;font-weight:700;color:#6b7684}
+  .mgp-gtitle .s{margin-left:auto;font-size:11.5px;font-weight:800;color:#1b64da}
   .mgp-grid{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:7px}
   .mgp-team{border:0;border-radius:16px;padding:7px 9px 5px;break-inside:avoid;background:#fff;box-shadow:0 2px 10px rgba(25,31,40,.06);display:flex;flex-direction:column;min-height:0}
   .mgp-team.g2{border-top:0}
@@ -2484,12 +2484,15 @@
   .mgp-table{width:100%;border-collapse:collapse;table-layout:fixed}
   .mgp-table td{font-size:20px;padding:2.3px 0;border-bottom:1px solid #f4f6f8;vertical-align:middle;line-height:1.16}
   .mgp-table tr:last-child td{border-bottom:0}
-  .mgp-table .n{font-weight:800;color:#191f28;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mgp-table .n{font-weight:800;color:#191f28;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mgp-check{display:inline-block;flex:none;width:14px;height:14px;border:1.5px solid #cbd5e1;border-radius:5px;background:#fff;vertical-align:-2px;margin-right:6px}
+  .mgp-avg-badge{display:inline-block;font-size:11.5px;font-weight:800;color:#1b64da;background:#e8f3ff;border-radius:999px;padding:2px 8px;font-variant-numeric:tabular-nums}
+  .mgp-avg-badge.none{color:#8b95a1;background:#f2f4f6}
   .mgp-table .n.e{color:#b0b8c1;font-weight:700;font-size:15px;text-align:center}
   .mgp-table .lead .n{color:#1b64da;font-weight:900}
   .mgp-table .lead td{background:#eef5ff}
   .mgp-table .c{color:#6b7684;font-size:11.5px;font-weight:700;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px;width:27%}
-  .mgp-table .a{text-align:right;font-weight:800;color:#4e5968;font-size:12px;width:17%;font-variant-numeric:tabular-nums}
+  .mgp-table .a{text-align:right;font-weight:800;color:#1b64da;font-size:12px;width:19%;font-variant-numeric:tabular-nums}
   .mgp-table .a.none{color:#b0b8c1;font-weight:700}
   .mgp-page.tight .mgp-table td{font-size:18.5px;padding:1.8px 0}
   .mgp-page.tight .mgp-table .a{font-size:11px}
@@ -3578,26 +3581,27 @@
   .tossp-card{flex:1;min-height:0;overflow:hidden;background:#fff;border-radius:16px;padding:8px 10px;box-shadow:0 2px 12px rgba(25,31,40,.05);display:flex;flex-direction:column}
   .tossp-cols2{flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .tossp-table{width:100%;height:100%;border-collapse:separate;border-spacing:0 2.5px;table-layout:fixed}
-  .tossp-table th{background:#eef2f6;color:#333d4b;font-size:13.5px;font-weight:900;padding:7px 6px;text-align:center;border:0;border-right:1px solid #d5dce4}
-  .tossp-table th:first-child{border-radius:9px 0 0 9px}
-  .tossp-table th:last-child{border-radius:0 9px 9px 0;border-right:0}
-  .tossp-table td{background:#f9fafb;padding:4px 6px;font-size:13px;font-weight:700;color:#191f28;vertical-align:middle;text-align:center;border-top:1px solid #e5e8eb;border-bottom:1px solid #e5e8eb;border-right:1px solid #e5e8eb}
-  .tossp-table td:first-child{border-left:1px solid #e5e8eb;border-radius:10px 0 0 10px}
-  .tossp-table td:last-child{border-right:1px solid #e5e8eb;border-radius:0 10px 10px 0}
-  .tossp-club{font-weight:900;color:#191f28;font-size:13.5px}
+  .tossp-table th{background:#e8f3ff;color:#1b64da;font-size:15px;font-weight:900;padding:8px 10px;text-align:left;border:0}
+  .tossp-table th:first-child{border-radius:10px 0 0 10px}
+  .tossp-table th:last-child{border-radius:0 10px 10px 0}
+  .tossp-table td{background:#fff;padding:5px 10px;font-size:14px;font-weight:800;color:#191f28;vertical-align:middle;text-align:left;border:0;border-bottom:1px solid #f2f4f6}
+  .tossp-table td:first-child{border-radius:0}
+  .tossp-table td:last-child{border-radius:0}
+  .tossp-club{font-weight:700;color:#6b7684;font-size:13px}
   .tossp-no{font-weight:900;color:#3182f6;font-size:13px}
-  .tossp-slot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 4px;line-height:1.25}
-  .tossp-pill{display:inline-block;background:#fff;border:1px solid #dfe4ea;border-radius:7px;padding:2px 7px;font-size:12.5px;font-weight:800;color:#191f28;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .tossp-pill.avg i{font-style:normal;color:#1b64da;font-size:11px;margin-left:3px}
+  .tossp-slot{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:3px 12px;line-height:1.3}
+  .tossp-pill{display:inline-flex;align-items:center;gap:7px;background:transparent;border:0;border-radius:0;padding:2px 0;font-size:15px;font-weight:800;letter-spacing:-.02em;color:#191f28;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tossp-pill::before{content:"";flex:none;width:15px;height:15px;border:1.5px solid #cbd5e1;border-radius:5px;background:#fff}
+  .tossp-pill.avg i{font-style:normal;color:#1b64da;background:#e8f3ff;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:800;margin-left:2px;font-variant-numeric:tabular-nums}
   .tossp-muted{color:#6b7684;font-size:12px;font-weight:800}
   .tossp-absent{display:inline-block;background:#fff1f2;color:#e11d48;border:1px solid #fecdd3;border-radius:7px;padding:2px 9px;font-size:12px;font-weight:800}
   .tossp-foot{flex:none;display:flex;justify-content:space-between;align-items:center;padding:5px 4px 0;font-size:10.5px;font-weight:700;color:#6b7684}
   .tossp-note{font-size:10.5px;font-weight:600;color:#8b95a1}
   .sbp-page.tossp.tight .tossp-table td{padding:4px 6px;font-size:12px}
-  .sbp-page.tossp.tight .tossp-pill{font-size:11.5px;padding:2px 6px}
+  .sbp-page.tossp.tight .tossp-pill{font-size:13.5px;padding:2px 0}
   .sbp-page.tossp.tight .tossp-club{font-size:12.5px}
   .sbp-page.tossp.tighter .tossp-table td{padding:2.5px 5px;font-size:11px}
-  .sbp-page.tossp.tighter .tossp-pill{font-size:10.5px;padding:1px 5px}
+  .sbp-page.tossp.tighter .tossp-pill{font-size:12.5px;padding:1px 0}
   .sbp-page.tossp.tighter .tossp-club{font-size:11.5px}
   .sbp-page.tossp.tighter .tossp-title{font-size:20px}
   /* 실시간 순위표 + 전광판 1·2·3위 금·은·동 메탈 대각선 물결 그라데이션 (은은하고 천천히) */
@@ -7886,9 +7890,14 @@
     sorted.forEach(function (p) {
       var tr = document.createElement("tr");
       if (lead && p.key === lead.key) tr.className = "lead";
-      tr.appendChild(el("td", "n", (lead && p.key === lead.key ? "👑 " : "") + p.name));
+      var ntd = el("td", "n");
+      ntd.appendChild(el("span", "mgp-check"));
+      ntd.appendChild(document.createTextNode((lead && p.key === lead.key ? "👑 " : "") + p.name));
+      tr.appendChild(ntd);
       tr.appendChild(el("td", "c", (p.club && p.club !== "소속없음" ? p.club : "")));
-      tr.appendChild(el("td", "a" + (p.avg == null ? " none" : ""), p.avg == null ? "—" : String(p.avg)));
+      var atd = el("td", "a");
+      atd.appendChild(el("span", "mgp-avg-badge" + (p.avg == null ? " none" : ""), p.avg == null ? "—" : String(p.avg)));
+      tr.appendChild(atd);
       tbody.appendChild(tr);
     });
     table.appendChild(tbody);
@@ -16896,8 +16905,12 @@
         slice.forEach(function (t, idx) {
           var tr = document.createElement("tr");
           tr.appendChild(el("td", "tossp-no", String(t.no || (start + idx + 1))));
-          tr.appendChild(el("td", null, isEmptySlot(t && t.p1) ? "–" : playerText(t.p1)));
-          tr.appendChild(el("td", null, isEmptySlot(t && t.p2) ? "–" : playerText(t.p2)));
+          [t && t.p1, t && t.p2].forEach(function (px) {
+            var td = el("td", null);
+            if (isEmptySlot(px)) td.appendChild(el("span", "tossp-muted", "–"));
+            else td.appendChild(el("span", "tossp-pill", playerText(px)));
+            tr.appendChild(td);
+          });
           tbd.appendChild(tr);
         });
         tb.appendChild(tbd);
