@@ -4904,6 +4904,7 @@
   }
   function editTrio3Avg(name, club) {
     if (!isStaff()) return;
+    if (rosterLockedForMe("trio3")) { toast(lockNoticeText("trio3"), 3600); return; }
     var manual = trio3ManualAvg(name, club);
     var fromMixed = mixedAvgOf(name, club);
     askInput({
@@ -4954,7 +4955,7 @@
             var avg = trio3AvgOf(n, club);
             var pair = el("span", "member-with-avg");
             pair.appendChild(chip);
-            var canAvg = (typeof isStaff === "function") && isStaff();
+            var canAvg = (typeof isStaff === "function") && isStaff() && !rosterLockOn("trio3");
             var avgEl = el(canAvg ? "button" : "span",
               "member-avg" + (avg ? "" : " empty"),
               avg ? "에버 " + avg : (canAvg ? "에버 입력" : "에버 –"));
@@ -5098,7 +5099,7 @@
   }
 
   function trioAddTeamBtn() {
-    if (rosterLockedForMe(currentTab === "trio3" ? "trio3" : "trio12")) return null;   /* 🔒 잠긴 조 — 클럽장은 새 팀 추가 불가 */
+    if (rosterLockedForMe(currentTab === "trio3" ? "trio3" : "trio12")) return null;   /* 🔒 잠긴 조 — 누구도 새 팀 추가 불가 */
     if (!permAllows("trio")) return null;
     var cap = captainClub();
     var btn = el("button", "trio-add-btn", "＋ 팀 추가");
@@ -5181,7 +5182,7 @@
     var d = teamAddDraft;
     if (!d) return;
     if (!d.key) { toast("넣을 조를 먼저 골라 주세요", 2600); return; }
-    if (!teamAddAllowed(d.key)) { toast("이 조를 편집할 권한이 없어요", 3200); return; }
+    if (!teamAddAllowed(d.key)) { toast(rosterLockOn(d.key === "g3" ? "trio3" : "trio12") ? lockNoticeText(d.key === "g3" ? "trio3" : "trio12") : "이 조를 편집할 권한이 없어요", 3600); return; }
     var input = document.getElementById("teamAddClub");
     var name = (input && input.value || "").trim();
     if (!name) { toast("클럽명을 넣어 주세요"); if (input) input.focus(); return; }
@@ -6731,6 +6732,7 @@
   /* 되돌리기는 마지막 변경 1개만 — 전체 초기화와 다릅니다. 잘못 눌러도 확인 창에서 취소할 수 있고,
      되돌린 뒤에도 [다시하기]로 원래대로 돌아올 수 있습니다. */
   function mgUndo() {
+    if (rosterLockedForMe("mixed")) { toast(lockNoticeText("mixed"), 3600); return; }
     if (!MG.undo.length) return;
     askConfirm({
       title: "↩︎ 마지막 변경만 되돌릴까요?",
@@ -6745,6 +6747,7 @@
     });
   }
   function mgRedo() {
+    if (rosterLockedForMe("mixed")) { toast(lockNoticeText("mixed"), 3600); return; }
     if (!MG.redo.length) return;
     MG.undo.push(mgCapture());
     mgRestore(MG.redo.pop());
@@ -6754,6 +6757,7 @@
     return i < MG.group1 ? "1조 " + (i + 1) + "팀" : "2조 " + (i - MG.group1 + 1) + "팀";
   }
   function mgSwap(pidA, pidB) {
+    if (rosterLockedForMe("mixed")) { toast(lockNoticeText("mixed"), 3600); return false; }
     var a = mgFind(pidA), b = mgFind(pidB);
     if (!a || !b || a.i === b.i) return false;
     var pa = MG.teams[a.i][a.k], pb = MG.teams[b.i][b.k];
@@ -6766,6 +6770,7 @@
     return true;
   }
   function mgMove(pid, toIdx) {
+    if (rosterLockedForMe("mixed")) { toast(lockNoticeText("mixed"), 3600); return false; }
     var a = mgFind(pid);
     if (!a || a.i === toIdx || !MG.teams[toIdx]) return false;
     var p = MG.teams[a.i][a.k];
@@ -6778,6 +6783,7 @@
     return true;
   }
   function mgTap(pid) {
+    if (rosterLockedForMe("mixed")) { toast(lockNoticeText("mixed"), 3600); return; }
     if (MG.selected == null) { MG.selected = pid; mgPaint(); return; }
     if (MG.selected === pid) { MG.selected = null; mgPaint(); return; }
     var a = mgFind(MG.selected), b = mgFind(pid);
@@ -6787,6 +6793,7 @@
   }
   /* 팀에서 빼서 미배정으로 되돌립니다 */
   function mgRemove(pid) {
+    if (rosterLockedForMe("mixed")) { toast(lockNoticeText("mixed"), 3600); return; }
     var at = mgFind(pid);
     if (!at) return;
     var p = MG.teams[at.i][at.k];
@@ -6820,6 +6827,7 @@
   /* 에버별 랜덤 배정 — 에버 구간마다 섞어서 12팀에 고르게 나눕니다.
      200은 팀장(대표)으로 먼저 한 명씩, 나머지는 인원이 적고 총 에버가 낮은 팀부터 채워 균형을 맞춥니다. */
   function mgRandomAssign() {
+    if (rosterLockedForMe("mixed")) { toast(lockNoticeText("mixed"), 3600); return; }
     if (!MG.players.length) { toast("혼성 명단에 선수가 없어요", 2800); return; }
     askConfirm({
       title: "🎲 에버별 랜덤으로 배정할까요?",
@@ -6861,6 +6869,7 @@
   }
   /* 여러 명 한 번에 넣기 — 되돌리기는 한 번에 한 단계로 */
   function mgAddMany(pids, ti) {
+    if (rosterLockedForMe("mixed")) { toast(lockNoticeText("mixed"), 3600); return; }
     if (!MG.teams[ti]) return 0;
     var add = [];
     (pids || []).forEach(function (pid) {
@@ -6878,6 +6887,7 @@
     return add.length;
   }
   function mgClearAll() {
+    if (rosterLockedForMe("mixed")) { toast(lockNoticeText("mixed"), 3600); return; }
     askConfirm({
       title: "🧹 초기화 — 12팀을 모두 비울까요?",
       message: "초기화는 되돌리기와 달라요. 넣어 둔 선수가 모두 미배정으로 돌아갑니다.\n잘못 비웠으면 [↩︎ 되돌리기]로 살릴 수 있고, 저장 전에는 DB에 아무것도 쓰지 않아요.",
@@ -6925,6 +6935,7 @@
   }
   function mgTabsWithAll() { return ["전체"].concat(mgAvgTabs()); }
   function mgPickOpen(ti) {
+    if (rosterLockedForMe("mixed")) { toast(lockNoticeText("mixed"), 3600); return; }
     if (ti == null || ti < 0 || ti >= MG_TEAMS) return;
     if (!MG.teams[ti]) MG.teams[ti] = [];
     MG.pick = { team: ti, tab: "전체", added: 0, q: "", sel: "", sels: {} };
@@ -7074,6 +7085,7 @@
     }
   }
   function mgPickAdd(pid) {
+    if (rosterLockedForMe("mixed")) { toast(lockNoticeText("mixed"), 3600); return; }
     if (!MG.pick) return;
     var p = MG.byPid[pid];
     if (!p || mgFind(pid)) return;
@@ -8775,7 +8787,7 @@
   var editScope = "all";
   var draftClubNames = [];   /* 편집창을 열 때 명단에 있던 클럽 이름 (지움 판단 기준) */
   var editFilter = "";
-  var editLocked = false;    /* 🔒 접수 마감 잠금(rosterLocked) — 클럽장은 보기 전용 */
+  var editLocked = false;    /* 🔒 명단 잠금 — 잠긴 조는 관리자·상주임원 포함 전원 보기 전용 */
 
   /* ================================================================
      🛡️ 저장하지 않은 변경 — 하단 고정 저장 바 · 이탈 경고
@@ -8840,7 +8852,8 @@
   }
 
   /* 🔒 조별 명단 잠금: 종목·조마다 따로 잠급니다.
-     관리자·상주임원은 언제나 수정 가능, 클럽장·일반 회원은 잠긴 조만 수정 불가 */
+     잠긴 조는 잠근 관리자·상주임원 본인도 수정·추가 불가 — 먼저 잠금을 풀어야 고칠 수 있습니다.
+     잠금 해제 자체는 관리자·상주임원만 가능합니다. */
   var ROSTER_LOCK_KEYS = ["trio12", "trio3", "scotch", "mixed"];
   var ROSTER_LOCK_LABEL = { trio12: "3인조 1·2조", trio3: "3인조 3조", scotch: "2인조 스카치", mixed: "혼성" };
   function rosterLockOn(key) {
@@ -8849,10 +8862,10 @@
     if (lk && typeof lk === "object") return lk[key] === true;
     return !!(CONFIG && CONFIG.rosterLocked === true);
   }
-  function rosterLockedForMe(key) { return rosterLockOn(key) && !isStaff(); }
+  function rosterLockedForMe(key) { return rosterLockOn(key); }   /* 🔒 역할 불문 — 잠그면 본인도 못 고칩니다 */
   function lockNoticeText(key) {
     var label = key && ROSTER_LOCK_LABEL[key] ? ROSTER_LOCK_LABEL[key] + " 명단이" : "명단이";
-    return "🔒 " + label + " 잠겨 있어 관리자·상주임원만 수정할 수 있어요";
+    return "🔒 " + label + " 잠겨 있어요 — 고치려면 관리자·상주임원이 잠금을 먼저 풀어야 해요";
   }
   /* 지금 편집창이 고치는 종목의 잠금 키 */
   function currentEditLockKey() {
@@ -8875,7 +8888,7 @@
     b.setAttribute("aria-pressed", locked ? "true" : "false");
     b.setAttribute("aria-label", ROSTER_LOCK_LABEL[key] + (locked ? " 명단 잠김" : " 명단 잠금"));
     b.title = isStaff()
-      ? (locked ? "눌러서 이 조 잠금 해제" : "눌러서 이 조만 잠그기 — 클럽장은 수정 불가")
+      ? (locked ? "눌러서 이 조 잠금 해제" : "눌러서 이 조만 잠그기 — 잠그면 본인도 수정 불가, 풀어야 고칠 수 있어요")
       : lockNoticeText(key);
     if (isStaff()) b.addEventListener("click", function (e) {
       e.preventDefault(); e.stopPropagation();
@@ -9067,6 +9080,7 @@
       b.addEventListener("click", function () {
         editScope = p[0];
         if (editFocus) editFocusBarTextRefresh();
+        editorChrome();   /* 🔒 잠긴 조로 옮기면 추가 버튼도 같이 숨깁니다 */
         renderEditor();
       });
       bar.appendChild(b);
@@ -9374,16 +9388,20 @@
     banner.id = "editLockBanner";
     editBody.insertBefore(banner, editBody.firstChild);
     Array.prototype.forEach.call(editBody.querySelectorAll("input,select,textarea"), function (n) { n.disabled = true; });
+    /* 조 탭(scope-chip)만 남기고 삭제·이동·추가 등 모든 버튼을 끕니다 */
     Array.prototype.forEach.call(editBody.querySelectorAll("button"), function (n) {
+      if (n.classList.contains("scope-chip")) return;
       if (n.classList.contains("del-btn") || n.classList.contains("sn-btn-del") ||
           n.classList.contains("mini-btn") || n.classList.contains("unfav-btn") ||
-          n.classList.contains("tbd-btn") || n.classList.contains("card-edit")) {
-        n.hidden = true;
-        n.disabled = true;
-      }
+          n.classList.contains("tbd-btn") || n.classList.contains("card-edit") ||
+          n.classList.contains("mv-btn")) n.hidden = true;
+      n.disabled = true;
+    });
+    Array.prototype.forEach.call(editBody.querySelectorAll(".name-grip"), function (n) {
+      n.style.pointerEvents = "none"; n.style.opacity = ".35";
     });
     saveBtn.disabled = true;
-    saveBtn.textContent = "🔒 " + ROSTER_LOCK_LABEL[currentEditLockKey()] + " 잠김 — 관리자·상주임원만 수정";
+    saveBtn.textContent = "🔒 " + ROSTER_LOCK_LABEL[currentEditLockKey()] + " 잠김 — 잠금을 풀어야 수정 가능";
   }
 
   function scrollToBox(selector, focusSelector) {
@@ -9419,6 +9437,8 @@
 
   function addClubAtEnd(opts) {
     opts = opts || {};
+    var addLockKey = (opts.scope || editScope) === "g3" ? "trio3" : "trio12";
+    if (rosterLockedForMe(addLockKey)) { toast(lockNoticeText(addLockKey), 3600); return; }
     var cap = captainClub();
     var groupSet = newTeamGroupSet(opts.scope || editScope);
     if (cap) {
@@ -9458,6 +9478,7 @@
   });
 
   document.getElementById("editAddPlayer").addEventListener("click", function () {
+    if (rosterLockedForMe("mixed")) { toast(lockNoticeText("mixed"), 3600); return; }
     /* 빠른 추가가 열려 있으면 다시 눌러 닫습니다 — 아래 저장 버튼이 돌아옵니다 */
     if (!mixedQuickAdd.hidden && editTab === "mixed" && !editFocus) { mixedQuickAdd.hidden = true; return; }
     if (editFocus) { editFocus = null; }
@@ -9471,6 +9492,7 @@
   });
 
   document.getElementById("editAddGroup").addEventListener("click", function () {
+    if (rosterLockedForMe("mixed")) { toast(lockNoticeText("mixed"), 3600); return; }
     if (editFocus) { editFocus = null; }
     editTab = "mixed";
     editorChrome();
@@ -9759,7 +9781,7 @@
       var capNow = captainClub();
       var isBaseClub = !!capNow && String(club.club || "").trim() === capNow;
       var nameBefore = club.club || "";
-      if (!isAdmin() && !isStaff() && (!(capNow && !isBaseClub) || rosterLockOn("trio12") || rosterLockOn("trio3"))) {
+      if (rosterLockOn("trio12") || rosterLockOn("trio3") || (!isAdmin() && !isStaff() && !(capNow && !isBaseClub))) {
         /* 이름 변경은 옛 이름 행을 지우는 일 — 지울 수 있는 사람(관리자·상주임원, 클럽장의 자기 클럽 팀)만 가능합니다 */
         nameInput.readOnly = true;
         nameInput.title = isBaseClub ? "클럽명은 관리자만 바꿀 수 있어요" : "팀 이름은 관리자만 바꿀 수 있어요";
@@ -9781,7 +9803,7 @@
          (앱 웹뷰에서는 window.confirm 이 뜨지 않아 눌러도 아무 일이 없어 보였습니다) */
       var delClub = el("button", "sn-btn-del", "삭제");
       delClub.type = "button";
-      var lockedAttending = !isStaff() && (
+      var lockedAttending = (
         (rosterLockOn("trio12") && (isTeamAttending(club.g1) || isTeamAttending(club.g2))) ||
         (rosterLockOn("trio3") && isTeamAttending(club.g3)));
       var canDelThisClub = canDeleteClub(club.club) && !lockedAttending;
@@ -10846,9 +10868,9 @@
 
   /* 3인조는 한 클럽 행에 1·2조와 3조가 같이 저장됩니다.
      한쪽만 잠긴 상태에서 다른 쪽을 저장해도, 잠긴 조는 저장된 값 그대로 되돌려
-     클럽장 수정이 잠긴 조에 닿지 않게 합니다. */
+     누구의 수정도 잠긴 조에 닿지 않게 합니다 (관리자·상주임원 포함). */
   function restoreLockedTrioGroups(payload) {
-    if (isStaff() || !payload || !Array.isArray(payload.trio)) return payload;
+    if (!payload || !Array.isArray(payload.trio)) return payload;
     var lock12 = rosterLockOn("trio12"), lock3 = rosterLockOn("trio3");
     if (!lock12 && !lock3) return payload;
     payload.trio.forEach(function (c) {
@@ -10871,7 +10893,7 @@
     refreshEditLocked();
     if (editLocked) {
       applyEditLockDom();
-      showSaveError(lockNoticeText(currentEditLockKey()) + " — 이 조 저장은 관리자·상주임원만 할 수 있어요.");
+      showSaveError(lockNoticeText(currentEditLockKey()));
       return;
     }
     var payload = restoreLockedTrioGroups(buildPayload());
@@ -11301,7 +11323,7 @@
   }
 
   /* 🔒 명단 잠금 버튼 — 헤더는 전체(네 종목) 일괄, 각 종목 화면 버튼은 그 조만 따로 잠급니다.
-     클럽장은 잠긴 조를 고칠 수 없고, 관리자·상주임원은 계속 고칠 수 있습니다. */
+     잠긴 조는 잠근 본인 포함 아무도 고칠 수 없고, 풀려면 관리자·상주임원이 먼저 해제해야 합니다. */
   function paintLockBtn() {
     var b = document.getElementById("lockBtn");
     if (!b) return;
@@ -11328,8 +11350,8 @@
     askConfirm({
       title: locked ? label + " 잠금을 풀까요?" : label + " 명단을 잠글까요?",
       message: locked
-        ? "클럽장이 " + label + " 명단을 다시 고칠 수 있게 됩니다."
-        : "클럽장은 " + label + " 명단을 볼 수만 있고 고칠 수 없습니다.\n관리자·상주임원은 계속 고칠 수 있어요.",
+        ? label + " 명단을 다시 고칠 수 있게 됩니다."
+        : label + " 명단은 볼 수만 있고 아무도 고칠 수 없습니다.\n관리자·상주임원 본인도 마찬가지예요 — 고치려면 먼저 잠금을 풀어야 합니다.",
       okText: locked ? "잠금 해제" : "잠그기",
       danger: !locked
     }).then(function (ok) {
@@ -11868,6 +11890,13 @@
   }
 
   function saveRosterToDb(payload) {
+    /* 🔒 저장 단계 최종 방어 — 화면을 우회해도 잠긴 조 변경은 DB로 못 나갑니다 */
+    if ((editTab === "mixed" && rosterLockOn("mixed")) ||
+        (editTab === "scotch" && rosterLockOn("scotch")) ||
+        (editTab === "trio" && rosterLockOn("trio12") && rosterLockOn("trio3"))) {
+      return Promise.reject(new Error(lockNoticeText(currentEditLockKey())));
+    }
+    if (editTab === "trio") payload = restoreLockedTrioGroups(payload);
     var uid = currentUserId();
     var author = (profile && profile.display_name) || "";
     var rows = [];
@@ -11935,7 +11964,6 @@
     /* 편집창을 열 때 보였던 클럽 중에서 빠진 것만 지웁니다.
        (편집 중에 다른 사람이 새로 올린 팀을 내 저장이 지워 버리지 않도록) */
     var lockedClub = function (n) {
-      if (isStaff()) return false;
       var orig = null;
       (TRIO || []).forEach(function (x) { if (x.club === n) orig = x; });
       if (!orig) return false;
@@ -11976,7 +12004,7 @@
     refreshEditLocked();
     if (editLocked) {
       applyEditLockDom();
-      showSaveError(lockNoticeText(currentEditLockKey()) + " — 이 조 저장은 관리자·상주임원만 할 수 있어요.");
+      showSaveError(lockNoticeText(currentEditLockKey()));
       return;
     }
     payload = restoreLockedTrioGroups(payload);
@@ -13557,7 +13585,7 @@
   function cfgBackupPane(pane) {
     var card = el("div", "cfg-card");
     card.appendChild(el("div", "cfg-card-h", "🔒 조별 명단 잠금"));
-    card.appendChild(el("div", "cfg-card-p", "종목·조마다 따로 잠글 수 있습니다. 잠긴 조는 클럽장이 고칠 수 없고, 관리자·상주임원은 계속 고칠 수 있어요."));
+    card.appendChild(el("div", "cfg-card-p", "종목·조마다 따로 잠글 수 있습니다. 잠긴 조는 관리자·상주임원 본인도 고칠 수 없어요 — 고치려면 먼저 잠금을 풀어야 합니다."));
     if (!cfgDraft.rosterLocks || typeof cfgDraft.rosterLocks !== "object") {
       cfgDraft.rosterLocks = { trio12: false, trio3: false, scotch: false, mixed: false };
     }
