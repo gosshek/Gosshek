@@ -1172,6 +1172,18 @@
   .scotch-edit-count b{color:var(--accent-text);font-size:13px;font-variant-numeric:tabular-nums}
   .scotch-edit-row{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:start;padding:5px 0;border-bottom:1px dashed var(--border)}
   .scotch-p-club{font-size:11px;font-weight:800;color:var(--text-muted);margin-left:5px;white-space:nowrap}
+  button.scotch-p-club{font-family:inherit;border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    background:var(--accent-soft);color:var(--accent-text);border-radius:999px;padding:2px 8px;cursor:pointer;line-height:1.5}
+  button.scotch-p-club.need{border-style:dashed;background:transparent;color:#b45309;border-color:#f59e0b}
+  html[data-theme="dark"] button.scotch-p-club.need{color:#fcd34d}
+  button.scotch-p-club:active{transform:translateY(1px)}
+  .scotch-club-btn{width:100%;min-width:0;min-height:36px;font:inherit;font-size:12.5px;font-weight:800;
+    color:var(--text-muted);background:var(--surface-2);border:1px solid var(--border);border-radius:9px;
+    padding:6px 22px 6px 8px;text-align:center;cursor:pointer;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .scotch-club-btn::after{content:"▾";position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:900;color:var(--text-muted)}
+  .scotch-club-btn.need{border-style:dashed;color:#b45309;border-color:#f59e0b}
+  html[data-theme="dark"] .scotch-club-btn.need{color:#fcd34d}
+  .scotch-club-sec{grid-column:1 / -1;font-size:11.5px;font-weight:900;color:var(--text-muted);padding:8px 2px 0}
   .scotch-slot{display:flex;flex-direction:column;gap:4px;min-width:0}
   .scotch-club-input{width:100%;min-width:0;font:inherit;font-size:12.5px;font-weight:700;color:var(--text-muted);
     background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:6px 8px;text-align:center}
@@ -5562,13 +5574,46 @@
   function scotchTeamFilled(t) {
     return !!(String((t && t.p1) || "").trim() || String((t && t.p2) || "").trim());
   }
+  /* 🏷️ 스카치 클럽 자동 표시 — 저장된 클럽이 없으면 혼성 명단에서 같은 이름을 찾습니다.
+     같은 이름의 클럽이 딱 하나면 그 클럽을 자동으로 보여 주고(명단·PDF·캡슐 공통),
+     동명이인(클럽 여럿)이거나 혼성에 없으면 비워 둬서 클릭해 골라야 합니다. */
+  function scotchNameKey(name) {
+    return String(name || "").trim().replace(/\(.*?\)/g, "").replace(/\s+/g, "");
+  }
+  function scotchMixedClubMap() {
+    var map = {};
+    scotchMixedPlayers().forEach(function (r) {
+      var k = scotchNameKey(r.name);
+      if (!k) return;
+      if (!map[k]) map[k] = { records: [], clubs: [] };
+      map[k].records.push(r);
+      if (r.club && map[k].clubs.indexOf(r.club) === -1) map[k].clubs.push(r.club);
+    });
+    return map;
+  }
+  function scotchClubInfo(name, storedClub) {
+    var stored = String(storedClub || "").trim();
+    var info = scotchMixedClubMap()[scotchNameKey(name)] || { records: [], clubs: [] };
+    if (stored) return { club: stored, clubs: info.clubs, records: info.records, status: "stored" };
+    if (info.clubs.length === 1) return { club: info.clubs[0], clubs: info.clubs, records: info.records, status: "auto" };
+    if (info.clubs.length > 1) return { club: "", clubs: info.clubs, records: info.records, status: "dup" };
+    return { club: "", clubs: [], records: info.records, status: "none" };
+  }
   function scotchList() {
+    var clubMap = scotchMixedClubMap();
+    function autoClub(name, stored) {
+      if (stored) return stored;
+      var info = clubMap[scotchNameKey(name)];
+      return (info && info.clubs.length === 1) ? info.clubs[0] : "";
+    }
     var list = ((SCOTCH && SCOTCH.teams) || []).map(function (t, i) {
       if (!t) return null;
       var no = Number(t.no) || (i + 1);
       var o = { no: no, p1: String(t.p1 || "").trim(), p2: String(t.p2 || "").trim(),
         c1: String(t.c1 || "").trim(), c2: String(t.c2 || "").trim(),
         ref1: String(t.ref1 || "").trim(), ref2: String(t.ref2 || "").trim() };
+      o.c1 = autoClub(o.p1, o.c1);
+      o.c2 = autoClub(o.p2, o.c2);
       return o;
     }).filter(Boolean);
     list.sort(function (a, b) { return a.no - b.no; });
@@ -5865,10 +5910,149 @@
     return bar;
   }
 
-  function scotchNameLine(name, club) {
+  /* 🏷️ 클럽 선택 창 — 적지 않고 클릭해서 고릅니다.
+     동명이인이면 혼성 후보(클럽·에버)를 먼저 보여 주고, 그 아래 전체 클럽 목록도 고를 수 있습니다. */
+  function openScotchClubPicker(opts) {
+    opts = opts || {};
+    var old = document.querySelector(".scotch-club-ov");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var info = scotchClubInfo(opts.name, opts.club);
+    var ov = el("div", "mgpick scotch-club-ov");
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-modal", "true");
+    ov.setAttribute("aria-label", opts.title || "클럽 선택");
+    var card = el("div", "mgpick-card");
+    var head = el("div", "mgpick-head");
+    var htxt = el("div", "mgpick-htxt");
+    htxt.appendChild(el("div", "mgpick-title", opts.title || "클럽 선택"));
+    htxt.appendChild(el("div", "mgpick-sub",
+      info.status === "dup"
+        ? "‘" + opts.name + "’ 동명이인이에요 — 클럽·에버를 보고 직접 골라 주세요"
+        : info.status === "none"
+          ? "‘" + opts.name + "’ 님은 혼성 명단에 없어요 — 클럽을 골라 주세요"
+          : "‘" + opts.name + "’ 님 클럽을 골라 주세요"));
+    head.appendChild(htxt);
+    var x = el("button", "mgpick-x", "✕");
+    x.type = "button";
+    x.setAttribute("aria-label", "닫기");
+    head.appendChild(x);
+    card.appendChild(head);
+    var list = el("div", "mgpick-list");
+    card.appendChild(list);
+    var foot = el("div", "scotch-pick-foot");
+    var cancelBtn = el("button", "primary", "취소");
+    cancelBtn.type = "button";
+    foot.appendChild(cancelBtn);
+    card.appendChild(foot);
+    ov.appendChild(card);
+    var done = false;
+    function close() {
+      document.removeEventListener("keydown", onKey, true);
+      if (ov.parentNode) ov.parentNode.removeChild(ov);
+    }
+    function finish(fn, arg) {
+      if (done) return;
+      done = true;
+      close();
+      if (fn) fn(arg);
+    }
+    function onKey(e) {
+      if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); finish(opts.onCancel); }
+    }
+    document.addEventListener("keydown", onKey, true);
+    x.addEventListener("click", function () { finish(opts.onCancel); });
+    cancelBtn.addEventListener("click", function () { finish(opts.onCancel); });
+    ov.addEventListener("click", function (e) { if (e.target === ov) finish(opts.onCancel); });
+    function clubRow(club, detail, ref) {
+      var sel = !!club && club === info.club;
+      var row = el("button", "mgpick-row" + (sel ? " sel" : ""));
+      row.type = "button";
+      row.setAttribute("aria-label", club + " 클럽 선택");
+      row.appendChild(el("span", "n", (sel ? "✓ " : "") + club));
+      if (detail) row.appendChild(el("span", "c", detail));
+      row.addEventListener("click", function () { finish(opts.onPick, { club: club, ref: ref || "" }); });
+      return row;
+    }
+    if (info.records.length > 1 || info.status === "dup") {
+      list.appendChild(el("div", "scotch-club-sec", "혼성 명단의 ‘" + opts.name + "’"));
+      info.records.forEach(function (r) {
+        if (r.club) list.appendChild(clubRow(r.club, "에버 " + r.avg, r.key));
+      });
+      list.appendChild(el("div", "scotch-club-sec", "전체 클럽에서 고르기"));
+    }
+    clubPickList(info.club).forEach(function (c) {
+      list.appendChild(clubRow(c, "", ""));
+    });
+    document.body.appendChild(ov);
+  }
+
+  /* 명단 카드에서 클럽 칩을 눌러 고르면 바로 저장합니다 (편집창 안 열어도 됩니다) */
+  function scotchChooseClub(t, slotIdx) {
+    if (!canEditScotch()) return;
+    if (rosterLockedForMe("scotch")) { toast(lockNoticeText("scotch")); return; }
+    if (typeof draft !== "undefined" && draft && hasUnsaved()) {
+      paintUnsavedBar();
+      toast("저장 안 된 수정이 있어요. 화면 아래 ‘지금 저장’을 먼저 눌러 주세요.", 4200);
+      return;
+    }
+    var name = slotIdx === 0 ? t.p1 : t.p2;
+    var stored = "";
+    ((SCOTCH && SCOTCH.teams) || []).forEach(function (x) {
+      if (Number(x && x.no) === Number(t.no)) stored = String((slotIdx === 0 ? x.c1 : x.c2) || "").trim();
+    });
+    openScotchClubPicker({
+      title: t.no + "번 팀 " + name + " 클럽 선택",
+      name: name,
+      club: stored,
+      onPick: function (pick) {
+        draft = {
+          title: DATA.title || DEFAULT_TITLE,
+          subtitle: DATA.subtitle || DEFAULT_SUBTITLE,
+          year: DATA.year || 2026,
+          quarter: DATA.quarter || 4,
+          trio: clone(TRIO),
+          mixed: clone(MIXED),
+          scotch: clone(SCOTCH)
+        };
+        editTab = "scotch";
+        editFocus = null;
+        editLocked = false;
+        draftClubNames = draft.trio.map(function (c) { return c.club; });
+        auditBase = clone(draft);
+        markSavedBaseline();
+        if (!draft.scotch || !Array.isArray(draft.scotch.teams)) draft.scotch = normalizeScotch(draft.scotch);
+        var team = null;
+        draft.scotch.teams.forEach(function (x) { if (Number(x.no) === Number(t.no)) team = x; });
+        if (!team) { team = { no: t.no, p1: "", p2: "" }; draft.scotch.teams.push(team); }
+        if (slotIdx === 0) { team.c1 = pick.club; team.ref1 = pick.ref || ""; }
+        else { team.c2 = pick.club; team.ref2 = pick.ref || ""; }
+        requestSaveRoster();
+      },
+      onCancel: function () {}
+    });
+  }
+
+  function scotchNameLine(name, club, team, slotIdx) {
     var line = el("div", "scotch-p");
     line.appendChild(document.createTextNode(name || ""));
-    if (String(club || "").trim()) line.appendChild(el("span", "scotch-p-club", String(club).trim()));
+    var shown = String(club || "").trim();
+    var editable = !!(team && canEditScotch() && !rosterLockedForMe("scotch"));
+    if (editable) {
+      var chip = el("button", "scotch-p-club" + (shown ? "" : " need"), shown ? shown + " ▾" : "클럽 선택 ▾");
+      chip.type = "button";
+      chip.title = shown
+        ? name + " · " + shown + " — 눌러서 클럽 바꾸기"
+        : name + " — 동명이인이거나 혼성 명단에 없어요. 눌러서 클럽 고르기";
+      chip.setAttribute("aria-label", name + " 클럽 " + (shown || "선택하기"));
+      chip.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        scotchChooseClub(team, slotIdx || 0);
+      });
+      line.appendChild(chip);
+    } else if (shown) {
+      line.appendChild(el("span", "scotch-p-club", shown));
+    }
     return line;
   }
 
@@ -5980,8 +6164,8 @@
         });
       }
     } else {
-      body.appendChild(scotchNameLine(t.p1, t.c1));
-      if (t.p2) body.appendChild(scotchNameLine(t.p2, t.c2));
+      body.appendChild(scotchNameLine(t.p1, t.c1, t, 0));
+      if (t.p2) body.appendChild(scotchNameLine(t.p2, t.c2, t, 1));
       else body.appendChild(el("span", "scotch-p tbd", "미정"));
     }
     card.appendChild(body);
@@ -10922,7 +11106,7 @@
 
     head.appendChild(editField("마감 안내", sc.deadline || "", "예: 12/14까지", function (v) { sc.deadline = v; }));
     head.appendChild(el("div", "scotch-edit-hint",
-      "선수 칸을 누르면 혼성 명단에서 골라 넣을 수 있어요. 이름·클럽이 자동으로 들어가고, 동명이인은 클럽·에버를 보고 직접 골라 주세요. 명단에 없는 사람만 직접 입력하세요. 클럽명은 선수마다 따로 고칠 수 있어요."));
+      "선수 칸을 누르면 혼성 명단에서 골라 넣을 수 있어요. 이름·클럽이 자동으로 들어가고, 동명이인은 클럽·에버를 보고 직접 골라 주세요. 명단에 없는 사람만 직접 입력하세요. 클럽은 이름 옆 버튼을 눌러 골라 주세요. 혼성 명단에 같은 이름이 하나면 클럽이 자동으로 나오고, 동명이인이거나 없으면 눌러서 골라야 해요."));
 
     /* 🙋 여구함: 여러 명을 넣고, 고치고, ✕로 빼는 목록 (예전 문자열 memo와 호환) */
     if (!Array.isArray(sc.memoList)) sc.memoList = scotchMemoList(sc);
@@ -11055,17 +11239,32 @@
         inp.placeholder = pair[3] + " 이름 직접 입력";
         inp.value = t[key] || "";
         inp.setAttribute("aria-label", "2인조 스카치 " + t.no + "번 " + pair[3] + " 직접 입력");
+        /* 클럽은 적지 않고 클릭해서 고릅니다 — 값은 숨은 칸에 두고 버튼으로 보여 줍니다.
+           저장된 클럽이 없으면 혼성 명단 같은 이름의 유일한 클럽이 자동으로 보입니다. */
         var clubInp = document.createElement("input");
-        clubInp.className = "scotch-club-input";
-        clubInp.type = "text";
-        clubInp.placeholder = pair[3] + " 클럽명";
+        clubInp.type = "hidden";
         clubInp.value = t[clubKey] || "";
-        clubInp.setAttribute("list", "clubOptions");
-        clubInp.setAttribute("aria-label", "2인조 스카치 " + t.no + "번 " + pair[3] + " 클럽명");
-        clubInp.addEventListener("input", function () {
-          t[clubKey] = clubInp.value;
-          clubInp.dataset.autoClub = "";
-          paintSlot();
+        var clubBtn = el("button", "scotch-club-btn");
+        clubBtn.type = "button";
+        clubBtn.setAttribute("aria-label", "2인조 스카치 " + t.no + "번 " + pair[3] + " 클럽 선택");
+        clubBtn.addEventListener("click", function () {
+          if (rosterLockedForMe("scotch")) { toast(lockNoticeText("scotch")); return; }
+          var nm = String(inp.value || "").trim();
+          if (!nm) { toast("선수를 먼저 골라 주세요"); return; }
+          openScotchClubPicker({
+            title: t.no + "번 팀 " + nm + " 클럽 선택",
+            name: nm,
+            club: String(clubInp.value || "").trim(),
+            onPick: function (pick) {
+              clubInp.value = pick.club;
+              clubInp.dataset.autoClub = "";
+              t[clubKey] = pick.club;
+              t[refKey] = pick.ref || "";
+              markNeedsSave();
+              paintSlot();
+            },
+            onCancel: function () {}
+          });
         });
         var pick = el("div", "scotch-pick");
         pick.hidden = true;
@@ -11093,12 +11292,18 @@
             ? name + " — 눌러서 혼성 명단에서 다시 고르기"
             : "혼성 명단에서 " + pair[3] + " 고르기";
           inp.hidden = !directMode;
+          var cInfo = scotchClubInfo(name, clubInp.value);
+          clubBtn.textContent = cInfo.club || "클럽 선택";
+          clubBtn.classList.toggle("need", !!name && !cInfo.club);
+          clubBtn.title = cInfo.club
+            ? name + " · " + cInfo.club + (cInfo.status === "auto" ? " (혼성 명단에서 자동)" : "") + " — 눌러서 클럽 바꾸기"
+            : "눌러서 클럽 고르기";
           pick.innerHTML = "";
           /* 동명이인인데 아직 안 골랐으면(선택 기록 없음) 클럽을 보고 고르라고 알려 줍니다 */
           if (name && !t[refKey] && homonymClubs().length > 1 &&
               homonymClubs().indexOf(String(clubInp.value || "").trim()) === -1) {
             pick.appendChild(el("div", "scotch-pick-warn",
-              "동명이인이에요 — 위 칸을 눌러 클럽·에버를 보고 직접 골라 주세요"));
+              "동명이인이에요 — 아래 [클럽 선택]을 눌러 클럽·에버를 보고 직접 골라 주세요"));
           }
           pick.hidden = !pick.children.length;
           row.classList.toggle("filled", scotchTeamFilled(t));
@@ -11161,6 +11366,7 @@
         });
         slot.appendChild(selectBtn);
         slot.appendChild(inp);
+        slot.appendChild(clubBtn);
         slot.appendChild(clubInp);
         slot.appendChild(pick);
         paintSlot();
