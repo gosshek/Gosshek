@@ -794,6 +794,10 @@
   .ep-rail{display:flex;flex-direction:column;align-items:center;gap:3px}
   .ep-rail .drag-handle{width:100%;min-height:44px}
   .edit-player.ord-drag-src{opacity:.55;border-style:dashed}
+  /* ⚙️ 대회설정 종목 카드 · ⚙️ 스코어보드 설정 종목 줄도 같은 ⠿ 끌기로 순서를 바꿉니다 */
+  .cfg-item.ord-drag-src,.dsc-row.ord-drag-src{opacity:.55}
+  .cfg-item.ord-drop,.dsc-row.ord-drop{box-shadow:inset 0 0 0 2px var(--accent-2)}
+  .cfg-item-head>.drag-handle,.dsc-row>.drag-handle{flex:0 0 auto;width:34px;min-height:36px}
   .edit-player.ord-drop,.edit-player.ord-here{box-shadow:inset 0 0 0 2px var(--accent-soft);border-radius:11px}
   .edit-player{position:relative}
   .ord-insert-line{position:absolute;left:0;right:0;height:3px;border-radius:3px;background:var(--accent-2);opacity:.85;pointer-events:none}
@@ -9694,12 +9698,13 @@
   }
 
   /* 끌고 있는 동안 화면 가장자리에서 편집창을 자동으로 스크롤합니다 */
-  var ordScrollRaf = 0, ordScrollXY = null;
-  function ordAutoScroll(step) {
+  var ordScrollRaf = 0, ordScrollXY = null, ordScrollBody = null;
+  function ordAutoScroll(step, getBody) {
     ordScrollXY = step;
+    if (getBody) ordScrollBody = getBody;
     if (ordScrollRaf) return;
     function tick() {
-      var body = document.querySelector("#editModal .sheet-body");
+      var body = ordScrollBody ? ordScrollBody() : document.querySelector("#editModal .sheet-body");
       if (!body || !ordScrollXY) { ordScrollRaf = 0; return; }
       var r = body.getBoundingClientRect(), edge = 64, s = 0;
       if (ordScrollXY.y < r.top + edge) s = -Math.max(6, Math.min(22, (r.top + edge - ordScrollXY.y) / 2));
@@ -9716,7 +9721,7 @@
     function rowAt(x, y) {
       var hit = document.elementFromPoint(x, y);
       if (!hit || !hit.closest) return null;
-      var row = hit.closest(".nc-cell, .edit-player, .scotch-edit-row");
+      var row = hit.closest(opts.selector || ".nc-cell, .edit-player, .scotch-edit-row");
       if (!row) return null;
       var container = opts.container && opts.container();
       if (container && !container.contains(row)) return null;
@@ -9732,6 +9737,7 @@
       handle.classList.remove("dragging");
       document.body.classList.remove("ord-dragging");
       ordScrollXY = null;
+      ordScrollBody = null;
       mark(null);
     }
     handle.addEventListener("pointerdown", function (e) {
@@ -9752,7 +9758,7 @@
         var oi = Number(row.getAttribute("data-oi"));
         if (isFinite(oi)) { target = oi; mark(row); }
       }
-      ordAutoScroll({ y: e.clientY });
+      ordAutoScroll({ y: e.clientY }, opts.scrollBody);
     });
     function finish(commit) {
       if (!active) return;
@@ -9784,6 +9790,16 @@
 
     if (opts.onMove) orderDragBind(grip, wrap, { index: index, rows: opts.rows, container: opts.container, onMove: opts.onMove });
     return wrap;
+  }
+
+  /* 목록 한 줄 왼쪽에 붙는 ⠿ 손잡이 — ⚙️ 대회설정 종목 카드와 ⚙️ 스코어보드 설정 종목 줄에서 씁니다 */
+  function orderGrip(label) {
+    var grip = el("span", "drag-handle", "⠿");
+    grip.setAttribute("role", "button");
+    grip.setAttribute("tabindex", "-1");
+    grip.setAttribute("aria-label", (label || "종목") + " 끌어서 순서 바꾸기");
+    grip.title = "끌어서 순서 바꾸기";
+    return grip;
   }
 
   function renderTrioEditor() {
@@ -13262,7 +13278,25 @@
 
   function cfgItemCard(t, i) {
     var item = el("div", "cfg-item" + (t.visible === false ? " off" : ""));
+    item.setAttribute("data-oi", String(i));
     var head = el("div", "cfg-item-head");
+
+    /* 🔀 종목 순서: 왼쪽 ⠿ 손잡이를 끌어 바꿉니다 — cfgDraft.tabs 순서만 바뀌고,
+       저장은 기존 흐름 그대로 아래 💾 설정 저장을 눌러야 반영됩니다 */
+    var grip = orderGrip(t.label || "종목");
+    head.appendChild(grip);
+    orderDragBind(grip, item, {
+      index: i,
+      selector: ".cfg-item[data-oi]",
+      rows: function () {
+        return Array.prototype.slice.call(document.querySelectorAll("#configBody .cfg-item[data-oi]"));
+      },
+      container: function () { return document.querySelector("#configBody .cfg-list"); },
+      scrollBody: function () { return document.querySelector("#configModal .sheet-body"); },
+      onMove: function (from, to) {
+        if (cfgDraft && listMove(cfgDraft.tabs, from, to)) renderConfigUI();
+      }
+    });
 
     var name = document.createElement("input");
     name.type = "text";
@@ -18639,6 +18673,23 @@
       var it = dspItem(id);
       if (!it) return;
       var row = el("div", "dsc-row " + (d.on[id] !== false ? "is-on" : "is-off"));
+      row.setAttribute("data-oi", String(idx));
+      /* 🔀 종목 순서: 왼쪽 ⠿ 손잡이를 끌어 바꿉니다 — d.order 만 바뀌고 미리보기로 바로 보이며,
+         저장은 기존 흐름 그대로 아래 [저장]을 눌러야 display.order 에 남습니다 */
+      var grip = orderGrip(it.label);
+      row.appendChild(grip);
+      orderDragBind(grip, row, {
+        index: idx,
+        selector: ".dsc-row[data-oi]",
+        rows: function () {
+          return Array.prototype.slice.call(document.querySelectorAll("#dspCfgModal .dsc-row[data-oi]"));
+        },
+        container: function () { return document.querySelector("#dspCfgModal .dsc-body"); },
+        scrollBody: function () { return document.querySelector("#dspCfgModal .dsc-body"); },
+        onMove: function (from, to) {
+          if (listMove(d.order, from, to)) { dspPaintSettings(); dspPreviewSettings(); }
+        }
+      });
       var lab = el("label", "dsc-lab");
       var cb = document.createElement("input");
       cb.type = "checkbox";
