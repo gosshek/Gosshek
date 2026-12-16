@@ -16738,7 +16738,7 @@
     ftr.appendChild(el("td", "c-nm", "팀 합계"));
     ftr.appendChild(el("td", "c-hc", r.hc !== 0 ? sbHcText(r.hc) : ""));
     for (var fi = 0; fi < games; fi++) {
-      ftr.appendChild(el("td", r.per[fi].n ? "" : "none", r.per[fi].n ? sbFmt(r.per[fi].total) : "–"));
+      ftr.appendChild(el("td", r.per[fi].n ? "" : "none", r.per[fi].n ? sbFmt(r.per[fi].raw) : "–"));
     }
     ftr.appendChild(el("td", "cs" + (r.entered ? "" : " none"), r.entered ? sbFmt(r.total) : "–"));
     tfoot.appendChild(ftr);
