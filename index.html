@@ -2237,6 +2237,26 @@
   .sbp-foot{margin-top:auto;padding-top:6px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
   .sbp-note{font-size:9.5px;font-weight:700;color:#555;line-height:1.4}
   .sbp-pageno{font-size:10px;font-weight:800;color:#333;white-space:nowrap;text-align:right}
+  /* 🖨️ 전체 순위 가로 A4 한 장 — 3인조 1·2조/3조/스카치/혼성을 네 칸으로 나란히 */
+  .sbp-page.land{width:1123px;height:794px;padding:14px 16px 10px}
+  .sbp-page.land .sbp-head{padding-bottom:4px;margin-bottom:8px}
+  .sbp-page.land .sbp-title{font-size:16px}
+  .sbp-page.land .sbp-kicker{font-size:21px}
+  .sbp-land-grid{flex:1;min-height:0;display:grid;grid-template-columns:1.08fr .92fr 1.08fr .92fr;gap:10px}
+  .sbp-land-sec{min-width:0;display:flex;flex-direction:column}
+  .sbp-land-title{font-size:14px;font-weight:900;color:#0f4c81;text-align:center;padding:4px 2px 5px;
+    background:#e6ebf1;border:1px solid #222;border-bottom:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sbp-land-table{width:100%;border-collapse:collapse;table-layout:fixed}
+  .sbp-land-table th,.sbp-land-table td{border:1px solid #444;text-align:center;vertical-align:middle;
+    padding:2px 2px;font-size:var(--land-fs,10.5px);line-height:1.15;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sbp-land-table th{background:#f1f4f8;font-size:9.5px;font-weight:900;padding:3px 1px}
+  .sbp-land-table td.lr{font-weight:900}
+  .sbp-land-table td.ln{text-align:left;font-weight:900;padding-left:5px}
+  .sbp-land-table td.ln small{display:block;font-size:8.5px;font-weight:700;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sbp-land-table td.lg{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;padding-right:5px}
+  .sbp-land-table td.lt{font-weight:900;font-variant-numeric:tabular-nums;text-align:right;padding-right:5px;background:#f7f9fb}
+  .sbp-land-table td.le{color:#888}
+  .sbp-page.land .sbp-foot{padding-top:5px}
   /* PDF 도구를 못 불러왔을 때만 쓰는 마지막 수단(인쇄) — 이때도 기록지만 나옵니다 */
   @media print{
     @page{size:A4 portrait;margin:0}
@@ -2247,7 +2267,9 @@
     .sbp-page:last-child{page-break-after:auto;break-after:auto}
     .sbp-table tr,.sbp-table td,.sbp-table th{page-break-inside:avoid;break-inside:avoid}
     .sbp-table thead{display:table-header-group}
+    body.sb-pdf-land-printing .sbp-page.land{width:297mm;height:210mm;page:sbp-land}
   }
+  @page sbp-land{size:A4 landscape;margin:0}
   /* ================================================================
      🎯 혼성 조편성 (관리자 전용) — 1조·2조 12팀, 화면에서 바로 드래그
      · 혼성 탭의 세 번째 보기(조편성 🔒)에서만 쓰입니다
@@ -3148,6 +3170,10 @@
   .dsp-table[data-scotch="1"] thead th:nth-child(2){text-align:left;padding-left:8px}
   .dsp-table[data-scotch="1"] thead th:nth-child(3){color:#1b64da;text-align:right;padding-right:9px}
   .dsp-table[data-scotch="1"] thead th:nth-child(4){color:#4e5968}
+  /* 혼성 팀장 이름(예: 박재욱 팀)은 두 줄로 꺾지 않고 가로 한 줄로 — 조 태그만 아래 알약으로 */
+  .dsp-table[data-mixed="1"] td.ctm{white-space:nowrap}
+  .dsp-table[data-mixed="1"] td.ctm .tnm{display:block;white-space:nowrap;overflow:hidden;text-overflow:clip;
+    overflow-wrap:normal;word-break:keep-all;letter-spacing:-.045em;font-size:calc(var(--fs) * .96);line-height:1.12}
   .dsp-set-btn{border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(25,31,40,.06)}
   .dsp-live{background:#e6f7ef;border-radius:999px;padding:.32em .7em}
   .dsp-live.off{background:#eef1f4}
@@ -16042,6 +16068,7 @@
       document.body.appendChild(st);
     }
     st.innerHTML = "";
+    st.style.width = "";
     return st;
   }
 
@@ -16169,18 +16196,164 @@
     return "진우볼링_실시간순위_" + evName + seg + "_" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + ".pdf";
   }
 
+
+  /* 🖨️ 전체 순위 가로 A4 한 장 — 네 종목을 한 장에, 팀당 한 줄(게임 점수는 핸디 포함 팀 합계) */
+  function sbPdfAllSections() {
+    var trio = sbTeamList("trio");
+    function trioRows(groups) {
+      return sbRanked(trio.filter(function (t) { return groups.indexOf(t.group) >= 0; }));
+    }
+    var mixedGames = sbGamesFor("mixed");
+    var mixedTeams = sbMixedTeamList(mixedGames);
+    return [
+      { title: "3인조 1·2조", ev: "trio", games: sbGamesFor("trio"), rows: trioRows([1, 2]) },
+      { title: "3인조 3조", ev: "trio", games: sbGamesFor("trio"), rows: trioRows([3]) },
+      { title: "2인조 스카치", ev: "scotch", games: sbGamesFor("scotch"), rows: sbRanked(sbTeamList("scotch")) },
+      mixedTeams && mixedTeams.length
+        ? { title: "혼성 나인핀", ev: "mixedteam", games: mixedGames, rows: mixedTeams }
+        : { title: "혼성 나인핀", ev: "mixed", games: mixedGames, rows: sbRanked(sbTeamList("mixed")) }
+    ];
+  }
+  function sbPdfAllLabel(sec, r) {
+    if (sec.ev === "trio") {
+      var names = (r.players || []).map(function (p) { return p.name; }).filter(Boolean).join(" · ");
+      return { main: r.team.name + " · " + r.team.group + "조", sub: names };
+    }
+    if (sec.ev === "mixedteam") {
+      var leader = r.leader || r.team.leader || r.team.name || "";
+      return { main: leader ? leader + " 팀" : "팀장 미정", sub: r.team.group + "조" };
+    }
+    if (sec.ev === "mixed") return { main: r.team.name || "–", sub: r.team.club || "" };
+    return { main: r.team.name || "–", sub: "" };   /* 스카치: 선수 이름만, 소속 없음 */
+  }
+  function sbPdfAllBuild() {
+    var stage = sbPdfStage();
+    stage.style.width = "1123px";
+    var secs = sbPdfAllSections();
+    var maxRows = 1;
+    secs.forEach(function (sec) { if (sec.rows.length > maxRows) maxRows = sec.rows.length; });
+    var page = el("div", "sbp-page land");
+    /* 가장 많은 종목(스카치 35팀 등)이 한 장에 다 들어가게 글자 크기를 맞춥니다 */
+    var fs = Math.min(11, Math.max(7.5, (628 / (maxRows + 1) - 5) / 1.15));
+    page.style.setProperty("--land-fs", fs.toFixed(1) + "px");
+    var g = (CONFIG && CONFIG.guide) || {};
+    var head = el("div", "sbp-head");
+    head.appendChild(el("div", "sbp-title", sbPrintTitleText()));
+    head.appendChild(el("div", "sbp-kicker", "전체 순위"));
+    head.appendChild(el("div", "sbp-line"));
+    head.lastChild.appendChild(el("span", null, "일시 : " + (g.dateText || sbPrintNow())));
+    head.lastChild.appendChild(el("span", null, (g.venue || "진우볼링장") + " · 출력 : " + sbPrintNow()));
+    page.appendChild(head);
+    var grid = el("div", "sbp-land-grid");
+    secs.forEach(function (sec) {
+      var box = el("section", "sbp-land-sec");
+      box.appendChild(el("div", "sbp-land-title", sec.title + " (" + sec.rows.length + "팀)"));
+      var table = el("table", "sbp-land-table");
+      var cg = document.createElement("colgroup");
+      var nameW = sec.games >= 3 ? 40 : 46;
+      var gameW = sec.games >= 3 ? 13 : 15;
+      [9, nameW].concat(Array(sec.games).fill(gameW)).concat([100 - 9 - nameW - sec.games * gameW])
+        .forEach(function (w) {
+          var col = document.createElement("col");
+          col.style.width = w + "%";
+          cg.appendChild(col);
+        });
+      table.appendChild(cg);
+      var thead = document.createElement("thead");
+      var htr = document.createElement("tr");
+      ["순위", "팀"].forEach(function (t) { htr.appendChild(el("th", null, t)); });
+      for (var gi = 0; gi < sec.games; gi++) htr.appendChild(el("th", null, (gi + 1) + "게임"));
+      htr.appendChild(el("th", null, "총점"));
+      thead.appendChild(htr);
+      table.appendChild(thead);
+      var tbody = document.createElement("tbody");
+      if (!sec.rows.length) {
+        var etr = document.createElement("tr");
+        var etd = el("td", "le", "아직 순위가 없습니다");
+        etd.colSpan = 3 + sec.games;
+        etr.appendChild(etd);
+        tbody.appendChild(etr);
+      }
+      sec.rows.forEach(function (r) {
+        var tr = document.createElement("tr");
+        tr.appendChild(el("td", "lr", r.rank ? String(r.rank) : "–"));
+        var lab = sbPdfAllLabel(sec, r);
+        var tdName = el("td", "ln");
+        tdName.appendChild(document.createTextNode(lab.main));
+        if (lab.sub) tdName.appendChild(el("small", null, lab.sub));
+        tdName.title = lab.main + (lab.sub ? " · " + lab.sub : "");
+        tr.appendChild(tdName);
+        for (var g2 = 0; g2 < sec.games; g2++) {
+          var per = r.per[g2] || { n: 0, total: 0 };
+          tr.appendChild(el("td", "lg" + (per.n ? "" : " le"), per.n ? sbFmt(per.total) : "–"));
+        }
+        tr.appendChild(el("td", "lt" + (r.entered ? "" : " le"), r.entered ? sbFmt(r.total) : "–"));
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      box.appendChild(table);
+      grid.appendChild(box);
+    });
+    page.appendChild(grid);
+    var foot = el("div", "sbp-foot");
+    foot.appendChild(el("div", "sbp-note", "※ 게임 점수와 총점은 개인 핸디 포함 팀 합계 · 혼성 나인핀은 팀장 1명 점수"));
+    foot.appendChild(el("div", "sbp-pageno", "전체 순위 · 1 / 1쪽 (가로 A4)"));
+    page.appendChild(foot);
+    stage.appendChild(page);
+    return [{ page: page, land: true }];
+  }
+  function sbPdfAllFileName() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return "진우볼링_전체순위_가로A4_" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + ".pdf";
+  }
+  function sbPdfAllDownload(btnArg) {
+    if (sbPdfBusy) return;
+    sbPdfBusy = true;
+    var btn = (btnArg && btnArg.nodeType === 1) ? btnArg : document.querySelector(".sb-pdf-all");
+    var label = btn ? btn.textContent : "";
+    if (btn) { btn.disabled = true; btn.textContent = "PDF 만드는 중…"; }
+    var pages = [];
+    function finish(msg, ok) {
+      sbPdfBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = label; }
+      if (msg && typeof toast === "function") toast(msg, ok ? 3200 : 5200);
+      if (ok) sbPdfClearLater();
+    }
+    sbEnsurePdfLibs().then(function () {
+      return mgEnsureReady();
+    }).then(function () {
+      pages = sbPdfAllBuild();
+      return sbPdfRender(pages);
+    }).then(function (pdf) {
+      var name = sbPdfAllFileName();
+      if (!sbPdfSave(pdf, name)) throw new Error("save blocked");
+      finish("🖨️ " + name + " 다운로드를 시작했어요", true);
+    }).catch(function (err) {
+      try { if (!pages.length) pages = sbPdfAllBuild(); } catch (e) {}
+      if (pages.length) {
+        finish("PDF 저장이 막혀 인쇄 창으로 대신해요 — 가로 방향·‘PDF로 저장’을 골라 주세요", false);
+        sbPdfPrintFallback();
+      } else {
+        finish("PDF를 만들지 못했어요: " + (err && err.message ? err.message : "") + " — 잠시 뒤 다시 눌러 주세요", false);
+      }
+    });
+  }
+
   function sbPdfRender(pages) {
     var Ctor = window.jspdf.jsPDF;
-    var pdf = new Ctor({ unit: "mm", format: "a4", orientation: "portrait", compress: true });
+    var firstLand = !!(pages[0] && pages[0].land);
+    var pdf = new Ctor({ unit: "mm", format: "a4", orientation: firstLand ? "landscape" : "portrait", compress: true });
     var chain = Promise.resolve();
     pages.forEach(function (info, idx) {
       chain = chain.then(function () {
         return window.html2canvas(info.page, {
           scale: 2.4, backgroundColor: "#ffffff", useCORS: true, logging: false,
-          width: 794, height: 1123
+          width: info.land ? 1123 : 794, height: info.land ? 794 : 1123
         }).then(function (canvas) {
-          if (idx > 0) pdf.addPage();
-          pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 210, 297, undefined, "FAST");
+          if (idx > 0) pdf.addPage("a4", info.land ? "landscape" : "portrait");
+          if (info.land) pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 297, 210, undefined, "FAST");
+          else pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 210, 297, undefined, "FAST");
         });
       });
     });
@@ -16218,13 +16391,14 @@
   function sbPdfPrintFallback() {
     if (!document.getElementById("sbPdfStage")) return;
     document.body.classList.add("sb-pdf-printing");
+    document.body.classList.toggle("sb-pdf-land-printing", !!document.querySelector("#sbPdfStage .sbp-page.land"));
     setTimeout(function () {
       try { window.print(); } catch (e) {}
     }, 150);
     setTimeout(sbPdfPrintDone, 60000);
   }
   function sbPdfPrintDone() {
-    if (document.body) document.body.classList.remove("sb-pdf-printing");
+    if (document.body) document.body.classList.remove("sb-pdf-printing", "sb-pdf-land-printing");
   }
   window.addEventListener("afterprint", sbPdfPrintDone);
 
@@ -16344,6 +16518,11 @@
     pdfBtn.setAttribute("aria-label", "지금 보고 있는 순위표를 PDF 파일로 다운로드");
     pdfBtn.addEventListener("click", sbPdfDownload);
     tools.appendChild(pdfBtn);
+    var allPdfBtn = el("button", "sb-set sb-pdf-all", "🖨️ 전체 순위 가로 PDF");
+    allPdfBtn.type = "button";
+    allPdfBtn.setAttribute("aria-label", "3인조 1·2조, 3조, 스카치, 혼성 전체 순위를 가로 A4 한 장 PDF로 다운로드");
+    allPdfBtn.addEventListener("click", function () { sbPdfAllDownload(allPdfBtn); });
+    tools.appendChild(allPdfBtn);
     top.appendChild(tools);
 
     var scopeText = ev === "trio"
@@ -17922,6 +18101,12 @@
     var clk = el("div", "dsp-clock", dspClockText());
     clk.id = "dspClock";
     head.appendChild(clk);
+    var allPdf = el("button", "dsp-set-btn", "🖨️ 전체 순위 가로 PDF");
+    allPdf.type = "button";
+    allPdf.id = "dspAllPdfBtn";
+    allPdf.setAttribute("aria-label", "전체 순위를 가로 A4 한 장 PDF로 다운로드");
+    allPdf.addEventListener("click", function () { sbPdfAllDownload(allPdf); });
+    head.appendChild(allPdf);
     var set = el("button", "dsp-set-btn", "⚙️ 설정");
     set.type = "button";
     set.id = "dspSetBtn";
@@ -18105,10 +18290,13 @@
     if (!w || w < 120) return 99;
     var b = c.board || {};
     var games = Number(b.games) === 3 ? 3 : 2;
-    var lay4 = !dspMobile() && (DSP.cfg || dspCfg()).layout === "4";
+    var bodyEl = document.getElementById("dspBody");
+    var colsNow = bodyEl ? Number(bodyEl.getAttribute("data-cols")) : 0;
+    if (!colsNow) colsNow = (DSP.cells || []).length;
+    var lay4 = !dspMobile() && colsNow >= 4;
     var mixedTeamCap = b.kind === "mixed" && !b.fallback;
     var scotchCap = c.it && c.it.ev === "scotch";
-    var fTm = mixedTeamCap ? (games === 3 ? .22 : .27)
+    var fTm = mixedTeamCap ? (games === 3 ? (lay4 ? .20 : .22) : (lay4 ? .24 : .27))
       : games === 3 ? (lay4 ? .164 : .164) : (lay4 ? .18 : .196);
     var fPl = scotchCap ? (games === 3 ? (lay4 ? .23 : .27) : (lay4 ? .27 : .31))
       : games === 3 ? (lay4 ? .176 : .174) : (lay4 ? .195 : .21);
@@ -18119,8 +18307,10 @@
       var tm = mixedTeam ? ((r.leader || r.team.leader || r.team.name || "") + " 팀")
         : b.kind === "mixed" ? (r.team.club || "")
         : (r.team.event === "scotch" ? "" : (r.team.name || ""));
-      tm = String(tm).replace(/\s+/g, "");
-      if (tm.length > maxTm) maxTm = tm.length;
+      /* 띄어쓰기까지 셉니다 — "박재욱 팀"이 한 줄로 들어가게 (공백은 글자 절반 너비) */
+      var tmEff = String(tm).replace(/\s+/g, " ").trim().length -
+        (String(tm).match(/\s/g) || []).length * 0.5;
+      if (tmEff > maxTm) maxTm = tmEff;
       if (mixedTeam) {
         /* 소속 열이 없어 선수 열 길이 기준은 쓰지 않습니다 */
       } else {
@@ -18347,6 +18537,8 @@
     if (live) { live.classList.add("off"); live.style.display = "none"; }
     var set = document.getElementById("dspSetBtn");
     if (set) set.hidden = true;
+    var apdf = document.getElementById("dspAllPdfBtn");
+    if (apdf) apdf.hidden = true;
     var pf = document.getElementById("dspPhoneFilter");
     if (pf) pf.style.display = "none";
   }
@@ -18360,6 +18552,8 @@
     if (clk) clk.textContent = dspClockText();
     var set = document.getElementById("dspSetBtn");
     if (set) set.hidden = !isAdmin();
+    var apdf = document.getElementById("dspAllPdfBtn");
+    if (apdf) apdf.hidden = false;
     var t = document.querySelector(".dsp-title");
     if (t) t.textContent = dspTitleText();
   }
