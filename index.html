@@ -475,6 +475,7 @@
   }
   .player-club{font-size:10.5px;font-weight:800;color:var(--text-muted)}
   .empty{text-align:center;padding:44px 16px;color:var(--text-muted);font-size:14px;background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius)}
+  .empty .empty-clear{display:inline-block;margin-top:10px;padding:8px 16px;border:1px solid var(--border);border-radius:999px;background:var(--surface-2);color:var(--text);font-family:inherit;font-size:13px;font-weight:750;cursor:pointer}
 
   .page-actions{margin-top:16px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
   .ghost-btn{
@@ -9118,7 +9119,17 @@
   }
 
   function emptyState() {
-    return el("div", "empty", "검색 결과가 없습니다.");
+    var box = el("div", "empty");
+    if (query) {
+      box.appendChild(el("div", null, "‘" + query + "’ 검색 결과가 없습니다."));
+      var cb = el("button", "empty-clear", "검색어 지우기");
+      cb.type = "button";
+      cb.addEventListener("click", clearSearchQuery);
+      box.appendChild(cb);
+    } else {
+      box.textContent = "검색 결과가 없습니다.";
+    }
+    return box;
   }
 
   /* ---------- 📋 경기요강 ---------- */
@@ -9495,8 +9506,8 @@
       b.setAttribute("data-tab", t.key);
       if (t.adminOnly && isAdmin() && t.kind === "scoreboard") b.title = "관리자만 보이는 메뉴입니다 (⚙️ 대회설정에서 공개로 바꿀 수 있어요)";
       b.addEventListener("click", function () {
-        /* 탭을 바꿈면 위 검색어도 같이 지웁니다 — 다른 탭에서 명단이 통째로 사라져 보이던 문제 */
-        resetSearchOnTabChange();
+        /* 검색어는 탭을 바꿔도 그대로 둡니다 — 같은 선수를 다른 종목 탭에서 이어 찾을 수 있게.
+           새 탭에 맞는 사람이 없으면 빈 화면 대신 ‘검색어 지우기’ 버튼을 보여 줍니다. */
         currentTab = t.key;
         renderTabs();
         render();
@@ -9514,11 +9525,11 @@
     renderDisplayBtn();
   }
 
-  /* 탭을 바꿈면 검색어와 검색 필터를 비웁니다(명단이 사라진 것처럼 보이지 않게) */
-  function resetSearchOnTabChange() {
+  function clearSearchQuery() {
     query = "";
     if (searchInput) searchInput.value = "";
     if (clearBtn) clearBtn.classList.remove("visible");
+    render();
   }
 
   searchInput.addEventListener("input", function (e) {
@@ -15406,11 +15417,36 @@
   function goTabKind(kind) {
     var key = tabKeyByKind(kind);
     if (!key) return;
-    resetSearchOnTabChange();
     currentTab = key;
     renderTabs();
     render();
     try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
+  }
+  /* 📢 상단 공지 스트립: 경기요강 탭으로 이동한 뒤 공지사항 카드가 있는 자리로 내려 줍니다.
+     (예전에는 탭만 바꾸고 맨 위로 스크롤해서 포스터만 보였습니다) */
+  function scrollToNotices() {
+    var target = document.getElementById("noticesCard");
+    if (!target) {
+      try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
+      return;
+    }
+    var bar = document.querySelector(".controls");
+    var barH = bar ? (bar.getBoundingClientRect().height || 0) : 0;
+    var y = target.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - barH - 10;
+    y = Math.max(0, Math.round(y));
+    try { window.scrollTo({ top: y, behavior: "smooth" }); } catch (e) { window.scrollTo(0, y); }
+  }
+  function goNotices() {
+    var key = tabKeyByKind("guide");
+    if (!key) return;
+    if (currentTab !== key) {
+      currentTab = key;
+      renderTabs();
+      render();
+    }
+    /* 방금 그린 화면의 위치가 잡힌 다음 프레임에 공지 카드로 내려갑니다 */
+    try { requestAnimationFrame(function () { requestAnimationFrame(scrollToNotices); }); }
+    catch (e) { setTimeout(scrollToNotices, 30); }
   }
   /* ---------- 📺 스코어보드 바로가기 (?display=1) ----------
      관리자에게는 항상, 그리고 👥 권한에서 ‘실시간 순위(🏆)’ 권한을 받은 임원·클럽장에게만 보입니다.
@@ -15454,7 +15490,7 @@
       nb.appendChild(el("span", "ts-ico", latest.important ? "📌" : "📢"));
       nb.appendChild(el("span", "ts-txt", String(latest.title || "").trim() || "공지사항"));
       nb.appendChild(el("span", "ts-chev", "›"));
-      nb.addEventListener("click", function () { goTabKind("guide"); });
+      nb.addEventListener("click", goNotices);
       topStripEl.appendChild(nb);
     }
     if (dateText || venue) {
@@ -16128,6 +16164,7 @@
   function renderNoticesCard() {
     if (!boardLoaded.notices) loadNotices();
     var card = el("section", "g-card");
+    card.id = "noticesCard";
     var head = el("div", "board-head");
     var left = el("div");
     var tr = el("div", "board-title");
