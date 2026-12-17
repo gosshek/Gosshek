@@ -4111,7 +4111,7 @@
     <div class="sheet-body"><div id="noticeBody"></div></div>
     <div class="sheet-foot">
       <button type="button" class="primary" id="noticeSubmit">등록하기</button>
-      <div class="save-hint" id="noticeHint">관리자만 쓸 수 있어요.</div>
+      <div class="save-hint" id="noticeHint">관리자·상주임원만 쓸 수 있어요.</div>
     </div>
   </div>
 </div>
@@ -4706,15 +4706,16 @@
       var tabLabel = cfgStr(t.label).trim() || (builtin ? BUILTIN_LABEL[key] : CUSTOM_KIND_LABEL[kind]);
       /* 예전에 저장된 기본 이름(📸 사진첩)은 새 기본 이름으로 보여 줍니다. 관리자가 직접 바꿔 저장한 이름은 그대로 둡니다. */
       if (key === "photos" && tabLabel === "📸 사진첩") tabLabel = BUILTIN_LABEL.photos;
-      /* 📋 경기요강·📝 추가접수·게시판은 기본 화면이라 항상 표시합니다.
-         게시판은 추가접수 마감과 상관없이 보여야 하므로, 예전에 저장된 visible:false·adminOnly:true 여도 살립니다. */
-      var alwaysShow = (key === "guide" || key === "photos");
+      /* 📋 경기요강은 기본 화면이라 항상 표시합니다.
+         📝 추가접수·게시판(photos)은 지울 수는 없지만(기본 화면) ⚙️ 대회설정에서 숨길 수 있고, 누구나 보기는 유지합니다. */
+      var alwaysShow = (key === "guide");
+      var alwaysPublic = (key === "photos");
       out.tabs.push({
         key: key,
         kind: kind,
         label: tabLabel,
-        visible: alwaysShow ? true : t.visible !== false,
-        adminOnly: alwaysShow ? false : (t.adminOnly === true || (t.adminOnly === undefined && key === "scoreboard")),
+        visible: alwaysShow ? true : (t.visible !== false),
+        adminOnly: (alwaysShow || alwaysPublic) ? false : (t.adminOnly === true || (t.adminOnly === undefined && key === "scoreboard")),
         cap: cfgNum(t.cap),
         desc: cfgStr(t.desc),
         format: normalizeFormat(t.format, key, kind)
@@ -14312,12 +14313,14 @@
     name.addEventListener("input", function () { t.label = name.value; });
     head.appendChild(name);
 
-    if (t.key === "guide" || t.key === "photos") {
-      /* 기본 화면은 숨길 수 없습니다 — 게시판이 마감 뒤 사라지지 않게 */
+    if (t.key === "guide") {
+      /* 경기요강은 기본 화면이라 숨길 수 없습니다 */
       t.visible = true;
       t.adminOnly = false;
       head.appendChild(el("span", "cfg-lock", "항상 표시"));
     } else {
+      /* 📝 추가접수·게시판은 지울 수는 없지만(기본 화면) 이 스위치로 숨길 수 있고, 누구나 보기는 유지합니다 */
+      if (t.key === "photos") t.adminOnly = false;
       var sw = el("label", "cfg-switch");
       var cb = document.createElement("input");
       cb.type = "checkbox";
@@ -15451,7 +15454,7 @@
       nb.appendChild(el("span", "ts-ico", latest.important ? "📌" : "📢"));
       nb.appendChild(el("span", "ts-txt", String(latest.title || "").trim() || "공지사항"));
       nb.appendChild(el("span", "ts-chev", "›"));
-      nb.addEventListener("click", function () { goTabKind("photos"); });
+      nb.addEventListener("click", function () { goTabKind("guide"); });
       topStripEl.appendChild(nb);
     }
     if (dateText || venue) {
@@ -15655,6 +15658,17 @@
   function xaMemoOf(note) {
     return String(note || "").replace(/^\s*📞\s*[0-9+][0-9+\-\s]{5,19}\s*(·\s*)?/, "").trim();
   }
+  /* 🔒 연락처는 운영진(관리자·상주임원)에게만 보여 주고, 손님·일반 회원 화면에는 번호를 가립니다 */
+  function xaMaskPhone(phone) {
+    var d = String(phone || "").replace(/[^0-9]/g, "");
+    if (d.length <= 4) return "****";
+    return d.slice(0, 3) + "-****-****";
+  }
+  function xaMaskContactText(text) {
+    return String(text || "")
+      .replace(/(^|[^0-9])(0\d{1,2})[-.\s]?\d{3,4}[-.\s]?\d{4}(?![0-9])/g, "$1$2-****-****")
+      .replace(/(^|[^0-9])\d{7,}(?![0-9])/g, "$1****-****");
+  }
 
   function extraItem(a) {
     var item = el("article", "xa-item");
@@ -15679,14 +15693,18 @@
     var meta = el("div", "xa-meta");
     var phone = xaPhoneOf(a.note);
     if (phone) {
-      var call = el("a", "xa-phone", "📞 " + phone);
-      call.href = "tel:" + phone.replace(/[^0-9+]/g, "");
-      call.style.textDecoration = "none";
-      meta.appendChild(call);
+      if (isStaff()) {
+        var call = el("a", "xa-phone", "📞 " + phone);
+        call.href = "tel:" + phone.replace(/[^0-9+]/g, "");
+        call.style.textDecoration = "none";
+        meta.appendChild(call);
+      } else {
+        meta.appendChild(el("span", "xa-phone masked", "📞 " + xaMaskPhone(phone)));
+      }
     }
     meta.appendChild(el("span", null, "신청자 " + (a.applicant || "-")));
     var memo = xaMemoOf(a.note);
-    if (memo) meta.appendChild(el("span", null, "· " + memo));
+    if (memo) meta.appendChild(el("span", null, "· " + (isStaff() ? memo : xaMaskContactText(memo))));
     meta.appendChild(el("span", null, "· " + xaStamp(a.created_at)));
     item.appendChild(meta);
     return item;
@@ -16118,7 +16136,7 @@
     left.appendChild(tr);
     left.appendChild(el("div", "board-sub", "대회 안내와 바뀐 내용을 여기서 확인하세요"));
     head.appendChild(left);
-    if (isAdmin()) {
+    if (isStaff()) {
       var add = el("button", "mini-btn nt-head-btn", "✏️ 새 공지/수정사항 작성");
       add.type = "button";
       add.addEventListener("click", function () { openNoticeSheet(null); });
@@ -16131,7 +16149,7 @@
       return card;
     }
     if (!NOTICES.length) {
-      card.appendChild(el("div", "nt-empty", isAdmin()
+      card.appendChild(el("div", "nt-empty", isStaff()
         ? "아직 공지사항이 없어요. ‘✏️ 새 공지/수정사항 작성’으로 수정된 부분을 적어 주세요."
         : "아직 등록된 공지사항이 없어요."));
       return card;
@@ -16147,7 +16165,7 @@
     var top = el("div", "nt-top");
     if (n.important) top.appendChild(el("span", "nt-imp", "📌 중요"));
     top.appendChild(el("span", "nt-date", xaStamp(n.created_at) + (n.updated_at && n.updated_at !== n.created_at ? " · 수정됨" : "")));
-    if (isAdmin()) {
+    if (isStaff()) {
       var acts = el("div", "nt-actions");
       var eb = el("button", "nt-edit", "✏️ 수정");
       eb.type = "button";
@@ -16170,7 +16188,7 @@
   }
 
   function openNoticeSheet(n) {
-    if (!isAdmin()) { toast("관리자만 공지사항을 쓸 수 있어요"); return; }
+    if (!isStaff()) { toast("관리자·상주임원만 공지사항을 쓸 수 있어요"); return; }
     noticeEditId = n ? n.id : null;
     noticeDraft = {
       title: n ? String(n.title || "") : "",
@@ -16224,12 +16242,12 @@
     lab.appendChild(el("span", null, "중요 공지로 맨 위에 강조"));
     form.appendChild(lab);
 
-    form.appendChild(el("div", "nt-status", "관리자만 등록·수정할 수 있어요."));
+    form.appendChild(el("div", "nt-status", "관리자·상주임원이 등록·수정할 수 있어요."));
     body.appendChild(form);
   }
 
   function submitNotice() {
-    if (!isAdmin()) { toast("관리자만 공지사항을 쓸 수 있어요"); return; }
+    if (!isStaff()) { toast("관리자·상주임원만 공지사항을 쓸 수 있어요"); return; }
     if (!noticeDraft) return;
     var d = noticeDraft;
     var title = String(d.title || "").trim();
@@ -16268,9 +16286,10 @@
     });
   }
 
-  /* 관리자만: 잘못 올라온 신청·글·공지 지우기 */
+  /* 잘못 올라온 신청·글·공지 지우기 — 공지사항은 관리자·상주임원, 신청·방명록은 관리자만 */
   function deleteBoardRow(table, id, label, reload) {
-    if (!isAdmin() || !id) return;
+    if (!id) return;
+    if (table === "notices" ? !isStaff() : !isAdmin()) return;
     askConfirm({
       title: label + " 삭제",
       message: label + "을(를) 삭제할까요?",
