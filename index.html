@@ -4572,8 +4572,9 @@
     guide: DEFAULT_GUIDE,
     /* 📺 스코어보드(?display=1): 보여줄 칸·순서·자동 넘김 — 관리자가 저장하면 site_config에 들어가 모든 모니터가 이 값을 씁니다
        · 기본 화면 = 체크한 세 종목(trio12 · trio3 · scotch)을 세 칸으로, 혼성 나인핀은 기본에서 꺼짐
+       · 3인조 1조(trio1)·2조(trio2)는 1·2조 통합(trio12)과 따로 고를 수 있고 기본은 꺼짐
        · 칸 수는 따로 고르지 않고 체크한 종목 수만큼 자동으로 정해집니다 */
-    display: { order: ["trio12", "trio3", "scotch", "mixed"], on: { trio12: true, trio3: true, scotch: true, mixed: false }, auto: true, sec: 10, layout: "3", saved: false }
+    display: { order: ["trio12", "trio1", "trio2", "trio3", "scotch", "mixed"], on: { trio12: true, trio1: false, trio2: false, trio3: true, scotch: true, mixed: false }, auto: true, sec: 10, layout: "3", saved: false }
   };
 
   /* ⏰ 상단 마감 배지 — 예전에 쓰던 기본 문구들.
@@ -4648,25 +4649,36 @@
       })(s.scoreboard),
       display: (function (d) {
         d = (d && typeof d === "object") ? d : {};
-        var ids = ["trio12", "trio3", "scotch", "mixed"];
+        var ids = ["trio12", "trio1", "trio2", "trio3", "scotch", "mixed"];
         var order = [], on = {}, seen = {};
         (Array.isArray(d.order) ? d.order : []).forEach(function (id) {
           id = cfgStr(id).trim();
           if (ids.indexOf(id) >= 0 && !seen[id]) { seen[id] = true; order.push(id); }
         });
-        ids.forEach(function (id) { if (!seen[id]) { seen[id] = true; order.push(id); } });
+        /* 빠진 항목은 자동으로 채웁니다 — 새 trio1·trio2 는 끝이 아니라 trio12 바로 뒤에 들어갑니다 */
+        ids.forEach(function (id) {
+          if (seen[id]) return;
+          seen[id] = true;
+          var at = -1, ci = ids.indexOf(id);
+          for (var pi = ci - 1; pi >= 0; pi--) {
+            var pos = order.indexOf(ids[pi]);
+            if (pos >= 0) { at = pos + 1; break; }
+          }
+          if (at < 0) order.push(id); else order.splice(at, 0, id);
+        });
         /* 예전 저장본의 layout은 쓰지 않습니다 → 체크한 종목 수만큼 칸이 자동으로 나옵니다 */
         var legacy = !("layout" in d);
         ids.forEach(function (id) {
           var v = (d.on && typeof d.on === "object") ? d.on[id] : undefined;
           if (id === "mixed") on[id] = legacy ? false : (v === true);
+          else if (id === "trio1" || id === "trio2") on[id] = (v === true);
           else on[id] = v === false ? false : true;
         });
         var sec = Math.round(cfgNum(d.sec));
         if (!(sec >= 2)) sec = 10;
         if (sec > 300) sec = 300;
         var onCount = ids.filter(function (id) { return on[id] === true; }).length;
-        var lay = String(Math.max(1, Math.min(4, onCount || 1)));
+        var lay = String(Math.max(1, Math.min(6, onCount || 1)));
         var pp = Math.round(cfgNum(d.perPage));
         if ([0, 5, 8, 10, 12].indexOf(pp) < 0) pp = 0;
         /* 종목별 한 화면 팀 수 — 없으면 옛 공통값(perPage)을 각 종목 기본으로 씁니다 */
@@ -19211,6 +19223,8 @@
      ================================================================ */
   var DSP_ITEMS = [
     { id: "trio12", ev: "trio", groups: [1, 2], label: "3인조 1·2조", onDef: true },
+    { id: "trio1", ev: "trio", groups: [1], label: "3인조 1조", onDef: false },
+    { id: "trio2", ev: "trio", groups: [2], label: "3인조 2조", onDef: false },
     { id: "trio3", ev: "trio", groups: [3], label: "3인조 3조", onDef: true },
     { id: "scotch", ev: "scotch", label: "2인조 스카치", onDef: true },
     { id: "mixed", ev: "mixed", label: "혼성 나인핀", onDef: false }
@@ -19273,8 +19287,17 @@
     (Array.isArray(src.order) ? src.order : []).forEach(function (id) {
       if (dspItem(id) && order.indexOf(id) < 0) order.push(id);
     });
-    DSP_ITEMS.forEach(function (it) { if (order.indexOf(it.id) < 0) order.push(it.id); });
-    /* 칸 기본값: 3인조 1·2조 / 3조 / 스카치 = 켜짐, 혼성 나인핀 = 꺼짐(기본 화면에서 제외) */
+    /* 빠진 항목은 자동으로 채웁니다 — 새 trio1·trio2 는 끝이 아니라 trio12 바로 뒤에 들어갑니다 */
+    DSP_ITEMS.forEach(function (it, ci) {
+      if (order.indexOf(it.id) >= 0) return;
+      var at = -1;
+      for (var pi = ci - 1; pi >= 0; pi--) {
+        var pos = order.indexOf(DSP_ITEMS[pi].id);
+        if (pos >= 0) { at = pos + 1; break; }
+      }
+      if (at < 0) order.push(it.id); else order.splice(at, 0, it.id);
+    });
+    /* 칸 기본값: 3인조 1·2조 / 3조 / 스카치 = 켜짐, 1조·2조 분리와 혼성 나인핀 = 꺼짐(기본 화면에서 제외) */
     DSP_ITEMS.forEach(function (it) {
       var v = (src.on && typeof src.on === "object") ? src.on[it.id] : undefined;
       on[it.id] = (v === true) ? true : (v === false ? false : it.onDef !== false);
@@ -19291,11 +19314,11 @@
     });
     return { order: order, on: on, auto: src.auto !== false, sec: sec, layout: dspLayoutForOn(on), glass: src.glass !== false, perPage: ppAll, perPageBy: ppBy, saved: src.saved === true, savedAt: Number(src.savedAt) || 0 };
   }
-  /* 칸 수 = 체크한 종목 수 (1개면 한 종목 크게 · 3개면 세 칸 · 4개면 네 칸)
+  /* 칸 수 = 체크한 종목 수 (1개면 한 종목 크게 · 3개면 세 칸 · 4개면 네 칸 · 5~6개는 두 줄)
      예전에 저장된 layout 값은 무시하고 늘 체크 수 기준으로 맞춥니다. */
   function dspLayoutForOn(on) {
     var n = DSP_ITEMS.filter(function (it) { return !on || on[it.id] !== false; }).length;
-    return String(Math.max(1, Math.min(4, n || 1)));
+    return String(Math.max(1, Math.min(6, n || 1)));
   }
   /* 한 화면에 보여줄 팀 수: 0=자동(지금처럼 칸 높이에 맞춤) · 5/8/10/12팀 */
   function dspPerPage(v) {
@@ -19553,7 +19576,9 @@
   function dspGridPlan(list, cfg) {
     var n = list.length;
     if (dspMobile()) return { cols: 1, rows: n, solo: false, limit: 0 };
-    return { cols: Math.max(1, n), rows: 1, solo: false, limit: 0 };
+    /* 1~4칸은 한 줄, 5~6칸(1조·2조 분리 + 통합 등)은 칸이 너무 좁아지지 않게 두 줄(3칸 × 2줄)로 나눕니다 */
+    if (n <= 4) return { cols: Math.max(1, n), rows: 1, solo: false, limit: 0 };
+    return { cols: Math.ceil(n / 2), rows: 2, solo: false, limit: 0 };
   }
 
   function dspBuildCells(list) {
@@ -19683,11 +19708,12 @@
     return { bp: bp, pages: pages, rh: rh, hh: DSP_HEAD_H };
   }
 
-  /* 모니터 네 칸일 때만 글자를 조금 줄여 좁은 칸에서도 깔끔하게 맞춥니다 (두·세 칸·폰은 1배) */
+  /* 모니터 네 칸 이상일 때만 글자를 조금 줄여 좁은 칸에서도 깔끔하게 맞춥니다 (두·세 칸·폰은 1배) */
   function dspFontScale() {
     if (dspMobile()) return 1;
     var cfg = DSP.cfg || dspCfg();
-    return (cfg && cfg.layout === "4") ? 0.88 : 1;
+    var lay = cfg ? Number(cfg.layout) : 0;
+    return (lay >= 4) ? 0.88 : 1;
   }
 
   /* 이름 칸 너비 기준 글자 상한 — 혼성처럼 팀당 1줄이라 줄이 두꺼워져도
@@ -20176,6 +20202,7 @@
       var n = d.order.filter(function (id) { return d.on[id] !== false; }).length;
       if (!n) return "체크한 종목이 없어요 · 하나 이상 켜 주세요";
       if (n === 1) return "지금은 1개 체크 · 한 종목이 크게 나옵니다";
+      if (n > 4) return "지금은 " + n + "개 체크 · 두 줄로 나뉘어 나옵니다";
       return "지금은 " + n + "개 체크 · " + n + "칸으로 나옵니다";
     }
     body.appendChild(dscCap(1, "보여줄 종목", "체크한 수만큼 칸 자동"));
