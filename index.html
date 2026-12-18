@@ -4719,9 +4719,9 @@
       var tabLabel = cfgStr(t.label).trim() || (builtin ? BUILTIN_LABEL[key] : CUSTOM_KIND_LABEL[kind]);
       /* 예전에 저장된 기본 이름(📸 사진첩)은 새 기본 이름으로 보여 줍니다. 관리자가 직접 바꿔 저장한 이름은 그대로 둡니다. */
       if (key === "photos" && tabLabel === "📸 사진첩") tabLabel = BUILTIN_LABEL.photos;
-      /* 📋 경기요강은 기본 화면이라 항상 표시합니다.
-         📝 추가접수·게시판(photos)은 지울 수는 없지만(기본 화면) ⚙️ 대회설정에서 숨길 수 있고, 누구나 보기는 유지합니다. */
-      var alwaysShow = (key === "guide");
+      /* 📋 경기요강과 📝 추가접수·게시판(photos)은 기본 화면이라 항상 표시합니다.
+         저장된 설정에서 숨김으로 돼 있어도 탭이 사라지지 않게 합니다. */
+      var alwaysShow = (key === "guide" || key === "photos");
       var alwaysPublic = (key === "photos");
       out.tabs.push({
         key: key,
@@ -5077,13 +5077,20 @@
   function renderStats() {
     var counts = teamCountsLive(TRIO);
     var sCap = scotchCap(), sNow = scotchCount();
+    /* 추가접수가 마감됐거나 조가 잠겼으면 자리가 남아도 ‘접수 중’(초록)으로 보이지 않게 합니다 */
+    var regClosed = false;
+    try { regClosed = (typeof xaPhase === "function" && xaPhase() === "closed"); } catch (e) {}
+    function lampClosed(full, lockKey) {
+      if (full || regClosed) return true;
+      try { return !!(lockKey && typeof rosterLockOn === "function" && rosterLockOn(lockKey)); } catch (e) { return false; }
+    }
     /* 누르면 해당 탭으로 이동 — kind 는 탭 종료 코드(trio12/trio3/scotch/mixed) */
     var rows = [
-      { label: "3인조 1조", val: counts.g1 + "/" + capOf("g1"), lamp: counts.g1 >= capOf("g1"), kind: "trio12" },
-      { label: "3인조 2조", val: counts.g2 + "/" + capOf("g2"), lamp: counts.g2 >= capOf("g2"), kind: "trio12" },
-      { label: "3인조 3조", val: counts.g3 + "/" + capOf("g3"), lamp: counts.g3 >= capOf("g3"), kind: "trio3" },
+      { label: "3인조 1조", val: counts.g1 + "/" + capOf("g1"), lamp: lampClosed(counts.g1 >= capOf("g1"), "trio12"), kind: "trio12" },
+      { label: "3인조 2조", val: counts.g2 + "/" + capOf("g2"), lamp: lampClosed(counts.g2 >= capOf("g2"), "trio12"), kind: "trio12" },
+      { label: "3인조 3조", val: counts.g3 + "/" + capOf("g3"), lamp: lampClosed(counts.g3 >= capOf("g3"), "trio3"), kind: "trio3" },
       /* 둘째 줄: 2인조 스카치 먼저, 혼성(나인핀) 다음 */
-      { label: "2인조 스카치", val: sNow + "/" + sCap + "팀", lamp: sNow >= sCap, kind: "scotch" },
+      { label: "2인조 스카치", val: sNow + "/" + sCap + "팀", lamp: lampClosed(sNow >= sCap, "scotch"), kind: "scotch" },
       { label: "혼성(나인핀)", val: totalMixed() + "명", kind: "mixed" }
     ];
     statsEl.innerHTML = "";
@@ -5094,7 +5101,7 @@
       var lab = el("span", "sc-label");
       if (typeof r.lamp === "boolean") {
         lab.appendChild(el("i", "lamp" + (r.lamp ? " full" : "")));
-        lab.title = r.lamp ? r.label + " 정원 마감" : r.label + " 접수 중 (자리 있음)";
+        lab.title = r.lamp ? r.label + " 접수 마감" : r.label + " 접수 중 (자리 있음)";
       }
       lab.appendChild(el("span", null, r.label));
       chip.appendChild(lab);
@@ -5355,7 +5362,15 @@
     }
     body.appendChild(wrap);
 
-    if (group && group.note) body.appendChild(el("div", "note-text", group.note));
+    if (group && group.note) {
+      var noteText = String(group.note).trim();
+      var dupNote = false;
+      (group.members || []).forEach(function (nm) {
+        var clean = String(nm || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+        if (clean && new RegExp("^" + clean + "\\s*\\(?\\d+(\\.\\d+)?\\)?$").test(noteText)) dupNote = true;
+      });
+      if (!dupNote) body.appendChild(el("div", "note-text", group.note));
+    }
     row.appendChild(body);
     return row;
   }
@@ -5928,8 +5943,10 @@
     var bar = el("div", "cap-bar scotch-bar");
     bar.setAttribute("aria-label", "2인조 스카치 접수 현황");
     var cap = scotchCap(), n = scotchCount();
-    var pill = el("span", "cap-pill" + (n >= cap ? " closed" : ""));
-    if (n >= cap) {
+    var scotchClosed = n >= cap;
+    try { scotchClosed = scotchClosed || xaPhase() === "closed" || rosterLockOn("scotch"); } catch (e) {}
+    var pill = el("span", "cap-pill" + (scotchClosed ? " closed" : ""));
+    if (scotchClosed) {
       pill.appendChild(el("span", null, "🔴 접수마감 "));
       pill.appendChild(el("span", "cap-cap", "(" + n + "/" + cap + ")"));
     } else {
@@ -14336,14 +14353,12 @@
     name.addEventListener("input", function () { t.label = name.value; });
     head.appendChild(name);
 
-    if (t.key === "guide") {
-      /* 경기요강은 기본 화면이라 숨길 수 없습니다 */
+    if (t.key === "guide" || t.key === "photos") {
+      /* 경기요강·추가접수·게시판은 기본 화면이라 숨길 수 없습니다 */
       t.visible = true;
       t.adminOnly = false;
       head.appendChild(el("span", "cfg-lock", "항상 표시"));
     } else {
-      /* 📝 추가접수·게시판은 지울 수는 없지만(기본 화면) 이 스위치로 숨길 수 있고, 누구나 보기는 유지합니다 */
-      if (t.key === "photos") t.adminOnly = false;
       var sw = el("label", "cfg-switch");
       var cb = document.createElement("input");
       cb.type = "checkbox";
@@ -20433,6 +20448,8 @@
   function bootHide() {
     if (bootDoneFlag) return;
     bootDoneFlag = true;
+    /* 가림막을 열기 직전에 최신 명단·설정으로 한 번 더 그려 옛 숫자가 비치지 않게 합니다 */
+    try { renderTabs(); renderStats(); render(); } catch (e) {}
     if (!bootVeilEl) return;
     bootVeilEl.classList.add("hide");
     setTimeout(function () {
