@@ -1207,7 +1207,18 @@
   .scotch-select-btn.empty{color:var(--text-muted);font-weight:750;border-style:dashed}
   .scotch-select-btn:active{transform:translateY(1px)}
   .scotch-select-btn[disabled]{cursor:default;opacity:.65}
-  .scotch-select-btn.direct{min-height:34px;font-size:12.5px;font-weight:750;color:var(--text-muted);background:var(--surface-2)}
+  .scotch-name-row{position:relative;display:flex;flex-direction:column;min-width:0}
+  /* 직접 입력 모드: 이름 입력칸이 선수 칸이 되고, [명단에서 ▾]는 입력칸 오른쪽 안쪽에 작게 붙습니다
+     (선택 버튼이 한 줄을 더 차지해 이름 칸이 두 개처럼 튀어나오던 문제 수정) */
+  .scotch-slot.direct-mode .scotch-select-btn{position:absolute;right:5px;top:50%;transform:translateY(-50%);
+    width:auto;min-width:0;min-height:26px;padding:0 14px 0 7px;font-size:10.5px;font-weight:800;
+    color:var(--accent-text);background:var(--accent-soft);
+    border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);border-radius:8px;z-index:2}
+  .scotch-slot.direct-mode .scotch-select-btn::after{right:4px;font-size:9px;color:var(--accent-text)}
+  .scotch-slot.direct-mode .scotch-select-btn:active{transform:translateY(-50%)}
+  .scotch-slot.direct-mode .scotch-direct-input{padding-right:72px}
+  /* 토스 시트(.sheet.toss-sheet .name-input) 규칙보다 우선해서 높이·여백을 선택 버튼과 맞춥니다 */
+  .sheet.toss-sheet .scotch-slot.direct-mode .scotch-direct-input{height:44px;min-height:44px;padding:0 72px 0 8px;font-size:16px}
   .scotch-direct-input{width:100%}
   .scotch-pick-foot{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
     border-top:1px solid var(--border);background:var(--surface-2)}
@@ -2319,15 +2330,17 @@
   .sbp-land-grid{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1.12fr) minmax(0,.92fr) minmax(0,.84fr);gap:8px}
   .sbp-land-sec{min-width:0;display:flex;flex-direction:column;background:#fff;border:1px solid #d6e4f5;border-radius:14px;padding:0;overflow:hidden}
   .sbp-land-title{font-size:15px;font-weight:900;color:#fff;text-align:center;padding:7px 4px;
-    background:#3182f6;border:0;border-bottom:1px solid #3182f6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    background:#3182f6;border:0;border-bottom:1px solid #3182f6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 0 auto}
   .sbp-land-table{width:100%;border-collapse:collapse;table-layout:fixed}
+  /* 제목·표는 줄어들지 않고 넘치면(행이 많은 조) sbPdfAllBuild가 글자를 자동으로 줄입니다 */
+  .sbp-land-sec>.sbp-land-table{flex:0 0 auto}
   .sbp-land-table th,.sbp-land-table td{border:0;border-bottom:1px solid #eef1f4;border-right:1px solid #eef1f4;text-align:center;vertical-align:middle;
     padding:2px 2px;font-size:var(--land-fs,10.5px);line-height:1.15;color:#333d4b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sbp-land-table th:last-child,.sbp-land-table td:last-child{border-right:0}
   .sbp-land-table th{background:#e8f3ff;font-size:10.5px;font-weight:800;letter-spacing:-.02em;padding:4px 0;text-overflow:clip;color:#1b64da;border-bottom:1px solid #e5e8eb}
   .sbp-land-table td.lr{font-weight:800;color:#3182f6}
   .sbp-land-table td.ln{text-align:left;font-weight:700;padding-left:4px;padding-right:3px;color:#191f28}
-  .sbp-land-table td.ln small{display:block;font-size:8.5px;font-weight:700;color:#555;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sbp-land-table td.ln small{display:block;font-size:var(--land-sub-fs,8.5px);font-weight:700;color:#555;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sbp-land-table td.lg{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;padding-right:3px;letter-spacing:-.03em;text-overflow:clip}
   .sbp-land-table td.lt{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;padding-right:3px;letter-spacing:-.03em;text-overflow:clip;color:#191f28}
   .sbp-land-table td.le{color:#888}
@@ -5366,12 +5379,14 @@
   function sbEffectiveHandicap(p) {
     return Number(p && p.handicap) || 0;
   }
-  /* 마이너스 핸디 한 번 차감은 3인조(분기 시상팀 -30·-20·-10)만입니다.
-     3인조는 팀 합계에서 한 번만 빼고, 스카치·혼성 등 다른 종목은
-     플러스·마이너스 모두 기존대로 선수별·게임마다 적용합니다.
-     3인조에서 여러 명 칸에 마이너스를 넣어도 가장 큰 마이너스 하나만 한 번 적용됩니다. */
-  function sbMinusOnceEvent(ev) {
-    return ev === "trio";
+  /* 개인 마이너스 핸디를 팀 합계에서 한 번만 차감하는 규칙은 **3인조 1·2조(분기 시상팀 -30·-20·-10)**만입니다.
+     · 3인조 1·2조: 플러스는 선수별·게임마다, 개인 마이너스는 팀 합계에서 한 번만(여러 명 칸에 넣어도 가장 큰 마이너스 하나만).
+     · 3인조 3조  : 플러스·마이너스 모두 선수별·게임마다(2게임 → 두 번) — 1·2조의 '게임마다 핸디'와 통합.
+     · 2인조 스카치·혼성 등 다른 종목: 플러스·마이너스 모두 선수별·게임마다.
+     · 클럽 마이너스 핸디(🏆 일괄 적용, sbClubMinusRuleFor)는 3인조 전 조(1·2·3조)에서 팀 합계 한 번 차감(sbCalc). */
+  function sbMinusOnceTeam(team) {
+    if (!team || team.event !== "trio") return false;
+    return String(team.group) !== "3";
   }
   function sbPlusHandicap(p) {
     return Math.max(0, sbEffectiveHandicap(p));
@@ -5396,6 +5411,12 @@
   function sbHcText(hc) {
     hc = Number(hc) || 0;
     return hc > 0 ? "+" + hc : (hc < 0 ? String(hc) : "–");
+  }
+  /* 팀 합계 핸디가 0으로 상계된 경우(+15·-15 등)에도 빈칸 대신 ‘0’을 보여 줄지 판단 */
+  function sbAnyPlayerHandicap(players) {
+    var any = false;
+    (players || []).forEach(function (p) { if (sbEffectiveHandicap(p) !== 0) any = true; });
+    return any;
   }
 
   /* ---------- 🏆 클럽 마이너스 핸디 일괄 적용 ----------
@@ -6440,7 +6461,9 @@
         });
       }
     } else {
-      body.appendChild(scotchNameLine(t.p1, t.c1, t, 0));
+      /* 1번·2번 자리를 그대로 보여 줍니다 — 비어 있는 자리는 ‘미정’ (한쪽만 비웠을 때 이름이 한 칸씩 밀리지 않게) */
+      if (t.p1) body.appendChild(scotchNameLine(t.p1, t.c1, t, 0));
+      else body.appendChild(el("span", "scotch-p tbd", "미정"));
       if (t.p2) body.appendChild(scotchNameLine(t.p2, t.c2, t, 1));
       else body.appendChild(el("span", "scotch-p tbd", "미정"));
     }
@@ -11617,7 +11640,10 @@
     (sc.teams || []).forEach(function (t, i) {
       if (!t) return;
       if (!t.no) t.no = i + 1;
-      if (!matches([String(t.no), t.p1 || "", t.c1 || "", t.p2 || "", t.c2 || ""].join(" "), editFilter)) return;
+      /* 클럽 검색은 저장된 클럽뿐 아니라 혼성 명단에서 자동으로 붙은 클럽까지 포함합니다 (화면에 보이는 클럽과 같게) */
+      var fC1 = scotchClubInfo(t.p1, t.c1).club || t.c1 || "";
+      var fC2 = scotchClubInfo(t.p2, t.c2).club || t.c2 || "";
+      if (!matches([String(t.no), t.p1 || "", fC1, t.p2 || "", fC2].join(" "), editFilter)) return;
       var row = el("div", "scotch-edit-row" + (scotchTeamFilled(t) ? " filled" : ""));
       row.__team = t;
       row.appendChild(el("span", "scotch-edit-no", String(t.no)));
@@ -11682,10 +11708,11 @@
         }
         function paintSlot() {
           var name = String(inp.value || "").trim();
-          /* 직접 입력 모드에서는 아래 입력칸이 이름을 보여 주므로, 선택 버튼에 같은 이름을
-             또 띄우지 않고 작은 [명단에서 고르기]로 바꿉니다 (이름 중복 표시 방지) */
-          selectBtn.textContent = directMode ? "명단에서 고르기" : (name || (pair[3] + " 선택"));
+          /* 직접 입력 모드에서는 입력칸이 이름을 보여 주므로, 선택 버튼에 같은 이름을
+             또 띄우지 않고 입력칸 안쪽의 작은 [명단에서 ▾]로 바꿉니다 (이름 중복·칸 추가 표시 방지) */
+          selectBtn.textContent = directMode ? "명단에서" : (name || (pair[3] + " 선택"));
           selectBtn.classList.toggle("direct", !!directMode);
+          slot.classList.toggle("direct-mode", !!directMode);
           selectBtn.classList.toggle("empty", !name && !directMode);
           selectBtn.title = name
             ? name + " — 눌러서 혼성 명단에서 다시 고르기"
@@ -11763,8 +11790,14 @@
           updateCount();
           paintSlot();
         });
-        slot.appendChild(selectBtn);
-        slot.appendChild(inp);
+        /* 직접 입력을 지우고 다른 곳을 누르면 빈 선택 버튼(선수 선택)으로 돌아갑니다 */
+        inp.addEventListener("blur", function () {
+          if (directMode && !String(inp.value || "").trim()) { directMode = false; paintSlot(); }
+        });
+        var nameRow = el("div", "scotch-name-row");
+        nameRow.appendChild(inp);
+        nameRow.appendChild(selectBtn);
+        slot.appendChild(nameRow);
         slot.appendChild(clubBtn);
         slot.appendChild(clubInp);
         slot.appendChild(pick);
@@ -16931,11 +16964,14 @@
     if (ev === "scotch") {
       scotchList().forEach(function (t) {
         if (!scotchTeamFilled(t)) return;
-        var names = [sbCleanName(t.p1), sbCleanName(t.p2)].filter(Boolean);
+        var p1n = sbCleanName(t.p1), p2n = sbCleanName(t.p2);
+        var names = [p1n, p2n].filter(Boolean);
         out.push({
           key: "scotch:" + t.no, event: "scotch", group: 1, sortNo: t.no,
           name: names.length ? names.join(" · ") : (t.no + "번 팀"),
-          club: "", tag: t.no + "번", avg: "", rosterNames: names, size: 2
+          club: "", tag: t.no + "번", avg: "",
+          /* 자리 순서를 지켜 저장합니다 — 1번 선수가 비어도 2번 선수가 1번 자리로 밀리지 않게 */
+          rosterNames: [p1n, p2n], size: 2
         });
       });
       return out;
@@ -17010,13 +17046,17 @@
     return out;
   }
 
-  /* 팀 합계 계산 — 종목마다 마이너스 핸디 방식이 다릅니다.
-     · 3인조: 플러스는 선수별·게임마다, 마이너스(-30·-20·-10)는 팀 합계에서 한 번만.
+  /* 팀 합계 계산 — 조·종목마다 핸디 방식이 다릅니다.
+     · 3인조 1·2조: 플러스는 선수별·게임마다, 개인 마이너스(-30·-20·-10)는 팀 합계에서 한 번만.
+     · 3인조 3조  : 플러스·마이너스 모두 선수별·게임마다 (1·2조의 게임마다 핸디·마이너스 규칙과 통합).
      · 스카치·혼성 등 다른 종목: 플러스·마이너스 모두 선수별·게임마다.
+     · 클럽 마이너스 핸디(🏆 일괄 적용)는 3인조 전 조에서 팀 합계 한 번 차감 — 1·2조는 직접 넣은 팀 마이너스와
+       더 큰(더 낮은) 하나만 이중 차감 없이, 3조는 개인 핸디(게임마다)와 별도로 클럽 마이너스만 한 번.
      · r.hc 는 팀 전체 핸디(원점수 합 + r.hc = 팀 합계)입니다. */
   function sbCalc(team) {
     var games = sbGamesFor(team.event);
-    var minusOnceMode = sbMinusOnceEvent(team.event);
+    var minusOnceMode = sbMinusOnceTeam(team);
+    var clubOnceMode = !!(team && team.event === "trio");
     var players = sbPlayers(team);
     var per = [];
     for (var pi = 0; pi < games; pi++) per.push({ raw: 0, hc: 0, total: 0, n: 0 });
@@ -17036,31 +17076,35 @@
     for (var i = 0; i < games; i++) { total += per[i].total; hc += per[i].hc; }
     /* 3인조: 팀 합계에서 한 번 빼는 마이너스 = 직접 넣은 팀 마이너스와 클럽 마이너스 중
        더 큰(더 낮은) 하나만 — 이중 차감 없음. 클럽 마이너스(예스 -30)는 예스·예스B·예스C
-       팀 전체에 자동으로 걸리고, 개인 플러스 핸디는 게임마다 그대로 더해집니다. */
+       팀 전체에 자동으로 걸리고, 개인 플러스 핸디는 게임마다 그대로 더해집니다.
+       3조는 개인 핸디(플러스·마이너스)를 이미 게임마다 반영하므로 클럽 마이너스만 팀 합계에서 한 번 뺍니다. */
     var manualMinus = minusOnceMode ? sbTeamMinusHandicap(players) : 0;
     var cmRule = sbClubMinusRuleFor(team);
     var clubMinus = cmRule ? cmRule.value : 0;
-    var teamMinus = minusOnceMode ? Math.min(manualMinus, clubMinus) : 0;
-    var clubUsed = !!(minusOnceMode && clubMinus < 0 && clubMinus <= manualMinus);
-    var minusOnce = (minusOnceMode && entered) ? teamMinus : 0;
+    var teamMinus = minusOnceMode ? Math.min(manualMinus, clubMinus)
+      : ((clubOnceMode && clubMinus < 0) ? clubMinus : 0);
+    var clubUsed = !!(clubOnceMode && clubMinus < 0 && (minusOnceMode ? clubMinus <= manualMinus : true));
+    var minusOnce = (entered && teamMinus < 0) ? teamMinus : 0;
     total += minusOnce;
     hc += minusOnce;
     var owner = -1;
-    if (minusOnceMode && teamMinus < 0) {
+    if (teamMinus < 0) {
       owner = clubUsed ? 0 : sbMinusHandicapOwner(players);
       if (owner < 0) owner = 0;
     }
     return {
       team: team, players: players, per: per, total: total, hc: hc, entered: entered,
-      minusOnce: minusOnce, minusOwner: minusOnceMode ? owner : -1,
+      minusOnce: minusOnce, minusOwner: (minusOnceMode || clubOnceMode) ? owner : -1,
+      minusOnceMode: minusOnceMode,
       clubMinus: clubMinus, clubMinusGroups: cmRule ? cmRule.groups : null, manualMinus: manualMinus, teamMinus: teamMinus,
-      clubMinusUsed: !!(minusOnceMode && clubUsed && entered)
+      clubMinusUsed: !!(clubUsed && entered)
     };
   }
 
   /* ---------- 동점 처리(타이브레이커) — 총합계가 같을 때 ----------
      ① 총 핸디(r.hc)가 작은(더 낮은) 쪽 우선: -30 > 0 > +15 (핸디 받은 쪽이 짐)
-        · 3인조는 클럽 마이너스·팀 마이너스가 팀 합계에서 한 번 차감된 실제 팀 핸디(r.hc)
+        · 3인조는 클럽 마이너스·(1·2조) 팀 마이너스가 팀 합계에서 한 번 차감된 실제 팀 핸디(r.hc)
+          · 3조는 개인 핸디(플러스·마이너스)를 게임마다 반영한 뒤 클럽 마이너스만 한 번 차감
      ② 단판 최고점(하이)이 높은 쪽 우선
         · 팀전(3인조·2인조 스카치) = 설정된 게임 중 한 게임 팀 원점수 합계(per[].raw)의 최댓값
         · 개인전(혹성 나인핀) = 한 게임 개인의 원점수 최댓값 (1인 팀이라 per[].raw 와 같음)
@@ -17285,9 +17329,10 @@
   }
 
   /* 선수 한 명의 개인 합계.
-     · 3인조(minusOnceMode): 게임별 (원점수 + 플러스 핸디) 합 + 마이너스 한 번
-       (minusOnce 는 팀 마이너스를 얹을 선수에게만 넘깁니다).
-     · 다른 종목: 게임별 (원점수 + 핸디 전체) 합 — 마이너스도 게임마다.
+     · 3인조 1·2조(minusOnceMode): 게임별 (원점수 + 플러스 핸디) 합 + 마이너스 한 번
+       (minusOnce 는 팀 마이너스를 얹을 선수에게만 넘깁니다 — 직접 넣은 마이너스 또는 클럽 마이너스).
+     · 3인조 3조·스카치·혼성: 게임별 (원점수 + 핸디 전체) 합 — 마이너스도 게임마다
+       (3조의 클럽 마이너스만 minusOnce 로 한 번).
      선수 개인 합계를 다 더하면 팀 합계와 맞습니다. */
   function sbPlayerTotal(p, games, minusOnce, minusOnceMode) {
     var hc = minusOnceMode ? sbPlusHandicap(p) : sbEffectiveHandicap(p), total = 0, entered = false;
@@ -17349,7 +17394,7 @@
       }
       if (teamMode) {
         /* 선수 칸에도 개인 합계를 채웁니다 (선수 3명 합 = 맨 아래 팀 합계) */
-        var pt = sbPlayerTotal(p, games, pi === r.minusOwner ? r.minusOnce : 0, sbMinusOnceEvent(r.team.event));
+        var pt = sbPlayerTotal(p, games, pi === r.minusOwner ? r.minusOnce : 0, sbMinusOnceTeam(r.team));
         tr.appendChild(el("td", "sbp-tot sbp-itot" + (pt.entered ? "" : " sbp-empty"), pt.entered ? sbFmt(pt.total) : "–"));
       } else {
         tr.appendChild(el("td", "sbp-tot", r.entered ? sbFmt(r.total) : "–"));
@@ -17362,7 +17407,7 @@
       sr.appendChild(el("td", "sbp-sumlabel", "팀 합계"));
       sr.appendChild(el("td", "sbp-no", ""));
       var sumHc = r.entered ? r.hc : (r.clubMinus || 0);
-      var sumHcTxt = sumHc !== 0 ? sbHcText(sumHc) : ((!!r.clubMinus && r.entered) ? "0" : "–");
+      var sumHcTxt = sumHc !== 0 ? sbHcText(sumHc) : (((!!r.clubMinus || sbAnyPlayerHandicap(r.players)) && r.entered) ? "0" : "–");
       sr.appendChild(el("td", "sbp-hc", sumHcTxt));
       for (var g2 = 0; g2 < games; g2++) {
         var pr = r.per[g2];
@@ -17512,7 +17557,14 @@
       ev === "mixedteam"
         ? "※ 혼성 나인핀 = 각 팀 팀장 1명의 점수 합 · 핸디는 게임마다 적용 · 팀장 이름으로 한 줄씩"
         : ev === "trio"
-          ? "※ 3인조: 플러스 핸디는 게임마다, 마이너스·클럽 마이너스(-30·-20·-10)는 팀 합계에서 한 번만 · 팀 합계 = 선수 개인 합계의 합"
+          ? (function () {
+              var vg = (view && view.groups) ? view.groups : null;
+              var has3 = !!(vg && vg.indexOf(3) >= 0);
+              var has12 = !vg || vg.indexOf(1) >= 0 || vg.indexOf(2) >= 0;
+              if (has3 && !has12) return "※ 3인조 3조: 플러스·마이너스 핸디 모두 게임마다(2게임 → 두 번) · 클럽 마이너스(-30·-20·-10)만 팀 합계에서 한 번 · 팀 합계 = 선수 개인 합계의 합";
+              if (has3 && has12) return "※ 3인조: 1·2조는 플러스 핸디 게임마다·개인 마이너스는 팀 합계에서 한 번, 3조는 플러스·마이너스 모두 게임마다 · 클럽 마이너스는 팀 합계에서 한 번 · 팀 합계 = 선수 개인 합계의 합";
+              return "※ 3인조: 플러스 핸디는 게임마다, 마이너스·클럽 마이너스(-30·-20·-10)는 팀 합계에서 한 번만 · 팀 합계 = 선수 개인 합계의 합";
+            })()
           : "※ 핸디는 플러스·마이너스 모두 선수별·게임마다 적용 · 팀 합계 = 선수 개인 합계의 합 · " +
             (ev === "scotch" ? "2인조 스카치" : "혼성 나인핀")));
     var pageno = el("div", "sbp-pageno", "");
@@ -17700,7 +17752,8 @@
         if (lab.sub) tdName.appendChild(el("small", null, lab.sub));
         tdName.title = lab.main + (lab.sub ? " · " + lab.sub : "");
         tr.appendChild(tdName);
-        tr.appendChild(el("td", "lg" + ((ahc || (r.clubMinus && r.entered)) ? "" : " le"), ahc ? (ahc > 0 ? "+" + ahc : String(ahc)) : ((r.clubMinus && r.entered) ? "0" : "–")));
+        var zeroHcShown = !ahc && r.entered && (!!r.clubMinus || sbAnyPlayerHandicap(r.players));
+        tr.appendChild(el("td", "lg" + ((ahc || zeroHcShown) ? "" : " le"), ahc ? (ahc > 0 ? "+" + ahc : String(ahc)) : (zeroHcShown ? "0" : "–")));
         for (var g2 = 0; g2 < sec.games; g2++) {
           var per = r.per[g2] || { n: 0, raw: 0, total: 0 };
           tr.appendChild(el("td", "lg" + (per.n ? "" : " le"), per.n ? sbFmt(per.raw) : "–"));
@@ -17714,10 +17767,28 @@
     });
     page.appendChild(grid);
     var foot = el("div", "sbp-foot");
-    foot.appendChild(el("div", "sbp-note", "※ 게임 점수는 원점수 합계 · 총점은 핸디 포함(3인조 마이너스·클럽 마이너스만 팀 합계에서 한 번, 그 외 종목은 핸디 게임마다) · 혼성 나인핀은 팀장 1명 점수"));
+    foot.appendChild(el("div", "sbp-note", "※ 게임 점수는 원점수 합계 · 총점은 핸디 포함(3인조 1·2조 개인 마이너스·3인조 클럽 마이너스만 팀 합계에서 한 번, 3조·스카치·혼성 핸디는 게임마다) · 혼성 나인핀은 팀장 1명 점수"));
     foot.appendChild(el("div", "sbp-pageno", "전체 순위 · 1 / 1쪽 (가로 A4)"));
     page.appendChild(foot);
     stage.appendChild(page);
+    /* 계산값만으로는 헤더·푸터·제목 높이를 다 못 맞춰 아래 행이 잘릴 수 있어,
+       실제 렌더링 높이를 재서 네 칸 표가 전부 들어갈 때까지 글자를 조금씩 줄입니다.
+       (제목·표에 flex:0 0 auto 를 줘서 표가 제목을 짜부라뜨려 넘침을 숨기지 않게 합니다) */
+    var landSecs = page.querySelectorAll(".sbp-land-sec");
+    function landFits() {
+      for (var i = 0; i < landSecs.length; i++) {
+        var sec = landSecs[i], t = sec.querySelector("table"), ti = sec.querySelector(".sbp-land-title");
+        if (!t) continue;
+        var need = t.getBoundingClientRect().height + (ti ? ti.getBoundingClientRect().height : 0);
+        if (need > sec.clientHeight + 1) return false;
+      }
+      return true;
+    }
+    while (fs > 7.5 && !landFits()) {
+      fs = Math.round((fs - 0.2) * 10) / 10;
+      page.style.setProperty("--land-fs", fs.toFixed(1) + "px");
+      page.style.setProperty("--land-sub-fs", Math.max(7, fs - 2.3).toFixed(1) + "px");
+    }
     return [{ page: page, land: true }];
   }
   function sbPdfAllFileName() {
@@ -18600,7 +18671,7 @@
       for (var gi = 0; gi < games; gi++) {
         var v = p["g" + (gi + 1)];
         var has = (v !== null && v !== undefined && v !== "");
-        if (has) { psum += Number(v) + (sbMinusOnceEvent(ev) ? sbPlusHandicap(p) : sbEffectiveHandicap(p)); pany = true; }
+        if (has) { psum += Number(v) + (sbMinusOnceTeam(r.team) ? sbPlusHandicap(p) : sbEffectiveHandicap(p)); pany = true; }
         tr.appendChild(el("td", has ? "" : "none", has ? sbFmt(Number(v)) : "–"));
       }
       if (pany && pi === r.minusOwner) psum += r.minusOnce || 0;
@@ -18615,7 +18686,7 @@
     /* 점수 입력 전에도 클럽 마이너스 핸디가 연결된 것으로 보이게 핸디 칸에 표시.
        플러스 핸디와 합쳐 0이 되어도(예: +15×2게임 + 클럽 -30) 클럽 마이너스가 걸린 팀은 ‘0’으로 보여 줍니다 */
     var footHc = r.entered ? r.hc : (r.clubMinus || 0);
-    var showFootHc = footHc !== 0 || (!!r.clubMinus && r.entered);
+    var showFootHc = footHc !== 0 || (r.entered && (!!r.clubMinus || sbAnyPlayerHandicap(r.players)));
     ftr.appendChild(el("td", "c-hc", showFootHc ? (footHc === 0 ? "0" : sbHcText(footHc)) : ""));
     for (var fi = 0; fi < games; fi++) {
       ftr.appendChild(el("td", r.per[fi].n ? "" : "none", r.per[fi].n ? sbFmt(r.per[fi].raw) : "–"));
@@ -18692,7 +18763,7 @@
       var vals = [];
       for (var gi = 0; gi < games; gi++) {
         var v = p["g" + (gi + 1)];
-        vals.push((gi + 1) + "게임 " + (v === null || v === undefined ? "–" : (Number(v) + (sbMinusOnceEvent(r.team.event) ? sbPlusHandicap(p) : sbEffectiveHandicap(p)))));
+        vals.push((gi + 1) + "게임 " + (v === null || v === undefined ? "–" : (Number(v) + (sbMinusOnceTeam(r.team) ? sbPlusHandicap(p) : sbEffectiveHandicap(p)))));
       }
       line.appendChild(el("span", "sb-pvals", vals.join(" · ")));
       d.appendChild(line);
@@ -18761,7 +18832,7 @@
 
   function sbTeamSub(team) {
     if (team.event === "trio") return team.name + " · " + team.group + "조 · 선수 " + team.rosterNames.length + "명";
-    if (team.event === "scotch") return team.tag + " · " + (team.rosterNames.join(" · ") || "이름 미정");
+    if (team.event === "scotch") return team.tag + " · " + ((team.rosterNames || []).filter(Boolean).join(" · ") || "이름 미정");
     return team.name + (team.club ? " · " + team.club : "") + (team.avg ? " · 에버 " + team.avg : "");
   }
 
@@ -18910,7 +18981,8 @@
     if (cmNow) {
       var cmBox = el("div", "sb-cmnote");
       cmBox.appendChild(el("b", null, "🏆 클럽 마이너스 핸디 " + cmNow.value + " (" + sbClubMinusGroupsText(cmNow.groups) + ") 적용 중"));
-      cmBox.appendChild(el("span", null, "‘" + (team.club || team.name) + "’ 클럽 " + team.group + "조 팀이라 팀 합계에서 한 번 차감됩니다. 개인 플러스 핸디는 게임마다 그대로 더해져요."));
+      cmBox.appendChild(el("span", null, "‘" + (team.club || team.name) + "’ 클럽 " + team.group + "조 팀이라 팀 합계에서 한 번 차감됩니다. " +
+        (Number(team.group) === 3 ? "3조는 개인 핸디(플러스·마이너스)가 게임마다 그대로 반영돼요." : "개인 플러스 핸디는 게임마다 그대로 더해져요.")));
       scoreBodyEl.appendChild(cmBox);
     }
     var note = team.event === "mixed" && team.key.indexOf("mixedteam:") === 0
@@ -18918,11 +18990,14 @@
       : team.event === "mixed"
         ? "혼성 점수는 만점 제한이 없어 300점을 넘어도 그대로 넣을 수 있어요. 빈칸은 ‘아직 입력 안 함(–)’, 0 은 직접 넣은 0점입니다. 핸디는 플러스·마이너스 모두 게임마다 적용됩니다."
         : team.event === "trio"
-          ? "점수는 0~300 사이 숫자만 넣을 수 있어요. 빈칸은 ‘아직 입력 안 함(–)’, 0 은 직접 넣은 0점입니다. 플러스 핸디는 게임마다 더해지고, 마이너스 핸디는 팀 합계에서 한 번만 빠집니다." +
-            (Number(team.group) === 3 ? " 3조 선수 옆 에버는 혼성 명단 에버를 그대로 표시한 것입니다." : "")
+          ? (Number(team.group) === 3
+            ? "점수는 0~300 사이 숫자만 넣을 수 있어요. 빈칸은 ‘아직 입력 안 함(–)’, 0 은 직접 넣은 0점입니다. 3조는 1·2조와 같은 게임마다 핸디 규칙으로 플러스·마이너스 핸디 모두 게임마다(2게임 → 두 번) 적용됩니다. 3조 선수 옆 에버는 혼성 명단 에버를 그대로 표시한 것입니다."
+            : "점수는 0~300 사이 숫자만 넣을 수 있어요. 빈칸은 ‘아직 입력 안 함(–)’, 0 은 직접 넣은 0점입니다. 플러스 핸디는 게임마다 더해지고, 마이너스 핸디는 팀 합계에서 한 번만 빠집니다.")
           : "점수는 0~300 사이 숫자만 넣을 수 있어요. 빈칸은 ‘아직 입력 안 함(–)’, 0 은 직접 넣은 0점입니다. 핸디는 플러스·마이너스 모두 선수별·게임마다 적용됩니다.";
     note += team.event === "trio"
-      ? " 분기 시상팀 마이너스(-30·-20·-10)는 한 명 칸에만 넣으세요 — 팀 합계에서 한 번만 빠집니다(± 버튼으로 부호 변경)."
+      ? (Number(team.group) === 3
+        ? " 3조는 마이너스 핸디도 게임마다 빠집니다 — 클럽 마이너스 핸디(🏆)만 팀 합계에서 한 번 빠집니다(± 버튼으로 부호 변경)."
+        : " 분기 시상팀 마이너스(-30·-20·-10)는 한 명 칸에만 넣으세요 — 팀 합계에서 한 번만 빠집니다(± 버튼으로 부호 변경).")
       : " 마이너스 핸디도 넣을 수 있어요 — 이 종목은 게임마다 빠집니다(± 버튼으로 부호 변경).";
     scoreBodyEl.appendChild(el("p", "sb-sheet-note", note));
     var errBox = el("div", "sb-err");
@@ -19506,7 +19581,7 @@
     var cmNote = el("div", "sb-preview");
     cmNote.innerHTML = "<b>클럽 마이너스 핸디</b>는 <b>선택한 조의 3인조 팀</b>에만 적용돼요(기본 1·2조). 클럽 이름으로 시작하는 팀이 대상(예: 예스 → 예스 · 예스B · 예스C).<br>" +
       "· 예: '예스 -30 (1·2조)'는 예스 1조·2조, 예스B 1조, 예스C 1조에만 붙고 예스 3조에는 붙지 않아요.<br>" +
-      "· 개인 플러스 핸디(여성 +15 등)는 그대로 더해지고, 마이너스는 팀 합계에서 한 번만 빠져요.<br>" +
+      "· 1·2조는 개인 플러스 핸디(여성 +15 등)가 게임마다, 개인 마이너스는 팀 합계에서 한 번만 빠져요. 3조는 개인 플러스·마이너스 핸디 모두 게임마다 적용돼요. 클럽 마이너스는 팀 합계에서 한 번만 빠져요.<br>" +
       "· 점수를 아직 안 넣은 팀에도 미리 붙어서 핸디 칸·배지에 보여요.<br>" +
       "· 그 팀에 마이너스 핸디를 직접 넣어 두었다면 더 큰 마이너스 하나만 적용돼요(이중 차감 없음).<br>" +
       "· 2인조 스카치·혼성은 팀 소속이 달라 이 일괄 적용 대상이 아니에요.";
@@ -20183,7 +20258,7 @@
         var has = (v !== null && v !== undefined && v !== "");
         tr.appendChild(dspTd("numv gv" + (has ? "" : " off"), has ? sbFmt(v) : "–"));
       }
-      var pt = sbPlayerTotal(p, games, pi === r.minusOwner ? r.minusOnce : 0, sbMinusOnceEvent(r.team.event));
+      var pt = sbPlayerTotal(p, games, pi === r.minusOwner ? r.minusOnce : 0, sbMinusOnceTeam(r.team));
       tr.appendChild(dspTd("numv csum" + (pt.entered ? "" : " off"), pt.entered ? sbFmt(pt.total) : "–"));
       tb.appendChild(tr);
     });
@@ -20191,7 +20266,7 @@
     sr.className = "tsum";
     sr.appendChild(dspTd("tslab", "합계"));
     var hcSum = r.entered ? (r.hc || 0) : (r.clubMinus || 0);   /* 팀 전체 핸디 (3인조 마이너스·클럽 마이너스는 한 번, 다른 종목은 게임마다) */
-    var showHcSum = hcSum !== 0 || (!!r.clubMinus && r.entered);
+    var showHcSum = hcSum !== 0 || (r.entered && (!!r.clubMinus || sbAnyPlayerHandicap(r.players)));
     sr.appendChild(dspTd("numv hcv" + (showHcSum ? "" : " off"), (hcSum === 0 && showHcSum) ? "0" : sbHcText(hcSum)));
     for (var gj = 0; gj < games; gj++) {
       var per = r.per[gj] || { n: 0, raw: 0, total: 0 };
