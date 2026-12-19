@@ -2872,7 +2872,7 @@
     .theme-btn{width:33px;height:33px}
     .stats{gap:4px;margin-top:9px}
     .stat-chip{padding:6px 3px;border-radius:10px;gap:2px}
-    .stat-chip .sc-label{font-size:8.5px;letter-spacing:-.02em;white-space:normal;line-height:1.15;text-align:center;overflow:visible;word-break:keep-all}
+    .stat-chip .sc-label{font-size:9.5px;letter-spacing:-.02em;white-space:normal;line-height:1.15;text-align:center;overflow:visible;word-break:keep-all}
     .stat-chip .sc-val{font-size:13.5px}
     .stat-chip .lamp{width:6px;height:6px}
   }
@@ -10463,6 +10463,14 @@
   function openEditor(focus) {
     editFocus = null;
     editLocked = false;   /* 편집 종목이 정해진 뒤 editorChrome에서 조별 잠금으로 다시 계산합니다 */
+    /* 🛡️ 편집 메뉴 권한이 하나도 없는 계정(일반 회원·비로그인)은 편집창 자체를 열지 않습니다.
+       (버튼은 숨겨져 있지만, 다른 경로로 불려도 명단 편집창이 열리지 않도록 최종 방어) */
+    if (!allowedMenus().length) {
+      toast(profile
+        ? "편집 권한이 없어요 — 관리자에게 권한을 요청해 주세요"
+        : "로그인하면 명단을 고칠 수 있어요 — 상단 🔐 로그인을 눌러 주세요", 3600);
+      return;
+    }
     /* 🛡️ 저장하지 않은 초안이 남아 있으면 그 초안을 그대로 이어서 엽니다.
        (편집 창을 닫거나 다른 탭에 다녀와도 방금 고친 내용이 날아가지 않게) */
     if (draft && hasUnsaved()) {
@@ -10873,29 +10881,31 @@
     return out;
   }
   function paintTrioDupBanner() {
-    return; /* 1조·2조 중복 출전 허용 — 경고 없음 */
+    /* 1조·2조 중복 출전은 허용 규칙이라 경고하지 않습니다.
+       같은 조 안에 같은 이름이 두 번 적힌 경우(입력 실수)만 알립니다. */
     var box = document.getElementById("trioDupBanner");
     if (!box) return;
-    var dups = trioDupNames(draft && draft.trio);
+    var all = trioDupNames(draft && draft.trio);
+    var dups = all.filter(function (d) { return !!(d.byGroup && (d.byGroup[1] > 1 || d.byGroup[2] > 1 || d.byGroup[3] > 1)); });
     box.innerHTML = "";
     if (!dups.length) { box.hidden = true; return; }
     box.hidden = false;
     var head = el("div", "dup-head");
-    head.appendChild(el("b", null, "⚠️ 중복 이름 " + dups.length + "명"));
-    head.appendChild(el("span", null, " 1조·2조에 같은 선수가 있거나 같은 조에 두 번 적혔어요. 아래에서 확인해 주세요."));
+    head.appendChild(el("b", null, "⚠️ 같은 조 중복 이름 " + dups.length + "명"));
+    head.appendChild(el("span", null, " 같은 조에 같은 이름이 두 번 적혀 있어요. 아래에서 확인해 주세요."));
     box.appendChild(head);
     var list = el("ul", "dup-list");
     dups.slice(0, 8).forEach(function (d) {
       var li = document.createElement("li");
       li.appendChild(el("b", null, d.name));
-      li.appendChild(el("span", null, " — " + d.places.map(function (p) {
+      li.appendChild(el("span", null, " — " + d.places.filter(function (p) { return d.byGroup[p.group] > 1; }).map(function (p) {
         return (p.club ? p.club + " " : "") + p.group + "조";
-      }).join(", ") + (d.reason ? " (" + d.reason + ")" : "")));
+      }).join(", ")));
       list.appendChild(li);
     });
     if (dups.length > 8) list.appendChild(el("li", null, "외 " + (dups.length - 8) + "명"));
     box.appendChild(list);
-    box.appendChild(el("div", "dup-rule", "규칙: 1조·2조는 같이 대결하므로 같은 선수가 두 조에 들어갈 수 없어요(선수 2명 이상 교체 시 별개 조로 인정). 3조는 따로 경기합니다."));
+    box.appendChild(el("div", "dup-rule", "1조·2조에 같은 선수가 두 조에 들어가는 것은 허용 규칙이라 경고하지 않습니다. 3조는 따로 경기합니다."));
   }
 
   /* ================================================================
@@ -11020,6 +11030,11 @@
     var shown = 0;
     var tSize = trioSize();
     editBody.appendChild(scopeBar());
+    /* 같은 조 중복 이름 경고 자리 — 1·2조 중복 출전은 허용 규칙이라 cross 경고는 하지 않습니다 */
+    var dupBannerEl = el("div", "dup-banner");
+    dupBannerEl.id = "trioDupBanner";
+    dupBannerEl.hidden = true;
+    editBody.appendChild(dupBannerEl);
     draft.trio.forEach(function (club, ci) {
       if (editFocus && (editFocus.tab !== "trio" || editFocus.index !== ci)) return;
       if (!matches(clubPool(club), editFilter)) return;
@@ -11274,6 +11289,7 @@
       addClub.addEventListener("click", addClubAtEnd);
       editBody.appendChild(addClub);
     }
+    paintTrioDupBanner();
   }
 
   /* 에버 정렬: 높은 에버 먼저, 숫자가 아닌 ‘미기재’ 등은 맨 아래 */
@@ -19273,7 +19289,7 @@
         body: JSON.stringify(body)
       });
     }).then(function () {
-      try { writeAudit([{ action: "점수 저장", target: team.name, summary: "[점수] " + team.name + " 점수 저장" }], "score"); } catch (e) {}
+      try { writeAudit([{ action: "점수 저장", target: team.name, summary: "[점수] " + team.name + " 점수 저장" }], "edit"); } catch (e) {}
       SB_DRAFT_PLAYERS = null;
       closeModal(scoreModalEl);
       return loadScores(true).then(function () {
@@ -19616,10 +19632,14 @@
       return Object.keys(m).sort().map(function (k) { return k + ":" + m[k].value + ":" + m[k].groups.join(","); }).join("|");
     }
     var cmChanged = cmSig(prevCmMap) !== cmSig(cm);
-    /* 합산 범위·게임 수가 바뀌었거나(기존처럼 RPC 저장) 아무것도 안 바뀌었을 때는 RPC만으로 끝냅니다.
-       클럽 마이너스만 바뀌면 RPC를 부르지 않고 site_config 전체를 최신 값에 합쳐 저장합니다 */
+    /* 합산 범위·게임 수가 바뀌었거나 아무것도 안 바뀌었을 때는 RPC로 저장하고,
+       클럽 마이너스만 바뀌면 RPC를 부르지 않고 site_config 전체를 최신 값에 합쳐 저장합니다.
+       ⚠️ RPC(set_scoreboard_config)는 config.scoreboard 를 4개 값(scope·games·scotchGames·mixedGames)으로
+       통째로 새로 쓰기 때문에 클럽 마이너스 핸디(clubMinus)가 지워집니다.
+       → RPC를 부른 뒤에는 언제나 최신 site_config 를 다시 읽어 클럽 마이너스를 이어 붙여 저장합니다.
+       (예전에는 ‘바뀐 값 없음’으로 저장할 때 이 재저장을 건너뛰어 클럽 마이너스가 DB에서 사라졌습니다) */
     var needRpc = scoreChanged || (!scoreChanged && !cmChanged);
-    var needCfgSave = scoreChanged || cmChanged;
+    var needCfgSave = scoreChanged || cmChanged || needRpc;
     var rpcDone = false;
     ensureFresh().then(function (s) {
       if (!s) throw new Error("로그인이 만료됐어요. 다시 로그인해 주세요.");
