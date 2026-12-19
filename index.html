@@ -2276,24 +2276,24 @@
      웹페이지 머리글·메뉴·버튼·그림자는 1도 들어가지 않고, 표만 고해상도로 캡처해 .pdf 파일로 저장합니다. */
   #sbPdfStage{position:fixed;left:-10000px;top:0;width:794px;z-index:-1;pointer-events:none}
   .sbp-page{
-    width:794px;height:1123px;padding:12px 14px 10px;box-sizing:border-box;background:#f2f4f6;color:#191f28;
+    width:794px;height:1123px;padding:12px 14px 10px;box-sizing:border-box;background:#fff;color:#191f28;border-top:7px solid #3182f6;
     font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
     display:flex;flex-direction:column;
   }
   .sbp-page,.sbp-page *{box-sizing:border-box}
   .sbp-head{text-align:left;border-bottom:0;padding:2px 4px 8px;margin:0 0 6px}
-  .sbp-title{font-size:14px;font-weight:700;letter-spacing:-.02em;line-height:1.3;color:#4e5968;word-break:keep-all}
+  .sbp-title{font-size:14px;font-weight:800;letter-spacing:-.02em;line-height:1.3;color:#3182f6;word-break:keep-all}
   .sbp-kicker{font-size:27px;font-weight:900;letter-spacing:-.03em;line-height:1.2;color:#191f28;margin-top:2px;word-break:keep-all}
   .sbp-venue{font-size:12.5px;font-weight:700;color:#6b7684;margin-top:3px}
   .sbp-line{display:flex;justify-content:space-between;gap:12px;font-size:12px;font-weight:700;color:#6b7684;margin-top:5px}
   .sbp-sub{font-size:11.5px;font-weight:600;color:#8b95a1;margin-top:2px}
-  .sbp-table{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(25,31,40,.05)}
+  .sbp-table{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff;border:1px solid #d6e4f5;border-radius:14px;overflow:hidden}
   .sbp-table th,.sbp-table td{
-    border:0;border-bottom:1px solid #eef1f4;border-right:1px solid #eef1f4;text-align:center;vertical-align:middle;padding:3px 2px;
+    border:0;border-bottom:1px solid #e5e8eb;border-right:1px solid #e5e8eb;text-align:center;vertical-align:middle;padding:3px 2px;
     font-size:14px;line-height:1.16;color:#333d4b;word-break:keep-all;
   }
   .sbp-table th:last-child,.sbp-table td:last-child{border-right:0}
-  .sbp-table th{background:#e8f3ff;font-size:13.5px;font-weight:900;letter-spacing:-.01em;padding:7px 2px;white-space:nowrap;color:#1b64da;border-bottom:1px solid #d5e4f5;border-right:1px solid #d5e4f5}
+  .sbp-table th{background:#3182f6;font-size:13.5px;font-weight:900;letter-spacing:-.01em;padding:8px 2px;white-space:nowrap;color:#fff;border-bottom:1px solid #3182f6;border-right:1px solid rgba(255,255,255,.35)}
   .sbp-table td.sbp-rank{font-size:16px;font-weight:800;color:#3182f6}
   .sbp-table td.sbp-club{font-size:13.5px;font-weight:800;text-align:center;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#191f28}
   .sbp-table td.sbp-teamno{font-size:13.5px;font-weight:800;text-align:center;padding:3.5px 2px;color:#333;white-space:nowrap}
@@ -2304,7 +2304,7 @@
   .sbp-table td.sbp-tot{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;color:#191f28}
   .sbp-table td.sbp-itot{font-size:14px;font-weight:800;color:#123c63}
   .sbp-table td.sbp-empty{color:#888}
-  .sbp-table tr.sbp-sum td{background:#e8f3ff;font-weight:800;font-size:13px;padding:3px 2px;border-bottom:1px solid #d6e9ff;color:#1b64da}
+  .sbp-table tr.sbp-sum td{background:#e8f3ff;border-top:1.5px solid #b9d6fb;font-weight:800;font-size:13px;padding:3px 2px;border-bottom:1px solid #d6e9ff;color:#1b64da}
   .sbp-table tr.sbp-sum td.sbp-sumlabel{font-size:12px;letter-spacing:-.01em;font-weight:800}
   .sbp-table tr.sbp-sum td.sbp-tot{font-size:15px}
   .sbp-table tbody tr:last-child td{border-bottom:0}
@@ -2312,22 +2312,22 @@
   .sbp-note{font-size:10.5px;font-weight:600;color:#8b95a1;line-height:1.4}
   .sbp-pageno{font-size:11px;font-weight:700;color:#8b95a1;white-space:nowrap;text-align:right}
   /* 🖨️ 전체 순위 가로 A4 한 장 — 3인조 1·2조/3조/스카치/혼성을 네 칸으로 나란히 */
-  .sbp-page.land{width:1123px;height:794px;padding:12px 14px 8px;overflow:hidden;background:#f2f4f6}
+  .sbp-page.land{width:1123px;height:794px;padding:12px 14px 8px;overflow:hidden;background:#fff;border-top:7px solid #3182f6}
   .sbp-page.land .sbp-head{padding-bottom:4px;margin-bottom:6px}
   .sbp-page.land .sbp-title{font-size:16px}
   .sbp-page.land .sbp-kicker{font-size:23px}
   .sbp-land-grid{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1.12fr) minmax(0,.92fr) minmax(0,.84fr);gap:8px}
-  .sbp-land-sec{min-width:0;display:flex;flex-direction:column;background:#fff;border-radius:16px;padding:0;overflow:hidden;box-shadow:0 2px 10px rgba(25,31,40,.05)}
-  .sbp-land-title{font-size:15px;font-weight:900;color:#1b64da;text-align:center;padding:6px 4px;
-    background:#e8f3ff;border:0;border-bottom:1px solid #d5e4f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sbp-land-sec{min-width:0;display:flex;flex-direction:column;background:#fff;border:1px solid #d6e4f5;border-radius:14px;padding:0;overflow:hidden}
+  .sbp-land-title{font-size:15px;font-weight:900;color:#fff;text-align:center;padding:7px 4px;
+    background:#3182f6;border:0;border-bottom:1px solid #3182f6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sbp-land-table{width:100%;border-collapse:collapse;table-layout:fixed}
   .sbp-land-table th,.sbp-land-table td{border:0;border-bottom:1px solid #eef1f4;border-right:1px solid #eef1f4;text-align:center;vertical-align:middle;
     padding:2px 2px;font-size:var(--land-fs,10.5px);line-height:1.15;color:#333d4b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sbp-land-table th:last-child,.sbp-land-table td:last-child{border-right:0}
-  .sbp-land-table th{background:#f7f9fc;font-size:10.5px;font-weight:800;letter-spacing:-.02em;padding:4px 0;text-overflow:clip;color:#4e5968;border-bottom:1px solid #e5e8eb}
+  .sbp-land-table th{background:#e8f3ff;font-size:10.5px;font-weight:800;letter-spacing:-.02em;padding:4px 0;text-overflow:clip;color:#1b64da;border-bottom:1px solid #e5e8eb}
   .sbp-land-table td.lr{font-weight:800;color:#3182f6}
   .sbp-land-table td.ln{text-align:left;font-weight:700;padding-left:4px;padding-right:3px;color:#191f28}
-  .sbp-land-table td.ln small{display:block;font-size:var(--land-sub-fs,8.5px);font-weight:700;color:#555;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sbp-land-table td.ln small{display:block;font-size:8.5px;font-weight:700;color:#555;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sbp-land-table td.lg{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;padding-right:3px;letter-spacing:-.03em;text-overflow:clip}
   .sbp-land-table td.lt{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;padding-right:3px;letter-spacing:-.03em;text-overflow:clip;color:#191f28}
   .sbp-land-table td.le{color:#888}
@@ -2547,7 +2547,7 @@
   body.mg-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 
   /* ── A4 조편성표 (.sbp-page 안에서만) — 1조·2조 12팀이 한 장에 ──────── */
-  .mgp-page{padding:14px 16px 10px;background:#f2f4f6}
+  .mgp-page{padding:14px 16px 10px;background:#fff;border-top:7px solid #3182f6}
   .mgp-head{border-bottom:0;padding-bottom:6px;margin-bottom:6px}
   .mgp-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
   .mgp-eyebrow{font-size:12px;font-weight:700;color:#6b7684;letter-spacing:-.01em}
@@ -2558,14 +2558,14 @@
   .mgp-gtitle{display:flex;align-items:center;gap:8px;margin:0 0 6px;color:#1b64da;flex:none;background:#e8f3ff;border-radius:10px;padding:6px 12px}
   .mgp-gtitle b{font-size:18.5px;font-weight:900;letter-spacing:-.03em}
   .mgp-gtitle .b{color:#fff;background:#3182f6;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800;letter-spacing:-.02em}
-  .mgp-gtitle .b.g2{background:#0ca678}
+  .mgp-gtitle .b.g2{background:#1b64da}
   .mgp-gtitle .s{margin-left:auto;font-size:12.5px;font-weight:800;color:#1b64da}
   .mgp-grid{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:7px}
-  .mgp-team{border:0;border-radius:16px;padding:7px 9px 5px;break-inside:avoid;background:#fff;box-shadow:0 2px 10px rgba(25,31,40,.06);display:flex;flex-direction:column;min-height:0}
+  .mgp-team{border:1px solid #d6e4f5;border-radius:14px;padding:7px 9px 5px;break-inside:avoid;background:#fff;display:flex;flex-direction:column;min-height:0}
   .mgp-team.g2{border-top:0}
   .mgp-th{display:flex;align-items:baseline;gap:5px;border-bottom:1px solid #eef1f4;padding-bottom:4px;margin-bottom:3px;flex:none}
   .mgp-th b{font-size:18px;font-weight:900;letter-spacing:-.03em;color:#1b64da;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mgp-team.g2 .mgp-th b{color:#0b7a54}
+  .mgp-team.g2 .mgp-th b{color:#1b64da}
   .mgp-th .m{margin-left:auto;font-size:11px;font-weight:700;color:#6b7684;white-space:nowrap}
   .mgp-th .m i{font-style:normal;color:#3182f6}
   .mgp-table{width:100%;border-collapse:collapse;table-layout:fixed}
@@ -2589,7 +2589,7 @@
   .mgp-page.tighter .mgp-th b{font-size:15.5px}
   .mgp-foot{border-top:0;margin-top:6px;padding-top:2px;display:flex;justify-content:space-between;font-size:11px;color:#8b95a1;font-weight:700}
   /* ── A4 혼성 에버별 전체 명단 (.sbp-page 안에서만) — 토스 라운드 스타일 ── */
-  .mxp-page{padding:16px 20px 10px;background:#f2f4f6}
+  .mxp-page{padding:16px 20px 10px;background:#fff;border-top:7px solid #3182f6}
   .mxp-head{flex:none;border-bottom:0;padding-bottom:5px;margin-bottom:6px}
   .mxp-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
   .mxp-eyebrow{font-size:11px;font-weight:700;color:#6b7684;letter-spacing:-.01em}
@@ -2598,7 +2598,7 @@
   .mxp-summary{margin-top:5px;font-size:var(--mxp-summary,12px);font-weight:700;color:#4e5968;line-height:1.45}
   .mxp-summary b{color:#1b64da}
   .mxp-body{flex:1 1 auto;min-height:0;overflow:hidden}
-  .mxp-sec{margin-bottom:var(--mxp-secgap,8px);background:#fff;border-radius:16px;padding:6px 10px 4px;box-shadow:0 2px 10px rgba(25,31,40,.05)}
+  .mxp-sec{margin-bottom:var(--mxp-secgap,8px);background:#fff;border:1px solid #d6e4f5;border-radius:14px;padding:6px 10px 4px}
   .mxp-sectitle{display:flex;align-items:center;gap:8px;background:#e8f3ff;color:#1b64da;border-radius:10px;padding:var(--mxp-secpad,5px) 12px;margin-bottom:3px}
   .mxp-sectitle.none{background:#f2f4f6;color:#4e5968}
   .mxp-sectitle b{font-size:var(--mxp-sec,17px);font-weight:900;letter-spacing:-.03em;line-height:1.2}
@@ -2612,7 +2612,7 @@
   .mxp-avg.none{color:#8b95a1;background:#f2f4f6}
   .mxp-foot{flex:none;border-top:0;margin-top:6px;padding-top:2px;display:flex;justify-content:space-between;font-size:11px;color:#8b95a1;font-weight:700}
   /* ── A4 혼성 캡슐 뽑기 (.sbp-page 안에서만) ── */
-  .cap-page{padding:16px 18px 10px;background:#f2f4f6}
+  .cap-page{padding:16px 18px 10px;background:#fff;border-top:7px solid #3182f6}
   .cap-head{flex:none;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:0;padding-bottom:6px;margin-bottom:8px}
   .cap-title{font-size:27px;font-weight:900;letter-spacing:-.04em;color:#191f28;line-height:1.08}
   .cap-meta{white-space:pre-line;text-align:right;font-size:11px;font-weight:700;color:#6b7684;line-height:1.5}
@@ -3667,16 +3667,16 @@
     font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
   .print-fmt-btn.on{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(49,130,246,.22)}
   /* 🖨️ 토스 라운드 스타일 명단·조편성 (A4 1장) */
-  .sbp-page.tossp{background:#f2f4f6;padding:10px 12px 8px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",sans-serif}
+  .sbp-page.tossp{background:#fff;border-top:7px solid #3182f6;padding:10px 12px 8px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",sans-serif}
   .tossp-head{flex:none;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:6px;padding:0 4px}
   .tossp-sub{font-size:13px;font-weight:700;color:#4e5968;margin-bottom:2px}
   .tossp-title{font-size:28px;font-weight:900;color:#191f28;letter-spacing:-.03em;line-height:1.15}
   .tossp-badge{display:inline-block;background:#e8f3ff;color:#1b64da;font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}
   .tossp-meta{text-align:right;font-size:12.5px;font-weight:700;color:#4e5968;line-height:1.35}
-  .tossp-card{flex:1;min-height:0;overflow:hidden;background:#fff;border-radius:16px;padding:8px 10px;box-shadow:0 2px 12px rgba(25,31,40,.05);display:flex;flex-direction:column}
+  .tossp-card{flex:1;min-height:0;overflow:hidden;background:#fff;border:1px solid #d6e4f5;border-radius:14px;padding:8px 10px;display:flex;flex-direction:column}
   .tossp-cols2{flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .tossp-table{width:100%;height:100%;border-collapse:separate;border-spacing:0 2.5px;table-layout:fixed}
-  .tossp-table th{background:#e8f3ff;color:#1b64da;font-size:17px;font-weight:900;padding:9px 6px;white-space:nowrap;text-align:left;border:0}
+  .tossp-table th{background:#3182f6;color:#fff;font-size:17px;font-weight:900;padding:9px 6px;white-space:nowrap;text-align:left;border:0}
   .tossp-table th:first-child{border-radius:10px 0 0 10px}
   .tossp-table th:last-child{border-radius:0 10px 10px 0}
   .tossp-table td{background:#fff;padding:5px 8px;font-size:15.5px;font-weight:800;color:#191f28;vertical-align:middle;text-align:left;border:0;border-bottom:1px solid #f2f4f6}
@@ -8907,7 +8907,7 @@
       var pages = mgPdfBuild();
       if (!pages.length) throw new Error("페이지 없음");
       return window.html2canvas(pages[0].page, {
-        scale: 2.4, backgroundColor: "#ffffff", useCORS: true, logging: false,
+        scale: 3, backgroundColor: "#ffffff", useCORS: true, logging: false,
         width: 794, height: 1123
       });
     }).then(function (canvas) {
@@ -17643,7 +17643,7 @@
     var fs = 11;
     secs.forEach(function (sec) {
       var rows = Math.max(1, sec.rows.length);
-      var subH = (sec.ev === "trio" || sec.ev === "mixed" || sec.ev === "mixedteam") ? 10 : 0;
+      var subH = (sec.ev === "trio" || sec.ev === "mixed") ? 10 : 0;
       var need = ((635 / rows) - 4 - subH) / 1.15;
       if (need < fs) fs = need;
     });
@@ -17718,21 +17718,6 @@
     foot.appendChild(el("div", "sbp-pageno", "전체 순위 · 1 / 1쪽 (가로 A4)"));
     page.appendChild(foot);
     stage.appendChild(page);
-    /* 계산값만으로는 헤더·푸터·제목 높이를 다 못 맞춰 아래 행이 잘릴 수 있어,
-       실제 렌더링 높이를 재서 네 칸 표가 전부 들어갈 때까지 글자를 조금씩 줄입니다. */
-    var landSecs = page.querySelectorAll(".sbp-land-sec");
-    function landFits() {
-      for (var i = 0; i < landSecs.length; i++) {
-        var t = landSecs[i].querySelector("table");
-        if (t && t.getBoundingClientRect().bottom > landSecs[i].getBoundingClientRect().bottom + 1) return false;
-      }
-      return true;
-    }
-    while (fs > 7.5 && !landFits()) {
-      fs = Math.round((fs - 0.2) * 10) / 10;
-      page.style.setProperty("--land-fs", fs.toFixed(1) + "px");
-      page.style.setProperty("--land-sub-fs", Math.max(7, fs - 2.3).toFixed(1) + "px");
-    }
     return [{ page: page, land: true }];
   }
   function sbPdfAllFileName() {
@@ -17784,7 +17769,7 @@
     pages.forEach(function (info, idx) {
       chain = chain.then(function () {
         return window.html2canvas(info.page, {
-          scale: 2.4, backgroundColor: "#ffffff", useCORS: true, logging: false,
+          scale: 3, backgroundColor: "#ffffff", useCORS: true, logging: false,
           width: info.land ? 1123 : 794, height: info.land ? 794 : 1123
         }).then(function (canvas) {
           if (asPng) {
@@ -17792,8 +17777,8 @@
             return;
           }
           if (idx > 0) pdf.addPage("a4", info.land ? "landscape" : "portrait");
-          if (info.land) pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 297, 210, undefined, "FAST");
-          else pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 210, 297, undefined, "FAST");
+          if (info.land) pdf.addImage(canvas.toDataURL("image/png"), "PNG", 0, 0, 297, 210, undefined, "FAST");
+          else pdf.addImage(canvas.toDataURL("image/png"), "PNG", 0, 0, 210, 297, undefined, "FAST");
         });
       });
     });
