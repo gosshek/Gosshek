@@ -3235,8 +3235,8 @@
   .dsp-table thead th:nth-child(n+4){padding-right:10px}
   /* 선수 줄 사이는 아주 연하게, 팀과 팀 사이는 굵은 여백 띠로 확실히 구분 */
   .dsp-table tbody tr.prow > td{border-top:1px solid rgba(229,232,235,.55)}
-  .dsp-table tbody tr.prow.t-first > td{border-top:7px solid #f2f4f6}
-  .dsp-table tbody:first-of-type tr.prow.t-first > td{border-top:2px solid transparent}
+  .dsp-table tbody tr.prow.t-first > td{border-top:4px solid #f2f4f6}
+  .dsp-table tbody:first-of-type tr.prow.t-first > td{border-top:0}
   .dsp-table tbody.alt tr.prow > td,.dsp-table tbody.alt tr.tsum > td{background:#fcfcfd}
   .dsp-table td.cpl{padding-left:8px}
   .dsp-table td.ctm{padding-left:8px}
@@ -3254,14 +3254,15 @@
   .dsp-root[data-glass="1"] .dsp-table tbody.rk3 tr.prow > td{border-top-color:rgba(255,255,255,.45)}
   .dsp-root[data-glass="1"] .dsp-table tbody.rk1 tr.prow.t-first > td,
   .dsp-root[data-glass="1"] .dsp-table tbody.rk2 tr.prow.t-first > td,
-  .dsp-root[data-glass="1"] .dsp-table tbody.rk3 tr.prow.t-first > td{border-top:7px solid #f2f4f6}
+  .dsp-root[data-glass="1"] .dsp-table tbody.rk3 tr.prow.t-first > td{border-top:4px solid #f2f4f6}
+  .dsp-root[data-glass="1"] .dsp-table tbody:first-of-type tr.prow.t-first > td{border-top:0}
   .dsp-table td.crk{background-size:1.46em 1.46em}
   @media (max-width:767px){
     .dsp-cell{padding:10px 7px 9px}
     .dsp-cell-head{padding:1px 3px 8px}
     .dsp-table thead th{height:25px;padding-top:4px;padding-bottom:5px}
     .dsp-table thead th:nth-child(n+4){padding-right:5px}
-    .dsp-table tbody tr.prow.t-first > td{border-top-width:6px}
+    .dsp-table tbody tr.prow.t-first > td{border-top-width:4px}
     .dsp-table td.cpl,.dsp-table td.ctm,.dsp-table tr.tsum > td.tslab{padding-left:5px}
   }
   @media (min-width:768px){
@@ -3278,7 +3279,7 @@
   .dsp-cell-meta{color:#6b7684;font-weight:700;background:#f2f4f6;border-radius:999px;padding:3px 9px}
   .dsp-cell-pg{background:#e8f3ff;color:#1b64da;border-radius:999px;padding:3px 9px;font-weight:800}
   .dsp-table{border:0 !important}
-  .dsp-table thead th{background:#f2f4f6 !important;color:#333d4b;border:0 !important;border-right:1px solid #cbd5e1 !important;box-shadow:none !important;
+  .dsp-table thead th{background:#f2f4f6 !important;color:#333d4b;border:0 !important;border-right:1px solid #cbd5e1 !important;border-bottom:1.5px solid #191f28 !important;box-shadow:none !important;
     font-size:max(13px,calc(var(--cm,11px) * 1.15)) !important;font-weight:800;letter-spacing:-.02em}
   .dsp-table thead th:first-child{border-radius:10px 0 0 10px !important}
   .dsp-table thead th:last-child{border-radius:0 10px 10px 0 !important;border-right:0 !important;color:#191f28}
