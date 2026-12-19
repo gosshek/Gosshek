@@ -1207,6 +1207,7 @@
   .scotch-select-btn.empty{color:var(--text-muted);font-weight:750;border-style:dashed}
   .scotch-select-btn:active{transform:translateY(1px)}
   .scotch-select-btn[disabled]{cursor:default;opacity:.65}
+  .scotch-select-btn.direct{min-height:34px;font-size:12.5px;font-weight:750;color:var(--text-muted);background:var(--surface-2)}
   .scotch-direct-input{width:100%}
   .scotch-pick-foot{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
     border-top:1px solid var(--border);background:var(--surface-2)}
@@ -6556,15 +6557,17 @@
       b.addEventListener("click", function () { mixedView = pair[0]; render(); });
       seg.appendChild(b);
     });
-    /* 🎯 조편성 — 관리자·상주임원·🔑 열쇠 권한자에게 보이는 세 번째 보기 */
-    if (canOpenMixedGroups()) {
+    /* 🎯 조편성 — 관리자·상주임원·🔑 열쇠 권한자는 수정 화면, 공개 상태면 일반인도 보기 전용 */
+    if (canOpenMixedGroups() || MG.public) {
       seg.classList.add("mg-3");
-      var gb = el("button", "mixed-seg-btn" + (mixedView === "groups" ? " active" : ""), "조편성 🔒");
+      var gbLabel = canOpenMixedGroups() ? (MG.public ? "조편성 🌐" : "조편성 🔒") : "조편성";
+      var gb = el("button", "mixed-seg-btn" + (mixedView === "groups" ? " active" : ""), gbLabel);
       gb.type = "button";
       gb.setAttribute("aria-pressed", mixedView === "groups" ? "true" : "false");
-      gb.title = "🔑 열쇠 권한 — 1조·2조 팀 조편성 (화면에서 바로 드래그)";
+      gb.title = canOpenMixedGroups()
+        ? "1조·2조 팀 조편성 수정 · 공개/비공개 설정"
+        : "1조·2조 팀 조편성 보기";
       gb.addEventListener("click", function () {
-        if (!canOpenMixedGroups()) { toast("🔑 열쇠 권한이 필요해요"); return; }
         mixedView = "groups";
         render();
       });
@@ -7281,8 +7284,10 @@
   }
 
   function renderMixed(q) {
+    try { mgEnsurePlan(); } catch (e) {}
     if (mixedView === "groups") {
       if (canOpenMixedGroups()) return mgRender();
+      if (MG.public) return mgPublicRender();
       mixedView = "avg";
     }
     var wrap = el("div", "mixed-wrap");
@@ -7365,7 +7370,7 @@
     players: [], byPid: {}, teams: [], leaderKeys: {},
     selected: null, undo: [], redo: [], sig: "", savedSig: "", loaded: false, loading: false,
     poolTab: "전체", poolSel: {},
-    savedAt: null, status: "", busy: false, pick: null,
+    savedAt: null, status: "", busy: false, pick: null, public: false,
     ui: { pick: null }
   };
   var mgDrag = null, mgScrollRaf = null, mgWindowBound = false;
@@ -7593,6 +7598,7 @@
     });
     MG.teams = teams;
     MG.leaderKeys = leaderKeys;
+    MG.public = plan.public === true;   /* 값이 없으면 비공개가 기본 */
     mgEnsureLeaders();
     MG.savedAt = plan.savedAt || null;
     MG.undo = []; MG.redo = [];
@@ -7601,14 +7607,16 @@
   function mgStateSigFrom(teamsArr) {
     return JSON.stringify({
       t: (teamsArr || []).map(function (t) { return t.map(function (p) { return p.key; }); }),
-      l: Object.keys(MG.leaderKeys).sort()
+      l: Object.keys(MG.leaderKeys).sort(),
+      p: MG.public ? 1 : 0
     });
   }
   /* 저장된 상태와 지금 화면이 같은지 — 저장 버튼·변경 표시 기준 */
   function mgStateSig() {
     return JSON.stringify({
       t: MG.teams.map(function (t) { return t.map(function (p) { return p.key; }); }),
-      l: Object.keys(MG.leaderKeys).sort()
+      l: Object.keys(MG.leaderKeys).sort(),
+      p: MG.public ? 1 : 0
     });
   }
   function mgDirty() { return MG.loaded && mgStateSig() !== MG.savedSig; }
@@ -7628,7 +7636,7 @@
       });
     });
     return {
-      v: 2, teamCount: MG_TEAMS, group1: MG_G1,
+      v: 2, teamCount: MG_TEAMS, group1: MG_G1, public: MG.public === true,
       savedAt: new Date().toISOString(), teams: teams
     };
   }
@@ -7658,7 +7666,7 @@
       /* 불러오는 사이에 더 새 조편성이 이미 적용됐으면 옛 저장본으로 덮지 않습니다 */
       if (plan && MG.savedAt && plan.savedAt && plan.savedAt < MG.savedAt) {
         MG.loaded = true; MG.loading = false;
-        if (mixedView === "groups" || DISPLAY_MODE || (tabByKey(currentTab) || {}).kind === "scoreboard") render();
+        if (mixedView === "groups" || DISPLAY_MODE || (tabByKey(currentTab) || {}).kind === "scoreboard" || (tabByKey(currentTab) || {}).kind === "mixed") render();
         return;
       }
       if (plan) {
@@ -7667,21 +7675,21 @@
       } else {
         MG.teamCount = MG_TEAMS; MG.group1 = MG_G1;
         MG.teams = mgEmptyTeams();
-        MG.leaderKeys = {};
+        MG.leaderKeys = {}; MG.public = false;
         MG.undo = []; MG.redo = []; MG.savedSig = mgStateSig();
         MG.status = "아직 저장본이 없어 <b>빈 12팀</b>으로 시작했어요. 팀 카드의 <b>+ 선수 추가</b>를 눌러 한 명씩 넣어 주세요.";
       }
       MG.loaded = true; MG.loading = false;
-      if (mixedView === "groups" || DISPLAY_MODE || (tabByKey(currentTab) || {}).kind === "scoreboard") render();
+      if (mixedView === "groups" || DISPLAY_MODE || (tabByKey(currentTab) || {}).kind === "scoreboard" || (tabByKey(currentTab) || {}).kind === "mixed") render();
     }).catch(function () {
       if (!MG.teams.length) {
         MG.teamCount = MG_TEAMS; MG.group1 = MG_G1;
-        MG.teams = mgEmptyTeams(); MG.leaderKeys = {};
+        MG.teams = mgEmptyTeams(); MG.leaderKeys = {}; MG.public = false;
         MG.undo = []; MG.redo = []; MG.savedSig = mgStateSig();
       }
       MG.loaded = true; MG.loading = false;
       MG.status = "저장본을 불러오지 못했어요. 지금 화면은 <b>빈 12팀</b>이고, 저장은 그대로 할 수 있어요.";
-      if (mixedView === "groups" || DISPLAY_MODE || (tabByKey(currentTab) || {}).kind === "scoreboard") render();
+      if (mixedView === "groups" || DISPLAY_MODE || (tabByKey(currentTab) || {}).kind === "scoreboard" || (tabByKey(currentTab) || {}).kind === "mixed") render();
     });
   }
 
@@ -8345,6 +8353,10 @@
     MG.ui.left.classList.toggle("warn", assigned < MG.players.length);
     MG.ui.leaders.textContent = mgLeaderCount() + "명";
     MG.ui.status.innerHTML = MG.status || "";
+    if (MG.ui.publicBtn) {
+      MG.ui.publicBtn.textContent = MG.public ? "🌐 공개 중 · 눌러서 비공개" : "🔒 비공개 · 눌러서 공개";
+      MG.ui.publicBtn.disabled = !!MG.busy;
+    }
     if (MG.ui.undoBtn) {
       MG.ui.undoBtn.disabled = !MG.undo.length;
       MG.ui.undoBtn.textContent = "↩︎ 되돌리기" + (MG.undo.length ? " (" + MG.undo.length + ")" : "");
@@ -8463,6 +8475,98 @@
     });
   }
 
+  /* 🌐 조편성 공개/비공개 — 관리자·상주임원·열쇠 권한자만. 잠금과 상관없이 공개만 바꿀 수 있고,
+     저장 안 된 팀 변경이 있으면 먼저 저장하게 해 미완성 편성이 공개되지 않게 합니다. */
+  function mgTogglePublic() {
+    if (!canOpenMixedGroups()) { toast("🔑 열쇠 권한이 있어야 공개 설정을 바꿀 수 있어요"); return; }
+    if (MG.busy || !MG.loaded) { toast("조편성을 불러오는 중이에요. 잠시만 기다려 주세요."); return; }
+    if (mgDirty()) { toast("저장 안 된 변경이 있어요. 먼저 [💾 저장]을 눌러 주세요.", 3600); return; }
+    var next = !MG.public;
+    askConfirm({
+      title: next ? "조편성을 공개할까요?" : "조편성을 비공개로 바꿀까요?",
+      message: next
+        ? "공개하면 로그인 안 한 사람과 일반회원도 혼성 탭에서 조편성을 볼 수 있어요. 수정은 관리자·상주임원만 할 수 있어요."
+        : "비공개로 바꾸면 일반인에게는 조편성 버튼과 내용이 보이지 않아요. 관리자·상주임원은 그대로 볼 수 있어요.",
+      okText: next ? "공개하기" : "비공개로 바꾸기",
+      cancelText: "그대로 두기"
+    }).then(function (ok) {
+      if (!ok || MG.busy) return;
+      MG.public = next;
+      MG.busy = true;
+      if (MG.ui.publicBtn) MG.ui.publicBtn.disabled = true;
+      var payload = mgPayload();
+      var uid = currentUserId();
+      var author = (profile && profile.display_name) || "";
+      ensureFresh().then(function (sess) {
+        if (!sess) throw new Error("로그인이 만료됐어요. 다시 로그인해 주세요.");
+        return supaFetch("/rest/v1/roster_data", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify([{ id: MG_ROW, data: payload, updated_by: uid || null, author_name: author }])
+        });
+      }).then(function () {
+        MG.busy = false;
+        MG.savedAt = payload.savedAt;
+        MG.localSavedAt = payload.savedAt;
+        MG.savedSig = mgStateSig();
+        MG.status = next ? "🌐 조편성을 <b>공개</b>했어요. 일반인도 혼성 탭에서 볼 수 있어요."
+                         : "🔒 조편성을 <b>비공개</b>로 바꿨어요. 일반인에게는 보이지 않아요.";
+        toast(next ? "🌐 조편성을 공개했어요" : "🔒 조편성을 비공개로 바꿨어요", 3600);
+        render();
+      }).catch(function (err) {
+        MG.busy = false;
+        MG.public = !next;
+        toast("공개 설정을 바꾸지 못했어요: " + (err && err.message ? err.message : ""), 4200);
+        render();
+      });
+    });
+  }
+
+  /* 👀 일반인 보기 전용 조편성 — 수정·추가·삭제·드래그 버튼 없음 */
+  function mgPublicRender() {
+    mgEnsurePlan();
+    var wrap = el("div", "mg-wrap");
+    wrap.appendChild(mixedViewBar());
+    var head = el("section", "mg-sum");
+    var main = el("div", "mg-sum-main");
+    main.appendChild(el("div", "mg-sum-label", "혼성 조편성 · 12팀 (1조 6팀 · 2조 6팀)"));
+    main.appendChild(el("div", "mg-sum-range", MG.loaded ? "보기 전용" : "불러오는 중…"));
+    head.appendChild(main);
+    wrap.appendChild(head);
+    var teams = el("div", "mg-teams");
+    if (!MG.loaded) {
+      teams.appendChild(el("div", "mg-empty", "조편성을 불러오는 중…"));
+    } else {
+      MG.teams.forEach(function (t, i) {
+        var g = i < MG.group1 ? 1 : 2;
+        var no = g === 1 ? i + 1 : i - MG.group1 + 1;
+        var stat = mgStat(t);
+        var card = el("article", "mg-team");
+        var th = el("div", "mg-team-head");
+        th.appendChild(el("span", "mg-gbadge " + (g === 1 ? "g1" : "g2"), g + "조"));
+        th.appendChild(el("span", "mg-tno", mgTeamTitle(t, no)));
+        if (mgTeamRep(t)) th.appendChild(el("span", "mg-tnum", no + "팀"));
+        th.appendChild(el("span", "mg-count", stat.size + "명"));
+        card.appendChild(th);
+        var ul = el("ul", "mg-players");
+        if (!t.length) ul.appendChild(el("li", "mg-nobody", "아직 선수가 없어요"));
+        var repKey = (mgTeamRep(t) || {}).key;
+        t.slice().sort(mgTeamCmp).forEach(function (pl) {
+          var li = el("li", "mg-player" + (pl.key === repKey ? " leader" : ""));
+          li.appendChild(el("span", "mg-crown", pl.key === repKey ? "👑" : ""));
+          li.appendChild(el("span", "mg-pname", pl.name || "이름 없음"));
+          li.appendChild(el("span", "mg-avg" + (pl.avg == null ? " none" : ""), pl.avg == null ? "미기재" : String(pl.avg)));
+          li.appendChild(el("span", "mg-club", pl.club));
+          ul.appendChild(li);
+        });
+        card.appendChild(ul);
+        teams.appendChild(card);
+      });
+    }
+    wrap.appendChild(teams);
+    return wrap;
+  }
+
   function mgRender() {
     mgEnsurePlan();
     mgPickClose();
@@ -8510,6 +8614,12 @@
     clearBtn.type = "button";
     clearBtn.title = "12팀 전체를 비웁니다 — 되돌리기와 다릅니다";
     clearBtn.addEventListener("click", mgClearAll);
+    var publicBtn = el("button", "mg-btn ghost", MG.public ? "🌐 공개 중" : "🔒 비공개");
+    publicBtn.type = "button";
+    publicBtn.id = "mgPublicBtn";
+    publicBtn.title = "일반인이 혼성 탭에서 조편성을 볼 수 있게 공개하거나, 비공개로 숨깁니다";
+    publicBtn.addEventListener("click", mgTogglePublic);
+    acts.appendChild(publicBtn);
     acts.appendChild(randomBtn);
     acts.appendChild(pdfBtn);
     acts.appendChild(pngBtn);
@@ -8622,7 +8732,8 @@
       vAll: vAll, v1: v1, v2: v2, undoBtn: undoBtn, redoBtn: redoBtn,
       saveBtn: dockSaveBtn, saveBtns: [dockSaveBtn], dockStatus: dockStatus, dirtyBar: dirtyBar, pick: null,
       poolTabs: poolTabs, poolList: poolList, poolSub: poolSub,
-      poolAddBtn: poolAddBtn, poolClearBtn: poolClearBtn, poolTeamSel: poolTeamSel
+      poolAddBtn: poolAddBtn, poolClearBtn: poolClearBtn, poolTeamSel: poolTeamSel,
+      publicBtn: publicBtn
     };
     mgBindPoolDrag(poolList);
     mgBindDrag(teams);
@@ -11561,8 +11672,11 @@
         }
         function paintSlot() {
           var name = String(inp.value || "").trim();
-          selectBtn.textContent = name || (pair[3] + " 선택");
-          selectBtn.classList.toggle("empty", !name);
+          /* 직접 입력 모드에서는 아래 입력칸이 이름을 보여 주므로, 선택 버튼에 같은 이름을
+             또 띄우지 않고 작은 [명단에서 고르기]로 바꿉니다 (이름 중복 표시 방지) */
+          selectBtn.textContent = directMode ? "명단에서 고르기" : (name || (pair[3] + " 선택"));
+          selectBtn.classList.toggle("direct", !!directMode);
+          selectBtn.classList.toggle("empty", !name && !directMode);
           selectBtn.title = name
             ? name + " — 눌러서 혼성 명단에서 다시 고르기"
             : "혼성 명단에서 " + pair[3] + " 고르기";
