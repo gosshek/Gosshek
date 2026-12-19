@@ -2327,7 +2327,7 @@
   .sbp-land-table th{background:#f7f9fc;font-size:10.5px;font-weight:800;letter-spacing:-.02em;padding:4px 0;text-overflow:clip;color:#4e5968;border-bottom:1px solid #e5e8eb}
   .sbp-land-table td.lr{font-weight:800;color:#3182f6}
   .sbp-land-table td.ln{text-align:left;font-weight:700;padding-left:4px;padding-right:3px;color:#191f28}
-  .sbp-land-table td.ln small{display:block;font-size:8.5px;font-weight:700;color:#555;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sbp-land-table td.ln small{display:block;font-size:var(--land-sub-fs,8.5px);font-weight:700;color:#555;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sbp-land-table td.lg{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;padding-right:3px;letter-spacing:-.03em;text-overflow:clip}
   .sbp-land-table td.lt{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;padding-right:3px;letter-spacing:-.03em;text-overflow:clip;color:#191f28}
   .sbp-land-table td.le{color:#888}
@@ -17643,7 +17643,7 @@
     var fs = 11;
     secs.forEach(function (sec) {
       var rows = Math.max(1, sec.rows.length);
-      var subH = (sec.ev === "trio" || sec.ev === "mixed") ? 10 : 0;
+      var subH = (sec.ev === "trio" || sec.ev === "mixed" || sec.ev === "mixedteam") ? 10 : 0;
       var need = ((635 / rows) - 4 - subH) / 1.15;
       if (need < fs) fs = need;
     });
@@ -17718,6 +17718,21 @@
     foot.appendChild(el("div", "sbp-pageno", "전체 순위 · 1 / 1쪽 (가로 A4)"));
     page.appendChild(foot);
     stage.appendChild(page);
+    /* 계산값만으로는 헤더·푸터·제목 높이를 다 못 맞춰 아래 행이 잘릴 수 있어,
+       실제 렌더링 높이를 재서 네 칸 표가 전부 들어갈 때까지 글자를 조금씩 줄입니다. */
+    var landSecs = page.querySelectorAll(".sbp-land-sec");
+    function landFits() {
+      for (var i = 0; i < landSecs.length; i++) {
+        var t = landSecs[i].querySelector("table");
+        if (t && t.getBoundingClientRect().bottom > landSecs[i].getBoundingClientRect().bottom + 1) return false;
+      }
+      return true;
+    }
+    while (fs > 7.5 && !landFits()) {
+      fs = Math.round((fs - 0.2) * 10) / 10;
+      page.style.setProperty("--land-fs", fs.toFixed(1) + "px");
+      page.style.setProperty("--land-sub-fs", Math.max(7, fs - 2.3).toFixed(1) + "px");
+    }
     return [{ page: page, land: true }];
   }
   function sbPdfAllFileName() {
