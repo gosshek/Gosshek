@@ -16934,21 +16934,52 @@
     };
   }
 
+  /* ---------- 동점 처리(타이브레이커) — 총합계가 같을 때 ----------
+     ① 총 핸디(r.hc)가 작은(더 낮은) 쪽 우선: -30 > 0 > +15 (핸디 받은 쪽이 짐)
+        · 3인조는 클럽 마이너스·팀 마이너스가 팀 합계에서 한 번 차감된 실제 팀 핸디(r.hc)
+     ② 단판 최고점(하이)이 높은 쪽 우선
+        · 팀전(3인조·2인조 스카치) = 설정된 게임 중 한 게임 팀 원점수 합계(per[].raw)의 최댓값
+        · 개인전(혹성 나인핀) = 한 게임 개인의 원점수 최댓값 (1인 팀이라 per[].raw 와 같음)
+     ③ 그것도 같으면 공동 순위 */
+  function sbTieHi(r) {
+    var hi = null;
+    (r && r.per ? r.per : []).forEach(function (p) {
+      if (p && p.n > 0) { var v = Number(p.raw) || 0; if (hi === null || v > hi) hi = v; }
+    });
+    return hi === null ? 0 : hi;
+  }
+  /* 음수·0·양수 반환: 음수면 a 가 앞(위) */
+  function sbTieBreak(a, b) {
+    var dh = (Number(a.hc) || 0) - (Number(b.hc) || 0);
+    if (dh !== 0) return dh;
+    var dhi = sbTieHi(b) - sbTieHi(a);
+    if (dhi !== 0) return dhi;
+    return 0;
+  }
+  /* 총점·핸디·단판 하이가 모두 같아야 공동 순위 */
+  function sbTieSame(a, b) {
+    return (Number(a.total) || 0) === (Number(b.total) || 0) && sbTieBreak(a, b) === 0;
+  }
+
   function sbRanked(list) {
     var rows = list.map(sbCalc);
     rows.sort(function (a, b) {
       if (a.entered !== b.entered) return a.entered ? -1 : 1;
-      if (a.entered && b.entered && b.total !== a.total) return b.total - a.total;
+      if (a.entered && b.entered) {
+        if (b.total !== a.total) return b.total - a.total;
+        var tb = sbTieBreak(a, b);
+        if (tb !== 0) return tb;
+      }
       if (a.team.event === "scotch" && b.team.event === "scotch") return a.team.sortNo - b.team.sortNo;
       return String(a.team.name).localeCompare(String(b.team.name), "ko") || (a.team.group - b.team.group);
     });
     var last = null, rank = 0;
     rows.forEach(function (r, i) {
       if (!r.entered) { r.rank = null; r.tie = false; return; }
-      if (r.total !== last) { rank = i + 1; last = r.total; }
+      if (!last || !sbTieSame(r, last)) { rank = i + 1; last = r; }
       r.rank = rank;
     });
-    /* 동점은 같은 순위(공동) — 임의의 타이브레이커를 두지 않습니다 */
+    /* 총점·핸디·단판 하이가 모두 같은 팀만 공동 순위 */
     var byRank = {};
     rows.forEach(function (r) {
       if (r.rank === null) return;
@@ -17251,13 +17282,17 @@
     if (!out.length) return null;
     out.sort(function (a, b) {
       if (a.entered !== b.entered) return a.entered ? -1 : 1;
-      if (a.entered && b.entered && b.total !== a.total) return b.total - a.total;
+      if (a.entered && b.entered) {
+        if (b.total !== a.total) return b.total - a.total;
+        var tb = sbTieBreak(a, b);
+        if (tb !== 0) return tb;
+      }
       return (a.group - b.group) || (a.no - b.no);
     });
     var last = null, rank = 0;
     out.forEach(function (r, i) {
       if (!r.entered) { r.rank = null; r.tie = false; return; }
-      if (r.total !== last) { rank = i + 1; last = r.total; }
+      if (!last || !sbTieSame(r, last)) { rank = i + 1; last = r; }
       r.rank = rank;
     });
     var byRank = {};
@@ -18210,7 +18245,7 @@
           : (mixedTeams && mixedTeams.length ? "혼성 나인핀 · 대표 점수" : "혼성 나인핀 · 개인전")));
     var scopeLine = el("div", "sb-scope");
     scopeLine.appendChild(el("b", null, scopeText));
-    scopeLine.appendChild(el("span", null, " · " + games + "게임 집계 · 원점수+핸디"));
+    scopeLine.appendChild(el("span", null, " · " + games + "게임 집계 · 원점수+핸디 · 동점 시 핸디 적은 쪽 → 단판 하이 우선"));
     if (!isStaff()) scopeLine.appendChild(el("span", "sb-hint-inline", " · 총점은 핸디 포함"));
     top.appendChild(scopeLine);
     wrap.appendChild(top);
@@ -19167,7 +19202,7 @@
     var mxN = sbTeamList("mixed").length;
     var pv = el("div", "sb-preview");
     pv.appendChild(el("span", "big", (SB_SCOPES.filter(function (s) { return s.id === d.scope; })[0] || SB_SCOPES[0]).label));
-    pv.innerHTML += "지금 적용하면 <b>3인조 " + trioN + "팀 · 2인조 스카치 " + scN + "팀 · 혼성 " + mxN + "명</b><br>순위 기준: <b>총합계(원점수 + 핸디)</b> 내림차순 · 동점은 공동순위";
+    pv.innerHTML += "지금 적용하면 <b>3인조 " + trioN + "팀 · 2인조 스카치 " + scN + "팀 · 혼성 " + mxN + "명</b><br>순위 기준: <b>총합계(원점수 + 핸디)</b> 내림차순 · 동점 시 <b>핸디 적은 쪽 → 단판 최고점(하이) 우선</b> · 모두 같으면 공동순위";
     scoreBodyEl.appendChild(pv);
 
     /* 🏆 클럽 마이너스 핸디 일괄 적용 — 클럽을 고르고 -30·-20·-10을 정하고
