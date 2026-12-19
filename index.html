@@ -2327,7 +2327,7 @@
   .sbp-land-table th{background:#f7f9fc;font-size:10.5px;font-weight:800;letter-spacing:-.02em;padding:4px 0;text-overflow:clip;color:#4e5968;border-bottom:1px solid #e5e8eb}
   .sbp-land-table td.lr{font-weight:800;color:#3182f6}
   .sbp-land-table td.ln{text-align:left;font-weight:700;padding-left:4px;padding-right:3px;color:#191f28}
-  .sbp-land-table td.ln small{display:block;font-size:var(--land-sub-fs,8.5px);font-weight:700;color:#555;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sbp-land-table td.ln small{display:block;font-size:8.5px;font-weight:700;color:#555;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sbp-land-table td.lg{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;padding-right:3px;letter-spacing:-.03em;text-overflow:clip}
   .sbp-land-table td.lt{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;padding-right:3px;letter-spacing:-.03em;text-overflow:clip;color:#191f28}
   .sbp-land-table td.le{color:#888}
@@ -3245,7 +3245,16 @@
   .dsp-table td.ctm .ttg{margin-top:4px;padding:1px 7px;border-radius:999px;font-size:.62em}
   .dsp-table tr.tsum > td{background:#f7f8fa;border-top:1px solid #dfe3e8;padding-top:3px;padding-bottom:4px}
   .dsp-table tr.tsum > td.tslab{padding-left:8px;color:#6b7684;font-weight:900}
-  .dsp-table tr.tsum > td.csum{letter-spacing:-.03em}
+  .dsp-table tr.tsum > td.csum{letter-spacing:-.03em;white-space:nowrap;text-overflow:clip}
+  /* 합계 총점 옆 1등 팀과의 핀 차이 — 빨간 작은 글씨로 한 줄에 */
+  .dsp-table tr.tsum > td.csum .dsp-diff{color:#f04452;font-size:.67em;font-weight:700;margin-left:3px;letter-spacing:-.03em}
+  /* 좌우 여백을 줄여 좁은 칸에서도 총점+핀 차이가 잘리지 않게 (가운데 정렬은 그대로) */
+  .dsp-table.dsp-table tr.tsum > td.csum{padding-left:1px !important;padding-right:1px !important}
+  /* 네 칸 분할은 칸이 좁아 합계 총점 글자를 살짝 빠지게 해 핀 차이까지 한 줄에 들어가게 */
+  @media (min-width:768px){
+    .dsp-body[data-cols="4"] .dsp-table tr.tsum > td.csum{font-size:calc(var(--fs) * 1.06)}
+    .dsp-body[data-cols="4"] .dsp-table tr.tsum > td.csum .dsp-diff{margin-left:2px}
+  }
   .dsp-root[data-glass="1"] .dsp-table tbody.rk1 tr.tsum > td,
   .dsp-root[data-glass="1"] .dsp-table tbody.rk2 tr.tsum > td,
   .dsp-root[data-glass="1"] .dsp-table tbody.rk3 tr.tsum > td{background:rgba(255,255,255,.28);border-top-color:rgba(25,31,40,.14)}
@@ -17634,7 +17643,7 @@
     var fs = 11;
     secs.forEach(function (sec) {
       var rows = Math.max(1, sec.rows.length);
-      var subH = (sec.ev === "trio" || sec.ev === "mixed" || sec.ev === "mixedteam") ? 10 : 0;
+      var subH = (sec.ev === "trio" || sec.ev === "mixed") ? 10 : 0;
       var need = ((635 / rows) - 4 - subH) / 1.15;
       if (need < fs) fs = need;
     });
@@ -17709,21 +17718,6 @@
     foot.appendChild(el("div", "sbp-pageno", "전체 순위 · 1 / 1쪽 (가로 A4)"));
     page.appendChild(foot);
     stage.appendChild(page);
-    /* 계산값만으로는 헤더·푸터·제목 높이를 다 못 맞춰 아래 행이 잘릴 수 있어,
-       실제 렌더링 높이를 재서 네 칸 표가 전부 들어갈 때까지 글자를 조금씩 줄입니다. */
-    var landSecs = page.querySelectorAll(".sbp-land-sec");
-    function landFits() {
-      for (var i = 0; i < landSecs.length; i++) {
-        var t = landSecs[i].querySelector("table");
-        if (t && t.getBoundingClientRect().bottom > landSecs[i].getBoundingClientRect().bottom + 1) return false;
-      }
-      return true;
-    }
-    while (fs > 7.5 && !landFits()) {
-      fs = Math.round((fs - 0.2) * 10) / 10;
-      page.style.setProperty("--land-fs", fs.toFixed(1) + "px");
-      page.style.setProperty("--land-sub-fs", Math.max(7, fs - 2.3).toFixed(1) + "px");
-    }
     return [{ page: page, land: true }];
   }
   function sbPdfAllFileName() {
@@ -20148,7 +20142,7 @@
   /* 3인조·2인조 스카치: 팀 하나 = 한 덩어리(tbody)
      · 순위·소속(팀) 칸은 [선수 줄 + 합계 줄] 전체를 rowspan 으로 묶습니다
      · 선수 줄 바로 아래에 별도의 [합계] 줄 — 핸디/1게임/2게임/총점 합계 */
-  function dspTeamBody(r, games, idx) {
+  function dspTeamBody(r, games, idx, topVal) {
     var tb = document.createElement("tbody");
     tb.className = "dsp-team" + dspRankCls(r.rank) + (idx % 2 ? " alt" : "");
     tb.setAttribute("data-key", r.team.key);
@@ -20203,7 +20197,13 @@
       var per = r.per[gj] || { n: 0, raw: 0, total: 0 };
       sr.appendChild(dspTd("numv gv" + (per.n ? "" : " off"), per.n ? sbFmt(per.raw) : "–"));
     }
-    sr.appendChild(dspTd("numv csum" + (r.entered ? "" : " off"), r.entered ? sbFmt(r.total) : "–"));
+    /* 합계 총점 옆에 이 표 1위 팀과의 핀 차이(빨간 글씨). 1위·동점 1위·미입력 팀은 생략 */
+    var sumTd = dspTd("numv csum" + (r.entered ? "" : " off"), r.entered ? sbFmt(r.total) : "–");
+    if (r.entered && topVal !== null && topVal !== undefined) {
+      var pinDiff = Number(topVal) - Number(r.total);
+      if (isFinite(pinDiff) && pinDiff > 0) sumTd.appendChild(el("span", "dsp-diff", "(-" + pinDiff.toLocaleString("ko-KR") + ")"));
+    }
+    sr.appendChild(sumTd);
     tb.appendChild(sr);
     return tb;
   }
@@ -20636,10 +20636,20 @@
     htr.appendChild(sth);
     thead.appendChild(htr);
     table.appendChild(thead);
+    /* 이 표(종목/조) 안의 실제 입력된 팀 중 1위 합계 총점 — 핀 차이 기준값 */
+    var topVal = null;
+    if (b.kind !== "mixed") {
+      rows.forEach(function (r) {
+        if (!r.entered) return;
+        var tv = Number(r.total);
+        if (!isFinite(tv)) return;
+        if (topVal === null || tv > topVal) topVal = tv;
+      });
+    }
     slice.forEach(function (r, i) {
       table.appendChild(b.kind === "mixed"
         ? dspMixedBody(r, b.games, !b.fallback, i)
-        : dspTeamBody(r, b.games, i));
+        : dspTeamBody(r, b.games, i, topVal));
     });
     c.rowsEl.appendChild(table);
     if (keepScroll) { c.rowsEl.scrollTop = keepScroll; try { requestAnimationFrame(function () { c.rowsEl.scrollTop = keepScroll; }); } catch (e) {} }
