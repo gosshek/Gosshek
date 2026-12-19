@@ -2228,7 +2228,8 @@
   .sb-cmfield{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
   .sb-cmfield .sb-seclabel{min-width:64px;font-size:12px}
   .sb-sel{flex:1 1 140px;min-width:0;height:38px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-family:inherit;font-size:13px;font-weight:800;padding:0 9px}
-  .sb-cmseg button{padding:0 12px;height:36px;min-width:48px}
+  .sb-cmseg button,.sb-cmgrpseg button{padding:0 12px;height:36px;min-width:48px}
+  .sb-cmgrpseg button{font-variant-numeric:tabular-nums}
   .sb-cminput{width:76px;height:36px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-family:inherit;font-size:13.5px;font-weight:800;text-align:center;padding:0 6px;font-variant-numeric:tabular-nums}
   .sb-cmaddbtn{border:0;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;font-family:inherit;font-size:13px;font-weight:800;height:42px;cursor:pointer;box-shadow:0 8px 18px -10px rgba(15,76,129,.95)}
   .sb-cmaddbtn:disabled{opacity:.45;box-shadow:none;cursor:default}
@@ -4675,8 +4676,11 @@
       },
       /* 🏆 실시간 순위: 3인조 묶음 + 종목별 게임 수(2게임 기본, 3게임 선택)
          저장값이 없거나 2·3이 아니면 기본 2게임으로 되돌립니다.
-         · clubMinus: 클럽별 마이너스 핸디 일괄 적용 { "예스": -30 } — 예스·예스B·예스C
-           3인조 팀 전체에 팀 합계 한 번 차감. 음수 정수만 남기고 나머지는 버립니다. */
+         · clubMinus: 클럽별 마이너스 핸디 일괄 적용
+           { "예스": { "value": -30, "groups": [1, 2] } } — 선택한 조의 예스·예스B·예스C
+           팀 합계에서 한 번 차감. 예전 형태 { "예스": -30 } 은 1·2·3조 전체로 해석합니다.
+           value 는 음수 정수만 남기고, groups 는 1·2·3조 중 유효한 숫자만 정렬해 남기며
+           비어 있으면 규칙 자체를 버립니다. */
       scoreboard: (function (sc) {
         sc = (sc && typeof sc === "object") ? sc : {};
         var scope = cfgStr(sc.scope).trim();
@@ -4687,8 +4691,27 @@
         if (cm) {
           Object.keys(cm).forEach(function (k) {
             var key = cfgStr(k).trim();
-            var v = Math.round(Number(cm[k]));
-            if (key && isFinite(v) && v < 0) clubMinus[key] = Math.max(-999, v);
+            if (!key) return;
+            var raw = cm[k];
+            var valRaw, grpRaw;
+            if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+              valRaw = raw.value; grpRaw = raw.groups;
+            } else {
+              valRaw = raw; grpRaw = [1, 2, 3];   /* 예전 숫자 하나 = 1·2·3조 전체 */
+            }
+            var v = Math.round(Number(valRaw));
+            if (!isFinite(v) || v >= 0) return;
+            if (grpRaw === undefined || grpRaw === null) grpRaw = [1, 2, 3];
+            var groups = [];
+            if (Array.isArray(grpRaw)) {
+              grpRaw.forEach(function (g) {
+                var n = Math.round(Number(g));
+                if ((n === 1 || n === 2 || n === 3) && groups.indexOf(n) < 0) groups.push(n);
+              });
+            }
+            groups.sort();
+            if (!groups.length) return;
+            clubMinus[key] = { value: Math.max(-999, v), groups: groups };
           });
         }
         return { scope: scope, games: gx(sc.games), scotchGames: gx(sc.scotchGames), mixedGames: gx(sc.mixedGames), clubMinus: clubMinus };
@@ -5365,24 +5388,51 @@
   }
 
   /* ---------- 🏆 클럽 마이너스 핸디 일괄 적용 ----------
-     site_config.scoreboard.clubMinus = { "예스": -30 } (음수 정수)
-     · 3인조(1·2·3조) 팀 전체에서 team.club 이 그 클럽 이름으로 시작하면 함께 적용
+     site_config.scoreboard.clubMinus = { "예스": { "value": -30, "groups": [1, 2] } }
+     · 예전 형태 { "예스": -30 } 숫자 하나는 1·2·3조 전체로 해석합니다.
+     · groups 에 들어 있는 조의 3인조 팀에서만 team.club 이 그 클럽 이름으로 시작하면 적용
        (예: 예스 → 예스 · 예스B · 예스C, 임팩트 → 임팩트 · 임팩트B)
      · 개인 플러스 핸디(여성 +15 등)는 그대로 게임마다 더하고,
        클럽 마이너스는 팀 합계에서 한 번만 차감합니다(sbCalc).
      · 그 팀에 마이너스 핸디를 직접 넣어 두었으면 더 큰(더 낮은) 마이너스 하나만
        적용해 이중 차감하지 않습니다. 스카치·혼성은 대상이 아닙니다. */
+  /* 저장값 하나를 { value: 음수, groups: [1,2,3 중 정렬된 유효 조] } 로 다듬습니다.
+     숫자 -30 → { value: -30, groups: [1,2,3] } · 잘못된 값·빈 groups → null(규칙 제외) */
+  function sbClubMinusNorm(raw) {
+    var valRaw, grpRaw;
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) { valRaw = raw.value; grpRaw = raw.groups; }
+    else { valRaw = raw; grpRaw = [1, 2, 3]; }
+    var v = Math.round(Number(valRaw));
+    if (!isFinite(v) || v >= 0) return null;
+    if (grpRaw === undefined || grpRaw === null) grpRaw = [1, 2, 3];
+    var groups = [];
+    if (Array.isArray(grpRaw)) {
+      grpRaw.forEach(function (g) {
+        var n = Math.round(Number(g));
+        if ((n === 1 || n === 2 || n === 3) && groups.indexOf(n) < 0) groups.push(n);
+      });
+    }
+    groups.sort();
+    if (!groups.length) return null;
+    return { value: Math.max(-999, v), groups: groups };
+  }
   function sbClubMinusMap() {
     var m = (CONFIG && CONFIG.scoreboard && CONFIG.scoreboard.clubMinus) || {};
     var out = {};
     if (m && typeof m === "object" && !Array.isArray(m)) {
       Object.keys(m).forEach(function (k) {
         var key = String(k || "").trim();
-        var v = Math.round(Number(m[k]));
-        if (key && isFinite(v) && v < 0) out[key] = Math.max(-999, v);
+        var e = key ? sbClubMinusNorm(m[k]) : null;
+        if (e) out[key] = e;
       });
     }
     return out;
+  }
+  /* 적용 조 표시 — [1,2] → "1·2조", [1,2,3] → "전체" */
+  function sbClubMinusGroupsText(groups) {
+    var gs = (groups || []).slice().sort();
+    if (gs.length >= 3) return "전체";
+    return gs.length ? gs.join("·") + "조" : "–";
   }
   /* ‘예스’ 규칙이 ‘예스B’·‘예스C’·‘예스A’ 팀에도 걸리게 — 클럽 이름으로 시작하면 대상 */
   function sbClubKeyMatches(club, key) {
@@ -5399,25 +5449,39 @@
     }
     return best || c;
   }
-  /* 이 팀에 적용할 클럽 마이너스(음수). 없으면 0. 3인조만 */
-  function sbClubMinusFor(team) {
-    if (!team || team.event !== "trio") return 0;
+  /* 이 팀에 걸리는 클럽 마이너스 규칙 { key, value, groups }. 없으면 null. 3인조만.
+     규칙의 groups 에 이 팀의 조가 들어 있을 때만 대상입니다. */
+  function sbClubMinusRuleFor(team) {
+    if (!team || team.event !== "trio") return null;
     var club = String(team.club || team.name || "").trim();
-    if (!club) return 0;
+    var grp = Number(team.group);
+    if (!club) return null;
     var m = sbClubMinusMap(), bestKey = "";
     Object.keys(m).forEach(function (k) {
+      var e = m[k];
+      if (!e || e.groups.indexOf(grp) < 0) return;
       if (sbClubKeyMatches(club, k) && k.length > bestKey.length) bestKey = k;
     });
-    return bestKey ? m[bestKey] : 0;
+    if (!bestKey) return null;
+    return { key: bestKey, value: m[bestKey].value, groups: m[bestKey].groups.slice() };
   }
-  /* 규칙 하나가 걸리는 3인조 참가 팀 (조별) */
-  function sbClubMinusTeams(key) {
-    return sbTeamList("trio").filter(function (t) { return sbClubKeyMatches(t.club, key); });
+  /* 이 팀에 적용할 클럽 마이너스(음수). 없으면 0. 3인조만 */
+  function sbClubMinusFor(team) {
+    var r = sbClubMinusRuleFor(team);
+    return r ? r.value : 0;
   }
-  /* 예: ‘예스(1·2·3조) · 예스B(1조) · 예스C(1조)’ */
-  function sbClubMinusTeamSummary(key) {
+  /* 규칙 하나가 걸리는 3인조 참가 팀 (조별). groups 를 주면 그 조의 팀만 */
+  function sbClubMinusTeams(key, groups) {
+    return sbTeamList("trio").filter(function (t) {
+      if (!sbClubKeyMatches(t.club, key)) return false;
+      if (groups && groups.length && groups.indexOf(Number(t.group)) < 0) return false;
+      return true;
+    });
+  }
+  /* 예: ‘예스(1조·2조) · 예스B(1조) · 예스C(1조)’ */
+  function sbClubMinusTeamSummary(key, groups) {
     var by = {}, order = [];
-    sbClubMinusTeams(key).forEach(function (t) {
+    sbClubMinusTeams(key, groups).forEach(function (t) {
       if (!by[t.club]) { by[t.club] = []; order.push(t.club); }
       by[t.club].push(t.group + "조");
     });
@@ -16850,7 +16914,8 @@
        더 큰(더 낮은) 하나만 — 이중 차감 없음. 클럽 마이너스(예스 -30)는 예스·예스B·예스C
        팀 전체에 자동으로 걸리고, 개인 플러스 핸디는 게임마다 그대로 더해집니다. */
     var manualMinus = minusOnceMode ? sbTeamMinusHandicap(players) : 0;
-    var clubMinus = sbClubMinusFor(team);
+    var cmRule = sbClubMinusRuleFor(team);
+    var clubMinus = cmRule ? cmRule.value : 0;
     var teamMinus = minusOnceMode ? Math.min(manualMinus, clubMinus) : 0;
     var clubUsed = !!(minusOnceMode && clubMinus < 0 && clubMinus <= manualMinus);
     var minusOnce = (minusOnceMode && entered) ? teamMinus : 0;
@@ -16864,7 +16929,7 @@
     return {
       team: team, players: players, per: per, total: total, hc: hc, entered: entered,
       minusOnce: minusOnce, minusOwner: minusOnceMode ? owner : -1,
-      clubMinus: clubMinus, manualMinus: manualMinus, teamMinus: teamMinus,
+      clubMinus: clubMinus, clubMinusGroups: cmRule ? cmRule.groups : null, manualMinus: manualMinus, teamMinus: teamMinus,
       clubMinusUsed: !!(minusOnceMode && clubUsed && entered)
     };
   }
@@ -17110,7 +17175,7 @@
           var tdClub = el("td", "sbp-club", clubName);
           if (ev === "trio" && r.clubMinus) {
             tdClub.appendChild(el("span", "sbp-cm", "🏆 " + r.clubMinus));
-            tdClub.title = clubName + " · 클럽 마이너스 핸디 " + r.clubMinus;
+            tdClub.title = clubName + " · 클럽 마이너스 핸디 " + r.clubMinus + (r.clubMinusGroups ? " (" + sbClubMinusGroupsText(r.clubMinusGroups) + ")" : "");
           } else {
             tdClub.setAttribute("title", clubName);
           }
@@ -18008,11 +18073,13 @@
     if (!session) { toast("먼저 로그인해 주세요"); openAuth("admin"); return; }
     var map = sbClubMinusMap();
     if (!(club in map)) return;
-    var minus = map[club];
-    var sum = sbClubMinusTeamSummary(club);
+    var ent = map[club];
+    var minus = ent.value;
+    var gTxt = sbClubMinusGroupsText(ent.groups);
+    var sum = sbClubMinusTeamSummary(club, ent.groups);
     askConfirm({
       title: "클럽 마이너스 핸디를 뺄까요?",
-      message: "‘" + club + "’ 클럽에 적용한 마이너스 핸디(" + sbHcText(minus) + ")를 뺍니다. 저장하면 모든 화면에서 바로 빠져요.",
+      message: "‘" + club + "’ 클럽에 적용한 마이너스 핸디(" + sbHcText(minus) + " · " + gTxt + ")를 뺍니다. 저장하면 모든 화면에서 바로 빠져요.",
       extra: (sum ? "· 함께 적용되던 3인조 팀: " + sum + "\n" : "") +
         "· 점수 입력 전 팀에도 핸디 칸에 미리 붙어 있던 " + sbHcText(minus) + "이 사라집니다\n· 나중에 ⚙️ 설정에서 다시 넣을 수 있어요",
       okText: "빼기",
@@ -18022,11 +18089,13 @@
       var next = clone(CONFIG || {});
       next.scoreboard = Object.assign({}, next.scoreboard || {});
       var nm = {};
-      Object.keys(map).forEach(function (k) { if (k !== club) nm[k] = map[k]; });
+      Object.keys(map).forEach(function (k) {
+        if (k !== club) nm[k] = { value: map[k].value, groups: map[k].groups.slice() };
+      });
       next.scoreboard.clubMinus = nm;
       saveSiteConfig(next).then(function () {
-        toast("‘" + club + "’ 클럽 마이너스 핸디(" + sbHcText(minus) + ")를 뺐어요", 3200);
-        writeAudit([{ action: "클럽 마이너스", target: club, summary: "[순위] 클럽 마이너스 핸디 해제 · " + club + " " + sbHcText(minus) }], "edit");
+        toast("‘" + club + "’ 클럽 마이너스 핸디(" + sbHcText(minus) + " · " + gTxt + ")를 뺐어요", 3200);
+        writeAudit([{ action: "클럽 마이너스", target: club, summary: "[순위] 클럽 마이너스 핸디 해제 · " + club + " " + sbHcText(minus) + " (" + gTxt + ")" }], "edit");
       }).catch(function (err) {
         toast("저장하지 못했어요: " + (err && err.message ? err.message : ""), 4200);
       });
@@ -18037,15 +18106,17 @@
     var map = sbClubMinusMap();
     var keys = Object.keys(map);
     if (!keys.length) return null;
-    keys.sort(function (a, b) { return map[a] - map[b] || String(a).localeCompare(String(b), "ko"); });
+    keys.sort(function (a, b) { return map[a].value - map[b].value || String(a).localeCompare(String(b), "ko"); });
     var bar = el("div", "sb-cmbar");
     bar.appendChild(el("span", "sb-cmbar-lb", "🏆 클럽 마이너스"));
     keys.forEach(function (club) {
+      var ent = map[club];
+      var gTxt = sbClubMinusGroupsText(ent.groups);
       var chip = el("span", "sb-cmchip");
       chip.appendChild(el("b", null, club));
-      chip.appendChild(el("em", null, sbHcText(map[club])));
-      var sum = sbClubMinusTeamSummary(club);
-      chip.title = "클럽 마이너스 핸디 " + sbHcText(map[club]) + " · 3인조 팀 전체에 팀 합계 한 번 차감" +
+      chip.appendChild(el("em", null, sbHcText(ent.value) + " (" + gTxt + ")"));
+      var sum = sbClubMinusTeamSummary(club, ent.groups);
+      chip.title = "클럽 마이너스 핸디 " + sbHcText(ent.value) + " (" + gTxt + ") · 선택한 조의 3인조 팀에 팀 합계 한 번 차감" +
         (sum ? " (" + sum + ")" : "");
       if (isStaff()) {
         var x = el("button", "sb-cmx", "✕");
@@ -18323,7 +18394,7 @@
       /* 🏆 클럽 마이너스 핸디 — 점수 입력 전 팀에도 미리 표시 */
       if (r.clubMinus) {
         var cmb = el("i", "sb-cmb", "🏆 " + r.clubMinus);
-        cmb.title = "클럽 마이너스 핸디 " + r.clubMinus + " — ‘" + r.team.name + "’ 팀 합계에서 한 번 차감";
+        cmb.title = "클럽 마이너스 핸디 " + r.clubMinus + (r.clubMinusGroups ? " (" + sbClubMinusGroupsText(r.clubMinusGroups) + ")" : "") + " — ‘" + r.team.name + "’ 팀 합계에서 한 번 차감";
         cmb.setAttribute("aria-label", "클럽 마이너스 핸디 " + r.clubMinus);
         nl.appendChild(cmb);
       }
@@ -18675,12 +18746,12 @@
     rr.id = "sbLiveRank";
     lt.appendChild(rr);
     scoreBodyEl.appendChild(lt);
-    /* 🏆 클럽 마이너스 핸디가 이 팀에 걸려 있으면 입력 전에도 알려 줍니다 */
-    var cmNow = sbClubMinusFor(team);
+    /* 🏆 클럽 마이너스 핸디가 이 팀(이 조)에 걸려 있으면 입력 전에도 알려 줍니다 */
+    var cmNow = sbClubMinusRuleFor(team);
     if (cmNow) {
       var cmBox = el("div", "sb-cmnote");
-      cmBox.appendChild(el("b", null, "🏆 클럽 마이너스 핸디 " + cmNow + " 적용 중"));
-      cmBox.appendChild(el("span", null, "‘" + (team.club || team.name) + "’ 클럽 팀이라 팀 합계에서 한 번 차감됩니다. 개인 플러스 핸디는 게임마다 그대로 더해져요."));
+      cmBox.appendChild(el("b", null, "🏆 클럽 마이너스 핸디 " + cmNow.value + " (" + sbClubMinusGroupsText(cmNow.groups) + ") 적용 중"));
+      cmBox.appendChild(el("span", null, "‘" + (team.club || team.name) + "’ 클럽 " + team.group + "조 팀이라 팀 합계에서 한 번 차감됩니다. 개인 플러스 핸디는 게임마다 그대로 더해져요."));
       scoreBodyEl.appendChild(cmBox);
     }
     var note = team.event === "mixed" && team.key.indexOf("mixedteam:") === 0
@@ -19014,11 +19085,15 @@
     var c = sbConfig();
     SB_SHEET_MODE = "settings";
     var cmChoices = sbClubMinusChoices();
+    var cmMap = sbClubMinusMap();
+    var cmDraft = {};
+    Object.keys(cmMap).forEach(function (k) { cmDraft[k] = { value: cmMap[k].value, groups: cmMap[k].groups.slice() }; });
     SB_SET_DRAFT = {
       scope: c.scope, games: c.games, scotchGames: c.scotchGames, mixedGames: c.mixedGames,
-      clubMinus: sbClubMinusMap(),
+      clubMinus: cmDraft,
       cmClub: cmChoices[0] || "",
-      cmMinus: "30"
+      cmMinus: "30",
+      cmGroups: [1, 2]
     };
     renderScoreSettingsSheet();
     openModal(scoreModalEl);
@@ -19095,25 +19170,28 @@
     pv.innerHTML += "지금 적용하면 <b>3인조 " + trioN + "팀 · 2인조 스카치 " + scN + "팀 · 혼성 " + mxN + "명</b><br>순위 기준: <b>총합계(원점수 + 핸디)</b> 내림차순 · 동점은 공동순위";
     scoreBodyEl.appendChild(pv);
 
-    /* 🏆 클럽 마이너스 핸디 일괄 적용 — 클럽을 고르고 -30·-20·-10을 정하면
-       그 클럽 이름으로 시작하는 3인조 팀 전체(예: 예스 → 예스·예스B·예스C)에 한 번에 걸립니다.
+    /* 🏆 클럽 마이너스 핸디 일괄 적용 — 클럽을 고르고 -30·-20·-10을 정하고
+       적용할 조(기본 1·2조)를 고르면 그 조의 3인조 팀(예: 예스 → 예스·예스B·예스C)에 한 번에 걸립니다.
        초안(SB_SET_DRAFT.clubMinus)에만 담고 [이 설정 저장]을 눌러야 저장됩니다. */
     var csec = el("div", "sb-sec", "🏆 클럽 마이너스 핸디 일괄 적용 (3인조)");
     scoreBodyEl.appendChild(csec);
+    if (!Array.isArray(d.cmGroups)) d.cmGroups = [1, 2];
     var ruleKeys = Object.keys(d.clubMinus || {});
-    ruleKeys.sort(function (a, b) { return (d.clubMinus[a] - d.clubMinus[b]) || String(a).localeCompare(String(b), "ko"); });
+    ruleKeys.sort(function (a, b) { return (d.clubMinus[a].value - d.clubMinus[b].value) || String(a).localeCompare(String(b), "ko"); });
     if (!ruleKeys.length) {
       scoreBodyEl.appendChild(el("div", "sb-cmempty", "아직 적용 중인 클럽 마이너스 핸디가 없어요."));
     } else {
       ruleKeys.forEach(function (club) {
+        var rent = d.clubMinus[club];
+        var rgTxt = sbClubMinusGroupsText(rent.groups);
         var rEl = el("div", "sb-cmrow");
         var lf = el("div", "sb-cmrow-l");
         var topLine = el("div", "sb-cmrow-top");
         topLine.appendChild(el("b", null, club));
-        topLine.appendChild(el("em", null, sbHcText(d.clubMinus[club])));
+        topLine.appendChild(el("em", null, sbHcText(rent.value) + " (" + rgTxt + ")"));
         lf.appendChild(topLine);
-        var tsum = sbClubMinusTeamSummary(club);
-        lf.appendChild(el("span", "teams", tsum || "지금 이 클럽 이름으로 시작하는 3인조 참가 팀이 없어요"));
+        var tsum = sbClubMinusTeamSummary(club, rent.groups);
+        lf.appendChild(el("span", "teams", tsum || (rgTxt + "에 이 클럽 이름으로 시작하는 3인조 참가 팀이 없어요")));
         rEl.appendChild(lf);
         var rm = el("button", "sb-cmrm", "빼기");
         rm.type = "button";
@@ -19176,6 +19254,40 @@
     numInp.value = d.cmMinus || "";
     numRow.appendChild(numInp);
     addBox.appendChild(numRow);
+
+    /* 적용 조 — 1조·2조·3조 토글 칩. 기본은 1조·2조만 선택 */
+    var grpRow = el("div", "sb-cmfield");
+    grpRow.appendChild(el("span", "sb-seclabel", "적용 조"));
+    var grpSeg = el("div", "sb-seg sb-cmgrpseg");
+    grpSeg.setAttribute("role", "group");
+    grpSeg.setAttribute("aria-label", "클럽 마이너스 핸디를 적용할 조");
+    var grpBtns = [];
+    [1, 2, 3].forEach(function (g) {
+      var b = el("button", "", g + "조");
+      b.type = "button";
+      b.setAttribute("data-group", String(g));
+      b.addEventListener("click", function () {
+        var ix = d.cmGroups.indexOf(g);
+        if (ix >= 0) d.cmGroups.splice(ix, 1);
+        else { d.cmGroups.push(g); d.cmGroups.sort(); }
+        paintGrpBtns();
+        paintCmDraft();
+      });
+      grpBtns.push(b);
+      grpSeg.appendChild(b);
+    });
+    grpRow.appendChild(grpSeg);
+    addBox.appendChild(grpRow);
+    function paintGrpBtns() {
+      grpBtns.forEach(function (b) {
+        var g = Number(b.getAttribute("data-group"));
+        var on = d.cmGroups.indexOf(g) >= 0;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        b.textContent = (on ? "✓ " : "") + g + "조";
+      });
+    }
+    paintGrpBtns();
     scoreBodyEl.appendChild(addBox);
 
     var pv2 = el("div", "sb-preview sb-cmpv");
@@ -19188,11 +19300,13 @@
       var val = Math.round(Number(d.cmMinus));
       if (!club) { toast("클럽을 먼저 골라 주세요"); return; }
       if (!isFinite(val) || val <= 0) { toast("마이너스 점수는 1~999 사이 숫자로 넣어 주세요"); return; }
+      if (!d.cmGroups.length) { toast("적용할 조를 하나 이상 골라 주세요"); return; }
       if (val > 999) val = 999;
+      var gs = d.cmGroups.slice().sort();
       d.clubMinus = d.clubMinus || {};
-      d.clubMinus[club] = -val;
+      d.clubMinus[club] = { value: -val, groups: gs };
       renderScoreSettingsSheet();
-      toast("‘" + club + "’ 클럽에 " + (-val) + " 적용을 추가했어요. [이 설정 저장]을 눌러야 반영돼요.", 3200);
+      toast("‘" + club + "’ 클럽에 " + (-val) + " (" + sbClubMinusGroupsText(gs) + ") 적용을 추가했어요. [이 설정 저장]을 눌러야 반영돼요.", 3200);
     });
     scoreBodyEl.appendChild(addBtn);
 
@@ -19201,21 +19315,26 @@
       if (!isFinite(val)) val = 0;
       presetBtns.forEach(function (p) { p.el.classList.toggle("on", val === p.n); });
       var club = d.cmClub || "";
-      var teams = club ? sbClubMinusTeams(club) : [];
-      var sum = club ? sbClubMinusTeamSummary(club) : "";
-      var had = d.clubMinus && Object.prototype.hasOwnProperty.call(d.clubMinus, club);
-      var h = club ? "<span class=\"big\">‘" + club + "’ → " + sbHcText(-val) + "</span>" : "";
-      if (club && val <= 0) {
+      var gs = (d.cmGroups || []).slice().sort();
+      var gTxt = sbClubMinusGroupsText(gs);
+      var teams = (club && gs.length) ? sbClubMinusTeams(club, gs) : [];
+      var sum = (club && gs.length) ? sbClubMinusTeamSummary(club, gs) : "";
+      var hadEnt = (d.clubMinus && Object.prototype.hasOwnProperty.call(d.clubMinus, club)) ? d.clubMinus[club] : null;
+      var hadOld = hadEnt ? (sbHcText(hadEnt.value) + " (" + sbClubMinusGroupsText(hadEnt.groups) + ")") : "";
+      var h = club ? "<span class=\"big\">‘" + club + "’ → " + sbHcText(-val) + (gs.length ? " (" + gTxt + ")" : "") + "</span>" : "";
+      if (club && !gs.length) {
+        h += "적용할 조를 <b>하나 이상</b> 골라 주세요 (1조·2조·3조).";
+      } else if (club && val <= 0) {
         h += "마이너스 점수를 <b>1~999</b> 숫자로 넣어 주세요 (예: 30).";
       } else if (club && teams.length) {
         h += "적용될 3인조 팀: <b>" + sum + "</b> — <b>" + teams.length + "팀</b>에 팀 합계 한 번 차감" +
-          (had ? "<br>이미 ‘" + club + "’에 " + sbHcText(d.clubMinus[club]) + "이 걸려 있어 새 값 " + sbHcText(-val) + "로 바뀌어요." : "");
+          (hadEnt ? "<br>이미 ‘" + club + "’에 " + hadOld + "이 걸려 있어 새 값 " + sbHcText(-val) + " (" + gTxt + ")로 바뀌어요." : "");
       } else if (club) {
-        h += "지금 3인조 명단에 ‘" + club + "’ 이름으로 시작하는 참가 팀이 없어요. 저장하면 나중에 추가되는 팀에도 자동으로 적용돼요." +
-          (had ? "<br>이미 ‘" + club + "’에 " + sbHcText(d.clubMinus[club]) + "이 걸려 있어 새 값 " + sbHcText(-val) + "로 바뀌어요." : "");
+        h += "지금 3인조 명단에 " + gTxt + "에 ‘" + club + "’ 이름으로 시작하는 참가 팀이 없어요. 저장하면 나중에 추가되는 팀에도 자동으로 적용돼요." +
+          (hadEnt ? "<br>이미 ‘" + club + "’에 " + hadOld + "이 걸려 있어 새 값 " + sbHcText(-val) + " (" + gTxt + ")로 바뀌어요." : "");
       }
       pv2.innerHTML = h;
-      addBtn.disabled = !(club && val > 0);
+      addBtn.disabled = !(club && val > 0 && gs.length);
     }
     sel.addEventListener("change", function () { d.cmClub = sel.value; paintCmDraft(); });
     numInp.addEventListener("input", function () {
@@ -19226,7 +19345,8 @@
     paintCmDraft();
 
     var cmNote = el("div", "sb-preview");
-    cmNote.innerHTML = "<b>클럽 마이너스 핸디</b>는 <b>3인조 1·2·3조 팀 전체</b>에 적용돼요. 클럽 이름으로 시작하는 팀이 모두 대상(예: 예스 → 예스 · 예스B · 예스C).<br>" +
+    cmNote.innerHTML = "<b>클럽 마이너스 핸디</b>는 <b>선택한 조의 3인조 팀</b>에만 적용돼요(기본 1·2조). 클럽 이름으로 시작하는 팀이 대상(예: 예스 → 예스 · 예스B · 예스C).<br>" +
+      "· 예: '예스 -30 (1·2조)'는 예스 1조·2조, 예스B 1조, 예스C 1조에만 붙고 예스 3조에는 붙지 않아요.<br>" +
       "· 개인 플러스 핸디(여성 +15 등)는 그대로 더해지고, 마이너스는 팀 합계에서 한 번만 빠져요.<br>" +
       "· 점수를 아직 안 넣은 팀에도 미리 붙어서 핸디 칸·배지에 보여요.<br>" +
       "· 그 팀에 마이너스 핸디를 직접 넣어 두었다면 더 큰 마이너스 하나만 적용돼요(이중 차감 없음).<br>" +
@@ -19251,15 +19371,15 @@
     var cm = {};
     Object.keys(d.clubMinus || {}).forEach(function (k) {
       var key = String(k || "").trim();
-      var v = Math.round(Number(d.clubMinus[k]));
-      if (key && isFinite(v) && v < 0) cm[key] = Math.max(-999, v);
+      var ent = sbClubMinusNorm(d.clubMinus[k]);
+      if (key && ent) cm[key] = ent;
     });
     var cur = sbConfig();
     var scoreChanged = !(cur.scope === d.scope && cur.games === d.games &&
       cur.scotchGames === d.scotchGames && cur.mixedGames === d.mixedGames);
     var prevCmMap = sbClubMinusMap();
     function cmSig(m) {
-      return Object.keys(m).sort().map(function (k) { return k + ":" + m[k]; }).join("|");
+      return Object.keys(m).sort().map(function (k) { return k + ":" + m[k].value + ":" + m[k].groups.join(","); }).join("|");
     }
     var cmChanged = cmSig(prevCmMap) !== cmSig(cm);
     /* 합산 범위·게임 수가 바뀌었거나(기존처럼 RPC 저장) 아무것도 안 바뀌었을 때는 RPC만으로 끝냅니다.
@@ -19295,9 +19415,9 @@
     }).then(function () {
       closeModal(scoreModalEl);
       toast("순위 설정을 저장했어요. 모든 화면에 바로 반영돼요.", 3200);
-      var cmKeys = Object.keys(cm).sort(function (a, b) { return cm[a] - cm[b] || String(a).localeCompare(String(b), "ko"); });
+      var cmKeys = Object.keys(cm).sort(function (a, b) { return cm[a].value - cm[b].value || String(a).localeCompare(String(b), "ko"); });
       var cmTxt = cmKeys.length
-        ? " · 클럽 마이너스 " + cmKeys.map(function (k) { return k + " " + sbHcText(cm[k]); }).join(", ")
+        ? " · 클럽 마이너스 " + cmKeys.map(function (k) { return k + " " + sbHcText(cm[k].value) + " (" + sbClubMinusGroupsText(cm[k].groups) + ")"; }).join(", ")
         : " · 클럽 마이너스 없음";
       writeAudit([{
         action: "순위 설정",
@@ -19310,7 +19430,7 @@
           action: "클럽 마이너스",
           target: "클럽 마이너스 핸디",
           summary: cmKeys.length
-            ? "[순위] 클럽 마이너스 핸디 적용 · " + cmKeys.map(function (k) { return k + " " + sbHcText(cm[k]) + "(" + (sbClubMinusTeamSummary(k) || "참가 팀 없음") + ")"; }).join(" / ")
+            ? "[순위] 클럽 마이너스 핸디 적용 · " + cmKeys.map(function (k) { return k + " " + sbHcText(cm[k].value) + " (" + sbClubMinusGroupsText(cm[k].groups) + ")(" + (sbClubMinusTeamSummary(k, cm[k].groups) || "참가 팀 없음") + ")"; }).join(" / ")
             : "[순위] 클럽 마이너스 핸디 모두 해제"
         }], "edit");
       }
@@ -19890,7 +20010,7 @@
           if (teamTag) tm.appendChild(el("em", "ttg", teamTag));
           if (r.clubMinus) {
             var cmt = el("em", "ttg cm", "🏆 " + r.clubMinus);
-            cmt.title = "클럽 마이너스 핸디 " + r.clubMinus + " — 팀 합계에서 한 번 차감";
+            cmt.title = "클럽 마이너스 핸디 " + r.clubMinus + (r.clubMinusGroups ? " (" + sbClubMinusGroupsText(r.clubMinusGroups) + ")" : "") + " — 팀 합계에서 한 번 차감";
             tm.appendChild(cmt);
           }
           tr.appendChild(tm);
