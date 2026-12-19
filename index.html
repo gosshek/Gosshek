@@ -19258,11 +19258,18 @@
     var scoreChanged = !(cur.scope === d.scope && cur.games === d.games &&
       cur.scotchGames === d.scotchGames && cur.mixedGames === d.mixedGames);
     var prevCmMap = sbClubMinusMap();
+    function cmSig(m) {
+      return Object.keys(m).sort().map(function (k) { return k + ":" + m[k]; }).join("|");
+    }
+    var cmChanged = cmSig(prevCmMap) !== cmSig(cm);
+    /* 합산 범위·게임 수가 바뀌었거나(기존처럼 RPC 저장) 아무것도 안 바뀌었을 때는 RPC만으로 끝냅니다.
+       클럽 마이너스만 바뀌면 RPC를 부르지 않고 site_config 전체를 최신 값에 합쳐 저장합니다 */
+    var needRpc = scoreChanged || (!scoreChanged && !cmChanged);
+    var needCfgSave = scoreChanged || cmChanged;
     var rpcDone = false;
     ensureFresh().then(function (s) {
       if (!s) throw new Error("로그인이 만료됐어요. 다시 로그인해 주세요.");
-      /* 합산 범위·게임 수가 바뀐 경우에만 RPC(set_scoreboard_config)로 먼저 저장 */
-      if (!scoreChanged) return null;
+      if (!needRpc) return null;
       return supaFetch("/rest/v1/rpc/set_scoreboard_config", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -19272,14 +19279,19 @@
         })
       }).then(function (x) { rpcDone = true; return x; });
     }).then(function () {
+      if (!needCfgSave) return null;
       /* set_scoreboard_config 는 config.scoreboard 를 scope·games 4개 값만으로 새로 씁니다.
-         클럽 마이너스 핸디(clubMinus)가 지워지지 않게, scoreboard 전체를 이어서 함께 저장합니다 */
-      var next = clone(CONFIG || {});
-      next.scoreboard = Object.assign({}, next.scoreboard || {}, {
-        scope: d.scope, games: d.games, scotchGames: d.scotchGames, mixedGames: d.mixedGames,
-        clubMinus: cm
+         클럽 마이너스 핸디(clubMinus)가 지워지지 않게 scoreboard 전체를 이어서 저장하되,
+         그 사이 다른 사람이 바꾼 대회설정(제목·탭 등)을 옛 값으로 덮지 않도록 최신 site_config를 다시 읽어 합칩니다 */
+      return supaFetch("/rest/v1/roster_data?id=eq.site_config&select=data", { auth: false }).then(function (rows) {
+        var latest = (rows && rows[0] && rows[0].data && rows[0].data.config) ? rows[0].data.config : (CONFIG || {});
+        var next = clone(latest);
+        next.scoreboard = Object.assign({}, next.scoreboard || {}, {
+          scope: d.scope, games: d.games, scotchGames: d.scotchGames, mixedGames: d.mixedGames,
+          clubMinus: cm
+        });
+        return saveSiteConfig(next);
       });
-      return saveSiteConfig(next);
     }).then(function () {
       closeModal(scoreModalEl);
       toast("순위 설정을 저장했어요. 모든 화면에 바로 반영돼요.", 3200);
