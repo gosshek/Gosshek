@@ -3915,6 +3915,20 @@
   #scoreModal .score-foot .primary{min-height:58px;font-size:18px;border-radius:16px}
   #scoreModal .sheet-title{font-size:19px}
   .sb-sheet-note{font-size:12.5px}
+
+  /* 쉽게 접수: 큰 버튼·큰 이름칸 (v117) */
+  .card-edit{height:44px;min-width:64px;padding:0 14px;border-radius:12px;font-size:14px;font-weight:800;background:var(--accent-soft);color:var(--accent-text)}
+  .trio-add-btn{min-height:48px;padding:10px 18px;font-size:15px}
+  .scotch-edit-btn{min-height:48px;padding:10px 18px;font-size:15px}
+  .scotch-open-text{font-size:14px;padding:8px 14px;border-radius:12px}
+  #editModal .sheet-title{font-size:20px}
+  #editModal .sheet-foot .primary{min-height:58px;font-size:18px;border-radius:16px;flex:1}
+  #editModal .sheet-foot .ghost{min-height:58px;font-size:15px}
+  #editModal .p-name,#editModal .name-input,#editModal .club-input{min-height:52px;font-size:17px}
+  #editModal .edit-tab{min-height:48px;font-size:15px}
+  #editModal .mini-btn{min-height:48px;font-size:14px;padding:10px 14px}
+  #teamAddModal .primary{min-height:58px;font-size:18px}
+  #teamAddModal .te-input{min-height:56px;font-size:18px}
 </style>
 <script>
   (function () {
@@ -4012,8 +4026,8 @@
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="editTitle">
     <div class="sheet-head">
       <div>
-        <div class="sheet-title" id="editTitle">명단 직접 편집</div>
-        <div class="sheet-sub" id="editSubTitle">고친 내용을 저장하면 모든 화면에 실시간으로(1초 안에) 반영됩니다</div>
+        <div class="sheet-title" id="editTitle">명단 접수·수정</div>
+        <div class="sheet-sub" id="editSubTitle">이름 넣고 아래 💾 저장 누르세요</div>
       </div>
       <button type="button" class="icon-btn" data-close="editModal" aria-label="닫기">✕</button>
     </div>
@@ -4188,8 +4202,8 @@
       <div class="xa-note" id="teamAddNote">고른 조에만 팀이 추가되고, 나머지 조는 ‘미접수’로 남습니다.</div>
     </div>
     <div class="sheet-foot">
-      <button type="button" class="primary" id="teamAddSubmit">팀 추가하기</button>
-      <div class="save-hint" id="teamAddHint">추가한 뒤 선수 이름을 넣고 ‘저장’을 누르면 모든 화면에 반영됩니다.</div>
+      <button type="button" class="primary" id="teamAddSubmit">접수하기</button>
+      <div class="save-hint" id="teamAddHint">접수한 뒤 선수 이름 넣고 💾 저장 누르세요.</div>
     </div>
   </div>
 </div>
@@ -5777,7 +5791,7 @@
   function quickEditButton(label, onEdit, club, allowed) {
     var ok = (typeof allowed === "boolean") ? allowed : canEditClub(club || "");
     if (!onEdit || !ok) return null;
-    var btn = el("button", "card-edit", "수정");
+    var btn = el("button", "card-edit", "✏️ 고치기");
     btn.type = "button";
     btn.title = "이 카드만 바로 편집";
     btn.setAttribute("aria-label", label);
@@ -5865,7 +5879,7 @@
     if (rosterLockedForMe(currentTab === "trio3" ? "trio3" : "trio12")) return null;   /* 🔒 잠긴 조 — 누구도 새 팀 추가 불가 */
     if (!permAllows("trio")) return null;
     var cap = captainClub();
-    var btn = el("button", "trio-add-btn", "＋ 팀 추가");
+    var btn = el("button", "trio-add-btn", "＋ 팀 접수하기");
     btn.type = "button";
     btn.title = cap ? cap + " 팀을 하나 더 추가합니다" : "새 클럽(팀)을 추가합니다";
     btn.setAttribute("aria-label", "3인조 팀 추가 — 넣을 조를 고르고 새 팀 카드를 만듭니다");
@@ -6342,7 +6356,7 @@
     });
     /* 관리자·상주임원·클럽장에게는 스카치 탭에서 바로 편집창을 여는 버튼 */
     if (canEditScotch()) {
-      var editBtn = el("button", "scotch-edit-btn", "✏️ 스카치 명단 편집");
+      var editBtn = el("button", "scotch-edit-btn", "✏️ 스카치 접수·수정");
       editBtn.type = "button";
       editBtn.title = "1~36번 팀·여구함 명단을 바로 고칩니다";
       editBtn.setAttribute("aria-label", "2인조 스카치 명단 편집");
@@ -10661,11 +10675,11 @@
       }
     }
     document.getElementById("editTitle").textContent = scotchFocus
-      ? "2인조 스카치 명단 편집"
+      ? "2인조 스카치 접수·수정"
       : (editFocus
-        ? focusLabel() + " 바로 편집"
-        : (isScotch ? "2인조 스카치 편집" : (isMixed ? "혼성 에버별 편집" : "명단 직접 편집")));
-    document.getElementById("editSubTitle").textContent = "";
+        ? focusLabel() + " 접수·수정"
+        : (isScotch ? "2인조 스카치 접수·수정" : (isMixed ? "혼성 접수·수정" : "명단 접수·수정")));
+    document.getElementById("editSubTitle").textContent = "이름 넣고 아래 💾 저장 누르세요";
     saveBtn.textContent = saveLabel();
   }
 
