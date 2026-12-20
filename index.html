@@ -3900,6 +3900,8 @@
   *,*::before,*::after{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
   :root{--shadow:0 1px 2px rgba(17,24,39,.06)}
   .unsaved-bar{animation:none}
+  .unsaved-msg i{animation:none}
+  .dsp-live i{animation:none}
   .sync[data-state="syncing"] .dot{animation:none}
 </style>
 <script>
@@ -17256,8 +17258,10 @@
     if (pollTimer) return;
     var tick = 0;
     pollTimer = setInterval(function () {
-      /* 스코어보드(모니터) 화면은 창이 가려져 있어도 연동을 멈추지 않습니다 */
-      if (document.hidden && !DISPLAY_MODE) return;
+      /* 스코어보드(모니터) 화면은 전용 10초 폴링(DSP.poll)이 따로 있어 여기서 또 읽지 않습니다
+         (예전에는 10초+20초가 겹쳐 같은 자료를 중복으로 불러왔습니다) */
+      if (DISPLAY_MODE) return;
+      if (document.hidden) return;
       tick++;
       if (!DISPLAY_MODE && rtState === "on" && tick % 4 !== 0) return;
       loadOverrides(true).then(function () {
@@ -20183,8 +20187,16 @@
         rm.type = "button";
         rm.setAttribute("aria-label", club + " 클럽 마이너스 핸디 빼기");
         rm.addEventListener("click", function () {
-          delete d.clubMinus[club];
-          renderScoreSettingsSheet();
+          askConfirm({
+            title: "클럽 마이너스 핸디를 뺄까요?",
+            message: "‘" + club + "’ 클럽 마이너스 핸디(" + sbHcText(rent.value) + " · " + rgTxt + ")를 이 설정 초안에서 뺍니다. [이 설정 저장]을 눌러야 모든 화면에서 빠지고, 저장 전에는 다시 넣을 수 있어요.",
+            okText: "빼기",
+            danger: true
+          }).then(function (ok) {
+            if (!ok) return;
+            delete d.clubMinus[club];
+            renderScoreSettingsSheet();
+          });
         });
         rEl.appendChild(rm);
         scoreBodyEl.appendChild(rEl);
@@ -21661,7 +21673,10 @@
 
   function dspTick() {
     var clk = document.getElementById("dspClock");
-    if (clk) clk.textContent = dspClockText();
+    if (clk) {
+      var ct = dspClockText();
+      if (clk.textContent !== ct) clk.textContent = ct;   /* 분이 바뀔 때만 다시 씁니다 */
+    }
     if (DSP.lock) return;
     var cfg = DSP.cfg || dspCfg();
     var span = cfg.sec * 1000;
