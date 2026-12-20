@@ -17146,6 +17146,7 @@
     /* 마이너스는 2게임 합계에서 한 번만 뺍니다 — 합계 줄에 640 (-30) 으로 보입니다 */
     var minusGame = games >= 2 ? 1 : 0;
     if (minusOnce) { per[minusGame].total += minusOnce; per[minusGame].minus = minusOnce; }
+    var hcPlus = hc; /* 합계 핸디 칸 표시용 — 플러스 핸디만(마이너스는 2게임 합계 (-30) 표시) */
     total += minusOnce;
     hc += minusOnce;
     var owner = -1;
@@ -17154,7 +17155,7 @@
       if (owner < 0) owner = 0;
     }
     return {
-      team: team, players: players, per: per, total: total, hc: hc, entered: entered,
+      team: team, players: players, per: per, total: total, hc: hc, hcPlus: hcPlus, entered: entered,
       minusOnce: minusOnce, minusOwner: owner, minusGame: minusGame, grossTotal: total - minusOnce,
       minusOnceMode: minusOnceMode,
       clubMinus: clubMinus, clubMinusGroups: cmRule ? cmRule.groups : null, manualMinus: manualMinus, teamMinus: teamMinus,
@@ -17471,8 +17472,8 @@
       sr.className = "sbp-sum";
       sr.appendChild(el("td", "sbp-sumlabel", "팀 합계"));
       sr.appendChild(el("td", "sbp-no", ""));
-      var sumHc = r.entered ? r.hc : (r.clubMinus || 0);
-      var sumHcTxt = sumHc !== 0 ? sbHcText(sumHc) : (((!!r.clubMinus || sbAnyPlayerHandicap(r.players)) && r.entered) ? "0" : "–");
+      var sumHc = r.entered ? (r.hcPlus || 0) : 0;
+      var sumHcTxt = sumHc !== 0 ? sbHcText(sumHc) : "–";
       sr.appendChild(el("td", "sbp-hc", sumHcTxt));
       for (var g2 = 0; g2 < games; g2++) {
         var pr = r.per[g2];
@@ -17545,7 +17546,7 @@
     no.title = r.size + "명 팀";
     tr.appendChild(no);
     tr.appendChild(el("td", "sbp-name", r.leader ? r.leader + " 팀" : "팀장 미정"));
-    tr.appendChild(el("td", "sbp-hc", r.hc ? (r.hc > 0 ? "+" + r.hc : String(r.hc)) : "–"));
+    tr.appendChild(el("td", "sbp-hc", r.hcPlus ? "+" + r.hcPlus : "–"));
     for (var gi = 0; gi < games; gi++) {
       var pr = r.per[gi];
       tr.appendChild(el("td", "sbp-num" + ((pr.n || pr.minus) ? "" : " sbp-empty"), sbSumGameText(r, gi)));
@@ -17811,13 +17812,13 @@
         var tr = document.createElement("tr");
         tr.appendChild(el("td", "lr", r.rank ? String(r.rank) : "–"));
         var lab = sbPdfAllLabel(sec, r);
-        var ahc = r.entered ? r.hc : (r.clubMinus || 0);
+        var ahc = r.entered ? (r.hcPlus || 0) : 0;
         var tdName = el("td", "ln");
         tdName.appendChild(document.createTextNode(lab.main));
         if (lab.sub) tdName.appendChild(el("small", null, lab.sub));
         tdName.title = lab.main + (lab.sub ? " · " + lab.sub : "");
         tr.appendChild(tdName);
-        var zeroHcShown = !ahc && r.entered && (!!r.clubMinus || sbAnyPlayerHandicap(r.players));
+        var zeroHcShown = false;
         tr.appendChild(el("td", "lg" + ((ahc || zeroHcShown) ? "" : " le"), ahc ? (ahc > 0 ? "+" + ahc : String(ahc)) : (zeroHcShown ? "0" : "–")));
         for (var g2 = 0; g2 < sec.games; g2++) {
           var per = r.per[g2] || { n: 0, raw: 0, total: 0 };
@@ -18856,8 +18857,8 @@
     ftr.appendChild(el("td", "c-nm", "팀 합계"));
     /* 점수 입력 전에도 클럽 마이너스 핸디가 연결된 것으로 보이게 핸디 칸에 표시.
        플러스 핸디와 합쳐 0이 되어도(예: +15×2게임 + 클럽 -30) 클럽 마이너스가 걸린 팀은 ‘0’으로 보여 줍니다 */
-    var footHc = r.entered ? r.hc : (r.clubMinus || 0);
-    var showFootHc = footHc !== 0 || (r.entered && (!!r.clubMinus || sbAnyPlayerHandicap(r.players)));
+    var footHc = r.entered ? (r.hcPlus || 0) : 0;
+    var showFootHc = footHc !== 0;
     ftr.appendChild(el("td", "c-hc", showFootHc ? (footHc === 0 ? "0" : sbHcText(footHc)) : ""));
     for (var fi = 0; fi < games; fi++) {
       ftr.appendChild(el("td", (r.per[fi].n || r.per[fi].minus) ? "" : "none", sbSumGameText(r, fi)));
@@ -18939,9 +18940,9 @@
       line.appendChild(el("span", "sb-pvals", vals.join(" · ")));
       d.appendChild(line);
     });
-    var raw = 0, hc = r.hc || 0;
+    var raw = 0, hc = r.hcPlus || 0;
     for (var i = 0; i < games; i++) { raw += r.per[i].raw; }
-    d.appendChild(el("div", "sb-pnote", "원점수 " + sbFmt(raw) + " + 핸디 " + sbFmt(hc) + " = " + sbFmt(r.total)));
+    d.appendChild(el("div", "sb-pnote", "원점수 " + sbFmt(raw) + " + 핸디 " + sbFmt(hc) + (r.minusOnce ? " " + r.minusOnce : "") + " = " + sbFmt(r.total)));
     if (r.team.event === "mixed" && r.team.avg) d.appendChild(el("div", "sb-pnote", "에버 " + r.team.avg));
     return d;
   }
@@ -20442,8 +20443,8 @@
     var sr = document.createElement("tr");
     sr.className = "tsum";
     sr.appendChild(dspTd("tslab", "합계"));
-    var hcSum = r.entered ? (r.hc || 0) : (r.clubMinus || 0);   /* 팀 전체 핸디 (마이너스는 최종점수에서 한 번만) */
-    var showHcSum = hcSum !== 0 || (r.entered && (!!r.clubMinus || sbAnyPlayerHandicap(r.players)));
+    var hcSum = r.entered ? (r.hcPlus || 0) : 0;   /* 합계 핸디 칸은 플러스 핸디만 — 마이너스는 2게임 합계 (-30) */
+    var showHcSum = hcSum !== 0;
     sr.appendChild(dspTd("numv hcv" + (showHcSum ? "" : " off"), (hcSum === 0 && showHcSum) ? "0" : sbHcText(hcSum)));
     for (var gj = 0; gj < games; gj++) {
       var per = r.per[gj] || { n: 0, raw: 0, total: 0 };
