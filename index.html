@@ -4666,6 +4666,8 @@
     deadline: "⏰ 추가 접수 진행 중 · 12/15(화) 18:00 마감",
     caps: { g1: 12, g2: 12, g3: 12, scotch: 36 },
     scotchDeadline: "",
+    /* 🏟️ 클럽 목록 — 대회설정에서 추가·이름 변경·삭제. 비어 있으면 기본 11개 클럽 */
+    clubs: ["온누리", "유니크", "예스", "핀플로우", "나포리", "브루클린", "조이", "허리케인", "임팩트", "피닉스", "볼매"],
     /* 🔒 접수 마감 잠금: true 이면 클럽장(일반 회원 포함)은 명단 추가·수정·삭제 불가 (관리자·상주임원은 계속 가능) */
     rosterLocked: false,
     /* 🔒 조별 명단 잠금: 종목·조마다 따로 켜고 끕니다 (rosterLocked는 네 개 모두 잠겼을 때만 true) */
@@ -4744,6 +4746,14 @@
         }
         return outAvg;
       })(s.trio3Avg),
+      clubs: (function (v) {
+        var out = [], seen = {};
+        (Array.isArray(v) ? v : []).forEach(function (c) {
+          c = cfgStr(c).trim();
+          if (c && !seen[c]) { seen[c] = true; out.push(c); }
+        });
+        return out.length ? out : DEFAULT_CONFIG.clubs.slice();
+      })(s.clubs),
       extra: {
         openAt: cfgStr(s.extra && s.extra.openAt).trim() || DEFAULT_CONFIG.extra.openAt,
         closeAt: cfgStr(s.extra && s.extra.closeAt).trim() || DEFAULT_CONFIG.extra.closeAt
@@ -12997,8 +13007,12 @@
   var BASE_CLUBS = ["임팩트", "온누리", "유니크", "예스", "핀플로우", "나포리", "브루클린", "조이", "허리케인", "볼매", "피닉스"];
   /* 🎳 공식 11개 클럽 — 혼성(나인핀) 사람 추가·수정에서 클럽은 직접 입력하지 않고 이 목록에서 고릅니다 */
   var OFFICIAL_CLUBS = ["온누리", "유니크", "예스", "핀플로우", "나포리", "브루클린", "조이", "허리케인", "임팩트", "피닉스", "볼매"];
+  function configClubs() {
+    var v = (typeof CONFIG !== "undefined" && CONFIG && Array.isArray(CONFIG.clubs)) ? CONFIG.clubs : null;
+    return (v && v.length) ? v.slice() : OFFICIAL_CLUBS.slice();
+  }
   function clubPickList(extra) {
-    var out = OFFICIAL_CLUBS.slice();
+    var out = configClubs();
     function add(v) {
       v = String(v || "").trim();
       if (v && out.indexOf(v) < 0) out.push(v);
@@ -13037,6 +13051,7 @@
       seen[v] = true;
       out.push(v);
     }
+    configClubs().forEach(add);
     BASE_CLUBS.forEach(add);
     (TRIO || []).forEach(function (c) { add(c && c.club); });
     (MIXED || []).forEach(function (g) { (g.players || []).forEach(function (p) { add(p && p.club); }); });
@@ -13062,11 +13077,10 @@
     var ph = document.createElement("option");
     ph.value = ""; ph.textContent = "클럽을 선택하세요";
     sel.appendChild(ph);
-    TRIO.forEach(function (c) {
-      if (!c.club) return;
+    clubPickList(keep).forEach(function (club) {
       var o = document.createElement("option");
-      o.value = c.club;
-      o.textContent = c.club;
+      o.value = club;
+      o.textContent = club;
       sel.appendChild(o);
     });
     if (keep) {
@@ -14676,6 +14690,7 @@
     { id: "basic", label: "기본 정보" },
     { id: "tabs", label: "종목·경기" },
     { id: "caps", label: "정원·접수" },
+    { id: "clubs", label: "클럽 목록" },
     { id: "guide", label: "경기요강" },
     { id: "backup", label: "백업·복원" }
   ];
@@ -15131,6 +15146,55 @@
     pane.appendChild(ex);
   }
 
+  /* ---------- 클럽 목록 ---------- */
+  function cfgClubsPane(pane) {
+    if (!Array.isArray(cfgDraft.clubs) || !cfgDraft.clubs.length) cfgDraft.clubs = configClubs();
+    var card = el("div", "cfg-card");
+    card.appendChild(el("div", "cfg-card-h", "🏟️ 클럽 목록 (" + cfgDraft.clubs.length + "개)"));
+    card.appendChild(el("div", "cfg-card-p", "여기 목록이 가입·명단·혼성 선수 추가의 클럽 선택지에 나옵니다. 이름을 바꿔도 이미 적힌 명단의 클럽명은 그대로 남으니, 명단 쪽도 같이 고쳐 주세요. 삭제해도 기존 명단은 지워지지 않습니다."));
+    cfgDraft.clubs.forEach(function (club, i) {
+      var row = el("div", "cfg-item-head");
+      var inp = document.createElement("input");
+      inp.type = "text"; inp.className = "cfg-item-name"; inp.value = club;
+      inp.setAttribute("aria-label", "클럽 이름");
+      inp.addEventListener("input", function () { cfgDraft.clubs[i] = inp.value.trim(); });
+      row.appendChild(inp);
+      var del = el("button", "cfg-act danger", "삭제");
+      del.type = "button";
+      del.addEventListener("click", function () {
+        askConfirm({
+          title: "‘" + club + "’ 클럽을 목록에서 뺄까요?",
+          message: "선택지에서만 사라지고, 이미 적힌 명단·점수는 그대로 남습니다.",
+          okText: "목록에서 빼기", danger: true
+        }).then(function (ok) {
+          if (!ok) return;
+          cfgDraft.clubs.splice(i, 1);
+          renderConfigUI();
+        });
+      });
+      row.appendChild(del);
+      card.appendChild(row);
+    });
+    var addRow = el("div", "cfg-item-head");
+    var addInp = document.createElement("input");
+    addInp.type = "text"; addInp.className = "cfg-item-name"; addInp.placeholder = "새 클럽 이름";
+    addInp.setAttribute("aria-label", "새 클럽 이름");
+    addRow.appendChild(addInp);
+    var addBtn = el("button", "cfg-act", "＋ 클럽 추가");
+    addBtn.type = "button";
+    addBtn.addEventListener("click", function () {
+      var v = addInp.value.trim();
+      if (!v) { addInp.focus(); toast("클럽 이름을 먼저 넣어 주세요"); return; }
+      if (cfgDraft.clubs.indexOf(v) >= 0) { toast("이미 있는 클럽입니다"); return; }
+      cfgDraft.clubs.push(v);
+      renderConfigUI();
+      toast("‘" + v + "’ 클럽을 넣었습니다. 💾 설정 저장을 누르면 반영돼요", 3600);
+    });
+    addRow.appendChild(addBtn);
+    card.appendChild(addRow);
+    pane.appendChild(card);
+  }
+
   /* ---------- 4) 경기요강 ---------- */
   function cfgGuidePane(pane) {
     var card = el("div", "cfg-card");
@@ -15253,6 +15317,7 @@
     if (cfgPane === "basic") cfgBasicPane(pane);
     else if (cfgPane === "tabs") cfgTabsPane(pane);
     else if (cfgPane === "caps") cfgCapsPane(pane);
+    else if (cfgPane === "clubs") cfgClubsPane(pane);
     else if (cfgPane === "guide") cfgGuidePane(pane);
     else cfgBackupPane(pane);
     configBodyEl.appendChild(pane);
@@ -15478,6 +15543,7 @@
     if (JSON.stringify(prev.trio3Avg || {}) !== JSON.stringify(next.trio3Avg || {})) parts.push("3조 에버");
     if (JSON.stringify(prev.tabs || []) !== JSON.stringify(next.tabs || []) || JSON.stringify(prev.removed || []) !== JSON.stringify(next.removed || [])) parts.push("탭·메뉴 구성");
     if (JSON.stringify(prev.guide || {}) !== JSON.stringify(next.guide || {})) parts.push("경기요강");
+    if (JSON.stringify(prev.clubs || []) !== JSON.stringify(next.clubs || [])) parts.push("클럽 목록");
     if (JSON.stringify(prev.scoreboard || {}) !== JSON.stringify(next.scoreboard || {})) parts.push("순위 설정");
     if (JSON.stringify(prev.display || {}) !== JSON.stringify(next.display || {})) parts.push("스코어보드 설정");
     return parts.length ? parts.join(" · ") : "저장(값 변경 없음)";
@@ -15488,7 +15554,7 @@
     /* 설정창을 열어 둔 사이 다른 사람이 바꾼 잠금·3조 에버·스코어보드 설정은,
        이 창에서 직접 건드리지 않았으면 최신 값 그대로 둡니다 (옛 값으로 덮기 방지) */
     if (cfgDraft && cfgBase && CONFIG) {
-      ["rosterLocks", "rosterLocked", "trio3Avg", "display", "scoreboard"].forEach(function (k) {
+      ["rosterLocks", "rosterLocked", "trio3Avg", "display", "scoreboard", "clubs"].forEach(function (k) {
         if (CONFIG[k] !== undefined && JSON.stringify(cfgDraft[k]) === JSON.stringify(cfgBase[k])) cfgDraft[k] = clone(CONFIG[k]);
       });
     }
