@@ -17146,9 +17146,10 @@
     var clubMinus = cmRule ? cmRule.value : 0;
     var teamMinus = Math.min(manualMinus, clubMinus);
     var clubUsed = !!(clubOnceMode && clubMinus < 0 && clubMinus <= manualMinus);
-    var minusOnce = (entered && teamMinus < 0) ? teamMinus : 0;
-    /* 마이너스는 2게임 합계에서 한 번만 뺍니다 — 합계 줄에 640 (-30) 으로 보입니다 */
+    /* 마이너스는 2번째 게임 점수가 들어간 뒤에만 그 게임 합계에서 뺍니다.
+       1게임만 입력된 상태에서는 총점에 미리 반영하지 않습니다(675+15=690). */
     var minusGame = games >= 2 ? 1 : 0;
+    var minusOnce = (per[minusGame] && per[minusGame].n > 0 && teamMinus < 0) ? teamMinus : 0;
     if (minusOnce) { per[minusGame].total += minusOnce; per[minusGame].minus = minusOnce; }
     var hcPlus = hc; /* 합계 핸디 칸 표시용 — 플러스 핸디만(마이너스는 2게임 합계 (-30) 표시) */
     total += minusOnce;
