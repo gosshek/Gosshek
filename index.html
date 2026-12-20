@@ -4082,7 +4082,7 @@
 
         <div class="quick-add" id="mixedQuickAdd" hidden>
           <select id="qaAvg" class="te-select" aria-label="넣을 에버 그룹"></select>
-          <input type="text" id="qaName" class="qa-input" placeholder="이름" aria-label="선수 이름" />
+          <input type="text" id="qaName" class="qa-input" placeholder="이름 (여러 명 붙여넣기 가능)" aria-label="선수 이름, 여러 명 붙여넣기 가능" />
           <select id="qaClub" class="te-select qa-select" aria-label="선수 클럽"></select>
           <button type="button" id="qaAdd">＋ 추가하고 저장</button>
           <div class="qa-done" id="qaDone" hidden></div>
@@ -6267,7 +6267,13 @@
         list.appendChild(row);
       });
     }
-    si.addEventListener("input", paint);
+    var siTimer = null;
+    si.addEventListener("input", function (e) {
+      if (e.isComposing || (si.dataset && si.dataset.composing)) return;
+      if (siTimer) clearTimeout(siTimer);
+      siTimer = setTimeout(paint, 150);
+    });
+    si.addEventListener("compositionend", function () { if (siTimer) clearTimeout(siTimer); siTimer = setTimeout(paint, 150); });
     document.body.appendChild(ov);
     paint();
     /* 폰에서는 키보드가 바로 뜨지 않게 검색칸을 자동으로 잡지 않습니다 (선택이 기본) */
@@ -6968,7 +6974,7 @@
       if (searchInput) searchInput.value = "";
       requestSaveRoster();
     };
-    if (dup) {
+    if (dup && names.length === 1) {
       askConfirm({
         title: "같은 사람이 이미 있어요",
         message: name + " 님(" + club + ")이 혼성 명단에 이미 있습니다.\n그래도 한 명 더 넣을까요?",
@@ -8249,7 +8255,14 @@
     si.placeholder = "이름 또는 클럽으로 검색";
     si.setAttribute("aria-label", "추가할 선수 검색");
     si.autocomplete = "off";
-    si.addEventListener("input", function () { MG.pick.q = si.value; mgPickPaint(); });
+    var mgSiTimer = null;
+    si.addEventListener("input", function (e) {
+      if (e.isComposing || (si.dataset && si.dataset.composing)) return;
+      MG.pick.q = si.value;
+      if (mgSiTimer) clearTimeout(mgSiTimer);
+      mgSiTimer = setTimeout(mgPickPaint, 150);
+    });
+    si.addEventListener("compositionend", function () { MG.pick.q = si.value; if (mgSiTimer) clearTimeout(mgSiTimer); mgSiTimer = setTimeout(mgPickPaint, 150); });
     sw.appendChild(si);
     card.appendChild(sw);
 
@@ -10128,8 +10141,8 @@
   document.addEventListener("compositionend", function (e) {
     var t = e.target;
     if (t && t.dataset) delete t.dataset.composing;
-    if (t && t.classList && (t.classList.contains("search-input") || t.classList.contains("edit-search") || t.classList.contains("sb-search-input") || t.classList.contains("mgpick-search-input") || t.classList.contains("roles-search")) && /\s/.test(t.value || "")) {
-      t.value = String(t.value).replace(/\s+/g, "");
+    if (t && t.classList && (t.classList.contains("search-input") || t.classList.contains("edit-search") || t.classList.contains("sb-search-input") || t.classList.contains("mgpick-search-input") || t.classList.contains("roles-search"))) {
+      if (/\s/.test(t.value || "")) t.value = String(t.value).replace(/\s+/g, "");
       t.dispatchEvent(new Event("input", { bubbles: true }));
     }
   }, true);
@@ -11046,8 +11059,10 @@
      저장되면 완료 안내가 뜨고, 창이 열린 채로 다음 사람을 바로 넣을 수 있습니다. */
   document.getElementById("qaAdd").addEventListener("click", function () {
     var btn = this;
-    var name = "";
-    if (qaName && qaName.value) name = qaName.value.trim();
+    var rawName = (qaName && qaName.value) ? qaName.value.trim() : "";
+    var names = rawName.split(/[\s,;\/·、]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    names = names.filter(function (x, i) { return names.indexOf(x) === i; });
+    var name = names[0] || "";
     if (!name) { qaName.focus(); toast("이름을 먼저 넣어 주세요"); return; }
     var gi = Number(qaAvg.value);
     if (!draft.mixed[gi]) return;
@@ -11060,7 +11075,18 @@
       return;
     }
     var doAdd = function () {
-      draft.mixed[gi].players.push({ name: name, club: club });
+      var added = 0;
+      names.forEach(function (nm) {
+        var exists = (draft.mixed || []).some(function (g) {
+          return (g.players || []).some(function (pl) {
+            return String(pl.name || "").trim() === nm && String(pl.club || "").trim() === club;
+          });
+        });
+        if (exists && names.length > 1) return;
+        draft.mixed[gi].players.push({ name: nm, club: club });
+        added++;
+      });
+      if (names.length > 1) toast(added + "명 넣었어요" + (added < names.length ? " (이미 있는 " + (names.length - added) + "명은 뺐어요)" : ""), 3600);
       mixedQuickPending = { name: name, club: club, gi: gi, avg: draft.mixed[gi].avg || "미기재" };
       btn.disabled = true;
       btn.textContent = "저장 중…";
@@ -14261,7 +14287,13 @@
         });
         empty.hidden = shown > 0;
       }
-      search.addEventListener("input", applyFilter);
+      var rolesTimer = null;
+      search.addEventListener("input", function (e) {
+        if (e.isComposing || (search.dataset && search.dataset.composing)) return;
+        if (rolesTimer) clearTimeout(rolesTimer);
+        rolesTimer = setTimeout(applyFilter, 150);
+      });
+      search.addEventListener("compositionend", function () { if (rolesTimer) clearTimeout(rolesTimer); rolesTimer = setTimeout(applyFilter, 150); });
     }).catch(function (e) {
       list.innerHTML = "";
       list.appendChild(el("div", "auth-error show", "회원 목록을 불러오지 못했어요: " + (e && e.message ? e.message : "")));
@@ -20720,7 +20752,8 @@
     var logName = document.getElementById("logName");
     if (logName) {
       var logTimer = null;
-      logName.addEventListener("input", function () {
+      logName.addEventListener("input", function (e) {
+        if (e.isComposing || (logName.dataset && logName.dataset.composing)) return;
         if (logTimer) clearTimeout(logTimer);
         logTimer = setTimeout(function () {
           logTimer = null;
