@@ -2195,6 +2195,10 @@
   .sb-hc-sign:active{background:var(--accent-soft)}
   .sb-hc-sign.on{background:var(--accent-soft);border-color:var(--accent-2)}
   .sb-ginputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+  .sb-ginputs.mixed{gap:26px}
+  .sb-hc-wide{margin-top:14px;font-size:13px;gap:8px}
+  .sb-hc-wide input{flex:1 1 auto;width:auto;height:48px;border-radius:12px;font-size:19px}
+  .sb-hc-wide .sb-hc-sign{width:52px;height:48px;border-radius:12px;font-size:20px}
   .sb-gfld{min-width:0}
   .sb-gfld span{display:block;font-size:10px;font-weight:800;color:var(--text-muted);margin:0 0 3px 2px;letter-spacing:.02em}
   .sb-gfld input{
@@ -19204,7 +19208,7 @@
       top.appendChild(el("span", "sb-avg-note", avgNow ? "에버 " + avgNow : "에버 –"));
     }
     var hc = el("label", "sb-hc");
-    hc.appendChild(el("span", null, "핸디"));
+    hc.appendChild(el("span", null, team.event === "mixed" ? "핸디 추가" : "핸디"));
     var hcInput = document.createElement("input");
     hcInput.type = "text";
     hcInput.setAttribute("inputmode", "numeric");
@@ -19232,10 +19236,10 @@
     });
     hcInput.addEventListener("input", paintHcSign);
     hc.appendChild(hcSign);
-    top.appendChild(hc);
+    if (team.event !== "mixed") top.appendChild(hc);
     main.appendChild(top);
 
-    var g = el("div", "sb-ginputs");
+    var g = el("div", team.event === "mixed" ? "sb-ginputs mixed" : "sb-ginputs");
     /* 게임 칸은 설정된 게임 수(2 또는 3)만큼 — 2게임이면 두 칸이 폭을 나눠 채웁니다 */
     g.style.gridTemplateColumns = "repeat(" + Math.max(1, games) + ",minmax(0,1fr))";
     for (var gi = 0; gi < games; gi++) {
@@ -19292,6 +19296,7 @@
       })(gi);
     }
     main.appendChild(g);
+    if (team.event === "mixed") { hc.classList.add("sb-hc-wide"); main.appendChild(hc); }
     box.appendChild(main);
 
     sbAttachPlayerDrag(handle, box, i);
