@@ -341,15 +341,16 @@
   .tab-btn:hover{color:var(--text);background:var(--surface-2);border-color:color-mix(in srgb, var(--accent) 45%, var(--border))}
   .tab-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-color:color-mix(in srgb, var(--accent) 70%, #ffffff);box-shadow:0 6px 16px -10px rgba(15,76,129,.9)}
   .search-box{position:relative;display:flex;align-items:center}
+  .search-count{position:absolute;right:52px;font-size:12px;font-weight:800;color:var(--accent-text);pointer-events:none;white-space:nowrap}
   .search-icon{position:absolute;left:14px;font-size:15px;line-height:1;opacity:.55;pointer-events:none}
   .search-input{letter-spacing:0;
     width:100%;
     border:1px solid var(--border);
     background:var(--surface);
     color:var(--text);
-    font-family:inherit;font-size:14px;
+    font-family:inherit;font-size:16px;font-weight:700;min-height:56px;
     /* 돋보기(14~29px)와 겹치지 않게 왼쪽 여백 40px 확보 — 모바일 규칙도 같은 값 유지 */
-    padding:12px 42px 12px 40px;
+    padding:14px 110px 14px 42px;
     border-radius:12px;outline:none;
     box-shadow:var(--shadow);
     -webkit-appearance:none;
@@ -363,7 +364,7 @@
   .clear-btn{
     position:absolute;right:9px;
     border:0;background:var(--surface-2);color:var(--text-muted);
-    width:26px;height:26px;border-radius:999px;font-size:12px;
+    width:34px;height:34px;border-radius:999px;font-size:14px;
     cursor:pointer;display:none;align-items:center;justify-content:center;
   }
   .clear-btn.visible{display:flex}
@@ -1276,7 +1277,7 @@
     /* 탭 · 검색 — 좁은 화면에서는 3+3 두 줄로 접어 글자를 키움 */
     .tabs{grid-template-columns:repeat(6,minmax(0,1fr));padding:5px;gap:5px}
     .tab-btn{grid-column:span 2;font-size:14.5px;padding:11px 4px;min-height:44px}
-    .search-input{font-size:16px;padding:11px 42px 11px 40px}
+    .search-input{font-size:16px;padding:14px 110px 14px 42px;min-height:56px}
 
     /* 조별 정원 바: 한 줄에 다 들어가게 */
     .cap-bar{gap:6px;margin-bottom:10px}
@@ -2150,12 +2151,12 @@
   }
   /* 🔍 실시간 순위 이름 검색 */
   .sb-search{display:flex;align-items:center;gap:7px;margin:0 0 10px;background:var(--surface);
-    border:1px solid var(--border);border-radius:12px;padding:9px 11px}
+    border:2px solid var(--accent-2);border-radius:14px;padding:14px 12px;min-height:56px;box-shadow:var(--shadow)}
   .sb-search-ico{font-size:13px;line-height:1;opacity:.6}
   .sb-search-input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-family:inherit;letter-spacing:0;
     font-size:16px;font-weight:700;color:var(--text)}
   .sb-search-input::-webkit-search-cancel-button,.sb-search-input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
-  .sb-search-clear{border:0;background:var(--surface-2);color:var(--text-muted);width:24px;height:24px;border-radius:999px;
+  .sb-search-clear{border:0;background:var(--surface-2);color:var(--text-muted);width:34px;height:34px;border-radius:999px;
     font-size:11px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none}
   .sb-detail{grid-column:1 / -1;padding:1px 0 8px 34px;display:flex;flex-direction:column;gap:4px}
   .sb-prow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:baseline;font-size:11.5px}
@@ -2569,7 +2570,7 @@
   .mgpick-none{grid-column:1 / -1}
   .mgpick-none{padding:28px 10px;text-align:center;font-size:12.5px;font-weight:700;color:var(--text-muted);line-height:1.6;white-space:pre-line}
   /* 🔍 추가할 선수 검색 + 선택 확인 */
-  .mgpick-search{display:flex;align-items:center;gap:7px;margin:9px 12px 0;padding:8px 10px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2)}
+  .mgpick-search{display:flex;align-items:center;gap:7px;margin:9px 12px 0;padding:14px 12px;min-height:56px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2)}
   .mgpick-search-ico{font-size:12px;opacity:.6}
   .mgpick-search-input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-family:inherit;letter-spacing:0;font-size:16px;font-weight:700;color:var(--text)}
   .mgpick-row.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent)}
@@ -4016,6 +4017,7 @@
     <div class="search-box" id="searchBox">
       <span class="search-icon" aria-hidden="true">🔍</span>
       <input type="text" id="searchInput" class="search-input" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="클럽명 또는 선수 이름 검색" aria-label="클럽명 또는 선수 이름 검색" />
+      <span class="search-count" id="searchCount" aria-live="polite"></span>
       <button type="button" id="clearSearch" class="clear-btn" aria-label="검색 지우기">✕</button>
     </div>
   </div>
@@ -6272,12 +6274,10 @@
       });
     }
     var siTimer = null;
-    si.addEventListener("input", function (e) {
-      if (e.isComposing || (si.dataset && si.dataset.composing)) return;
-      if (siTimer) clearTimeout(siTimer);
-      siTimer = setTimeout(paint, 150);
+    si.addEventListener("input", function () {
+      if (siTimer) cancelAnimationFrame(siTimer);
+      siTimer = requestAnimationFrame(function () { siTimer = null; paint(); });
     });
-    si.addEventListener("compositionend", function () { if (siTimer) clearTimeout(siTimer); siTimer = setTimeout(paint, 150); });
     document.body.appendChild(ov);
     paint();
     /* 폰에서는 키보드가 바로 뜨지 않게 검색칸을 자동으로 잡지 않습니다 (선택이 기본) */
@@ -8260,13 +8260,11 @@
     si.setAttribute("aria-label", "추가할 선수 검색");
     si.autocomplete = "off";
     var mgSiTimer = null;
-    si.addEventListener("input", function (e) {
-      if (e.isComposing || (si.dataset && si.dataset.composing)) return;
+    si.addEventListener("input", function () {
       MG.pick.q = si.value;
-      if (mgSiTimer) clearTimeout(mgSiTimer);
-      mgSiTimer = setTimeout(mgPickPaint, 150);
+      if (mgSiTimer) cancelAnimationFrame(mgSiTimer);
+      mgSiTimer = requestAnimationFrame(function () { mgSiTimer = null; mgPickPaint(); });
     });
-    si.addEventListener("compositionend", function () { MG.pick.q = si.value; if (mgSiTimer) clearTimeout(mgSiTimer); mgSiTimer = setTimeout(mgPickPaint, 150); });
     sw.appendChild(si);
     card.appendChild(sw);
 
@@ -10125,6 +10123,7 @@
     query = "";
     if (searchInput) searchInput.value = "";
     if (clearBtn) clearBtn.classList.remove("visible");
+    var c = document.getElementById("searchCount"); if (c) c.textContent = "";
     render();
   }
 
@@ -10152,18 +10151,30 @@
   }, true);
 
   var searchTimer = null;
-  searchInput.addEventListener("input", function (e) {
-    if (e.isComposing || (e.target.dataset && e.target.dataset.composing)) return;
-    query = e.target.value.trim();
+  function applyMainSearch() {
+    query = searchInput.value.trim();
     clearBtn.classList.toggle("visible", query.length > 0);
-    if (searchTimer) clearTimeout(searchTimer);
-    searchTimer = setTimeout(function () { searchTimer = null; render(); }, 180);
-  });
+    if (searchTimer) cancelAnimationFrame(searchTimer);
+    searchTimer = requestAnimationFrame(function () {
+      searchTimer = null; render();
+      var c = document.getElementById("searchCount");
+      if (c) {
+        if (!query) c.textContent = "";
+        else {
+          var n = document.querySelectorAll("#content .card, #content .avg-card, #content .scotch-card").length;
+          c.textContent = n ? n + "개 찾음" : "없음";
+        }
+      }
+    });
+  }
+  /* 한글 조합 중에도 바로 아래 명단이 걸러집니다. 검색창은 다시 그리지 않아 조합이 안 끊깁니다. */
+  searchInput.addEventListener("input", applyMainSearch);
 
   clearBtn.addEventListener("click", function () {
     searchInput.value = "";
     query = "";
     clearBtn.classList.remove("visible");
+    var c = document.getElementById("searchCount"); if (c) c.textContent = "";
     render();
     searchInput.focus();
   });
@@ -10897,11 +10908,10 @@
   });
 
   var editSearchTimer = null;
-  editSearchInput.addEventListener("input", function (e) {
-    if (e.isComposing || (editSearchInput.dataset && editSearchInput.dataset.composing)) return;
+  editSearchInput.addEventListener("input", function () {
     editFilter = (editSearchInput.value || "").trim();
-    if (editSearchTimer) clearTimeout(editSearchTimer);
-    editSearchTimer = setTimeout(function () { editSearchTimer = null; renderEditor(); }, 180);
+    if (editSearchTimer) cancelAnimationFrame(editSearchTimer);
+    editSearchTimer = requestAnimationFrame(function () { editSearchTimer = null; renderEditor(); });
   });
 
   editFocusBar && document.getElementById("editFocusExit").addEventListener("click", function () {
@@ -14292,12 +14302,10 @@
         empty.hidden = shown > 0;
       }
       var rolesTimer = null;
-      search.addEventListener("input", function (e) {
-        if (e.isComposing || (search.dataset && search.dataset.composing)) return;
-        if (rolesTimer) clearTimeout(rolesTimer);
-        rolesTimer = setTimeout(applyFilter, 150);
+      search.addEventListener("input", function () {
+        if (rolesTimer) cancelAnimationFrame(rolesTimer);
+        rolesTimer = requestAnimationFrame(function () { rolesTimer = null; applyFilter(); });
       });
-      search.addEventListener("compositionend", function () { if (rolesTimer) clearTimeout(rolesTimer); rolesTimer = setTimeout(applyFilter, 150); });
     }).catch(function (e) {
       list.innerHTML = "";
       list.appendChild(el("div", "auth-error show", "회원 목록을 불러오지 못했어요: " + (e && e.message ? e.message : "")));
@@ -19047,6 +19055,15 @@
     /* 🔍 이름 검색 — 선수·팀·클럽·대표 이름으로 바로 찾기 */
     wrap.appendChild(sbSearchBar());
 
+    var boardWrap = el("div", "sb-board-wrap");
+    boardWrap.id = "sbBoardWrap";
+    wrap.appendChild(boardWrap);
+    sbPaintBoards(boardWrap, ev, games, mixedTeams, mixedLoading);
+    return wrap;
+  }
+
+  function sbPaintBoards(boardWrap, ev, games, mixedTeams, mixedLoading) {
+    boardWrap.innerHTML = "";
     if (mixedLoading) {
       /* 조편성을 불러오기 전에는 개인 순위를 보여 주지 않습니다 — 그 사이 개인 키로
          입력하면 대표 순위에 안 잡히는 점수가 생깁니다. 불러오면 자동으로 바뀝니다. */
@@ -19054,17 +19071,16 @@
       var loadList = el("div", "sb-list");
       loadList.appendChild(el("div", "sb-empty", "조편성을 불러오는 중이에요. 잠시만 기다려 주세요."));
       loadBox.appendChild(loadList);
-      wrap.appendChild(loadBox);
+      boardWrap.appendChild(loadBox);
     } else if (mixedTeams && mixedTeams.length) {
       var tmView = {
         id: "mixedteam", label: "혼성 나인핀 · 대표 점수 순위", short: "혼성 대표", groups: null,
         list: mixedTeams.map(function (r) { return r.team; })
       };
-      wrap.appendChild(sbBoard(tmView, "mixedteam", games));
+      boardWrap.appendChild(sbBoard(tmView, "mixedteam", games));
     } else {
-      sbViews(ev).forEach(function (v) { wrap.appendChild(sbBoard(v, ev, sbGamesForGroups(ev, v.groups))); });
+      sbViews(ev).forEach(function (v) { boardWrap.appendChild(sbBoard(v, ev, sbGamesForGroups(ev, v.groups))); });
     }
-    return wrap;
   }
 
   /* 3인조 조 선택 바 — 누르면 그 조(묶음)만 바로 보이고 점수 입력도 그 조에서 */
@@ -19109,42 +19125,40 @@
     inp.placeholder = "선수·팀 이름 검색";
     inp.setAttribute("aria-label", "실시간 순위 이름 검색");
     inp.autocomplete = "off";
-    /* 모바일 한글 조합 중에는 다시 그리지 않음 — 입력칸이 새로 만들어지면
-       조합이 끊겨 ㅇ ㅣ ㅎ처럼 자모가 따로 입력됩니다 */
-    var sbComposing = false;
+    /* 검색창은 그대로 두고 아래 순위판만 다시 그립니다.
+       한글 조합 중에도 한 글자 적자마자 바로 걸러지고 조합은 안 끊깁니다. */
     var sbTimer = null;
     function sbApplySearch() {
-      if (sbTimer) clearTimeout(sbTimer);
-      sbTimer = setTimeout(function () {
+      if (sbTimer) cancelAnimationFrame(sbTimer);
+      sbTimer = requestAnimationFrame(function () {
         sbTimer = null;
-        if (sbComposing) return;
         SB_Q = inp.value.replace(/\s+/g, "");
-        render();
-        var again = document.getElementById("sbSearchInput");
-        if (again) {
-          try { again.focus(); var n = again.value.length; again.setSelectionRange(n, n); } catch (e) {}
+        var bw = document.getElementById("sbBoardWrap");
+        if (!bw) { render(); return; }
+        var ev = SB_EVENT, games = sbGamesFor(ev);
+        var mixedTeams = null, mixedLoading = false;
+        if (ev === "mixed") {
+          if (!MG.loaded) { try { mgEnsurePlan(); } catch (e) {} }
+          mixedTeams = sbMixedTeamList(games);
+          mixedLoading = !MG.loaded;
         }
-      }, 180);
-    }
-    inp.addEventListener("compositionstart", function () { sbComposing = true; });
-    inp.addEventListener("compositionend", function () { sbComposing = false; sbApplySearch(); });
-    inp.addEventListener("input", function (e) {
-      if (sbComposing || e.isComposing) return;
-      sbApplySearch();
-    });
-    row.appendChild(inp);
-    if (SB_Q) {
-      var clr = el("button", "sb-search-clear", "✕");
-      clr.type = "button";
-      clr.setAttribute("aria-label", "검색어 지우기");
-      clr.addEventListener("click", function () {
-        SB_Q = "";
-        render();
-        var again = document.getElementById("sbSearchInput");
-        if (again) again.focus();
+        sbPaintBoards(bw, ev, games, mixedTeams, mixedLoading);
+        var clr2 = row.querySelector(".sb-search-clear");
+        if (clr2) clr2.style.display = SB_Q ? "" : "none";
       });
-      row.appendChild(clr);
     }
+    inp.addEventListener("input", sbApplySearch);
+    row.appendChild(inp);
+    var clr = el("button", "sb-search-clear", "✕");
+    clr.type = "button";
+    clr.setAttribute("aria-label", "검색어 지우기");
+    clr.style.display = SB_Q ? "" : "none";
+    clr.addEventListener("click", function () {
+      inp.value = "";
+      sbApplySearch();
+      inp.focus();
+    });
+    row.appendChild(clr);
     return row;
   }
 
@@ -21097,7 +21111,7 @@
           logTimer = null;
           logFilter.name = logName.value || "";
           reloadLogs();
-        }, 320);
+        }, 120);
       });
     }
     var logMore = document.getElementById("logMore");
