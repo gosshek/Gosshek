@@ -3191,13 +3191,13 @@
   }
   .dsp-root[data-glass="1"] .dsp-table tbody.rk1{
     background:linear-gradient(135deg,rgba(255,214,64,.52) 0%,rgba(255,248,210,.76) 34%,rgba(255,214,64,.42) 54%,rgba(224,164,5,.50) 76%,rgba(255,242,178,.68) 100%);
-    background-size:260% 260%;animation:dspMedalWave 6s ease-in-out infinite}
+    background-size:260% 260%;animation:none}
   .dsp-root[data-glass="1"] .dsp-table tbody.rk2{
     background:linear-gradient(135deg,rgba(176,190,205,.54) 0%,rgba(246,249,253,.82) 34%,rgba(168,182,198,.44) 54%,rgba(134,152,172,.52) 76%,rgba(235,242,248,.70) 100%);
-    background-size:260% 260%;animation:dspMedalWave 6.5s ease-in-out infinite}
+    background-size:260% 260%;animation:none}
   .dsp-root[data-glass="1"] .dsp-table tbody.rk3{
     background:linear-gradient(135deg,rgba(212,136,64,.48) 0%,rgba(255,228,200,.72) 34%,rgba(205,127,50,.38) 54%,rgba(175,98,38,.48) 76%,rgba(248,208,170,.64) 100%);
-    background-size:260% 260%;animation:dspMedalWave 7s ease-in-out infinite}
+    background-size:260% 260%;animation:none}
   @media (prefers-reduced-motion:reduce){
     .dsp-root[data-glass="1"] .dsp-table tbody.rk1,.dsp-root[data-glass="1"] .dsp-table tbody.rk2,.dsp-root[data-glass="1"] .dsp-table tbody.rk3{animation:none}
   }
@@ -3769,15 +3769,15 @@
   /* 실시간 순위표 + 전광판 1·2·3위 금·은·동 메탈 대각선 물결 그라데이션 (은은하고 천천히) */
   .sb-row.rk1,.sb-row.top1{
     background:linear-gradient(135deg,rgba(255,212,68,.15) 0%,rgba(255,249,224,.34) 35%,rgba(245,188,42,.12) 56%,rgba(255,240,180,.28) 80%,rgba(245,188,42,.14) 100%) !important;
-    background-size:240% 240% !important;animation:dspMedalWave 12s ease-in-out infinite !important;
+    background-size:240% 240% !important;animation:none !important;
     border-color:rgba(218,168,40,.30) !important}
   .sb-row.rk2{
     background:linear-gradient(135deg,rgba(168,182,200,.16) 0%,rgba(246,249,254,.42) 35%,rgba(150,166,186,.12) 56%,rgba(228,236,246,.32) 80%,rgba(164,180,198,.15) 100%) !important;
-    background-size:240% 240% !important;animation:dspMedalWave 13s ease-in-out infinite !important;
+    background-size:240% 240% !important;animation:none !important;
     border-color:rgba(156,170,188,.34) !important}
   .sb-row.rk3{
     background:linear-gradient(135deg,rgba(212,138,72,.15) 0%,rgba(255,234,214,.34) 35%,rgba(192,116,52,.11) 56%,rgba(248,214,182,.28) 80%,rgba(208,132,66,.14) 100%) !important;
-    background-size:240% 240% !important;animation:dspMedalWave 14s ease-in-out infinite !important;
+    background-size:240% 240% !important;animation:none !important;
     border-color:rgba(198,128,68,.30) !important}
   .dsp-root[data-glass="1"] .dsp-table tbody.rk1 > tr > td:not(.crk),
   .dsp-root[data-glass="1"] .dsp-table tbody.rk2 > tr > td:not(.crk),
@@ -3787,13 +3787,13 @@
   .dsp-root[data-glass="1"] .dsp-table tbody.alt.rk3 > tr > td:not(.crk){background:transparent !important}
   .dsp-root[data-glass="1"] .dsp-table tbody.rk1{
     background:linear-gradient(135deg,rgba(255,210,64,.24) 0%,rgba(255,250,226,.50) 35%,rgba(242,184,38,.18) 56%,rgba(255,242,186,.42) 80%,rgba(242,184,38,.22) 100%) !important;
-    background-size:260% 260% !important;animation:dspMedalWave 12s ease-in-out infinite !important}
+    background-size:260% 260% !important;animation:none !important}
   .dsp-root[data-glass="1"] .dsp-table tbody.rk2{
     background:linear-gradient(135deg,rgba(168,184,204,.26) 0%,rgba(248,251,255,.56) 35%,rgba(150,166,188,.18) 56%,rgba(232,239,248,.46) 80%,rgba(164,180,200,.24) 100%) !important;
-    background-size:260% 260% !important;animation:dspMedalWave 13s ease-in-out infinite !important}
+    background-size:260% 260% !important;animation:none !important}
   .dsp-root[data-glass="1"] .dsp-table tbody.rk3{
     background:linear-gradient(135deg,rgba(214,138,70,.23) 0%,rgba(255,234,214,.48) 35%,rgba(190,114,48,.16) 56%,rgba(248,214,182,.40) 80%,rgba(208,130,62,.21) 100%) !important;
-    background-size:260% 260% !important;animation:dspMedalWave 14s ease-in-out infinite !important}
+    background-size:260% 260% !important;animation:none !important}
   .dsp-root[data-glass="1"] .dsp-table tbody.rk1 tr.tsum > td:not(.crk),
   .dsp-root[data-glass="1"] .dsp-table tbody.rk2 tr.tsum > td:not(.crk),
   .dsp-root[data-glass="1"] .dsp-table tbody.rk3 tr.tsum > td:not(.crk){background:rgba(255,255,255,.22) !important}
@@ -10051,10 +10051,13 @@
     }
   }, true);
 
+  var searchTimer = null;
   searchInput.addEventListener("input", function (e) {
+    if (e.isComposing || (e.target.dataset && e.target.dataset.composing)) return;
     query = e.target.value.trim();
     clearBtn.classList.toggle("visible", query.length > 0);
-    render();
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () { searchTimer = null; render(); }, 180);
   });
 
   clearBtn.addEventListener("click", function () {
@@ -10777,9 +10780,12 @@
     });
   });
 
-  editSearchInput.addEventListener("input", function () {
+  var editSearchTimer = null;
+  editSearchInput.addEventListener("input", function (e) {
+    if (e.isComposing || (editSearchInput.dataset && editSearchInput.dataset.composing)) return;
     editFilter = (editSearchInput.value || "").trim();
-    renderEditor();
+    if (editSearchTimer) clearTimeout(editSearchTimer);
+    editSearchTimer = setTimeout(function () { editSearchTimer = null; renderEditor(); }, 180);
   });
 
   editFocusBar && document.getElementById("editFocusExit").addEventListener("click", function () {
@@ -18814,13 +18820,19 @@
     /* 모바일 한글 조합 중에는 다시 그리지 않음 — 입력칸이 새로 만들어지면
        조합이 끊겨 ㅇ ㅣ ㅎ처럼 자모가 따로 입력됩니다 */
     var sbComposing = false;
+    var sbTimer = null;
     function sbApplySearch() {
-      SB_Q = inp.value.replace(/\s+/g, "");
-      render();
-      var again = document.getElementById("sbSearchInput");
-      if (again) {
-        try { again.focus(); var n = again.value.length; again.setSelectionRange(n, n); } catch (e) {}
-      }
+      if (sbTimer) clearTimeout(sbTimer);
+      sbTimer = setTimeout(function () {
+        sbTimer = null;
+        if (sbComposing) return;
+        SB_Q = inp.value.replace(/\s+/g, "");
+        render();
+        var again = document.getElementById("sbSearchInput");
+        if (again) {
+          try { again.focus(); var n = again.value.length; again.setSelectionRange(n, n); } catch (e) {}
+        }
+      }, 180);
     }
     inp.addEventListener("compositionstart", function () { sbComposing = true; });
     inp.addEventListener("compositionend", function () { sbComposing = false; sbApplySearch(); });
@@ -19098,10 +19110,12 @@
         var map = {};
         (rows || []).forEach(function (r) { if (r && r.team_key) map[r.team_key] = r; });
         var prev = SCORES;
+        var changed = false;
+        try { changed = JSON.stringify(prev || {}) !== JSON.stringify(map); } catch (e) { changed = true; }
         SCORES = map;
         SCORES_LOADED = true;
-        if (DISPLAY_MODE) dspScoreChanged(prev);
-        if (currentTab === "scoreboard") render();
+        if (changed && DISPLAY_MODE) dspScoreChanged(prev);
+        if (changed && currentTab === "scoreboard") render();
         return SCORES;
       })
       .catch(function (err) {
@@ -21393,7 +21407,7 @@
     if (DSP.timer) clearInterval(DSP.timer);
     var cfg = DSP.cfg || dspCfg();
     DSP.until = Date.now() + cfg.sec * 1000;
-    DSP.timer = setInterval(dspTick, 100);
+    DSP.timer = setInterval(dspTick, 500);
   }
 
   /* 점수 저장(Realtime·폴링)으로 값이 바뀐 팀은 잠깐 반짝입니다 */
