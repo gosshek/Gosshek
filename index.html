@@ -17460,7 +17460,7 @@
       }
       if (teamMode) {
         /* 선수 칸에도 개인 합계를 채웁니다 (선수 3명 합 = 맨 아래 팀 합계) */
-        var pt = sbPlayerTotal(p, games, pi === r.minusOwner ? r.minusOnce : 0, sbMinusOnceTeam(r.team));
+        var pt = sbPlayerTotal(p, games, 0, sbMinusOnceTeam(r.team));
         tr.appendChild(el("td", "sbp-tot sbp-itot" + (pt.entered ? "" : " sbp-empty"), pt.entered ? sbFmt(pt.total) : "–"));
       } else {
         tr.appendChild(el("td", "sbp-tot", r.entered ? sbFmt(r.total) : "–"));
@@ -18846,7 +18846,6 @@
         if (has) { psum += Number(v) + (sbMinusOnceTeam(r.team) ? sbPlusHandicap(p) : sbEffectiveHandicap(p)); pany = true; }
         tr.appendChild(el("td", has ? "" : "none", has ? sbFmt(Number(v)) : "–"));
       }
-      if (pany && pi === r.minusOwner) psum += r.minusOnce || 0;
       tr.appendChild(el("td", "cs" + (pany ? "" : " none"), pany ? sbFmt(psum) : "–"));
       tbody.appendChild(tr);
     });
@@ -20436,7 +20435,7 @@
         var has = (v !== null && v !== undefined && v !== "");
         tr.appendChild(dspTd("numv gv" + (has ? "" : " off"), has ? sbFmt(v) : "–"));
       }
-      var pt = sbPlayerTotal(p, games, pi === r.minusOwner ? r.minusOnce : 0, sbMinusOnceTeam(r.team));
+      var pt = sbPlayerTotal(p, games, 0, sbMinusOnceTeam(r.team));
       tr.appendChild(dspTd("numv csum" + (pt.entered ? "" : " off"), pt.entered ? sbFmt(pt.total) : "–"));
       tb.appendChild(tr);
     });
