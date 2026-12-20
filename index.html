@@ -7262,23 +7262,31 @@
     return [{ page: page }];
   }
 
-  /* 캡슐: 3인조·2인조·혼성 전체 참가자를 이름 기준 중복 제거해 전부 넣습니다 */
+  /* 캡슐: 3인조·2인조·혼성 전체 참가자를 이름·기본 클럽 기준 중복 제거해 전부 넣습니다 */
   function capsuleAllPlayers() {
     var map = {}, out = [];
+    function baseClub(c) {
+      var s = String(c || "").trim();
+      if (!s || s === "소속없음") return "";
+      return s.replace(/\s*\d+팀$/i, "").replace(/[A-Za-z0-9]+$/, "").trim() || s;
+    }
     function add(name, club, avg) {
       name = String(name || "").trim();
       if (!name || isPendingName(name)) return;
       var key = name.replace(/\s+/g, "");
       var clubT = String(club || "").trim();
-      /* 동명이인(클럽이 다른 같은 이름)은 따로 넣습니다. 클럽을 모르는 쪽(스카치)은 기존 사람으로 봅니다 */
+      if (clubT === "소속없음") clubT = "";
+      var clubB = baseClub(clubT);
+      /* 동명이인(기본 클럽이 다른 같은 이름)은 따로 넣습니다. 클럽을 모르는 쪽(스카치)이나 B·C팀은 같은 클럽으로 봅니다 */
       var exist = null;
       out.forEach(function (x) {
         if (exist) return;
         if (x.name.replace(/\s+/g, "") !== key) return;
-        if (!x.club || !clubT || x.club === clubT) exist = x;
+        var xB = baseClub(x.club);
+        if (!xB || !clubB || xB === clubB) exist = x;
       });
       if (exist) {
-        if (!exist.club && clubT) exist.club = clubT;
+        if ((!exist.club && clubT) || (clubT && clubT === clubB && exist.club !== clubB)) exist.club = clubT;
         if (exist.avg == null && avg != null) exist.avg = avg;
         return;
       }
