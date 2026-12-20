@@ -4676,6 +4676,8 @@
     trio3Avg: {},
     /* 🎳 추가접수: 이 시간 전에는 ‘오픈 예정’, 사이에는 ‘접수 중’, 지나면 ‘마감’ */
     extra: { openAt: "2026-12-14T09:00", closeAt: "2026-12-15T18:00" },
+    /* ⏰ 종목별 접수 기간 — 비워 두면 제한 없음. 기간 밖이면 그 종목 명단이 자동으로 잠깁니다 */
+    eventPeriods: { trio12: { openAt: "", closeAt: "" }, trio3: { openAt: "", closeAt: "" }, scotch: { openAt: "", closeAt: "" }, mixed: { openAt: "", closeAt: "" } },
     /* 🗑 관리자가 저장해서 뺀 기본 종목의 키 — 여기 들어 있는 종목은 다시 살리지 않습니다 */
     removed: [],
     tabs: BUILTIN_ORDER.map(function (k) {
@@ -4758,6 +4760,14 @@
         openAt: cfgStr(s.extra && s.extra.openAt).trim() || DEFAULT_CONFIG.extra.openAt,
         closeAt: cfgStr(s.extra && s.extra.closeAt).trim() || DEFAULT_CONFIG.extra.closeAt
       },
+      eventPeriods: (function (v) {
+        var out = {};
+        ["trio12", "trio3", "scotch", "mixed"].forEach(function (k) {
+          var e = (v && typeof v === "object" && v[k] && typeof v[k] === "object") ? v[k] : {};
+          out[k] = { openAt: cfgStr(e.openAt).trim(), closeAt: cfgStr(e.closeAt).trim() };
+        });
+        return out;
+      })(s.eventPeriods),
       /* 🏆 실시간 순위: 3인조 묶음 + 종목별 게임 수(2게임 기본, 3게임 선택)
          저장값이 없거나 2·3이 아니면 기본 2게임으로 되돌립니다.
          · clubMinus: 클럽별 마이너스 핸디 일괄 적용
@@ -10257,15 +10267,31 @@
      잠금 해제 자체는 관리자·상주임원만 가능합니다. */
   var ROSTER_LOCK_KEYS = ["trio12", "trio3", "scotch", "mixed"];
   var ROSTER_LOCK_LABEL = { trio12: "3인조 1·2조", trio3: "3인조 3조", scotch: "2인조 스카치", mixed: "혼성" };
+  /* ⏰ 종목별 접수 기간: 기간을 정해 둔 종목은 오픈 전·마감 후 명단이 자동으로 잠깁니다.
+     기간을 비워 두면 제한이 없습니다(기존 대회 데이터는 그대로 열려 있습니다). */
+  function eventPeriodPhase(key) {
+    var e = CONFIG && CONFIG.eventPeriods && CONFIG.eventPeriods[key];
+    if (!e || (!e.openAt && !e.closeAt)) return "open";
+    var now = Date.now();
+    var open = e.openAt ? new Date(e.openAt).getTime() : NaN;
+    var close = e.closeAt ? new Date(e.closeAt).getTime() : NaN;
+    if (isFinite(open) && now < open) return "before";
+    if (isFinite(close) && now > close) return "closed";
+    return "open";
+  }
   function rosterLockOn(key) {
     var lk = CONFIG && CONFIG.rosterLocks;
     if (!key) return ROSTER_LOCK_KEYS.some(function (k) { return rosterLockOn(k); });
+    if (eventPeriodPhase(key) !== "open") return true;
     if (lk && typeof lk === "object") return lk[key] === true;
     return !!(CONFIG && CONFIG.rosterLocked === true);
   }
   function rosterLockedForMe(key) { return rosterLockOn(key); }   /* 🔒 역할 불문 — 잠그면 본인도 못 고칩니다 */
   function lockNoticeText(key) {
     var label = key && ROSTER_LOCK_LABEL[key] ? ROSTER_LOCK_LABEL[key] + " 명단이" : "명단이";
+    var phase = key ? eventPeriodPhase(key) : "open";
+    if (phase === "before") return "⏰ " + label + " 아직 접수 오픈 전이에요 — 대회설정 정원·접수에서 기간을 바꿀 수 있어요";
+    if (phase === "closed") return "⏰ " + label + " 접수 마감돼 잠겼어요 — 대회설정 정원·접수에서 기간을 늘리면 다시 열립니다";
     return "🔒 " + label + " 잠겨 있어요 — 고치려면 관리자·상주임원이 잠금을 먼저 풀어야 해요";
   }
   /* 지금 편집창이 고치는 종목의 잠금 키 */
@@ -15144,6 +15170,20 @@
       + (closeTx ? "" : "")));
     ex.appendChild(el("div", "cfg-card-p", "오픈·마감 일시는 📝 추가접수·게시판 화면 위 기간 배지 옆 ✏️에서 바꿉니다. 여기서는 보기만 합니다."));
     pane.appendChild(ex);
+
+    /* ⏰ 종목별 접수 기간 — 비워 두면 제한 없음, 기간 밖이면 그 종목 명단이 자동으로 잠깁니다 */
+    if (!cfgDraft.eventPeriods || typeof cfgDraft.eventPeriods !== "object") cfgDraft.eventPeriods = {};
+    var ep = el("div", "cfg-card");
+    ep.appendChild(el("div", "cfg-card-h", "⏰ 종목별 접수 기간"));
+    ep.appendChild(el("div", "cfg-card-p", "종목마다 접수 시작·마감을 따로 정합니다. 비워 두면 제한이 없고, 마감 시간이 지나면 그 종목 명단이 자동으로 잠깁니다."));
+    [["trio12", "3인조 1·2조"], ["trio3", "3인조 3조"], ["scotch", "2인조 스카치"], ["mixed", "혼성"]].forEach(function (pair) {
+      var k = pair[0];
+      if (!cfgDraft.eventPeriods[k]) cfgDraft.eventPeriods[k] = { openAt: "", closeAt: "" };
+      var g2 = cfgGrid(ep, "two");
+      cfgField(g2, pair[1] + " 접수 시작", cfgDraft.eventPeriods[k].openAt, function (v) { cfgDraft.eventPeriods[k].openAt = v; }, { type: "datetime-local" });
+      cfgField(g2, pair[1] + " 접수 마감", cfgDraft.eventPeriods[k].closeAt, function (v) { cfgDraft.eventPeriods[k].closeAt = v; }, { type: "datetime-local" });
+    });
+    pane.appendChild(ep);
   }
 
   /* ---------- 클럽 목록 ---------- */
@@ -15539,6 +15579,7 @@
     if (JSON.stringify(prev.caps || {}) !== JSON.stringify(next.caps || {})) parts.push("조별 정원");
     if (String(prev.scotchDeadline || "") !== String(next.scotchDeadline || "")) parts.push("스카치 마감");
     if (JSON.stringify(prev.extra || {}) !== JSON.stringify(next.extra || {})) parts.push("추가접수 기간");
+    if (JSON.stringify(prev.eventPeriods || {}) !== JSON.stringify(next.eventPeriods || {})) parts.push("종목별 접수 기간");
     if (JSON.stringify(prev.rosterLocks || {}) !== JSON.stringify(next.rosterLocks || {})) parts.push("조별 명단 잠금");
     if (JSON.stringify(prev.trio3Avg || {}) !== JSON.stringify(next.trio3Avg || {})) parts.push("3조 에버");
     if (JSON.stringify(prev.tabs || []) !== JSON.stringify(next.tabs || []) || JSON.stringify(prev.removed || []) !== JSON.stringify(next.removed || [])) parts.push("탭·메뉴 구성");
@@ -15554,7 +15595,7 @@
     /* 설정창을 열어 둔 사이 다른 사람이 바꾼 잠금·3조 에버·스코어보드 설정은,
        이 창에서 직접 건드리지 않았으면 최신 값 그대로 둡니다 (옛 값으로 덮기 방지) */
     if (cfgDraft && cfgBase && CONFIG) {
-      ["rosterLocks", "rosterLocked", "trio3Avg", "display", "scoreboard", "clubs"].forEach(function (k) {
+      ["rosterLocks", "rosterLocked", "trio3Avg", "display", "scoreboard", "clubs", "eventPeriods"].forEach(function (k) {
         if (CONFIG[k] !== undefined && JSON.stringify(cfgDraft[k]) === JSON.stringify(cfgBase[k])) cfgDraft[k] = clone(CONFIG[k]);
       });
     }
