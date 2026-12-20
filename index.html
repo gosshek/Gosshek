@@ -7286,11 +7286,11 @@
         if (!xB || !clubB || xB === clubB) exist = x;
       });
       if (exist) {
-        if ((!exist.club && clubT) || (clubT && clubT === clubB && exist.club !== clubB)) exist.club = clubT;
+        if (clubB && exist.club !== clubB) exist.club = clubB;
         if (exist.avg == null && avg != null) exist.avg = avg;
         return;
       }
-      var p = { name: name, club: clubT, avg: avg == null ? null : avg };
+      var p = { name: name, club: clubB, avg: avg == null ? null : avg };
       map[key] = p;
       out.push(p);
     }
