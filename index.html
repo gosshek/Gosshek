@@ -5416,14 +5416,14 @@
   function sbEffectiveHandicap(p) {
     return Number(p && p.handicap) || 0;
   }
-  /* 개인 마이너스 핸디를 팀 합계에서 한 번만 차감하는 규칙은 **3인조 1·2조(분기 시상팀 -30·-20·-10)**만입니다.
-     · 3인조 1·2조: 플러스는 선수별·게임마다, 개인 마이너스는 팀 합계에서 한 번만(여러 명 칸에 넣어도 가장 큰 마이너스 하나만).
-     · 3인조 3조  : 플러스·마이너스 모두 선수별·게임마다(2게임 → 두 번) — 1·2조의 '게임마다 핸디'와 통합.
-     · 2인조 스카치·혼성 등 다른 종목: 플러스·마이너스 모두 선수별·게임마다.
-     · 클럽 마이너스 핸디(🏆 일괄 적용, sbClubMinusRuleFor)는 3인조 전 조(1·2·3조)에서 팀 합계 한 번 차감(sbCalc). */
+  /* 마이너스 핸디는 **전 종목**에서 마지막 최종점수에서 한 번만 차감합니다(2026-12-20 확정).
+     · 플러스 핸디: 선수별·게임마다 그대로 더합니다.
+     · 개인 마이너스(-30·-20·-10 등): 게임별 점수에는 넣지 않고, 팀/선수 최종 합계에서
+       한 번만 뺍니다(여러 명 칸에 넣어도 가장 큰 마이너스 하나만).
+     · 클럽 마이너스 핸디(🏆 일괄 적용, sbClubMinusRuleFor)도 3인조에서 최종 합계 한 번 차감이며,
+       직접 넣은 마이너스와 겹치면 더 큰 하나만 적용해 이중 차감하지 않습니다. */
   function sbMinusOnceTeam(team) {
-    if (!team || team.event !== "trio") return false;
-    return String(team.group) !== "3";
+    return !!team;
   }
   function sbPlusHandicap(p) {
     return Math.max(0, sbEffectiveHandicap(p));
@@ -17107,13 +17107,11 @@
     return out;
   }
 
-  /* 팀 합계 계산 — 조·종목마다 핸디 방식이 다릅니다.
-     · 3인조 1·2조: 플러스는 선수별·게임마다, 개인 마이너스(-30·-20·-10)는 팀 합계에서 한 번만.
-     · 3인조 3조  : 플러스·마이너스 모두 선수별·게임마다 (1·2조의 게임마다 핸디·마이너스 규칙과 통합).
-     · 스카치·혼성 등 다른 종목: 플러스·마이너스 모두 선수별·게임마다.
-     · 클럽 마이너스 핸디(🏆 일괄 적용)는 3인조 전 조에서 팀 합계 한 번 차감 — 1·2조는 직접 넣은 팀 마이너스와
-       더 큰(더 낮은) 하나만 이중 차감 없이, 3조는 개인 핸디(게임마다)와 별도로 클럽 마이너스만 한 번.
-     · r.hc 는 팀 전체 핸디(원점수 합 + r.hc = 팀 합계)입니다. */
+  /* 팀 합계 계산 — 전 종목 같은 방식입니다(2026-12-20 확정).
+     · 플러스 핸디는 선수별·게임마다 더합니다.
+     · 마이너스 핸디(개인·클럽)는 게임별 점수에 넣지 않고 마지막 최종점수에서 한 번만 뺍니다.
+       직접 넣은 마이너스와 클럽 마이너스가 겹치면 더 큰(더 낮은) 하나만 적용합니다.
+     · r.hc 는 팀 전체 핸디(원점수 합 + r.hc = 최종점수)입니다. */
   function sbCalc(team) {
     var games = sbGamesFor(team.event);
     var minusOnceMode = sbMinusOnceTeam(team);
@@ -17135,16 +17133,14 @@
     });
     var total = 0, hc = 0;
     for (var i = 0; i < games; i++) { total += per[i].total; hc += per[i].hc; }
-    /* 3인조: 팀 합계에서 한 번 빼는 마이너스 = 직접 넣은 팀 마이너스와 클럽 마이너스 중
+    /* 최종점수에서 한 번 빼는 마이너스 = 직접 넣은 마이너스와 클럽 마이너스 중
        더 큰(더 낮은) 하나만 — 이중 차감 없음. 클럽 마이너스(예스 -30)는 예스·예스B·예스C
-       팀 전체에 자동으로 걸리고, 개인 플러스 핸디는 게임마다 그대로 더해집니다.
-       3조는 개인 핸디(플러스·마이너스)를 이미 게임마다 반영하므로 클럽 마이너스만 팀 합계에서 한 번 뺍니다. */
+       팀 전체에 자동으로 걸리고, 개인 플러스 핸디는 게임마다 그대로 더해집니다. */
     var manualMinus = minusOnceMode ? sbTeamMinusHandicap(players) : 0;
     var cmRule = sbClubMinusRuleFor(team);
     var clubMinus = cmRule ? cmRule.value : 0;
-    var teamMinus = minusOnceMode ? Math.min(manualMinus, clubMinus)
-      : ((clubOnceMode && clubMinus < 0) ? clubMinus : 0);
-    var clubUsed = !!(clubOnceMode && clubMinus < 0 && (minusOnceMode ? clubMinus <= manualMinus : true));
+    var teamMinus = Math.min(manualMinus, clubMinus);
+    var clubUsed = !!(clubOnceMode && clubMinus < 0 && clubMinus <= manualMinus);
     var minusOnce = (entered && teamMinus < 0) ? teamMinus : 0;
     total += minusOnce;
     hc += minusOnce;
@@ -17155,7 +17151,7 @@
     }
     return {
       team: team, players: players, per: per, total: total, hc: hc, entered: entered,
-      minusOnce: minusOnce, minusOwner: (minusOnceMode || clubOnceMode) ? owner : -1,
+      minusOnce: minusOnce, minusOwner: owner,
       minusOnceMode: minusOnceMode,
       clubMinus: clubMinus, clubMinusGroups: cmRule ? cmRule.groups : null, manualMinus: manualMinus, teamMinus: teamMinus,
       clubMinusUsed: !!(clubUsed && entered)
@@ -17164,8 +17160,7 @@
 
   /* ---------- 동점 처리(타이브레이커) — 총합계가 같을 때 ----------
      ① 총 핸디(r.hc)가 작은(더 낮은) 쪽 우선: -30 > 0 > +15 (핸디 받은 쪽이 짐)
-        · 3인조는 클럽 마이너스·(1·2조) 팀 마이너스가 팀 합계에서 한 번 차감된 실제 팀 핸디(r.hc)
-          · 3조는 개인 핸디(플러스·마이너스)를 게임마다 반영한 뒤 클럽 마이너스만 한 번 차감
+        · 전 종목 마이너스는 최종점수에서 한 번만 차감된 실제 팀 핸디(r.hc)
      ② 단판 최고점(하이)이 높은 쪽 우선
         · 팀전(3인조·2인조 스카치) = 설정된 게임 중 한 게임 팀 원점수 합계(per[].raw)의 최댓값
         · 개인전(혹성 나인핀) = 한 게임 개인의 원점수 최댓값 (1인 팀이라 per[].raw 와 같음)
@@ -17390,11 +17385,9 @@
   }
 
   /* 선수 한 명의 개인 합계.
-     · 3인조 1·2조(minusOnceMode): 게임별 (원점수 + 플러스 핸디) 합 + 마이너스 한 번
-       (minusOnce 는 팀 마이너스를 얹을 선수에게만 넘깁니다 — 직접 넣은 마이너스 또는 클럽 마이너스).
-     · 3인조 3조·스카치·혼성: 게임별 (원점수 + 핸디 전체) 합 — 마이너스도 게임마다
-       (3조의 클럽 마이너스만 minusOnce 로 한 번).
-     선수 개인 합계를 다 더하면 팀 합계와 맞습니다. */
+     · 전 종목: 게임별 (원점수 + 플러스 핸디) 합, 마이너스는 최종 합계에서 한 번만
+       (minusOnce 는 마이너스를 얹을 선수에게만 넘깁니다 — 직접 넣은 마이너스 또는 클럽 마이너스).
+     선수 개인 합계를 다 더하면 팀 최종점수와 맞습니다. */
   function sbPlayerTotal(p, games, minusOnce, minusOnceMode) {
     var hc = minusOnceMode ? sbPlusHandicap(p) : sbEffectiveHandicap(p), total = 0, entered = false;
     for (var gi = 0; gi < games; gi++) {
@@ -17465,7 +17458,7 @@
     if (teamMode) {
       var sr = document.createElement("tr");
       sr.className = "sbp-sum";
-      sr.appendChild(el("td", "sbp-sumlabel", "팀 합계"));
+      sr.appendChild(el("td", "sbp-sumlabel", r.minusOnce ? "최종 합계 (" + r.minusOnce + ")" : "팀 합계"));
       sr.appendChild(el("td", "sbp-no", ""));
       var sumHc = r.entered ? r.hc : (r.clubMinus || 0);
       var sumHcTxt = sumHc !== 0 ? sbHcText(sumHc) : (((!!r.clubMinus || sbAnyPlayerHandicap(r.players)) && r.entered) ? "0" : "–");
@@ -17828,7 +17821,7 @@
     });
     page.appendChild(grid);
     var foot = el("div", "sbp-foot");
-    foot.appendChild(el("div", "sbp-note", "※ 게임 점수는 원점수 합계 · 총점은 핸디 포함(3인조 1·2조 개인 마이너스·3인조 클럽 마이너스만 팀 합계에서 한 번, 3조·스카치·혼성 핸디는 게임마다) · 혼성 나인핀은 팀장 1명 점수"));
+    foot.appendChild(el("div", "sbp-note", "※ 게임 점수는 원점수 합계 · 총점은 최종점수(플러스 핸디는 게임마다, 마이너스 핸디는 최종점수에서 한 번만 차감) · 혼성 나인핀은 팀장 1명 점수"));
     foot.appendChild(el("div", "sbp-pageno", "전체 순위 · 1 / 1쪽 (가로 A4)"));
     page.appendChild(foot);
     stage.appendChild(page);
@@ -18849,7 +18842,7 @@
 
     var tfoot = document.createElement("tfoot");
     var ftr = document.createElement("tr");
-    ftr.appendChild(el("td", "c-nm", "팀 합계"));
+    ftr.appendChild(el("td", "c-nm", r.minusOnce ? "최종 합계 (" + r.minusOnce + ")" : "팀 합계"));
     /* 점수 입력 전에도 클럽 마이너스 핸디가 연결된 것으로 보이게 핸디 칸에 표시.
        플러스 핸디와 합쳐 0이 되어도(예: +15×2게임 + 클럽 -30) 클럽 마이너스가 걸린 팀은 ‘0’으로 보여 줍니다 */
     var footHc = r.entered ? r.hc : (r.clubMinus || 0);
@@ -19364,7 +19357,8 @@
     }
   }
   function sbFootSumText(c) {
-    return "현재 입력 팀 합계: " + sbFmt(c.entered ? c.total : 0) + "점";
+    return "현재 입력 팀 최종점수: " + sbFmt(c.entered ? c.total : 0) + "점" +
+      (c.minusOnce ? " (마이너스 " + c.minusOnce + " 한 번 차감)" : "");
   }
 
   function sbRecalcLive() {
@@ -19379,7 +19373,8 @@
     var fEl = document.getElementById("scoreFootSum");
     if (fEl) {
       fEl.hidden = false;
-      fEl.innerHTML = "현재 입력 팀 합계: <b>" + sbFmt(c.entered ? c.total : 0) + "점</b>";
+      fEl.innerHTML = "현재 입력 팀 최종점수: <b>" + sbFmt(c.entered ? c.total : 0) + "점</b>" +
+        (c.minusOnce ? " (마이너스 " + c.minusOnce + " 한 번 차감)" : "");
     }
     paintScoreErr(sbScoreErrors());
     var rank = sbPreviewRank(SB_EDIT_KEY);
@@ -20435,8 +20430,8 @@
     });
     var sr = document.createElement("tr");
     sr.className = "tsum";
-    sr.appendChild(dspTd("tslab", "합계"));
-    var hcSum = r.entered ? (r.hc || 0) : (r.clubMinus || 0);   /* 팀 전체 핸디 (3인조 마이너스·클럽 마이너스는 한 번, 다른 종목은 게임마다) */
+    sr.appendChild(dspTd("tslab", r.minusOnce ? "최종 (" + r.minusOnce + ")" : "합계"));
+    var hcSum = r.entered ? (r.hc || 0) : (r.clubMinus || 0);   /* 팀 전체 핸디 (마이너스는 최종점수에서 한 번만) */
     var showHcSum = hcSum !== 0 || (r.entered && (!!r.clubMinus || sbAnyPlayerHandicap(r.players)));
     sr.appendChild(dspTd("numv hcv" + (showHcSum ? "" : " off"), (hcSum === 0 && showHcSum) ? "0" : sbHcText(hcSum)));
     for (var gj = 0; gj < games; gj++) {
