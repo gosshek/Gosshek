@@ -17363,6 +17363,7 @@
   var SB_EDIT_KEY = "";
   var SB_SHEET_MODE = "";
   var SB_DRAFT_PLAYERS = null;
+  var SB_SECOND_KEY = ""; /* 📷 두 팀 사진 입력 — 같이 넣을 상대 팀 키 */
   var SB_SET_DRAFT = null;
   var sbRtTimer = null;
 
@@ -19452,6 +19453,7 @@
       return;
     }
     SB_EDIT_KEY = teamKey;
+    SB_SECOND_KEY = "";
     SB_SHEET_MODE = "input";
     SB_DRAFT_PLAYERS = null;
     renderScoreInputSheet();
@@ -19600,11 +19602,12 @@
     scoreSubEl.textContent = sbTeamSub(team) + " · " + games + "게임";
     if (scoreHintEl) scoreHintEl.innerHTML = "";
     scoreSaveEl.disabled = false;
-    scoreSaveEl.textContent = "💾 저장";
+    scoreSaveEl.textContent = SB_SECOND_KEY ? "💾 두 팀 저장" : "💾 저장";
 
     scoreBodyEl.innerHTML = "";
     /* 📷 사진으로 점수 넣기 — OCR은 버튼 눌렀을 때만 불러옵니다(저사양). 자동 저장 없음, 확인 후 저장 */
-    var photoBtn = el("button", "sb-photo-btn", "📷 사진으로 점수 넣기");
+    var secondTeam0 = SB_SECOND_KEY ? sbFindTeam(SB_SECOND_KEY) : null;
+    var photoBtn = el("button", "sb-photo-btn", secondTeam0 ? "📷 사진으로 두 팀 넣기" : "📷 사진으로 점수 넣기");
     photoBtn.type = "button";
     photoBtn.style.cssText = "width:100%;min-height:52px;margin:10px 0 4px;border:0;border-radius:14px;background:#e8f3ff;color:#1b64da;font-size:16px;font-weight:800;cursor:pointer";
     var photoInput = document.createElement("input");
@@ -19620,6 +19623,38 @@
     scoreBodyEl.appendChild(photoBtn);
     scoreBodyEl.appendChild(photoInput);
     scoreBodyEl.appendChild(photoStatus);
+    /* 📷 레인 두 팀이 한 사진에 있으면 상대 팀을 골라 한 번에 넣습니다 */
+    var secWrap = el("div");
+    secWrap.style.cssText = "margin:8px 0 2px";
+    var secLabel = el("div", null, "상대 팀도 같이 넣을까요? (사진 한 장에 두 팀)");
+    secLabel.style.cssText = "font-size:14px;font-weight:700;margin:0 2px 6px";
+    secWrap.appendChild(secLabel);
+    var secSel = document.createElement("select");
+    secSel.id = "sbSecondSel";
+    secSel.style.cssText = "width:100%;min-height:50px;border:1px solid #d1d6db;border-radius:12px;padding:0 12px;font-size:16px;background:#fff";
+    var opt0 = document.createElement("option");
+    opt0.value = ""; opt0.textContent = "한 팀만 넣기";
+    secSel.appendChild(opt0);
+    var secList = team.key.indexOf("mixedteam:") === 0
+      ? (sbMixedTeamList(games) || []).map(function (r) { return r.team; })
+      : sbTeamList(team.event);
+    secList.filter(function (t) { return t.key !== team.key; })
+      .sort(function (a, b) { return ((a.group === team.group ? 0 : 1) - (b.group === team.group ? 0 : 1)); })
+      .forEach(function (t) {
+        var o = document.createElement("option");
+        o.value = t.key;
+        o.textContent = sbTeamSub(t);
+        if (t.key === SB_SECOND_KEY) o.selected = true;
+        secSel.appendChild(o);
+      });
+    secSel.addEventListener("change", function () {
+      SB_DRAFT_PLAYERS = sbReadDraft();
+      SB_SECOND_KEY = secSel.value || "";
+      renderScoreInputSheet();
+    });
+    secWrap.appendChild(secSel);
+    scoreBodyEl.appendChild(secWrap);
+    if (secondTeam0) scoreBodyEl.appendChild(sbSecondSection(secondTeam0));
     sbPaintPlayerBlocks();
 
     var lt = el("div", "sb-livetotal");
@@ -19726,13 +19761,130 @@
     Array.prototype.forEach.call(scoreBodyEl.querySelectorAll(".sb-pblock"), function (b) {
       if (b.parentNode) b.parentNode.removeChild(b);
     });
-    var ref = scoreBodyEl.firstElementChild || null;
+    var ref = document.getElementById("sbSecondWrap") || scoreBodyEl.querySelector(".sb-livetotal") || null;
     var frag = document.createDocumentFragment();
     SB_DRAFT_PLAYERS.forEach(function (p, i) { frag.appendChild(sbPlayerBlock(team, p, i, games)); });
     scoreBodyEl.insertBefore(frag, ref);
     sbBindSheetInputs();
   }
 
+
+
+  /* 📷 상대 팀 입력 칸 — 첫 팀과 같은 모양, 저장할 때 두 팀 같이 저장합니다 */
+  function sbSecondSection(team2) {
+    var games2 = sbGamesFor(team2.event, team2.group);
+    var wrap = el("div");
+    wrap.id = "sbSecondWrap";
+    var head = el("div", null, "상대 팀 · " + sbTeamSub(team2));
+    head.style.cssText = "font-size:16px;font-weight:800;margin:16px 2px 8px;padding-top:14px;border-top:2px solid #e5e8eb";
+    wrap.appendChild(head);
+    sbPlayers(team2).forEach(function (p, i) {
+      var box = el("div", "sb-pblock2");
+      box.style.cssText = "background:#f9fafb;border:1px solid #e5e8eb;border-radius:14px;padding:10px;margin:0 0 8px";
+      var top = el("div");
+      top.style.cssText = "display:flex;gap:8px;align-items:center;margin-bottom:8px";
+      var nm = document.createElement("input");
+      nm.type = "text"; nm.value = p.name || ""; nm.placeholder = "선수 이름";
+      nm.setAttribute("data-name2", String(i));
+      nm.style.cssText = "flex:1;min-width:0;min-height:44px;border:1px solid #d1d6db;border-radius:10px;padding:0 10px;font-size:16px;font-weight:700";
+      top.appendChild(nm);
+      var hc = document.createElement("input");
+      hc.type = "text"; hc.setAttribute("inputmode", "numeric"); hc.maxLength = 3;
+      hc.value = p.handicap === null || p.handicap === undefined ? "" : String(p.handicap || "");
+      hc.placeholder = "핸디"; hc.setAttribute("data-hc2", String(i)); hc.setAttribute("data-hc", String(i));
+      hc.style.cssText = "width:76px;min-height:44px;border:1px solid #d1d6db;border-radius:10px;padding:0 8px;font-size:16px;text-align:center";
+      top.appendChild(hc);
+      box.appendChild(top);
+      var g = el("div");
+      g.style.cssText = "display:grid;gap:8px;grid-template-columns:repeat(" + Math.max(1, games2) + ",minmax(0,1fr))";
+      for (var gi = 0; gi < games2; gi++) {
+        var f = el("label");
+        f.appendChild(el("span", null, (gi + 1) + "게임"));
+        if (team2.event === "mixed") {
+          var row = el("div");
+          row.style.cssText = "display:flex;gap:4px;align-items:center";
+          var savedParts = (p.parts && Array.isArray(p.parts[gi])) ? p.parts[gi] : null;
+          for (var part = 0; part < 2; part++) {
+            if (part === 1) row.appendChild(el("b", null, "+"));
+            var pinp = document.createElement("input");
+            pinp.type = "text"; pinp.setAttribute("inputmode", "numeric"); pinp.setAttribute("pattern", "[0-9]*");
+            pinp.setAttribute("data-g2", i + "-" + gi + "-" + part);
+            pinp.setAttribute("data-game", String(gi));
+            pinp.style.cssText = "flex:1;min-width:0;min-height:52px;border:1px solid #d1d6db;border-radius:10px;font-size:20px;font-weight:800;text-align:center";
+            var pv = savedParts ? savedParts[part] : (part === 0 ? p["g" + (gi + 1)] : null);
+            pinp.value = (pv === null || pv === undefined) ? "" : String(pv);
+            pinp.placeholder = part === 0 ? "①" : "②";
+            row.appendChild(pinp);
+          }
+          f.appendChild(row);
+        } else {
+          var inp = document.createElement("input");
+          inp.type = "text"; inp.setAttribute("inputmode", "numeric"); inp.setAttribute("pattern", "[0-9]*");
+          inp.maxLength = 3;
+          inp.setAttribute("data-g2", i + "-" + gi);
+          inp.setAttribute("data-game", String(gi));
+          inp.style.cssText = "width:100%;min-height:52px;border:1px solid #d1d6db;border-radius:10px;font-size:20px;font-weight:800;text-align:center;box-sizing:border-box";
+          var val = p["g" + (gi + 1)];
+          inp.value = (val === null || val === undefined) ? "" : String(val);
+          inp.placeholder = "-";
+          f.appendChild(inp);
+        }
+        g.appendChild(f);
+      }
+      box.appendChild(g);
+      wrap.appendChild(box);
+    });
+    return wrap;
+  }
+
+  function sbReadSecondDraft() {
+    var team2 = SB_SECOND_KEY ? sbFindTeam(SB_SECOND_KEY) : null;
+    if (!team2) return null;
+    var games2 = sbGamesFor(team2.event, team2.group);
+    var stored = (SCORES[team2.key] && Array.isArray(SCORES[team2.key].players)) ? SCORES[team2.key].players : [];
+    var out = [];
+    Array.prototype.forEach.call(scoreBodyEl.querySelectorAll(".sb-pblock2"), function (b) {
+      var nameInp = b.querySelector("[data-name2]");
+      var hcInp = b.querySelector("[data-hc2]");
+      var pname = nameInp ? String(nameInp.value || "").trim() : "";
+      var isTrio3 = team2.event === "trio" && Number(team2.group) === 3;
+      var p = {
+        name: pname,
+        handicap: Math.max(-99, Math.min(99, Number(hcInp && hcInp.value) || 0)),
+        avg: isTrio3 ? trio3AvgOf(pname, team2.club) : ""
+      };
+      if (team2.event === "mixed") {
+        p.parts = [];
+        for (var gi = 0; gi < games2; gi++) {
+          var pair = [], anyPart = false, partSum = 0;
+          for (var part = 0; part < 2; part++) {
+            var pInp = b.querySelector('[data-g2="' + out.length + "-" + gi + "-" + part + '"]');
+            var pv = pInp ? String(pInp.value || "").trim() : "";
+            if (pv === "") pair.push(null);
+            else { var pn = Math.max(0, Number(pv) || 0); pair.push(pn); partSum += pn; anyPart = true; }
+          }
+          p.parts.push(pair);
+          p["g" + (gi + 1)] = anyPart ? partSum : null;
+        }
+      } else {
+        for (var gi2 = 0; gi2 < games2; gi2++) {
+          var gInp = b.querySelector('[data-g2="' + out.length + "-" + gi2 + '"]');
+          var v = gInp ? String(gInp.value || "").trim() : "";
+          p["g" + (gi2 + 1)] = v === "" ? null : Math.max(0, Math.min(300, Number(v) || 0));
+        }
+      }
+      var prev = stored[out.length] || {};
+      if (team2.event === "mixed" && Array.isArray(prev.parts)) {
+        for (var gi3 = games2; gi3 < prev.parts.length; gi3++) p.parts[gi3] = prev.parts[gi3];
+      }
+      for (var gi4 = games2; gi4 < 3; gi4++) {
+        var keep = sbNum(prev["g" + (gi4 + 1)]);
+        if (keep !== null) p["g" + (gi4 + 1)] = keep;
+      }
+      out.push(p);
+    });
+    return { team: team2, players: out };
+  }
 
   /* 📷 점수 사진 OCR — Tesseract.js를 눌렀을 때만 lazy load. 읽은 값은 입력칸에만 채우고 저장은 사람이 확인 후 */
   var sbOcrLoading = null;
@@ -19762,7 +19914,6 @@
     });
   }
   function sbPhotoFill(text, team, games) {
-    var players = SB_DRAFT_PLAYERS || [];
     var lines = String(text || "").split(/\n+/);
     var maxScore = team.event === "mixed" ? 999 : 300;
     var filled = 0, missed = [];
@@ -19771,31 +19922,47 @@
       while ((m = re.exec(line))) { var n = parseInt(m[0], 10); if (n >= 0 && n <= maxScore) out.push(n); }
       return out;
     }
-    players.forEach(function (pl, i) {
-      var name = String(pl.name || "").replace(/\s+/g, "");
-      var nums = null;
-      if (name) {
-        for (var li = 0; li < lines.length; li++) {
-          if (lines[li].replace(/\s+/g, "").indexOf(name) >= 0) { nums = numsIn(lines[li]); break; }
+    /* 첫 팀 + 상대 팀(골랐으면) 선수 전원을 이름으로 맞춥니다 */
+    var targets = [{ team: team, games: games, players: SB_DRAFT_PLAYERS || [], second: false }];
+    var team2 = SB_SECOND_KEY ? sbFindTeam(SB_SECOND_KEY) : null;
+    if (team2) {
+      var d2 = sbReadSecondDraft();
+      targets.push({ team: team2, games: sbGamesFor(team2.event, team2.group), players: d2 ? d2.players : [], second: true });
+    }
+    function inputFor(t, i, gi) {
+      if (t.second) return scoreBodyEl.querySelector('[data-g2="' + i + "-" + gi + '"]') || scoreBodyEl.querySelector('[data-g2="' + i + "-" + gi + '-0"]');
+      return scoreBodyEl.querySelector('[data-g="' + i + "-" + gi + '"]') || scoreBodyEl.querySelector('[data-g="' + i + "-" + gi + '-0"]');
+    }
+    targets.forEach(function (t) {
+      t.players.forEach(function (pl, i) {
+        var name = String(pl.name || "").replace(/\s+/g, "");
+        var nums = null;
+        if (name) {
+          for (var li = 0; li < lines.length; li++) {
+            if (lines[li].replace(/\s+/g, "").indexOf(name) >= 0) { nums = numsIn(lines[li]); break; }
+          }
         }
-      }
-      if (!nums || !nums.length) { missed.push(pl.name || (i + 1) + "번"); return; }
-      for (var gi = 0; gi < games && gi < nums.length; gi++) {
-        var inp = scoreBodyEl.querySelector('[data-g="' + i + "-" + gi + '"]') || scoreBodyEl.querySelector('[data-g="' + i + "-" + gi + '-0"]');
-        if (inp) { inp.value = String(nums[gi]); inp.style.outline = "2px solid #f59e0b"; filled++; }
-      }
+        if (!nums || !nums.length) { missed.push((t.second ? t.team.name + " " : "") + (pl.name || (i + 1) + "번")); return; }
+        for (var gi = 0; gi < t.games && gi < nums.length; gi++) {
+          var inp = inputFor(t, i, gi);
+          if (inp) { inp.value = String(nums[gi]); inp.style.outline = "2px solid #f59e0b"; filled++; }
+        }
+      });
     });
-    /* 이름 매칭이 하나도 안 되면 숫자만 순서대로 채워봅니다 */
+    /* 이름 매칭이 하나도 안 되면 숫자만 두 팀 순서대로 채워봅니다(주황 표시, 확인 필수) */
     if (!filled) {
       var all = numsIn(text);
-      if (all.length >= players.length) {
+      var totalPlayers = targets.reduce(function (a, t) { return a + t.players.length; }, 0);
+      if (all.length >= totalPlayers) {
         missed = [];
         var k = 0;
-        players.forEach(function (pl, i) {
-          for (var gi = 0; gi < games && k < all.length; gi++, k++) {
-            var inp = scoreBodyEl.querySelector('[data-g="' + i + "-" + gi + '"]') || scoreBodyEl.querySelector('[data-g="' + i + "-" + gi + '-0"]');
-            if (inp) { inp.value = String(all[k]); inp.style.outline = "2px solid #f59e0b"; filled++; }
-          }
+        targets.forEach(function (t) {
+          t.players.forEach(function (pl, i) {
+            for (var gi = 0; gi < t.games && k < all.length; gi++, k++) {
+              var inp = inputFor(t, i, gi);
+              if (inp) { inp.value = String(all[k]); inp.style.outline = "2px solid #f59e0b"; filled++; }
+            }
+          });
         });
       }
     }
@@ -20151,6 +20318,8 @@
     }
     var players = sbReadDraft();
     var renamePairs = sbRenamePairs(team, players);
+    var second = sbReadSecondDraft();
+    var renamePairs2 = second ? sbRenamePairs(second.team, second.players) : [];
     SB_DRAFT_PLAYERS = players;
     var before = sbPreviewRank(team.key);
     var btn = scoreSaveEl;
@@ -20166,18 +20335,29 @@
         updated_by: currentUserId() || null,
         author_name: (profile && profile.display_name) || ""
       }];
+      if (second) body.push({
+        team_key: second.team.key,
+        group_no: second.team.group || 1,
+        team_name: second.team.name,
+        players: second.players,
+        updated_by: currentUserId() || null,
+        author_name: (profile && profile.display_name) || ""
+      });
       return supaFetch("/rest/v1/score_entries?on_conflict=team_key", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" },
         body: JSON.stringify(body)
       });
     }).then(function () {
-      try { writeAudit([{ action: "점수 저장", target: team.name, summary: "[점수] " + team.name + " 점수 저장" }], "edit"); } catch (e) {}
+      try { writeAudit([{ action: "점수 저장", target: team.name, summary: "[점수] " + team.name + (second ? " · " + second.team.name : "") + " 점수 저장" }], "edit"); } catch (e) {}
       SB_DRAFT_PLAYERS = null;
       closeModal(scoreModalEl);
       /* 이름이 바뀌었으면 명단·조편성·다른 점수 기록까지 같이 바꿉니다 */
-      var syncNames = renamePairs.length
+      var syncNames = (renamePairs.length || renamePairs2.length)
         ? sbPropagateRenames(team, renamePairs).then(function (n) {
+            if (!renamePairs2.length) return n;
+            return sbPropagateRenames(second.team, renamePairs2).then(function (n2) { return n + n2; });
+          }).then(function (n) {
             if (n) toast("이름 변경 " + n + "곳 연동 완료", 3200);
             return loadOverrides(true);
           }).catch(function (err) {
@@ -20186,12 +20366,12 @@
         : Promise.resolve();
       return syncNames.then(function () { return loadScores(true); }).then(function () {
         var after = sbPreviewRank(team.key);
-        toast("저장 완료 · " + team.name + " " + (after ? after + "위" : "순위 집계 전") +
+        toast("저장 완료 · " + team.name + (second ? " · " + second.team.name : "") + " " + (after ? after + "위" : "순위 집계 전") +
           (before && after && before !== after ? " (이전 " + before + "위)" : ""), 3200);
       });
     }).catch(function (err) {
       btn.disabled = false;
-      btn.textContent = "저장하고 순위표에 반영";
+      btn.textContent = second ? "💾 두 팀 저장" : "💾 저장";
       toast("저장하지 못했어요: " + sbErrText(err), 4200);
     });
   }
