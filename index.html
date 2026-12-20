@@ -19603,7 +19603,6 @@
     scoreSaveEl.textContent = "💾 저장";
 
     scoreBodyEl.innerHTML = "";
-    sbPaintPlayerBlocks();
     /* 📷 사진으로 점수 넣기 — OCR은 버튼 눌렀을 때만 불러옵니다(저사양). 자동 저장 없음, 확인 후 저장 */
     var photoBtn = el("button", "sb-photo-btn", "📷 사진으로 점수 넣기");
     photoBtn.type = "button";
@@ -19621,6 +19620,7 @@
     scoreBodyEl.appendChild(photoBtn);
     scoreBodyEl.appendChild(photoInput);
     scoreBodyEl.appendChild(photoStatus);
+    sbPaintPlayerBlocks();
 
     var lt = el("div", "sb-livetotal");
     var left = el("div");
