@@ -3344,6 +3344,26 @@
   .dsp-table[data-mixed="1"] td.ctm{white-space:nowrap}
   .dsp-table[data-mixed="1"] td.ctm .tnm{display:block;white-space:nowrap;overflow:hidden;text-overflow:clip;
     overflow-wrap:normal;word-break:keep-all;letter-spacing:-.045em;font-size:calc(var(--fs) * .96);line-height:1.12}
+  /* 팀명 크게 — 모니터에서 멀리서도 보이게, 칸도 넓혀 넘치지 않게 */
+  .dsp-table td.ctm{font-size:calc(var(--fs) * 1.38);letter-spacing:-.03em}
+  .dsp-table td.ctm .ttg{font-size:.5em}
+  .dsp-table[data-mixed="1"] td.ctm .tnm{font-size:calc(var(--fs) * 1.22)}
+  .dsp-table col.ctm{width:22.6%}
+  .dsp-table col.cpl{width:18.5%}
+  .dsp-table col.csm{width:14.4%}
+  .dsp-table[data-mixed="1"] col.ctm{width:30%}
+  .dsp-table[data-mixed="1"] col.cg{width:15%}
+  @media (min-width:768px){
+    .dsp-body[data-cols="4"] .dsp-table col.ctm{width:21%}
+    .dsp-body[data-cols="4"] .dsp-table col.cpl{width:17%}
+    .dsp-body[data-cols="4"] .dsp-table col.csm{width:17.5%}
+    .dsp-body[data-cols="4"] .dsp-table[data-mixed="1"] col.ctm{width:27%}
+    .dsp-body[data-cols="4"] .dsp-table[data-mixed="1"] col.csm{width:22%}
+  }
+  @media (max-width:767px){
+    .dsp-table td.ctm{font-size:calc(var(--fs) * 1.28)}
+    .dsp-table[data-mixed="1"] td.ctm .tnm{font-size:calc(var(--fs) * 1.12)}
+  }
   .dsp-set-btn{border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(25,31,40,.06)}
   .dsp-live{background:#e6f7ef;border-radius:999px;padding:.32em .7em}
   .dsp-live.off{background:#eef1f4}
