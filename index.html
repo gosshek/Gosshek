@@ -3365,6 +3365,10 @@
     .dsp-table td.ctm{font-size:calc(var(--fs) * 1.28)}
     .dsp-table[data-mixed="1"] td.ctm .tnm{font-size:calc(var(--fs) * 1.12)}
   }
+  /* 팀 경계선 — 합계(총점) 줄 아래를 검고 굵게, 등수 구분이 멀리서도 보이게 */
+  .dsp-table tr.tsum > td{border-bottom:3px solid #191f28 !important}
+  .dsp-table tbody tr.prow.t-first > td{border-top:0 !important}
+  .dsp-table tbody:first-of-type tr.prow.t-first > td{border-top:0 !important}
   .dsp-set-btn{border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(25,31,40,.06)}
   .dsp-live{background:#e6f7ef;border-radius:999px;padding:.32em .7em}
   .dsp-live.off{background:#eef1f4}
