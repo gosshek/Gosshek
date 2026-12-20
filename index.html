@@ -8050,9 +8050,25 @@
     return list.concat(["미기재"]);
   }
   function mgPickPool() {
-    var out = [];
-    MG.players.forEach(function (p) { if (!mgFind(p.pid)) out.push(p); });
-    return out;
+    /* pid는 명단 순서라 명단이 바뀌면 다른 사람과 겹칠 수 있습니다.
+       배정 판정은 이름+클럽+에버 키로 합니다(새 선수가 미배정에서 빠지는 문제 방지). */
+    var assigned = {};
+    MG.teams.forEach(function (t) { t.forEach(function (p) { assigned[p.key] = true; }); });
+    return MG.players.filter(function (p) { return !assigned[p.key]; });
+  }
+  var mgRefreshAt = 0;
+  /* 조편성을 열 때·선수 추가를 누를 때 최신 혼성 명단을 다시 불러옵니다.
+     폴링은 실시간 연결 중 60초 간격이라, 다른 기기에서 방금 추가한 선수가 안 보일 수 있습니다. */
+  function mgRefreshRoster() {
+    var now = Date.now();
+    if (now - mgRefreshAt < 4000) return;
+    mgRefreshAt = now;
+    try {
+      loadOverrides(true).then(function () {
+        if (mgSync()) { mgPaint(); if (MG.pick) mgPickPaint(); }
+        else if (MG.pick) mgPickPaint();
+      }).catch(function () {});
+    } catch (e) {}
   }
   function mgPickBucketPool(tab) {
     if (!tab || tab === "전체") return mgPickPool();
@@ -8064,7 +8080,9 @@
     if (ti == null || ti < 0 || ti >= MG_TEAMS) return;
     if (!MG.teams[ti]) MG.teams[ti] = [];
     MG.pick = { team: ti, tab: "전체", added: 0, q: "", sel: "", sels: {} };
+    mgSync();
     mgPickBuild();
+    mgRefreshRoster();
   }
   function mgPickClose() {
     if (MG.ui.pick && MG.ui.pick.parentNode) MG.ui.pick.parentNode.removeChild(MG.ui.pick);
@@ -8179,6 +8197,15 @@
       MG.ui.pickList.appendChild(el("div", "mgpick-none", q
         ? "‘" + MG.pick.q + "’ 와 맞는 선수가 없어요.\n다른 이름으로 검색하거나 검색어를 지워 주세요."
         : (left ? MG.pick.tab + " 구간에 남은 선수가 없어요.\n다른 구간을 눌러 주세요." : "모든 선수가 배정됐어요 🎉")));
+    }
+    if (q) {
+      MG.teams.forEach(function (t, tIdx) {
+        t.forEach(function (p) {
+          if ((p.name + " " + p.club).toLowerCase().indexOf(q) !== -1) {
+            MG.ui.pickList.appendChild(el("div", "mgpick-none", p.name + " 님은 이미 " + mgTeamNo(tIdx) + "에 배정돼 있어요."));
+          }
+        });
+      });
     }
     pool.forEach(function (p) {
       var sel = !!(MG.pick.sels && MG.pick.sels[p.pid]);
@@ -8656,6 +8683,7 @@
 
   function mgRender() {
     mgEnsurePlan();
+    mgRefreshRoster();
     mgPickClose();
     var wrap = el("div", "mg-wrap");
     /* 위쪽 보기 전환(에버별·클럽별·조편성)은 조편성 화면에서도 그대로 보여야 돌아갈 수 있습니다 */
