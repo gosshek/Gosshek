@@ -2009,6 +2009,10 @@
   .sb-scope{margin-top:6px;font-size:11.5px;font-weight:700;color:var(--text-muted);line-height:1.45;letter-spacing:-.01em}
   .sb-scope b{color:var(--text);font-weight:800}
   .sb-tools{display:flex;align-items:center;justify-content:stretch;gap:5px;margin-top:8px;flex-wrap:nowrap;width:100%}
+  .sb-tools .sb-bigset{height:52px !important;font-size:15px !important;font-weight:900;border-radius:14px;background:#3182f6;color:#fff;border:0}
+  .sb-tools .sb-display{height:52px !important;font-size:15px !important;font-weight:900;border-radius:14px}
+  .sb-quick{margin-top:8px;font-size:12.5px;font-weight:700;color:var(--text-muted);text-align:center;line-height:1.5}
+  #rolesBtn,#configBtn,#logBtn{opacity:.75;font-size:11px !important;padding:0 8px !important}
   .sb-tools .sb-set{flex:1 1 0;min-width:0;padding:0 5px;height:32px;font-size:12px;white-space:nowrap;justify-content:center;text-align:center}
   .sb-pdf-pair{display:contents}
   .sb-set{
@@ -4861,7 +4865,7 @@
             clubMinus[key] = { value: Math.max(-999, v), groups: groups };
           });
         }
-        return { scope: scope, games: gx(sc.games), scotchGames: gx(sc.scotchGames), mixedGames: gx(sc.mixedGames), clubMinus: clubMinus };
+        return { scope: scope, games: gx(sc.games), trio12Games: gx(sc.trio12Games), trio3Games: ("trio3Games" in sc ? gx(sc.trio3Games) : gx(sc.games)), scotchGames: gx(sc.scotchGames), mixedGames: gx(sc.mixedGames), clubMinus: clubMinus };
       })(s.scoreboard),
       display: (function (d) {
         d = (d && typeof d === "object") ? d : {};
@@ -17384,7 +17388,7 @@
     var scope = (c.scope === "each" || c.scope === "all") ? c.scope : "12_3";
     /* 게임 수는 종목마다 2게임(기본) 또는 3게임 — 이상한 값이면 2 */
     function gx(v) { return Math.round(Number(v)) === 3 ? 3 : 2; }
-    return { scope: scope, games: gx(c.games), scotchGames: gx(c.scotchGames), mixedGames: gx(c.mixedGames) };
+    return { scope: scope, games: gx(c.games), trio12Games: gx(c.trio12Games), trio3Games: ("trio3Games" in c ? gx(c.trio3Games) : gx(c.games)), scotchGames: gx(c.scotchGames), mixedGames: gx(c.mixedGames) };
   }
   function sbGamesFor(ev, group) {
     var c = sbConfig();
@@ -17395,8 +17399,8 @@
     if (ev === "trio" && group !== undefined && group !== null) {
       /* 3조만 따로 3게임일 수 있습니다 — 대회설정에서 3조를 3게임으로 바꿨거나
          실시간 순위 설정의 3인조 게임 수가 3이면 3조는 3게임, 1·2조는 설정대로 2게임 */
-      if (Number(group) === 3) return (tabFormat("trio3").games === 3 || c.games === 3) ? 3 : 2;
-      return tabFormat("trio12").games === 3 ? 3 : 2;
+      if (Number(group) === 3) return (tabFormat("trio3").games === 3 || c.trio3Games === 3) ? 3 : 2;
+      return (tabFormat("trio12").games === 3 || c.trio12Games === 3) ? 3 : 2;
     }
     return c.games;
   }
@@ -18997,21 +19001,30 @@
        인쇄 창 없이 .pdf 파일로 바로 다운로드합니다 */
     var tools = el("div", "sb-tools");
     if (isStaff()) {
-      var set = el("button", "sb-set", "⚙️ 설정");
+      var set = el("button", "sb-set sb-bigset", "⚙️ 게임 수·핸디·동점·공개·잠금");
       set.type = "button";
-      set.setAttribute("aria-label", "순위 집합 설정");
+      set.setAttribute("aria-label", "점수 설정 열기");
       set.addEventListener("click", openScoreSettings);
       tools.appendChild(set);
     }
     /* 📺 스코어보드 모드: 관리자·‘실시간 순위’ 권한을 받은 임원 — 새 탭으로 ?display=1 열기 */
     if (canOpenDisplay()) {
-      var dspBtn = el("button", "sb-set sb-display", "📺 스코어보드");
+      var dspBtn = el("button", "sb-set sb-display", "📺 전광판 라이브");
       dspBtn.type = "button";
       dspBtn.setAttribute("aria-label", "모니터용 스코어보드 화면을 새 탭으로 열기");
       dspBtn.addEventListener("click", openDisplay);
       tools.appendChild(dspBtn);
     }
     top.appendChild(tools);
+    if (isStaff()) {
+      var pubTab = null;
+      (CONFIG.tabs || []).forEach(function (t) { if (t.kind === "scoreboard") pubTab = t; });
+      var lockN = ROSTER_LOCK_KEYS.filter(function (k) { return CONFIG.rosterLocks && CONFIG.rosterLocks[k]; }).length;
+      top.appendChild(el("div", "sb-quick",
+        "1·2조 " + sbGamesFor("trio", 1) + "게임 · 3조 " + sbGamesFor("trio", 3) + "게임 · 스카치 " + sbGamesFor("scotch") + "게임 · 혼성 " + sbGamesFor("mixed") + "게임" +
+        " · 전광판 " + (pubTab && pubTab.adminOnly === false ? "공개" : "관리자 전용") +
+        " · 명단 잠금 " + lockN + "/4"));
+    }
 
     var mixedLoading = ev === "mixed" && !MG.loaded;
     var scopeText = ev === "trio"
@@ -20410,8 +20423,14 @@
     var cmMap = sbClubMinusMap();
     var cmDraft = {};
     Object.keys(cmMap).forEach(function (k) { cmDraft[k] = { value: cmMap[k].value, groups: cmMap[k].groups.slice() }; });
+    var pubTab0 = null;
+    (CONFIG.tabs || []).forEach(function (t) { if (t.kind === "scoreboard") pubTab0 = t; });
     SB_SET_DRAFT = {
-      scope: c.scope, games: c.games, scotchGames: c.scotchGames, mixedGames: c.mixedGames,
+      scope: c.scope, games: sbGamesFor("trio", 3), trio12Games: sbGamesFor("trio", 1), trio3Games: sbGamesFor("trio", 3),
+      scotchGames: c.scotchGames, mixedGames: c.mixedGames,
+      tieRule: sbTieRule(),
+      displayPublic: !!(pubTab0 && pubTab0.adminOnly === false),
+      locks: { trio12: !!(CONFIG.rosterLocks && CONFIG.rosterLocks.trio12), trio3: !!(CONFIG.rosterLocks && CONFIG.rosterLocks.trio3), scotch: !!(CONFIG.rosterLocks && CONFIG.rosterLocks.scotch), mixed: !!(CONFIG.rosterLocks && CONFIG.rosterLocks.mixed) },
       clubMinus: cmDraft,
       cmClub: cmChoices[0] || "",
       cmMinus: "30",
@@ -20424,8 +20443,8 @@
   function renderScoreSettingsSheet() {
     var d = SB_SET_DRAFT;
     if (!d) return;
-    scoreTitleEl.textContent = "⚙️ 순위 집계 설정";
-    scoreSubEl.textContent = "종목마다 게임 수를 고를 수 있어요(기본 2게임). 저장하면 모든 사람 화면에 바로 반영돼요.";
+    scoreTitleEl.textContent = "⚙️ 점수 설정";
+    scoreSubEl.textContent = "고르고 아래 저장 한 번이면 점수·순위·전광판·PDF에 바로 반영돼요.";
     if (scoreHintEl) scoreHintEl.innerHTML = "<b>상주임원(이사)·관리자 전용 설정</b>";
     scoreSaveEl.disabled = false;
     scoreSaveEl.textContent = "이 설정 저장";
@@ -20459,7 +20478,7 @@
       var row = el("div", "sb-gameset");
       row.appendChild(el("span", "sb-seclabel", label));
       var seg = el("div", "sb-seg");
-      var key = evId === "trio" ? "games" : (evId === "scotch" ? "scotchGames" : "mixedGames");
+      var key = evId === "trio12" ? "trio12Games" : (evId === "trio3" ? "trio3Games" : (evId === "scotch" ? "scotchGames" : "mixedGames"));
       opts.forEach(function (n) {
         var b = el("button", d[key] === n ? "on" : "", n + "게임");
         b.type = "button";
@@ -20475,14 +20494,53 @@
       row.appendChild(seg);
       scoreBodyEl.appendChild(row);
     }
-    gamesRow("trio", "3인조", [2, 3]);
+    gamesRow("trio12", "3인조 1·2조", [2, 3]);
+    gamesRow("trio3", "3인조 3조", [2, 3]);
     gamesRow("scotch", "2인조 스카치", [2, 3]);
     gamesRow("mixed", "혼성(나인핀)", [2, 3]);
     var gnote = el("div", "sb-preview");
-    var any3 = (d.games === 3 || d.scotchGames === 3 || d.mixedGames === 3);
+    var any3 = (d.trio12Games === 3 || d.trio3Games === 3 || d.scotchGames === 3 || d.mixedGames === 3);
     gnote.innerHTML = "합계 = <b>1게임 + 2게임" + (any3 ? " (+ 3게임)" : "") + " + 핸디</b> · 순위표·점수 입력·스코어보드·PDF 모두 같은 게임 수로 맞춰집니다" +
       (any3 ? "<br>3게임으로 바꿔도 기존 1·2게임 점수는 그대로 남고, 3게임 칸만 비어 있어요." : "");
     scoreBodyEl.appendChild(gnote);
+
+    /* 🏆 동점 규칙 — 여기서 바로 */
+    scoreBodyEl.appendChild(el("div", "sb-sec", "동점 규칙"));
+    TIE_RULE_OPTIONS.forEach(function (o) {
+      var b = el("button", "sb-opt" + (d.tieRule === o[0] ? " on" : ""));
+      b.type = "button";
+      b.appendChild(el("span", "sb-radio"));
+      var tx = el("span", "tx"); tx.appendChild(el("b", null, o[1])); b.appendChild(tx);
+      b.addEventListener("click", function () { d.tieRule = o[0]; renderScoreSettingsSheet(); });
+      scoreBodyEl.appendChild(b);
+    });
+
+    /* 📺 전광판 공개/관리자 전용 */
+    scoreBodyEl.appendChild(el("div", "sb-sec", "전광판 공개"));
+    [[true, "공개", "로그인 없이 누구나 전광판을 봐요"], [false, "관리자 전용", "관리자·임원만 전광판을 봐요"]].forEach(function (o) {
+      var b = el("button", "sb-opt" + (d.displayPublic === o[0] ? " on" : ""));
+      b.type = "button";
+      b.appendChild(el("span", "sb-radio"));
+      var tx = el("span", "tx"); tx.appendChild(el("b", null, o[1])); tx.appendChild(el("span", null, o[2])); b.appendChild(tx);
+      b.addEventListener("click", function () { d.displayPublic = o[0]; renderScoreSettingsSheet(); });
+      scoreBodyEl.appendChild(b);
+    });
+
+    /* 🔒 명단 잠금 — 조별 */
+    scoreBodyEl.appendChild(el("div", "sb-sec", "명단 잠금 (잠그면 아무도 못 고쳐요)"));
+    ROSTER_LOCK_KEYS.forEach(function (k) {
+      var row = el("div", "sb-gameset");
+      row.appendChild(el("span", "sb-seclabel", ROSTER_LOCK_LABEL[k]));
+      var seg = el("div", "sb-seg");
+      [[false, "🔓 열림"], [true, "🔒 잠금"]].forEach(function (o) {
+        var b = el("button", d.locks[k] === o[0] ? "on" : "", o[1]);
+        b.type = "button";
+        b.addEventListener("click", function () { d.locks[k] = o[0]; renderScoreSettingsSheet(); });
+        seg.appendChild(b);
+      });
+      row.appendChild(seg);
+      scoreBodyEl.appendChild(row);
+    });
 
     var trioN = sbTeamList("trio").length;
     var scN = sbTeamList("scotch").length;
@@ -20491,7 +20549,7 @@
     pv.appendChild(el("span", "big", (SB_SCOPES.filter(function (s) { return s.id === d.scope; })[0] || SB_SCOPES[0]).label));
     pv.innerHTML += "지금 적용하면 <b>3인조 " + trioN + "팀 · 2인조 스카치 " + scN + "팀 · 혼성 " + mxN + "명</b><br>순위 기준: <b>총합계(원점수 + 핸디)</b> 내림차순 · 동점 시 <b>" + sbTieRuleText() + "</b>" +
       (sbTieRule() === "shared" ? "" : " · 모두 같으면 공동순위") +
-      "<br>동점 규칙은 ⚙️ 대회설정 → 기본 정보에서 바꿀 수 있어요";
+      "";
     scoreBodyEl.appendChild(pv);
 
     /* 🏆 클럽 마이너스 핸디 일괄 적용 — 클럽을 고르고 -30·-20·-10을 정하고
@@ -20707,8 +20765,10 @@
       if (key && ent) cm[key] = ent;
     });
     var cur = sbConfig();
-    var scoreChanged = !(cur.scope === d.scope && cur.games === d.games &&
-      cur.scotchGames === d.scotchGames && cur.mixedGames === d.mixedGames);
+    d.games = d.trio3Games;
+    var scoreChanged = !(cur.scope === d.scope && cur.trio12Games === d.trio12Games && cur.trio3Games === d.trio3Games &&
+      cur.scotchGames === d.scotchGames && cur.mixedGames === d.mixedGames &&
+      sbTieRule() === d.tieRule);
     var prevCmMap = sbClubMinusMap();
     function cmSig(m) {
       return Object.keys(m).sort().map(function (k) { return k + ":" + m[k].value + ":" + m[k].groups.join(","); }).join("|");
@@ -20743,8 +20803,20 @@
         var latest = (rows && rows[0] && rows[0].data && rows[0].data.config) ? rows[0].data.config : (CONFIG || {});
         var next = clone(latest);
         next.scoreboard = Object.assign({}, next.scoreboard || {}, {
-          scope: d.scope, games: d.games, scotchGames: d.scotchGames, mixedGames: d.mixedGames,
+          scope: d.scope, games: d.trio3Games, trio12Games: d.trio12Games, trio3Games: d.trio3Games,
+          scotchGames: d.scotchGames, mixedGames: d.mixedGames,
           clubMinus: cm
+        });
+        next.tieRule = d.tieRule;
+        next.rosterLocks = { trio12: !!d.locks.trio12, trio3: !!d.locks.trio3, scotch: !!d.locks.scotch, mixed: !!d.locks.mixed };
+        next.rosterLocked = ROSTER_LOCK_KEYS.every(function (k) { return next.rosterLocks[k]; });
+        if (Array.isArray(next.tabs)) next.tabs = next.tabs.map(function (t) {
+          if (!t || typeof t !== "object") return t;
+          var nt = Object.assign({}, t);
+          var gm = nt.kind === "trio12" ? d.trio12Games : (nt.kind === "trio3" ? d.trio3Games : (nt.kind === "scotch" ? d.scotchGames : (nt.kind === "mixed" ? d.mixedGames : null)));
+          if (gm) nt.format = Object.assign({}, nt.format || {}, { games: gm });
+          if (nt.kind === "scoreboard") nt.adminOnly = !d.displayPublic;
+          return nt;
         });
         return saveSiteConfig(next);
       });
@@ -20758,7 +20830,7 @@
       writeAudit([{
         action: "순위 설정",
         target: "실시간 순위",
-        summary: "[순위] 합산 범위 " + d.scope + " · 3인조 " + d.games + "게임 · 스카치 " + d.scotchGames + "게임 · 혼성 " + d.mixedGames + "게임" + cmTxt
+        summary: "[순위] 합산 범위 " + d.scope + " · 1·2조 " + d.trio12Games + "게임 · 3조 " + d.trio3Games + "게임 · 스카치 " + d.scotchGames + "게임 · 혼성 " + d.mixedGames + "게임 · 동점 " + d.tieRule + " · 전광판 " + (d.displayPublic ? "공개" : "관리자 전용") + cmTxt
       }], "edit");
       /* 클럽 마이너스 변경 자체도 따로 남겨 로그에서 찾기 쉽게 */
       if (cmKeys.length || Object.keys(prevCmMap).length) {
