@@ -3903,6 +3903,18 @@
   .unsaved-msg i{animation:none}
   .dsp-live i{animation:none}
   .sync[data-state="syncing"] .dot{animation:none}
+
+  /* 쉽게 접수·점수: 큰 버튼·큰 숫자칸 (v116) */
+  .sb-edit{height:44px;padding:0 14px;border-radius:12px;font-size:14px}
+  .sb-card-head .sb-edit{height:44px}
+  .sb-gfld span{font-size:12px;margin-bottom:5px}
+  .sb-gfld input{height:58px;border-radius:14px;font-size:23px}
+  .sb-pnm{font-size:17px}
+  .sb-hc input{width:64px;height:44px;font-size:17px;border-radius:11px}
+  .sb-hc-sign{width:40px;height:44px;border-radius:11px;font-size:18px}
+  #scoreModal .score-foot .primary{min-height:58px;font-size:18px;border-radius:16px}
+  #scoreModal .sheet-title{font-size:19px}
+  .sb-sheet-note{font-size:12.5px}
 </style>
 <script>
   (function () {
@@ -19113,7 +19125,7 @@
 
   function sbEditBtn(r) {
     if (!canEditScoreboard()) return null;
-    var eb = el("button", "sb-edit", "✏️ 점수 입력");
+    var eb = el("button", "sb-edit", "점수 넣기");
     eb.type = "button";
     eb.title = r.team.name + " 점수 입력";
     eb.setAttribute("aria-label", r.team.name + " 점수 입력");
@@ -19236,6 +19248,13 @@
     if (r.team.event === "scotch" && !r.team.rosterNames.length) {
       row.appendChild(el("div", "sb-pnote", "두 선수 이름이 아직 등록되지 않았어요"));
     }
+    if (canEditScoreboard()) {
+      row.style.cursor = "pointer";
+      row.addEventListener("click", function (e) {
+        if (e.target.closest && e.target.closest("button")) return;
+        openScoreSheet(r.team.key);
+      });
+    }
     return row;
   }
 
@@ -19280,6 +19299,7 @@
     if (SB_OPEN[r.team.key]) row.appendChild(sbDetail(r, games));
 
     function toggle() {
+      if (canEditScoreboard()) { openScoreSheet(r.team.key); return; }
       SB_OPEN[r.team.key] = !SB_OPEN[r.team.key];
       render();
     }
@@ -19390,6 +19410,13 @@
     SB_DRAFT_PLAYERS = null;
     renderScoreInputSheet();
     openModal(scoreModalEl);
+    setTimeout(function () {
+      var inputs = scoreBodyEl.querySelectorAll("[data-game]");
+      for (var i = 0; i < inputs.length; i++) {
+        if (!inputs[i].value) { inputs[i].focus(); return; }
+      }
+      if (inputs[0]) { inputs[0].focus(); inputs[0].select(); }
+    }, 60);
   }
 
   /* 선수 한 명 입력 카드 — 왼쪽 손잡이(⠿)로만 순서를 끌어 바꿉니다 (▲▼ 없음).
@@ -19527,7 +19554,7 @@
     scoreSubEl.textContent = sbTeamSub(team) + " · " + games + "게임";
     if (scoreHintEl) scoreHintEl.innerHTML = "";
     scoreSaveEl.disabled = false;
-    scoreSaveEl.textContent = "저장하고 순위표에 반영";
+    scoreSaveEl.textContent = "💾 저장";
 
     scoreBodyEl.innerHTML = "";
     sbPaintPlayerBlocks();
@@ -19556,21 +19583,7 @@
         (Number(team.group) === 3 ? "3조는 개인 핸디(플러스·마이너스)가 게임마다 그대로 반영돼요." : "개인 플러스 핸디는 게임마다 그대로 더해져요.")));
       scoreBodyEl.appendChild(cmBox);
     }
-    var note = team.event === "mixed" && team.key.indexOf("mixedteam:") === 0
-      ? "혼성은 대표 점수를 게임마다 두 칸(①+②)으로 나눠 넣으면 합산됩니다. 1게임 2칸 + 2게임 2칸 = 4칸입니다(" + games + "게임). 팀원 전원 점수는 받지 않고, 순위도 대표 점수 합계(게임 점수 + 핸디)로 매깁니다. 혼성 점수는 만점 제한이 없어 300점을 넘어도 그대로 넣을 수 있어요."
-      : team.event === "mixed"
-        ? "혼성 점수는 만점 제한이 없어 300점을 넘어도 그대로 넣을 수 있어요. 빈칸은 ‘아직 입력 안 함(–)’, 0 은 직접 넣은 0점입니다. 핸디는 플러스·마이너스 모두 게임마다 적용됩니다."
-        : team.event === "trio"
-          ? (Number(team.group) === 3
-            ? "점수는 0~300 사이 숫자만 넣을 수 있어요. 빈칸은 ‘아직 입력 안 함(–)’, 0 은 직접 넣은 0점입니다. 3조는 1·2조와 같은 게임마다 핸디 규칙으로 플러스·마이너스 핸디 모두 게임마다(2게임 → 두 번) 적용됩니다. 3조 선수 옆 에버는 혼성 명단 에버를 그대로 표시한 것입니다."
-            : "점수는 0~300 사이 숫자만 넣을 수 있어요. 빈칸은 ‘아직 입력 안 함(–)’, 0 은 직접 넣은 0점입니다. 플러스 핸디는 게임당 더해지고(+15면 2게임 +30), 마이너스 핸디는 마지막 게임 합계에서만 빠집니다.")
-          : "점수는 0~300 사이 숫자만 넣을 수 있어요. 빈칸은 ‘아직 입력 안 함(–)’, 0 은 직접 넣은 0점입니다. 핸디는 플러스·마이너스 모두 선수별·게임마다 적용됩니다.";
-    note += team.event === "trio"
-      ? (Number(team.group) === 3
-        ? " 3조는 마이너스 핸디도 게임마다 빠집니다 — 클럽 마이너스 핸디(🏆)만 팀 합계에서 한 번 빠집니다(± 버튼으로 부호 변경)."
-        : " 분기 시상팀 마이너스(-30·-20·-10)는 한 명 칸에만 넣으세요 — 팀 합계에서 한 번만 빠집니다(± 버튼으로 부호 변경).")
-      : " 마이너스 핸디도 넣을 수 있어요 — 이 종목은 게임마다 빠집니다(± 버튼으로 부호 변경).";
-    scoreBodyEl.appendChild(el("p", "sb-sheet-note", note));
+    scoreBodyEl.appendChild(el("p", "sb-sheet-note", "빈칸은 아직 안 넣은 점수예요. 다 넣고 아래 💾 저장을 누르세요."));
     var errBox = el("div", "sb-err");
     errBox.id = "sbErr";
     errBox.hidden = true;
@@ -19662,6 +19675,15 @@
       if (inp.getAttribute("data-bound") === "1") return;
       inp.setAttribute("data-bound", "1");
       var numeric = inp.hasAttribute("data-hc") || inp.hasAttribute("data-game");
+      inp.addEventListener("focus", function () { if (inp.value) inp.select(); });
+      inp.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        var games2 = Array.prototype.slice.call(scoreBodyEl.querySelectorAll("[data-game]"));
+        var idx2 = games2.indexOf(inp);
+        if (idx2 >= 0 && games2[idx2 + 1]) games2[idx2 + 1].focus();
+        else if (scoreSaveEl) scoreSaveEl.focus();
+      });
       inp.addEventListener("input", function () {
         /* 핸디는 마이너스(-30 등)도 넣을 수 있게 맨 앞 - 하나만 남깁니다 */
         if (inp.hasAttribute("data-hc")) inp.value = inp.value.replace(/[^0-9-]/g, "").replace(/(?!^)-/g, "");
