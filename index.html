@@ -342,7 +342,7 @@
   .tab-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-color:color-mix(in srgb, var(--accent) 70%, #ffffff);box-shadow:0 6px 16px -10px rgba(15,76,129,.9)}
   .search-box{position:relative;display:flex;align-items:center}
   .search-icon{position:absolute;left:14px;font-size:15px;line-height:1;opacity:.55;pointer-events:none}
-  .search-input{
+  .search-input{letter-spacing:normal;
     width:100%;
     border:1px solid var(--border);
     background:var(--surface);
@@ -10027,6 +10027,29 @@
     if (clearBtn) clearBtn.classList.remove("visible");
     render();
   }
+
+  /* 검색창: 치는 즉시 공백 제거해 붙어 보이게 (조합 중에는 건드리지 않음) */
+  document.addEventListener("input", function (e) {
+    var t = e.target;
+    if (!t || e.isComposing || t.dataset && t.dataset.composing) return;
+    if (!t.classList || !(t.classList.contains("search-input") || t.classList.contains("edit-search") || t.classList.contains("sb-search-input") || t.classList.contains("mgpick-search-input") || t.classList.contains("roles-search"))) return;
+    var v = String(t.value || "");
+    if (/\s/.test(v)) {
+      var pos = t.selectionStart;
+      var before = v.slice(0, pos == null ? v.length : pos).replace(/\s+/g, "");
+      t.value = v.replace(/\s+/g, "");
+      try { t.setSelectionRange(before.length, before.length); } catch (err) {}
+    }
+  }, true);
+  document.addEventListener("compositionstart", function (e) { if (e.target && e.target.dataset) e.target.dataset.composing = "1"; }, true);
+  document.addEventListener("compositionend", function (e) {
+    var t = e.target;
+    if (t && t.dataset) delete t.dataset.composing;
+    if (t && t.classList && (t.classList.contains("search-input") || t.classList.contains("edit-search") || t.classList.contains("sb-search-input") || t.classList.contains("mgpick-search-input") || t.classList.contains("roles-search")) && /\s/.test(t.value || "")) {
+      t.value = String(t.value).replace(/\s+/g, "");
+      t.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  }, true);
 
   searchInput.addEventListener("input", function (e) {
     query = e.target.value.trim();
