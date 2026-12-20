@@ -2330,11 +2330,11 @@
   /* 3인조 1·2조 가로 명단: 위쪽 1조 / 아래쪽 2조 블록 */
   .tossp-split{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
   .tossp-block{flex:1;min-height:0;overflow:hidden;background:#fff;border:1px solid #d6e4f5;border-radius:14px;display:flex;flex-direction:column}
-  .tossp-block-title{flex:none;background:#3182f6;color:#fff;font-size:21px;font-weight:900;text-align:center;padding:5px 0;letter-spacing:.02em}
+  .tossp-block-title{flex:none;background:#3182f6;color:#fff;font-size:19px;font-weight:900;text-align:center;padding:5px 0;letter-spacing:.02em}
   .tossp-block .tossp-table{height:auto;flex:1}
-  .tossp-block .tossp-table th{font-size:14px;padding:4px 6px}
-  .tossp-block .tossp-table td{font-size:15px;padding:3px 6px}
-  .tossp-block .tossp-pill{font-size:16.5px}
+  .tossp-block .tossp-table th{font-size:13px;padding:3px 6px}
+  .tossp-block .tossp-table td{font-size:14px;padding:2px 6px}
+  .tossp-block .tossp-pill{font-size:15.5px}
   .tossp-block .tossp-club{font-size:15px;font-weight:800;color:#1b64da}
   .sbp-page.land2 .sbp-kicker{font-size:24px}
   .sbp-page.land .sbp-head{padding-bottom:4px;margin-bottom:6px}
@@ -18083,15 +18083,15 @@
 
     if (kind === "trio12") {
       var rows12 = (TRIO || []).filter(function (c) {
-        return c && (isTeamAttending(c.g1) || isTeamAttending(c.g2));
+        return c && (isTeamAttending(c.g1) || isTeamAttending(c.g2) || (PRINT_ORIENT === "landscape" && isTeamAttending(c.g3)));
       });
       if (!rows12.length) return [];
       var page = el("div", "sbp-page tossp");
       density(page, rows12.length);
-      page.appendChild(makeHead("3인조 1·2조 참가 명단", rows12.length + "개 클럽"));
+      page.appendChild(makeHead(PRINT_ORIENT === "landscape" ? "3인조 1·2·3조 참가 명단" : "3인조 1·2조 참가 명단", rows12.length + "개 클럽"));
       if (PRINT_ORIENT === "landscape") {
         var split = el("div", "tossp-split");
-        [["1조", "g1"], ["2조", "g2"]].forEach(function (grp) {
+        [["1조", "g1"], ["2조", "g2"], ["3조", "g3"]].forEach(function (grp) {
           var block = el("div", "tossp-block");
           block.appendChild(el("div", "tossp-block-title", grp[0]));
           var bt = el("table", "tossp-table");
@@ -18127,7 +18127,7 @@
         });
         page.appendChild(split);
         var lfoot = el("div", "tossp-foot");
-        lfoot.appendChild(el("span", null, "※ 위 1조 · 아래 2조 명단 (점수 제외)"));
+        lfoot.appendChild(el("span", null, "※ 위 1조 · 가운데 2조 · 아래 3조 명단 (점수 제외)"));
         lfoot.appendChild(el("span", null, "1 / 1쪽"));
         page.appendChild(lfoot);
         stage.appendChild(page);
