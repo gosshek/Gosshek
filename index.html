@@ -2327,6 +2327,15 @@
   /* 가로 A4 버전(출력란 토글) — 세로 양식 그대로 폭만 가로로, 넘치면 JS가 글자 자동 축소 */
   .sbp-page.land2{width:1123px;height:794px;padding:12px 16px 8px;overflow:hidden}
   .sbp-page.land2 .tossp-title{font-size:26px}
+  /* 3인조 1·2조 가로 명단: 위쪽 1조 / 아래쪽 2조 블록 */
+  .tossp-split{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+  .tossp-block{flex:1;min-height:0;overflow:hidden;background:#fff;border:1px solid #d6e4f5;border-radius:14px;display:flex;flex-direction:column}
+  .tossp-block-title{flex:none;background:#3182f6;color:#fff;font-size:21px;font-weight:900;text-align:center;padding:5px 0;letter-spacing:.02em}
+  .tossp-block .tossp-table{height:auto;flex:1}
+  .tossp-block .tossp-table th{font-size:14px;padding:4px 6px}
+  .tossp-block .tossp-table td{font-size:15px;padding:3px 6px}
+  .tossp-block .tossp-pill{font-size:16.5px}
+  .tossp-block .tossp-club{font-size:15px;font-weight:800;color:#1b64da}
   .sbp-page.land2 .sbp-kicker{font-size:24px}
   .sbp-page.land .sbp-head{padding-bottom:4px;margin-bottom:6px}
   .sbp-page.land .sbp-title{font-size:16px}
@@ -17857,7 +17866,7 @@
       var pr = page.getBoundingClientRect();
       if (page.scrollHeight > 796) return true;
       var bad = false;
-      page.querySelectorAll("table,.tossp-card,.tossp-cols2,.sbp-foot,.tossp-foot").forEach(function (e) {
+      page.querySelectorAll("table,.tossp-card,.tossp-cols2,.tossp-block,.sbp-foot,.tossp-foot").forEach(function (e) {
         if (e.getBoundingClientRect().bottom > pr.bottom + 1) bad = true;
       });
       page.querySelectorAll("td,th").forEach(function (e) {
@@ -17866,7 +17875,7 @@
       return bad;
     }
     for (var i = 0; i < 28 && over(); i++) {
-      page.querySelectorAll("th,td,.tossp-pill,.tossp-title,.sbp-kicker,.tossp-club,.tossp-no").forEach(function (e) {
+      page.querySelectorAll("th,td,.tossp-pill,.tossp-title,.tossp-block-title,.sbp-kicker,.tossp-club,.tossp-no").forEach(function (e) {
         var cs = window.getComputedStyle(e);
         var fs = parseFloat(cs.fontSize);
         if (fs > 8) e.style.fontSize = (fs * 0.94).toFixed(1) + "px";
@@ -18080,6 +18089,51 @@
       var page = el("div", "sbp-page tossp");
       density(page, rows12.length);
       page.appendChild(makeHead("3인조 1·2조 참가 명단", rows12.length + "개 클럽"));
+      if (PRINT_ORIENT === "landscape") {
+        var split = el("div", "tossp-split");
+        [["1조", "g1"], ["2조", "g2"]].forEach(function (grp) {
+          var block = el("div", "tossp-block");
+          block.appendChild(el("div", "tossp-block-title", grp[0]));
+          var bt = el("table", "tossp-table");
+          var bcg = document.createElement("colgroup");
+          ["6%", "15%", "29%", "6%", "15%", "29%"].forEach(function (w) { var c = document.createElement("col"); c.style.width = w; bcg.appendChild(c); });
+          bt.appendChild(bcg);
+          var bth = document.createElement("thead");
+          var bhr = document.createElement("tr");
+          ["번호", "클럽", "선수", "번호", "클럽", "선수"].forEach(function (h) { bhr.appendChild(el("th", null, h)); });
+          bth.appendChild(bhr);
+          bt.appendChild(bth);
+          var btb = document.createElement("tbody");
+          var half12 = Math.ceil(rows12.length / 2);
+          for (var ri = 0; ri < half12; ri++) {
+            var btr = document.createElement("tr");
+            [ri, ri + half12].forEach(function (ci) {
+              var c = rows12[ci];
+              if (!c) {
+                btr.appendChild(el("td", "tossp-no", ""));
+                btr.appendChild(el("td", "tossp-club", ""));
+                btr.appendChild(el("td", null, ""));
+                return;
+              }
+              btr.appendChild(el("td", "tossp-no", String(ci + 1)));
+              btr.appendChild(el("td", "tossp-club", c.club));
+              btr.appendChild(renderSlotCell(c[grp[1]]));
+            });
+            btb.appendChild(btr);
+          }
+          bt.appendChild(btb);
+          block.appendChild(bt);
+          split.appendChild(block);
+        });
+        page.appendChild(split);
+        var lfoot = el("div", "tossp-foot");
+        lfoot.appendChild(el("span", null, "※ 위 1조 · 아래 2조 명단 (점수 제외)"));
+        lfoot.appendChild(el("span", null, "1 / 1쪽"));
+        page.appendChild(lfoot);
+        stage.appendChild(page);
+        pages.push({ page: page });
+        return pages;
+      }
       var card = el("div", "tossp-card");
       var table = el("table", "tossp-table");
       var cg = document.createElement("colgroup");
