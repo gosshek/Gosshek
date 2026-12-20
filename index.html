@@ -5005,12 +5005,18 @@
     if (text !== undefined && text !== null) node.textContent = text;
     return node;
   }
+  /* 🕒 한국 시간 고정 — 모니터 PC 시간대가 UTC 등으로 잘못돼 있으면 스코어보드
+     시계가 9시간 차이로 보였습니다. 한국은 서머타임이 없어 +9시간 고정으로 계산하고,
+     UTC 게터로 읽으면 기기 시간대와 상관없이 항상 한국 시간이 나옵니다. */
+  function kstShift(d) { return new Date(d.getTime() + 9 * 60 * 60 * 1000); }
   function clockText(d) {
-    var h = d.getHours(), m = d.getMinutes();
+    var k = kstShift(d);
+    var h = k.getUTCHours(), m = k.getUTCMinutes();
     return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
   }
   function stampText(d) {
-    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2) +
+    var k = kstShift(d);
+    return k.getUTCFullYear() + "-" + ("0" + (k.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + k.getUTCDate()).slice(-2) +
       " " + clockText(d);
   }
 
@@ -16024,18 +16030,24 @@
     if (!iso) return "";
     var d = new Date(iso);
     if (isNaN(d.getTime())) return String(iso).slice(0, 10);
-    return (d.getMonth() + 1) + "/" + d.getDate() + " " + xaPad(d.getHours()) + ":" + xaPad(d.getMinutes());
+    var k = kstShift(d);
+    return (k.getUTCMonth() + 1) + "/" + k.getUTCDate() + " " + xaPad(k.getUTCHours()) + ":" + xaPad(k.getUTCMinutes());
   }
   var WEEK_KO = ["일", "월", "화", "수", "목", "금", "토"];
   function xaParse(v) {
     var t = String(v || "").trim();
     if (!t) return null;
+    /* 시간대가 없는 값(datetime-local 입력 "2026-12-14T09:00")은 한국 시간으로 읽습니다.
+       그냥 new Date()로 읽으면 기기 시간대 기준이라, 시간대가 틀린 PC에서는
+       접수 오픈·마감 판정이 9시간 어긋납니다. */
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(t)) t += "+09:00";
     var d = new Date(t);
     return isNaN(d.getTime()) ? null : d;
   }
   function xaDayLabel(d) {
     if (!d) return "";
-    return (d.getMonth() + 1) + "/" + d.getDate() + "(" + WEEK_KO[d.getDay()] + ") " + xaPad(d.getHours()) + ":" + xaPad(d.getMinutes());
+    var k = kstShift(d);
+    return (k.getUTCMonth() + 1) + "/" + k.getUTCDate() + "(" + WEEK_KO[k.getUTCDay()] + ") " + xaPad(k.getUTCHours()) + ":" + xaPad(k.getUTCMinutes());
   }
   function xaPeriodText() {
     var o = xaParse((CONFIG.extra || {}).openAt);
@@ -17617,10 +17629,10 @@
     return s || (CONFIG && CONFIG.title) || "진우볼링 상주클럽대회";
   }
   function sbPrintNow() {
-    var d = new Date();
+    var d = kstShift(new Date());
     function p(n) { return (n < 10 ? "0" : "") + n; }
-    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) +
-      " " + p(d.getHours()) + ":" + p(d.getMinutes());
+    return d.getUTCFullYear() + "-" + p(d.getUTCMonth() + 1) + "-" + p(d.getUTCDate()) +
+      " " + p(d.getUTCHours()) + ":" + p(d.getUTCMinutes());
   }
   function sbPrintLabel(ev, view) {
     /* 바닥글 쪽 표시도 종목이 한눈에 보이게 — 예: “3인조 1조 · 1 / 2쪽” */
@@ -20816,9 +20828,8 @@
     return null;
   }
   function dspClockText() {
-    var d = new Date();
-    function p(n) { return (n < 10 ? "0" : "") + n; }
-    return p(d.getHours()) + ":" + p(d.getMinutes());
+    /* 기기 시간대가 틀려도 한국 시간으로 (clockText가 +9시간 고정 계산) */
+    return clockText(new Date());
   }
   function dspReadLocal() {
     try {
