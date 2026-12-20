@@ -17051,8 +17051,10 @@
   }
   function sbGamesFor(ev, group) {
     var c = sbConfig();
-    if (ev === "scotch") return c.scotchGames;
-    if (ev === "mixed" || ev === "mixedteam") return c.mixedGames;
+    /* 스카치·혼성도 대회설정(종목 게임 수)에서 3게임으로 바꿨으면 3게임 칸이 나옵니다
+       (실시간 순위 ⚙️ 설정 값과 둘 중 하나라도 3이면 3게임 — 3조와 같은 기준) */
+    if (ev === "scotch") return (tabFormat("scotch").games === 3 || c.scotchGames === 3) ? 3 : 2;
+    if (ev === "mixed" || ev === "mixedteam") return (tabFormat("mixed").games === 3 || c.mixedGames === 3) ? 3 : 2;
     if (ev === "trio" && group !== undefined && group !== null) {
       /* 3조만 따로 3게임일 수 있습니다 — 대회설정에서 3조를 3게임으로 바꿨거나
          실시간 순위 설정의 3인조 게임 수가 3이면 3조는 3게임, 1·2조는 설정대로 2게임 */
