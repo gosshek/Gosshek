@@ -5648,7 +5648,8 @@
   }
 
   function matches(text, q) {
-    return !q || text.toLowerCase().indexOf(q.toLowerCase()) !== -1;
+    var nq = String(q || "").toLowerCase().replace(/\s+/g, "");
+    return !nq || String(text || "").toLowerCase().replace(/\s+/g, "").indexOf(nq) !== -1;
   }
 
   function clubCard(item, rows, badgeText, badgeClass, onEdit, no, allowed) {
@@ -8201,9 +8202,9 @@
       MG.ui.pickTabs.appendChild(btn);
     });
     MG.ui.pickList.innerHTML = "";
-    var q = String(MG.pick.q || "").trim().toLowerCase();
+    var q = String(MG.pick.q || "").trim().toLowerCase().replace(/\s+/g, "");
     var basePool = q ? mgPickPool().filter(function (p) {
-      return (p.name + " " + p.club).toLowerCase().indexOf(q) !== -1;
+      return (p.name + " " + p.club).toLowerCase().replace(/\s+/g, "").indexOf(q) !== -1;
     }) : mgPickBucketPool(MG.pick.tab);
     var pool = basePool.slice().sort(mgAvgCmp);
     if (!pool.length) {
@@ -8214,7 +8215,7 @@
     if (q) {
       MG.teams.forEach(function (t, tIdx) {
         t.forEach(function (p) {
-          if ((p.name + " " + p.club).toLowerCase().indexOf(q) !== -1) {
+          if ((p.name + " " + p.club).toLowerCase().replace(/\s+/g, "").indexOf(q) !== -1) {
             MG.ui.pickList.appendChild(el("div", "mgpick-none", p.name + " 님은 이미 " + mgTeamNo(tIdx) + "에 배정돼 있어요."));
           }
         });
@@ -14085,7 +14086,7 @@
       list.appendChild(empty);
       rows.forEach(function (p) { rowsBox.appendChild(roleRow(p, nameCount)); });
       function applyFilter() {
-        var q = (search.value || "").trim().toLowerCase();
+        var q = (search.value || "").trim().toLowerCase().replace(/\s+/g, "");
         var shown = 0;
         Array.prototype.forEach.call(rowsBox.children, function (r) {
           var ok = (filterRole === "all" || r.getAttribute("data-role") === filterRole) &&
@@ -14119,7 +14120,7 @@
     var officerOnly = isOfficerOnly();
     var staffTarget = curRole0 === "admin" || curRole0 === "officer";
 
-    row.setAttribute("data-search", ((p.display_name || "") + " " + (p.club_name || "") + " " + (p.created_at || "")).toLowerCase());
+    row.setAttribute("data-search", ((p.display_name || "") + " " + (p.club_name || "") + " " + (p.created_at || "")).toLowerCase().replace(/\s+/g, ""));
     /* 요약 행: 아바타 + 이름(신규 배지) + 클럽·가입일 + 역할 배지. 누르면 상세가 펼쳐집니다 */
     var head = el("button", "rr-summary");
     head.type = "button";
@@ -18833,7 +18834,7 @@
     if (!q) return true;
     var parts = [r.team && r.team.name, r.team && r.team.club, r.team && r.team.tag, r.team && r.team.avg, r.leader];
     (r.players || []).forEach(function (p) { parts.push(p && p.name); });
-    return parts.join(" ").toLowerCase().indexOf(q) !== -1;
+    return parts.join(" ").toLowerCase().replace(/\s+/g, "").indexOf(String(q || "").replace(/\s+/g, "")) !== -1;
   }
 
   /* 카드 표의 열 너비(%) — 390px에서도 넘치지 않고 값이 칼같이 세로로 맞도록 */
