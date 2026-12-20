@@ -5647,9 +5647,42 @@
     return row;
   }
 
+  /* 한글 자모 분리 검색 — "ㅇㅣ"로 "이" 이름, "ㅇ"·"ㄱㅁㄱ" 초성으로도 찾습니다. 띄어쓰기는 무시합니다. */
+  var JAMO_CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+  var JAMO_JUNG = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ";
+  var JAMO_JONG = ["", "ㄱ", "ㄲ", "ㄱㅅ", "ㄴ", "ㄴㅈ", "ㄴㅎ", "ㄷ", "ㄹ", "ㄹㄱ", "ㄹㅁ", "ㄹㅂ", "ㄹㅅ", "ㄹㅌ", "ㄹㅍ", "ㄹㅎ", "ㅁ", "ㅂ", "ㅂㅅ", "ㅅ", "ㅆ", "ㅇ", "ㅈ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"];
+  var JAMO_SPLIT = { "ㅘ": "ㅗㅏ", "ㅙ": "ㅗㅐ", "ㅚ": "ㅗㅣ", "ㅝ": "ㅜㅓ", "ㅞ": "ㅜㅔ", "ㅟ": "ㅜㅣ", "ㅢ": "ㅡㅣ", "ㄳ": "ㄱㅅ", "ㄵ": "ㄴㅈ", "ㄶ": "ㄴㅎ", "ㄺ": "ㄹㄱ", "ㄻ": "ㄹㅁ", "ㄼ": "ㄹㅂ", "ㄽ": "ㄹㅅ", "ㄾ": "ㄹㅌ", "ㄿ": "ㄹㅍ", "ㅀ": "ㄹㅎ", "ㅄ": "ㅂㅅ" };
+  function jamoDecompose(str) {
+    var out = "";
+    String(str || "").toLowerCase().replace(/\s+/g, "").split("").forEach(function (ch) {
+      var code = ch.charCodeAt(0);
+      if (code >= 0xac00 && code <= 0xd7a3) {
+        var n = code - 0xac00;
+        out += JAMO_CHO.charAt(Math.floor(n / 588));
+        var jung = JAMO_JUNG.charAt(Math.floor((n % 588) / 28));
+        out += JAMO_SPLIT[jung] || jung;
+        out += JAMO_JONG[n % 28];
+      } else {
+        out += JAMO_SPLIT[ch] || ch;
+      }
+    });
+    return out;
+  }
+  function jamoChoseong(str) {
+    var out = "";
+    String(str || "").toLowerCase().replace(/\s+/g, "").split("").forEach(function (ch) {
+      var code = ch.charCodeAt(0);
+      out += (code >= 0xac00 && code <= 0xd7a3) ? JAMO_CHO.charAt(Math.floor((code - 0xac00) / 588)) : ch;
+    });
+    return out;
+  }
   function matches(text, q) {
     var nq = String(q || "").toLowerCase().replace(/\s+/g, "");
-    return !nq || String(text || "").toLowerCase().replace(/\s+/g, "").indexOf(nq) !== -1;
+    if (!nq) return true;
+    var dq = jamoDecompose(nq);
+    /* 자음만 친 검색어(초성 검색)는 초성끼리 비교합니다 */
+    if (/^[ㄱ-ㅎ]+$/.test(dq)) return jamoChoseong(text).indexOf(dq) !== -1;
+    return jamoDecompose(text).indexOf(dq) !== -1;
   }
 
   function clubCard(item, rows, badgeText, badgeClass, onEdit, no, allowed) {
@@ -6129,7 +6162,7 @@
       var q = String(si.value || "").trim().toLowerCase().replace(/\s+/g, "");
       var pool = players.filter(function (r) {
         if (!q) return true;
-        return (r.name + r.club).toLowerCase().replace(/\s+/g, "").indexOf(q) !== -1;
+        return matches(r.name + r.club, si.value);
       });
       list.innerHTML = "";
       if (!pool.length) {
@@ -8204,7 +8237,7 @@
     MG.ui.pickList.innerHTML = "";
     var q = String(MG.pick.q || "").trim().toLowerCase().replace(/\s+/g, "");
     var basePool = q ? mgPickPool().filter(function (p) {
-      return (p.name + " " + p.club).toLowerCase().replace(/\s+/g, "").indexOf(q) !== -1;
+      return matches(p.name + " " + p.club, MG.pick.q);
     }) : mgPickBucketPool(MG.pick.tab);
     var pool = basePool.slice().sort(mgAvgCmp);
     if (!pool.length) {
@@ -8215,7 +8248,7 @@
     if (q) {
       MG.teams.forEach(function (t, tIdx) {
         t.forEach(function (p) {
-          if ((p.name + " " + p.club).toLowerCase().replace(/\s+/g, "").indexOf(q) !== -1) {
+          if (matches(p.name + " " + p.club, MG.pick.q)) {
             MG.ui.pickList.appendChild(el("div", "mgpick-none", p.name + " 님은 이미 " + mgTeamNo(tIdx) + "에 배정돼 있어요."));
           }
         });
@@ -14090,7 +14123,7 @@
         var shown = 0;
         Array.prototype.forEach.call(rowsBox.children, function (r) {
           var ok = (filterRole === "all" || r.getAttribute("data-role") === filterRole) &&
-            (!q || (r.getAttribute("data-search") || "").indexOf(q) !== -1);
+            (!q || matches(r.getAttribute("data-search") || "", search.value));
           r.hidden = !ok;
           if (ok) shown++;
         });
@@ -18834,7 +18867,7 @@
     if (!q) return true;
     var parts = [r.team && r.team.name, r.team && r.team.club, r.team && r.team.tag, r.team && r.team.avg, r.leader];
     (r.players || []).forEach(function (p) { parts.push(p && p.name); });
-    return parts.join(" ").toLowerCase().replace(/\s+/g, "").indexOf(String(q || "").replace(/\s+/g, "")) !== -1;
+    return matches(parts.join(" "), q);
   }
 
   /* 카드 표의 열 너비(%) — 390px에서도 넘치지 않고 값이 칼같이 세로로 맞도록 */
