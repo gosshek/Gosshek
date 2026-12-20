@@ -3894,6 +3894,13 @@
   .mxp-club,.mxp-note{border-left:1px solid #eef1f4;padding-left:8px}
   .mxp-avg{margin-left:0;border-left:1px solid #eef1f4}
 
+  /* ⚡ 저사양 PC 가벼움: 무한 애니메이션·블러·큰 그림자 제거, 전환 최소화 */
+  header.hero{animation:none;background-size:100% 100%;box-shadow:none}
+  body{background-attachment:scroll}
+  *,*::before,*::after{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+  :root{--shadow:0 1px 2px rgba(17,24,39,.06)}
+  .unsaved-bar{animation:none}
+  .sync[data-state="syncing"] .dot{animation:none}
 </style>
 <script>
   (function () {
@@ -17221,7 +17228,7 @@
         if (boardTabActive()) { loadExtraApps(); loadGuestbook(); }
         else if (guideTabActive()) loadNotices();
       }
-    }, 15000);
+    }, 20000);
   }
 
   /* ================================================================
@@ -21614,7 +21621,7 @@
     if (DSP.timer) clearInterval(DSP.timer);
     var cfg = DSP.cfg || dspCfg();
     DSP.until = Date.now() + cfg.sec * 1000;
-    DSP.timer = setInterval(dspTick, 500);
+    DSP.timer = setInterval(dspTick, 1000);
   }
 
   /* 점수 저장(Realtime·폴링)으로 값이 바뀐 팀은 잠깐 반짝입니다 */
@@ -21925,7 +21932,7 @@
     }, 250);
     /* 스코어보드는 점수뿐 아니라 조편성·명단(roster_data)도 같이 다시 읽습니다.
        예전에는 점수만 읽어, 실시간이 끊기면 팀장·명단 변경이 PC 화면에 안 왔습니다. */
-    DSP.poll = setInterval(function () { loadOverrides(true); loadScores(true); }, 8000);
+    DSP.poll = setInterval(function () { loadOverrides(true); loadScores(true); }, 10000);
   }
 
   /* ---------- 시작 ---------- */
@@ -22065,7 +22072,7 @@
     lastXaPhase = p;
     renderStats();
     if (boardTabActive() && !boardEditing()) render();
-  }, 10000);
+  }, 30000);
 
   /* 추가접수 신청현황은 게시판 탭을 열기 전에도 미리 읽어 둡니다(신청 수 표시용) */
   loadExtraApps().catch(function () {});
@@ -22089,7 +22096,7 @@
             reg.update().catch(function () {});
             /* 오래 열어 둔 PC 스코어보드도 새 배포를 스스로 받아 옵니다.
                대회 중 수정이 바로 반영되게 30초마다 확인하고, 화면으로 돌아올 때도 확인합니다 */
-            setInterval(function () { reg.update().catch(function () {}); }, 30000);
+            setInterval(function () { reg.update().catch(function () {}); }, 60000);
             document.addEventListener("visibilitychange", function () {
               if (!document.hidden) reg.update().catch(function () {});
             });
