@@ -2338,6 +2338,8 @@
   .photo-table td.photo-absent{color:#e03131;font-weight:800}
   .photo-table tr:last-child td{border-bottom:0}
   .photo-table th:last-child,.photo-table td:last-child{border-right:0}
+  .photo-split.single .photo-title{font-size:24px;padding:10px 14px}
+  .photo-split.single .photo-table th,.photo-split.single .photo-table td{font-size:22px}
   .sbp-page.land2 .sbp-kicker{font-size:24px}
   .sbp-page.land .sbp-head{padding-bottom:4px;margin-bottom:6px}
   .sbp-page.land .sbp-title{font-size:16px}
@@ -18084,11 +18086,11 @@
     }
 
 
-    function photoTrioPage(rows, title) {
+    function photoTrioPage(rows, title, groups) {
       var page = el("div", "sbp-page tossp");
       page.appendChild(makeHead(title, rows.length + "개 클럽"));
-      var split = el("div", "photo-split");
-      [["1조", "g1"], ["2조", "g2"], ["3조", "g3"]].forEach(function (grp) {
+      var split = el("div", "photo-split" + ((groups && groups.length === 1) ? " single" : ""));
+      (groups || [["1조", "g1"], ["2조", "g2"], ["3조", "g3"]]).forEach(function (grp) {
         var block = el("div", "photo-block");
         block.appendChild(el("div", "photo-title", sbPrintTitleText() + " " + grp[0]));
         var bt = el("table", "photo-table");
@@ -18181,6 +18183,11 @@
         else rows3.push({ club: c.club, players: [], label: String(c.g3.label || "미정") });
       });
       if (!rows3.length) return [];
+      if (PRINT_ORIENT === "landscape") {
+        var rows3all = (TRIO || []).filter(function (c) { return c && isTeamAttending(c.g3); });
+        pages.push(photoTrioPage(rows3all, "3인조 3조 참가 명단", [["3조", "g3"]]));
+        return pages;
+      }
       var page3 = el("div", "sbp-page tossp");
       density(page3, rows3.length);
       page3.appendChild(makeHead("3인조 3조 참가 명단", rows3.length + "팀"));
