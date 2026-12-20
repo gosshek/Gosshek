@@ -2324,6 +2324,10 @@
   .sbp-pageno{font-size:11px;font-weight:700;color:#8b95a1;white-space:nowrap;text-align:right}
   /* 🖨️ 전체 순위 가로 A4 한 장 — 3인조 1·2조/3조/스카치/혼성을 네 칸으로 나란히 */
   .sbp-page.land{width:1123px;height:794px;padding:12px 14px 8px;overflow:hidden;background:#fff;border-top:7px solid #3182f6}
+  /* 가로 A4 버전(출력란 토글) — 세로 양식 그대로 폭만 가로로, 넘치면 JS가 글자 자동 축소 */
+  .sbp-page.land2{width:1123px;height:794px;padding:12px 16px 8px;overflow:hidden}
+  .sbp-page.land2 .tossp-title{font-size:26px}
+  .sbp-page.land2 .sbp-kicker{font-size:24px}
   .sbp-page.land .sbp-head{padding-bottom:4px;margin-bottom:6px}
   .sbp-page.land .sbp-title{font-size:16px}
   .sbp-page.land .sbp-kicker{font-size:23px}
@@ -2379,7 +2383,7 @@
     .sbp-page:last-child{page-break-after:auto;break-after:auto}
     .sbp-table tr,.sbp-table td,.sbp-table th{page-break-inside:avoid;break-inside:avoid}
     .sbp-table thead{display:table-header-group}
-    body.sb-pdf-land-printing .sbp-page.land{width:297mm;height:210mm;page:sbp-land}
+    body.sb-pdf-land-printing .sbp-page.land,body.sb-pdf-land-printing .sbp-page.land2{width:297mm;height:210mm;page:sbp-land}
   }
   @page sbp-land{size:A4 landscape;margin:0}
   /* ================================================================
@@ -17846,7 +17850,38 @@
   }
 
   var PRINT_FMT = "pdf";
+  var PRINT_ORIENT = "portrait";
+  /* 가로 페이지가 넘치면 실제 렌더링 높이를 재서 글자·여백을 조금씩 줄여 잘림 방지 */
+  function sbPdfFitLand(page) {
+    function over() {
+      var pr = page.getBoundingClientRect();
+      if (page.scrollHeight > 796) return true;
+      var bad = false;
+      page.querySelectorAll("table,.tossp-card,.tossp-cols2,.sbp-foot,.tossp-foot").forEach(function (e) {
+        if (e.getBoundingClientRect().bottom > pr.bottom + 1) bad = true;
+      });
+      page.querySelectorAll("td,th").forEach(function (e) {
+        if (e.scrollHeight > e.clientHeight + 2) bad = true;
+      });
+      return bad;
+    }
+    for (var i = 0; i < 28 && over(); i++) {
+      page.querySelectorAll("th,td,.tossp-pill,.tossp-title,.sbp-kicker,.tossp-club,.tossp-no").forEach(function (e) {
+        var cs = window.getComputedStyle(e);
+        var fs = parseFloat(cs.fontSize);
+        if (fs > 8) e.style.fontSize = (fs * 0.94).toFixed(1) + "px";
+        var pt = parseFloat(cs.paddingTop), pb = parseFloat(cs.paddingBottom);
+        if (pt > 1) e.style.paddingTop = (pt * 0.85).toFixed(1) + "px";
+        if (pb > 1) e.style.paddingBottom = (pb * 0.85).toFixed(1) + "px";
+      });
+    }
+  }
   function sbPdfRender(pages, fmt) {
+    if (PRINT_ORIENT === "landscape") {
+      pages.forEach(function (info) {
+        if (!info.land && info.page) { info.page.classList.add("land2"); info.land = true; sbPdfFitLand(info.page); }
+      });
+    }
     var asPng = fmt === "png";
     var Ctor = window.jspdf && window.jspdf.jsPDF;
     var firstLand = !!(pages[0] && pages[0].land);
@@ -17919,7 +17954,7 @@
   function sbPdfPrintFallback() {
     if (!document.getElementById("sbPdfStage")) return;
     document.body.classList.add("sb-pdf-printing");
-    document.body.classList.toggle("sb-pdf-land-printing", !!document.querySelector("#sbPdfStage .sbp-page.land"));
+    document.body.classList.toggle("sb-pdf-land-printing", !!document.querySelector("#sbPdfStage .sbp-page.land, #sbPdfStage .sbp-page.land2"));
     setTimeout(function () {
       try { window.print(); } catch (e) {}
     }, 150);
@@ -18210,7 +18245,7 @@
       var d = new Date();
       function p(n) { return (n < 10 ? "0" : "") + n; }
       var tag = kind === "trio12" ? "3인조_1·2조명단" : kind === "trio3" ? "3인조_3조명단" : "스카치명단";
-      var name = "진우볼링_" + tag + "_" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + ".pdf";
+      var name = "진우볼링_" + tag + (PRINT_ORIENT === "landscape" ? "_가로" : "") + "_" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + ".pdf";
       if (!sbPdfSave(out, name)) throw new Error("저장이 막혔어요");
       finish((fmt === "png" ? "🖼️ 그림파일" : "📄 PDF") + " 다운로드를 시작했어요", true);
     }).catch(function (err) {
@@ -18239,6 +18274,22 @@
       fmtBar.appendChild(fb);
     });
     wrap.appendChild(fmtBar);
+
+    var orientBar = el("div", "print-fmt-bar");
+    orientBar.style.marginTop = "8px";
+    [
+      ["portrait", "📄 세로 A4"],
+      ["landscape", "📄 가로 A4"]
+    ].forEach(function (it) {
+      var ob = el("button", "print-fmt-btn" + (PRINT_ORIENT === it[0] ? " on" : ""), it[1]);
+      ob.type = "button";
+      ob.addEventListener("click", function () {
+        PRINT_ORIENT = it[0];
+        render();
+      });
+      orientBar.appendChild(ob);
+    });
+    wrap.appendChild(orientBar);
 
     var rankCard = el("section", "print-card");
     var rHead = el("div", "print-head");
