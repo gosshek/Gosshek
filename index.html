@@ -17109,7 +17109,7 @@
   }
 
   /* 팀 합계 계산 — 전 종목 같은 방식입니다(2026-12-20 확정).
-     · 플러스 핸디는 선수별 총점에 한 번만 더합니다(690+15=705).
+     · 플러스 핸디는 게임당 적용합니다(+15면 1게임 +15, 2게임 +30).
      · 마이너스 핸디(개인·클럽)는 2번째 게임 합계에서만 한 번 뺍니다.
        직접 넣은 마이너스와 클럽 마이너스가 겹치면 더 큰(더 낮은) 하나만 적용합니다.
      · r.hc 는 팀 전체 핸디(원점수 합 + r.hc = 최종점수)입니다. */
@@ -17121,23 +17121,22 @@
     var per = [];
     for (var pi = 0; pi < games; pi++) per.push({ raw: 0, hc: 0, total: 0, n: 0 });
     var entered = false;
-    var hcPlusOnce = 0;
+    var hcPlusGames = 0;
     players.forEach(function (p) {
       var hc = minusOnceMode ? sbPlusHandicap(p) : sbEffectiveHandicap(p);
-      var pEntered = false;
       [p.g1, p.g2, p.g3].forEach(function (v, i) {
         if (i >= games) return;
         if (v === null || v === undefined || v === "") return;
         var n = Number(v);
         if (!isFinite(n)) return;
         per[i].raw += n; per[i].total += n; per[i].n += 1;
-        entered = true; pEntered = true;
+        entered = true; hcPlusGames += hc; /* 핸디는 게임당 */
       });
-      if (pEntered) hcPlusOnce += hc; /* 플러스 핸디는 총점에 한 번만 */
+      /* 플러스 핸디는 입력된 게임마다 더합니다(+15 → 1게임 +15, 2게임 +30) */
     });
-    var total = 0, hc = hcPlusOnce;
+    var total = 0, hc = hcPlusGames;
     for (var i = 0; i < games; i++) { total += per[i].total; }
-    total += hcPlusOnce;
+    total += hcPlusGames;
     /* 최종점수에서 한 번 빼는 마이너스 = 직접 넣은 마이너스와 클럽 마이너스 중
        더 큰(더 낮은) 하나만 — 이중 차감 없음. 클럽 마이너스(예스 -30)는 예스·예스B·예스C
        팀 전체에 자동으로 걸리고, 개인 플러스 핸디는 게임마다 그대로 더해집니다. */
@@ -17405,9 +17404,9 @@
       if (v === null || v === undefined || v === "") continue;
       var n = Number(v);
       if (!isFinite(n)) continue;
-      total += n; entered = true;
+      total += n + hc; entered = true; /* 핸디는 게임당 */
     }
-    if (entered) total += hc + (Number(minusOnce) || 0); /* 핸디는 총점에 한 번만 */
+    if (entered) total += (Number(minusOnce) || 0);
     return { total: total, entered: entered };
   }
 
@@ -17838,7 +17837,7 @@
     });
     page.appendChild(grid);
     var foot = el("div", "sbp-foot");
-    foot.appendChild(el("div", "sbp-note", "※ 게임 점수는 원점수 합계 · 총점은 최종점수(플러스 핸디는 총점에 한 번만, 마이너스 핸디는 2번째 게임 합계에서만 차감) · 혼성 나인핀은 팀장 1명 점수"));
+    foot.appendChild(el("div", "sbp-note", "※ 게임 점수는 원점수 합계 · 총점은 최종점수(플러스 핸디는 게임당, 마이너스 핸디는 2번째 게임 합계에서만 차감) · 혼성 나인핀은 팀장 1명 점수"));
     foot.appendChild(el("div", "sbp-pageno", "전체 순위 · 1 / 1쪽 (가로 A4)"));
     page.appendChild(foot);
     stage.appendChild(page);
@@ -18845,13 +18844,13 @@
         (r.team.event === "trio" && r.team.group === 3 && p.avg ? " · 에버 " + p.avg : "")));
       tr.appendChild(el("td", "c-hc" + (hc !== 0 ? "" : " none"), sbHcText(hc)));
       var psum = 0, pany = false;
+      var phc = sbMinusOnceTeam(r.team) ? sbPlusHandicap(p) : sbEffectiveHandicap(p);
       for (var gi = 0; gi < games; gi++) {
         var v = p["g" + (gi + 1)];
         var has = (v !== null && v !== undefined && v !== "");
-        if (has) { psum += Number(v); pany = true; }
+        if (has) { psum += Number(v) + phc; pany = true; } /* 핸디는 게임당 */
         tr.appendChild(el("td", has ? "" : "none", has ? sbFmt(Number(v)) : "–"));
       }
-      if (pany) psum += sbMinusOnceTeam(r.team) ? sbPlusHandicap(p) : sbEffectiveHandicap(p); /* 핸디 한 번만 */
       tr.appendChild(el("td", "cs" + (pany ? "" : " none"), pany ? sbFmt(psum) : "–"));
       tbody.appendChild(tr);
     });
@@ -19169,7 +19168,7 @@
         : team.event === "trio"
           ? (Number(team.group) === 3
             ? "점수는 0~300 사이 숫자만 넣을 수 있어요. 빈칸은 ‘아직 입력 안 함(–)’, 0 은 직접 넣은 0점입니다. 3조는 1·2조와 같은 게임마다 핸디 규칙으로 플러스·마이너스 핸디 모두 게임마다(2게임 → 두 번) 적용됩니다. 3조 선수 옆 에버는 혼성 명단 에버를 그대로 표시한 것입니다."
-            : "점수는 0~300 사이 숫자만 넣을 수 있어요. 빈칸은 ‘아직 입력 안 함(–)’, 0 은 직접 넣은 0점입니다. 플러스 핸디는 총점에 한 번만 더해지고, 마이너스 핸디는 2번째 게임 합계에서만 빠집니다.")
+            : "점수는 0~300 사이 숫자만 넣을 수 있어요. 빈칸은 ‘아직 입력 안 함(–)’, 0 은 직접 넣은 0점입니다. 플러스 핸디는 게임당 더해지고(+15면 2게임 +30), 마이너스 핸디는 2번째 게임 합계에서만 빠집니다.")
           : "점수는 0~300 사이 숫자만 넣을 수 있어요. 빈칸은 ‘아직 입력 안 함(–)’, 0 은 직접 넣은 0점입니다. 핸디는 플러스·마이너스 모두 선수별·게임마다 적용됩니다.";
     note += team.event === "trio"
       ? (Number(team.group) === 3
