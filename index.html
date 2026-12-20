@@ -4664,8 +4664,25 @@
     host: "주최 · 진우볼링장 상주클럽 연합회 회장 오재석"
   };
 
+  /* 🏆 순위 동점 규칙 — ⚙️ 대회설정 → 기본 정보에서 고릅니다.
+     · handicap(기본·기존 기준): 핸디 적은 쪽 → 단판 하이 → 공동순위
+     · high: 단판 하이 먼저 → 핸디 적은 쪽 → 공동순위
+     · shared: 총점이 같으면 바로 공동순위
+     scoreboard 안에 넣지 않습니다 — 순위 설정 RPC가 scoreboard를 4개 값으로
+     통째로 새로 써서 안에 있으면 지워질 수 있습니다. */
+  var TIE_RULE_OPTIONS = [
+    ["handicap", "핸디 적은 쪽 → 단판 하이 → 공동순위 (기본)"],
+    ["high", "단판 하이 먼저 → 핸디 적은 쪽 → 공동순위"],
+    ["shared", "총점 같으면 공동순위"]
+  ];
+  function normTieRule(v) {
+    v = cfgStr(v).trim();
+    return (v === "high" || v === "shared") ? v : "handicap";
+  }
+
   var DEFAULT_CONFIG = {
     title: "",            /* 비우면 기존 제목(데이터·편집본)을 그대로 따라갑니다 */
+    tieRule: "handicap",  /* 🏆 동점 규칙 (위 TIE_RULE_OPTIONS) */
     subtitle: "",
     year: 0,
     quarter: 0,
@@ -4716,6 +4733,7 @@
     var s = (src && typeof src === "object" && !Array.isArray(src)) ? src : {};
     var out = {
       title: cfgStr(s.title).trim(),
+      tieRule: normTieRule(s.tieRule),
       subtitle: cfgStr(s.subtitle).trim(),
       year: cfgNum(s.year),
       quarter: cfgNum(s.quarter),
@@ -15005,6 +15023,17 @@
     });
     pane.appendChild(card);
 
+    /* 🏆 순위 동점 규칙 — 실시간 순위·스코어보드·PDF 순위가 모두 이 값을 따릅니다 */
+    var tieCard = el("div", "cfg-card");
+    tieCard.appendChild(el("div", "cfg-card-h", "🏆 순위 동점 규칙"));
+    var tg = cfgGrid(tieCard, "two");
+    cfgField(tg, "총점이 같을 때", normTieRule(cfgDraft.tieRule), function (v) { cfgDraft.tieRule = normTieRule(v); }, {
+      full: true,
+      options: TIE_RULE_OPTIONS,
+      help: "기본값은 지금까지 쓰던 기준(핸디 적은 쪽 → 단판 하이 → 공동순위)입니다. 바꾸면 실시간 순위·스코어보드·PDF 순위가 같이 바뀝니다. 아래 💾 설정 저장을 눌러야 반영돼요."
+    });
+    pane.appendChild(tieCard);
+
     /* 한눈에 보는 지금 구성 — 여기서 종목 화면으로 바로 넘어갑니다 */
     var sum = el("div", "cfg-card");
     sum.appendChild(el("div", "cfg-card-h", "🎳 지금 대회 구성"));
@@ -15592,6 +15621,7 @@
     if (JSON.stringify(prev.tabs || []) !== JSON.stringify(next.tabs || []) || JSON.stringify(prev.removed || []) !== JSON.stringify(next.removed || [])) parts.push("탭·메뉴 구성");
     if (JSON.stringify(prev.guide || {}) !== JSON.stringify(next.guide || {})) parts.push("경기요강");
     if (JSON.stringify(prev.clubs || []) !== JSON.stringify(next.clubs || [])) parts.push("클럽 목록");
+    if (normTieRule(prev.tieRule) !== normTieRule(next.tieRule)) parts.push("동점 규칙");
     if (JSON.stringify(prev.scoreboard || {}) !== JSON.stringify(next.scoreboard || {})) parts.push("순위 설정");
     if (JSON.stringify(prev.display || {}) !== JSON.stringify(next.display || {})) parts.push("스코어보드 설정");
     return parts.length ? parts.join(" · ") : "저장(값 변경 없음)";
@@ -15602,7 +15632,7 @@
     /* 설정창을 열어 둔 사이 다른 사람이 바꾼 잠금·3조 에버·스코어보드 설정은,
        이 창에서 직접 건드리지 않았으면 최신 값 그대로 둡니다 (옛 값으로 덮기 방지) */
     if (cfgDraft && cfgBase && CONFIG) {
-      ["rosterLocks", "rosterLocked", "trio3Avg", "display", "scoreboard", "clubs", "eventPeriods"].forEach(function (k) {
+      ["rosterLocks", "rosterLocked", "trio3Avg", "display", "scoreboard", "clubs", "eventPeriods", "tieRule"].forEach(function (k) {
         if (CONFIG[k] !== undefined && JSON.stringify(cfgDraft[k]) === JSON.stringify(cfgBase[k])) cfgDraft[k] = clone(CONFIG[k]);
       });
     }
@@ -17450,12 +17480,22 @@
   }
 
   /* ---------- 동점 처리(타이브레이커) — 총합계가 같을 때 ----------
-     ① 총 핸디(r.hc)가 작은(더 낮은) 쪽 우선: -30 > 0 > +15 (핸디 받은 쪽이 짐)
-        · 전 종목 마이너스는 최종점수에서 한 번만 차감된 실제 팀 핸디(r.hc)
-     ② 단판 최고점(하이)이 높은 쪽 우선
-        · 팀전(3인조·2인조 스카치) = 설정된 게임 중 한 게임 팀 원점수 합계(per[].raw)의 최댓값
-        · 개인전(혹성 나인핀) = 한 게임 개인의 원점수 최댓값 (1인 팀이라 per[].raw 와 같음)
-     ③ 그것도 같으면 공동 순위 */
+     규칙은 ⚙️ 대회설정 → 기본 정보의 동점 규칙(CONFIG.tieRule)을 따릅니다.
+     · handicap(기본·기존 기준) ① 총 핸디(r.hc)가 작은(더 낮은) 쪽 우선: -30 > 0 > +15
+        (핸디 받은 쪽이 짐 · 전 종목 마이너스는 최종점수에서 한 번만 차감된 실제 팀 핸디)
+       ② 단판 최고점(하이)이 높은 쪽 우선 ③ 그것도 같으면 공동 순위
+     · high: 단판 하이 먼저 → 핸디 적은 쪽 → 공동 순위
+     · shared: 총점이 같으면 바로 공동 순위
+     단판 하이 = 설정된 게임 중 한 게임 원점수 합계(per[].raw)의 최댓값
+       (팀전은 팀 합계, 개인전 혼성 나인핀은 1인 팀이라 개인 원점수와 같음) */
+  function sbTieRule() { return normTieRule(CONFIG && CONFIG.tieRule); }
+  /* 안내 문구 — 순위 화면(scopeLine)과 순위 설정 미리보기가 같은 말을 씁니다 */
+  function sbTieRuleText() {
+    var r = sbTieRule();
+    if (r === "high") return "단판 하이 → 핸디 적은 쪽 우선";
+    if (r === "shared") return "공동순위";
+    return "핸디 적은 쪽 → 단판 하이 우선";
+  }
   function sbTieHi(r) {
     var hi = null;
     (r && r.per ? r.per : []).forEach(function (p) {
@@ -17465,13 +17505,20 @@
   }
   /* 음수·0·양수 반환: 음수면 a 가 앞(위) */
   function sbTieBreak(a, b) {
+    var rule = sbTieRule();
+    if (rule === "shared") return 0;
     var dh = (Number(a.hc) || 0) - (Number(b.hc) || 0);
-    if (dh !== 0) return dh;
     var dhi = sbTieHi(b) - sbTieHi(a);
+    if (rule === "high") {
+      if (dhi !== 0) return dhi;
+      if (dh !== 0) return dh;
+      return 0;
+    }
+    if (dh !== 0) return dh;
     if (dhi !== 0) return dhi;
     return 0;
   }
-  /* 총점·핸디·단판 하이가 모두 같아야 공동 순위 */
+  /* 총점이 같고 동점 규칙으로도 갈리지 않으면 공동 순위 */
   function sbTieSame(a, b) {
     return (Number(a.total) || 0) === (Number(b.total) || 0) && sbTieBreak(a, b) === 0;
   }
@@ -17494,7 +17541,7 @@
       if (!last || !sbTieSame(r, last)) { rank = i + 1; last = r; }
       r.rank = rank;
     });
-    /* 총점·핸디·단판 하이가 모두 같은 팀만 공동 순위 */
+    /* 동점 규칙으로도 갈리지 않는 팀만 공동 순위 */
     var byRank = {};
     rows.forEach(function (r) {
       if (r.rank === null) return;
@@ -18900,7 +18947,7 @@
     var scopeLine = el("div", "sb-scope");
     scopeLine.appendChild(el("b", null, scopeText));
     var scopeGames = ev === "trio" ? sbGamesForGroups(ev, sbSegCurrent(ev).groups) : games;
-    scopeLine.appendChild(el("span", null, " · " + scopeGames + "게임 집계 · 원점수+핸디 · 동점 시 핸디 적은 쪽 → 단판 하이 우선"));
+    scopeLine.appendChild(el("span", null, " · " + scopeGames + "게임 집계 · 원점수+핸디 · 동점 시 " + sbTieRuleText()));
     if (!isStaff()) scopeLine.appendChild(el("span", "sb-hint-inline", " · 총점은 핸디 포함"));
     top.appendChild(scopeLine);
     wrap.appendChild(top);
@@ -20092,7 +20139,9 @@
     var mxN = sbTeamList("mixed").length;
     var pv = el("div", "sb-preview");
     pv.appendChild(el("span", "big", (SB_SCOPES.filter(function (s) { return s.id === d.scope; })[0] || SB_SCOPES[0]).label));
-    pv.innerHTML += "지금 적용하면 <b>3인조 " + trioN + "팀 · 2인조 스카치 " + scN + "팀 · 혼성 " + mxN + "명</b><br>순위 기준: <b>총합계(원점수 + 핸디)</b> 내림차순 · 동점 시 <b>핸디 적은 쪽 → 단판 최고점(하이) 우선</b> · 모두 같으면 공동순위";
+    pv.innerHTML += "지금 적용하면 <b>3인조 " + trioN + "팀 · 2인조 스카치 " + scN + "팀 · 혼성 " + mxN + "명</b><br>순위 기준: <b>총합계(원점수 + 핸디)</b> 내림차순 · 동점 시 <b>" + sbTieRuleText() + "</b>" +
+      (sbTieRule() === "shared" ? "" : " · 모두 같으면 공동순위") +
+      "<br>동점 규칙은 ⚙️ 대회설정 → 기본 정보에서 바꿀 수 있어요";
     scoreBodyEl.appendChild(pv);
 
     /* 🏆 클럽 마이너스 핸디 일괄 적용 — 클럽을 고르고 -30·-20·-10을 정하고
