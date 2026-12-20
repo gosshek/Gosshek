@@ -342,7 +342,7 @@
   .tab-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-color:color-mix(in srgb, var(--accent) 70%, #ffffff);box-shadow:0 6px 16px -10px rgba(15,76,129,.9)}
   .search-box{position:relative;display:flex;align-items:center}
   .search-icon{position:absolute;left:14px;font-size:15px;line-height:1;opacity:.55;pointer-events:none}
-  .search-input{letter-spacing:normal;
+  .search-input{letter-spacing:0;
     width:100%;
     border:1px solid var(--border);
     background:var(--surface);
@@ -2148,8 +2148,8 @@
   .sb-search{display:flex;align-items:center;gap:7px;margin:0 0 10px;background:var(--surface);
     border:1px solid var(--border);border-radius:12px;padding:9px 11px}
   .sb-search-ico{font-size:13px;line-height:1;opacity:.6}
-  .sb-search-input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-family:inherit;
-    font-size:14px;font-weight:700;color:var(--text)}
+  .sb-search-input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-family:inherit;letter-spacing:0;
+    font-size:16px;font-weight:700;color:var(--text)}
   .sb-search-input::-webkit-search-cancel-button,.sb-search-input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
   .sb-search-clear{border:0;background:var(--surface-2);color:var(--text-muted);width:24px;height:24px;border-radius:999px;
     font-size:11px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none}
@@ -2563,7 +2563,7 @@
   /* 🔍 추가할 선수 검색 + 선택 확인 */
   .mgpick-search{display:flex;align-items:center;gap:7px;margin:9px 12px 0;padding:8px 10px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2)}
   .mgpick-search-ico{font-size:12px;opacity:.6}
-  .mgpick-search-input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-family:inherit;font-size:14px;font-weight:700;color:var(--text)}
+  .mgpick-search-input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-family:inherit;letter-spacing:0;font-size:16px;font-weight:700;color:var(--text)}
   .mgpick-row.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent)}
   .mgpick-add{min-height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--accent);color:#fff;font-family:inherit;
     font-size:13.5px;font-weight:900;cursor:pointer;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
@@ -18811,14 +18811,22 @@
     inp.placeholder = "선수·팀 이름 검색";
     inp.setAttribute("aria-label", "실시간 순위 이름 검색");
     inp.autocomplete = "off";
-    inp.addEventListener("input", function () {
-      SB_Q = inp.value;
+    /* 모바일 한글 조합 중에는 다시 그리지 않음 — 입력칸이 새로 만들어지면
+       조합이 끊겨 ㅇ ㅣ ㅎ처럼 자모가 따로 입력됩니다 */
+    var sbComposing = false;
+    function sbApplySearch() {
+      SB_Q = inp.value.replace(/\s+/g, "");
       render();
-      /* 다시 그린 뒤에도 커서가 검색창에 있게 */
       var again = document.getElementById("sbSearchInput");
       if (again) {
         try { again.focus(); var n = again.value.length; again.setSelectionRange(n, n); } catch (e) {}
       }
+    }
+    inp.addEventListener("compositionstart", function () { sbComposing = true; });
+    inp.addEventListener("compositionend", function () { sbComposing = false; sbApplySearch(); });
+    inp.addEventListener("input", function (e) {
+      if (sbComposing || e.isComposing) return;
+      sbApplySearch();
     });
     row.appendChild(inp);
     if (SB_Q) {
