@@ -17129,8 +17129,10 @@
 
   /* 팀 합계 계산 — 전 종목 같은 방식입니다(2026-12-20 확정).
      · 플러스 핸디는 게임당 적용합니다(+15면 1게임 +15, 2게임 +30).
-     · 마이너스 핸디(개인·클럽)는 2번째 게임 합계에서만 한 번 뺍니다.
-       직접 넣은 마이너스와 클럽 마이너스가 겹치면 더 큰(더 낮은) 하나만 적용합니다.
+     · 클럽 마이너스는 게임당 뺍니다(-30이면 입력된 게임마다 -30, 2게임 -60, 3조 3게임 -90).
+       입력된 게임 수만큼만 반영하고, 게임 합계마다 (-30)으로 표시합니다.
+     · 직접 넣은 개인 마이너스는 마지막 입력 게임 합계에서 한 번만 뺍니다.
+       클럽 마이너스와 겹치면 클럽 마이너스만 적용해 이중 차감하지 않습니다.
      · r.hc 는 팀 전체 핸디(원점수 합 + r.hc = 최종점수)입니다. */
   function sbCalc(team) {
     var games = sbGamesFor(team.event, team.group);
@@ -17162,13 +17164,29 @@
     var manualMinus = minusOnceMode ? sbTeamMinusHandicap(players) : 0;
     var cmRule = sbClubMinusRuleFor(team);
     var clubMinus = cmRule ? cmRule.value : 0;
-    var teamMinus = Math.min(manualMinus, clubMinus);
-    var clubUsed = !!(clubOnceMode && clubMinus < 0 && clubMinus <= manualMinus);
-    /* 마이너스는 2번째 게임 점수가 들어간 뒤에만 그 게임 합계에서 뺍니다.
-       1게임만 입력된 상태에서는 총점에 미리 반영하지 않습니다(675+15=690). */
-    var minusGame = games - 1; /* 마이너스는 마지막 게임 합계에서 한 번만 */
-    var minusOnce = (per[minusGame] && per[minusGame].n > 0 && teamMinus < 0) ? teamMinus : 0;
-    if (minusOnce) { per[minusGame].total += minusOnce; per[minusGame].minus = minusOnce; }
+    var clubPerGame = (clubOnceMode && clubMinus < 0) ? clubMinus : 0;
+    var teamMinus = clubPerGame ? clubMinus : manualMinus;
+    var clubUsed = !!clubPerGame;
+    /* 클럽 마이너스는 입력된 게임마다 그 게임 합계에서 뺍니다(-30 → 2게임 -60).
+       아직 입력 안 된 게임에는 미리 반영하지 않습니다.
+       직접 넣은 개인 마이너스만 마지막 입력 게임 합계에서 한 번 뺍니다. */
+    var minusGame = games - 1;
+    var minusOnce = 0, enteredGames = 0;
+    for (var mi = 0; mi < games; mi++) {
+      if (!per[mi] || !per[mi].n) continue;
+      enteredGames++;
+      minusGame = mi;
+      if (clubPerGame) {
+        per[mi].total += clubPerGame;
+        per[mi].minus = (per[mi].minus || 0) + clubPerGame;
+        minusOnce += clubPerGame;
+      }
+    }
+    if (!clubPerGame && enteredGames && manualMinus < 0) {
+      minusOnce = manualMinus;
+      per[minusGame].total += minusOnce;
+      per[minusGame].minus = (per[minusGame].minus || 0) + minusOnce;
+    }
     var hcPlus = hc; /* 합계 핸디 칸 표시용 — 플러스 핸디만(마이너스는 2게임 합계 (-30) 표시) */
     total += minusOnce;
     hc += minusOnce;
@@ -17182,7 +17200,7 @@
       minusOnce: minusOnce, minusOwner: owner, minusGame: minusGame, grossTotal: total - minusOnce,
       minusOnceMode: minusOnceMode,
       clubMinus: clubMinus, clubMinusGroups: cmRule ? cmRule.groups : null, manualMinus: manualMinus, teamMinus: teamMinus,
-      clubMinusUsed: !!(clubUsed && entered)
+      clubMinusUsed: !!(clubUsed && entered), clubMinusPerGame: clubPerGame, enteredGames: enteredGames
     };
   }
 
@@ -17857,7 +17875,7 @@
     });
     page.appendChild(grid);
     var foot = el("div", "sbp-foot");
-    foot.appendChild(el("div", "sbp-note", "※ 게임 점수는 원점수 합계 · 총점은 최종점수(플러스 핸디는 게임당, 마이너스 핸디는 2번째 게임 합계에서만 차감) · 혼성 나인핀은 팀장 1명 점수"));
+    foot.appendChild(el("div", "sbp-note", "※ 게임 점수는 원점수 합계 · 총점은 최종점수(플러스 핸디는 게임당, 클럽 마이너스는 게임마다 차감) · 혼성 나인핀은 팀장 1명 점수"));
     foot.appendChild(el("div", "sbp-pageno", "전체 순위 · 1 / 1쪽 (가로 A4)"));
     page.appendChild(foot);
     stage.appendChild(page);
@@ -18542,7 +18560,7 @@
       chip.appendChild(el("b", null, club));
       chip.appendChild(el("em", null, sbHcText(ent.value) + " (" + gTxt + ")"));
       var sum = sbClubMinusTeamSummary(club, ent.groups);
-      chip.title = "클럽 마이너스 핸디 " + sbHcText(ent.value) + " (" + gTxt + ") · 선택한 조의 3인조 팀에 팀 합계 한 번 차감" +
+      chip.title = "클럽 마이너스 핸디 " + sbHcText(ent.value) + " (" + gTxt + ") · 선택한 조의 3인조 팀에 게임마다 차감" +
         (sum ? " (" + sum + ")" : "");
       if (isStaff()) {
         var x = el("button", "sb-cmx", "✕");
@@ -18821,7 +18839,7 @@
       /* 🏆 클럽 마이너스 핸디 — 점수 입력 전 팀에도 미리 표시 */
       if (r.clubMinus) {
         var cmb = el("i", "sb-cmb", "🏆 " + r.clubMinus);
-        cmb.title = "클럽 마이너스 핸디 " + r.clubMinus + (r.clubMinusGroups ? " (" + sbClubMinusGroupsText(r.clubMinusGroups) + ")" : "") + " — ‘" + r.team.name + "’ 팀 합계에서 한 번 차감";
+        cmb.title = "클럽 마이너스 핸디 " + r.clubMinus + (r.clubMinusGroups ? " (" + sbClubMinusGroupsText(r.clubMinusGroups) + ")" : "") + " — ‘" + r.team.name + "’ 게임마다 차감";
         cmb.setAttribute("aria-label", "클럽 마이너스 핸디 " + r.clubMinus);
         nl.appendChild(cmb);
       }
@@ -19178,7 +19196,7 @@
     if (cmNow) {
       var cmBox = el("div", "sb-cmnote");
       cmBox.appendChild(el("b", null, "🏆 클럽 마이너스 핸디 " + cmNow.value + " (" + sbClubMinusGroupsText(cmNow.groups) + ") 적용 중"));
-      cmBox.appendChild(el("span", null, "‘" + (team.club || team.name) + "’ 클럽 " + team.group + "조 팀이라 팀 합계에서 한 번 차감됩니다. " +
+      cmBox.appendChild(el("span", null, "‘" + (team.club || team.name) + "’ 클럽 " + team.group + "조 팀이라 게임마다 차감됩니다(-30이면 2게임 -60). " +
         (Number(team.group) === 3 ? "3조는 개인 핸디(플러스·마이너스)가 게임마다 그대로 반영돼요." : "개인 플러스 핸디는 게임마다 그대로 더해져요.")));
       scoreBodyEl.appendChild(cmBox);
     }
@@ -19189,11 +19207,11 @@
         : team.event === "trio"
           ? (Number(team.group) === 3
             ? "점수는 0~300 사이 숫자만 넣을 수 있어요. 빈칸은 ‘아직 입력 안 함(–)’, 0 은 직접 넣은 0점입니다. 3조는 1·2조와 같은 게임마다 핸디 규칙으로 플러스·마이너스 핸디 모두 게임마다(2게임 → 두 번) 적용됩니다. 3조 선수 옆 에버는 혼성 명단 에버를 그대로 표시한 것입니다."
-            : "점수는 0~300 사이 숫자만 넣을 수 있어요. 빈칸은 ‘아직 입력 안 함(–)’, 0 은 직접 넣은 0점입니다. 플러스 핸디는 게임당 더해지고(+15면 2게임 +30), 마이너스 핸디는 2번째 게임 합계에서만 빠집니다.")
+            : "점수는 0~300 사이 숫자만 넣을 수 있어요. 빈칸은 ‘아직 입력 안 함(–)’, 0 은 직접 넣은 0점입니다. 플러스 핸디는 게임당 더해지고(+15면 2게임 +30), 클럽 마이너스는 게임마다 빠집니다(-30이면 2게임 -60).")
           : "점수는 0~300 사이 숫자만 넣을 수 있어요. 빈칸은 ‘아직 입력 안 함(–)’, 0 은 직접 넣은 0점입니다. 핸디는 플러스·마이너스 모두 선수별·게임마다 적용됩니다.";
     note += team.event === "trio"
       ? (Number(team.group) === 3
-        ? " 3조는 마이너스 핸디도 게임마다 빠집니다 — 클럽 마이너스 핸디(🏆)만 팀 합계에서 한 번 빠집니다(± 버튼으로 부호 변경)."
+        ? " 3조는 마이너스 핸디도 게임마다 빠집니다 — 클럽 마이너스 핸디(🏆)는 게임마다 빠집니다(± 버튼으로 부호 변경)."
         : " 분기 시상팀 마이너스(-30·-20·-10)는 한 명 칸에만 넣으세요 — 팀 합계에서 한 번만 빠집니다(± 버튼으로 부호 변경).")
       : " 마이너스 핸디도 넣을 수 있어요 — 이 종목은 게임마다 빠집니다(± 버튼으로 부호 변경).";
     scoreBodyEl.appendChild(el("p", "sb-sheet-note", note));
@@ -19395,7 +19413,8 @@
   }
   function sbFootSumText(c) {
     return "현재 입력 팀 최종점수: " + sbFmt(c.entered ? c.total : 0) + "점" +
-      (c.minusOnce ? " (" + (c.minusGame + 1) + "게임 합계에서 " + c.minusOnce + ")" : "");
+      (c.clubMinusPerGame ? " (클럽 마이너스 게임당 " + c.clubMinusPerGame + " × " + c.enteredGames + "게임)"
+        : c.minusOnce ? " (" + (c.minusGame + 1) + "게임 합계에서 " + c.minusOnce + ")" : "");
   }
 
   function sbRecalcLive() {
@@ -19411,7 +19430,8 @@
     if (fEl) {
       fEl.hidden = false;
       fEl.innerHTML = "현재 입력 팀 최종점수: <b>" + sbFmt(c.entered ? c.total : 0) + "점</b>" +
-        (c.minusOnce ? " (" + (c.minusGame + 1) + "게임 합계에서 " + c.minusOnce + ")" : "");
+        (c.clubMinusPerGame ? " (클럽 마이너스 게임당 " + c.clubMinusPerGame + " × " + c.enteredGames + "게임)"
+          : c.minusOnce ? " (" + (c.minusGame + 1) + "게임 합계에서 " + c.minusOnce + ")" : "");
     }
     paintScoreErr(sbScoreErrors());
     var rank = sbPreviewRank(SB_EDIT_KEY);
@@ -19430,6 +19450,152 @@
     if (err.status === 401) return "로그인이 만료됐어요. 다시 로그인해 주세요.";
     if (err.status === 403) return "권한이 없어요 — 상주임원(이사)·관리자만 입력할 수 있어요.";
     return err.message || ("HTTP " + err.status);
+  }
+
+
+  /* ---------- 실시간 순위에서 이름 바꾸면 명단까지 연동 ----------
+     점수 입력에서 선수 이름을 고쳐 저장하면, 같은 사람(기본 클럽까지 같은 사람)의
+     이름을 3인조·스카치·혼성 명단, 혼성 조편성, 다른 팀 점수 기록까지 전부 바꿉니다.
+     기본 클럽이 다른 동명이인은 건드리지 않습니다. */
+  function sbBaseClub(c) {
+    var t = String(c || "").trim();
+    if (!t || t === "소속없음") return "";
+    return t.replace(/\s*\d+팀$/i, "").replace(/[A-Za-z0-9]+$/, "").trim() || t;
+  }
+  function sbRenamePairs(team, players) {
+    var saved = (SCORES[team.key] && Array.isArray(SCORES[team.key].players)) ? SCORES[team.key].players : [];
+    var scotchTeam = null;
+    if (team.event === "scotch") {
+      (SCOTCH && SCOTCH.teams || []).forEach(function (t) { if (Number(t.no) === Number(team.sortNo)) scotchTeam = t; });
+    }
+    var pairs = [];
+    (players || []).forEach(function (np, i) {
+      var from = String((saved[i] && saved[i].name) || team.rosterNames[i] || "").trim();
+      var to = String(np.name || "").trim();
+      if (!from || !to || from === to) return;
+      var club = team.club || "";
+      if (scotchTeam) club = (i === 0 ? scotchTeam.c1 : scotchTeam.c2) || club;
+      pairs.push({ from: from, to: to, club: sbBaseClub(club) });
+    });
+    return pairs;
+  }
+  function sbRenameInName(value, pair) {
+    var v = String(value || "");
+    if (sbCleanName(v) !== sbCleanName(pair.from)) return null;
+    var suffix = v.indexOf("(") >= 0 ? v.slice(v.indexOf("(")) : "";
+    return pair.to + suffix;
+  }
+  function sbPropagateRenames(team, pairs) {
+    if (!pairs.length) return Promise.resolve(0);
+    var changed = 0;
+    function clubOk(club, pair) {
+      var b = sbBaseClub(club);
+      return !!pair.club && !!b && b === pair.club;
+    }
+    return Promise.all([
+      supaFetch("/rest/v1/roster_data?select=id,data", { auth: false }),
+      supaFetch("/rest/v1/score_entries?select=team_key,group_no,team_name,players", { auth: false })
+    ]).then(function (res) {
+      var rows = res[0] || [], scores = res[1] || [];
+      var rosterPosts = [], scorePosts = [];
+      var scotchData = null;
+      rows.forEach(function (r) { if (r.id === "scotch") scotchData = r.data; });
+      rows.forEach(function (r) {
+        if (!r || !r.id || !r.data) return;
+        var before = JSON.stringify(r.data);
+        var d = JSON.parse(before);
+        pairs.forEach(function (pair) {
+          if (r.id.indexOf("club:") === 0) {
+            if (!clubOk(d.club || r.id.slice(5), pair)) return;
+            ["g1", "g2", "g3"].forEach(function (k) {
+              if (d[k] && Array.isArray(d[k].members)) {
+                d[k].members = d[k].members.map(function (m) {
+                  var nv = sbRenameInName(m, pair);
+                  if (nv !== null) changed++;
+                  return nv === null ? m : nv;
+                });
+              }
+            });
+          } else if (r.id === "scotch" && Array.isArray(d.teams)) {
+            d.teams.forEach(function (t) {
+              [["p1", "c1"], ["p2", "c2"]].forEach(function (pc) {
+                var sourceHere = team.event === "scotch" && Number(t.no) === Number(team.sortNo);
+                if (!sourceHere && !clubOk(t[pc[1]], pair)) return;
+                var nv = sbRenameInName(t[pc[0]], pair);
+                if (nv !== null) { t[pc[0]] = nv; changed++; }
+              });
+            });
+          } else if (r.id === "mixed" && Array.isArray(d.groups)) {
+            d.groups.forEach(function (g) {
+              (g.players || []).forEach(function (pl) {
+                if (!clubOk(pl.club, pair)) return;
+                var nv = sbRenameInName(pl.name, pair);
+                if (nv !== null) { pl.name = nv; changed++; }
+              });
+            });
+          } else if (r.id === "mixed_groups" && Array.isArray(d.teams)) {
+            d.teams.forEach(function (t) {
+              (t.players || []).forEach(function (pl) {
+                if (typeof pl !== "object" || !clubOk(pl.club, pair)) return;
+                var nv = sbRenameInName(pl.name, pair);
+                if (nv !== null) { pl.name = nv; changed++; }
+              });
+              if (t.leader && clubOk(t.leaderClub, pair)) {
+                var lv = sbRenameInName(t.leader, pair);
+                if (lv !== null) { t.leader = lv; changed++; }
+              }
+            });
+            if (changed) d.savedAt = new Date().toISOString();
+          }
+        });
+        if (JSON.stringify(d) !== before) {
+          rosterPosts.push({ id: r.id, data: d, updated_by: currentUserId() || null,
+            author_name: (profile && profile.display_name) || "" });
+        }
+      });
+      scores.forEach(function (e) {
+        if (!e || !Array.isArray(e.players)) return;
+        var before = JSON.stringify(e.players);
+        var pls = JSON.parse(before);
+        pairs.forEach(function (pair) {
+          pls.forEach(function (pl, idx) {
+            var key = String(e.team_key || "");
+            var ok = false;
+            if (key === team.key) ok = true;
+            else if (key.indexOf("trio:") === 0) ok = clubOk(key.split(":").slice(2).join(":"), pair);
+            else if (key.indexOf("mixed:") === 0) ok = clubOk(key.split(":").slice(-1)[0], pair);
+            else if (key.indexOf("mixedteam:") === 0) ok = !!pair.club;
+            else if (key.indexOf("scotch:") === 0 && scotchData && Array.isArray(scotchData.teams)) {
+              var no = Number(key.slice(7));
+              scotchData.teams.forEach(function (t) {
+                if (Number(t.no) === no) ok = clubOk(idx === 0 ? t.c1 : t.c2, pair);
+              });
+            }
+            if (!ok) return;
+            var nv = sbRenameInName(pl.name, pair);
+            if (nv !== null) { pl.name = nv; changed++; }
+          });
+        });
+        if (JSON.stringify(pls) !== before) {
+          scorePosts.push({ team_key: e.team_key, group_no: e.group_no || 1,
+            team_name: e.team_name || "", players: pls,
+            updated_by: currentUserId() || null,
+            author_name: (profile && profile.display_name) || "" });
+        }
+      });
+      var jobs = [];
+      if (rosterPosts.length) jobs.push(supaFetch("/rest/v1/roster_data", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify(rosterPosts)
+      }));
+      if (scorePosts.length) jobs.push(supaFetch("/rest/v1/score_entries?on_conflict=team_key", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify(scorePosts)
+      }));
+      return Promise.all(jobs).then(function () { return changed; });
+    });
   }
 
   function saveScoreEntry() {
@@ -19451,6 +19617,7 @@
       return;
     }
     var players = sbReadDraft();
+    var renamePairs = sbRenamePairs(team, players);
     SB_DRAFT_PLAYERS = players;
     var before = sbPreviewRank(team.key);
     var btn = scoreSaveEl;
@@ -19475,7 +19642,16 @@
       try { writeAudit([{ action: "점수 저장", target: team.name, summary: "[점수] " + team.name + " 점수 저장" }], "edit"); } catch (e) {}
       SB_DRAFT_PLAYERS = null;
       closeModal(scoreModalEl);
-      return loadScores(true).then(function () {
+      /* 이름이 바뀌었으면 명단·조편성·다른 점수 기록까지 같이 바꿉니다 */
+      var syncNames = renamePairs.length
+        ? sbPropagateRenames(team, renamePairs).then(function (n) {
+            if (n) toast("이름 변경 " + n + "곳 연동 완료", 3200);
+            return loadOverrides(true);
+          }).catch(function (err) {
+            toast("점수는 저장됐지만 이름 연동은 실패했어요: " + sbErrText(err), 4600);
+          })
+        : Promise.resolve();
+      return syncNames.then(function () { return loadScores(true); }).then(function () {
         var after = sbPreviewRank(team.key);
         toast("저장 완료 · " + team.name + " " + (after ? after + "위" : "순위 집계 전") +
           (before && after && before !== after ? " (이전 " + before + "위)" : ""), 3200);
@@ -20447,7 +20623,7 @@
           if (teamTag) tm.appendChild(el("em", "ttg", teamTag));
           if (r.clubMinus) {
             var cmt = el("em", "ttg cm", "🏆 " + r.clubMinus);
-            cmt.title = "클럽 마이너스 핸디 " + r.clubMinus + (r.clubMinusGroups ? " (" + sbClubMinusGroupsText(r.clubMinusGroups) + ")" : "") + " — 팀 합계에서 한 번 차감";
+            cmt.title = "클럽 마이너스 핸디 " + r.clubMinus + (r.clubMinusGroups ? " (" + sbClubMinusGroupsText(r.clubMinusGroups) + ")" : "") + " — 게임마다 차감";
             tm.appendChild(cmt);
           }
           tr.appendChild(tm);
