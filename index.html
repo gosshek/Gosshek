@@ -2138,6 +2138,7 @@
   .sb-right{display:flex;align-items:center;gap:5px}
   .sb-tot{font-size:20px;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums;min-width:48px;text-align:right;line-height:1.15}
   .sb-tot.none{color:#c2c8d0;font-weight:800}
+  .sb-minus-note{font-size:12px;font-weight:800;color:#b45309;white-space:nowrap;font-variant-numeric:tabular-nums}
   .sb-edit{
     flex:0 0 auto;border:0;background:var(--accent-soft);color:var(--accent-text);
     height:28px;padding:0 10px;border-radius:9px;font-size:11.5px;font-weight:800;cursor:pointer;
@@ -17151,7 +17152,7 @@
     }
     return {
       team: team, players: players, per: per, total: total, hc: hc, entered: entered,
-      minusOnce: minusOnce, minusOwner: owner,
+      minusOnce: minusOnce, minusOwner: owner, grossTotal: total - minusOnce,
       minusOnceMode: minusOnceMode,
       clubMinus: clubMinus, clubMinusGroups: cmRule ? cmRule.groups : null, manualMinus: manualMinus, teamMinus: teamMinus,
       clubMinusUsed: !!(clubUsed && entered)
@@ -18791,6 +18792,7 @@
     }
     head.appendChild(nl);
     var right = el("span", "sb-right");
+    if (r.entered && r.minusOnce) right.appendChild(el("span", "sb-minus-note", sbFmt(r.grossTotal) + r.minusOnce + "="));
     right.appendChild(el("b", "sb-tot" + (r.entered ? "" : " none"), r.entered ? sbFmt(r.total) : "–"));
     var eb = sbEditBtn(r);
     if (eb) right.appendChild(eb);
@@ -18895,6 +18897,7 @@
     row.appendChild(mid);
 
     var right = el("span", "sb-right");
+    if (r.entered && r.minusOnce) right.appendChild(el("span", "sb-minus-note", sbFmt(r.grossTotal) + r.minusOnce + "="));
     right.appendChild(el("b", "sb-tot" + (r.entered ? "" : " none"), r.entered ? sbFmt(r.total) : "–"));
     var eb = sbEditBtn(r);
     if (eb) right.appendChild(eb);
