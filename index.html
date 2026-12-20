@@ -7295,12 +7295,17 @@
   function capsuleAllPlayers() {
     var map = {}, out = [];
     function baseClub(c) {
-      var s = String(c || "").trim();
+      var s = String(c || "").trim().replace(/\(.*?\)/g, "").replace(/\s+/g, "");
       if (!s || s === "소속없음") return "";
-      return s.replace(/\s*\d+팀$/i, "").replace(/[A-Za-z0-9]+$/, "").trim() || s;
+      var prev;
+      do {
+        prev = s;
+        s = s.replace(/\d+조$/, "").replace(/\d+팀$/, "").replace(/[A-Za-z]+$/, "").replace(/\d+$/, "");
+      } while (s && s !== prev);
+      return s || String(c || "").trim();
     }
     function add(name, club, avg) {
-      name = String(name || "").trim();
+      name = String(name || "").trim().replace(/\(.*?\)/g, "").replace(/\s*\d+조$/, "").trim();
       if (!name || isPendingName(name)) return;
       var key = name.replace(/\s+/g, "");
       var clubT = String(club || "").trim();
@@ -7338,8 +7343,16 @@
       });
     });
     scotchList().forEach(function (t) { add(t.p1, t.c1, null); add(t.p2, t.c2, null); });
-    out.sort(function (a, b) { return a.name.localeCompare(b.name, "ko"); });
-    return out;
+    /* 마지막 안전장치: 기본 클럽+이름이 같으면 조·팀 구분과 상관없이 1명만 남깁니다 */
+    var seen = {}, deduped = [];
+    out.forEach(function (p) {
+      var k = p.name.replace(/\s+/g, "") + "|" + baseClub(p.club);
+      if (seen[k]) return;
+      seen[k] = 1;
+      deduped.push(p);
+    });
+    deduped.sort(function (a, b) { return a.name.localeCompare(b.name, "ko"); });
+    return deduped;
   }
 
   function mixedCapsulePdfDownload(btn, fmt) {
