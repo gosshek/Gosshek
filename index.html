@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow" />
 <meta name="theme-color" content="#0f4c81" />
 <meta name="color-scheme" content="light" />
-<meta name="description" content="26년 4분기 진우볼링 상주연합대회 · 명단 및 실시간 순위" />
+<meta name="description" content="26년 4분기 진우볼링 상주연합대회 · 명단 및 점수" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -18,7 +18,7 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="상주연합대회" />
 <meta property="og:title" content="상주연합대회" />
-<meta property="og:description" content="26년 4분기 진우볼링 상주연합대회 · 명단 및 실시간 순위" />
+<meta property="og:description" content="26년 4분기 진우볼링 상주연합대회 · 명단 및 점수" />
 <meta property="og:url" content="https://gosshek.github.io/Gosshek/" />
 <meta property="og:image" content="https://gosshek.github.io/Gosshek/icon-512.png" />
 <meta property="og:image:width" content="512" />
@@ -26,7 +26,7 @@
 <meta property="og:locale" content="ko_KR" />
 <meta name="twitter:card" content="summary" />
 <meta name="twitter:title" content="상주연합대회" />
-<meta name="twitter:description" content="26년 4분기 진우볼링 상주연합대회 · 명단 및 실시간 순위" />
+<meta name="twitter:description" content="26년 4분기 진우볼링 상주연합대회 · 명단 및 점수" />
 <meta name="twitter:image" content="https://gosshek.github.io/Gosshek/icon-512.png" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" type="image/svg+xml" href="icon.svg" />
@@ -2937,6 +2937,10 @@
   @media(max-width:380px){
     .tab-btn{font-size:12.5px!important;padding:8px 4px!important}
   }
+  /* 📁 접수 폴더 — 열면 종목(3인조·스카치·혼성 등)이 아래 한 줄로 나옵니다 */
+  .tabs-sub{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:5px;padding:6px;border-radius:12px;background:var(--surface-2);border:1px dashed var(--ts-line)}
+  .tabs-sub .tab-btn{min-height:46px;font-size:14px!important;background:var(--surface)}
+  .tab-btn.folder-btn{font-weight:700}
 
   /* ------------------------------------------------------------------
      5) 📢 최신 공지 1줄 + 📅 대회 일시·장소 스트립
@@ -4571,7 +4575,7 @@
     guide: "📋 경기요강",
     trio12: "3인조 1·2조",
     trio3: "3인조 3조",
-    scoreboard: "🏆 실시간 순위",
+    scoreboard: "🏆 점수",
     mixed: "혼성 에버별",
     scotch: "2인조 스카치",
     photos: "📝 추가접수·게시판"
@@ -4941,6 +4945,8 @@
       var tabLabel = cfgStr(t.label).trim() || (builtin ? BUILTIN_LABEL[key] : CUSTOM_KIND_LABEL[kind]);
       /* 예전에 저장된 기본 이름(📸 사진첩)은 새 기본 이름으로 보여 줍니다. 관리자가 직접 바꿔 저장한 이름은 그대로 둡니다. */
       if (key === "photos" && tabLabel === "📸 사진첩") tabLabel = BUILTIN_LABEL.photos;
+      /* 예전 기본 이름(🏆 실시간 순위·실시간 현황)은 새 이름 ‘🏆 점수’로 보여 줍니다 */
+      if (key === "scoreboard" && /실시간\s*(순위|현황)/.test(tabLabel)) tabLabel = BUILTIN_LABEL.scoreboard;
       /* 📋 경기요강과 📝 추가접수·게시판(photos)은 기본 화면이라 항상 표시합니다.
          저장된 설정에서 숨김으로 돼 있어도 탭이 사라지지 않게 합니다. */
       var alwaysShow = (key === "guide" || key === "photos");
@@ -5296,6 +5302,7 @@
   var clearBtn = document.getElementById("clearSearch");
   var searchBox = document.getElementById("searchBox");
   var currentTab = "guide";
+  var regFolderOpen = false;   /* 📁 접수 폴더 열림 상태 — 종목 탭은 이 폴더 안에 들어갑니다 */
   var query = "";
 
   function totalMixed() {
@@ -10082,33 +10089,69 @@
     var found = false;
     list.forEach(function (t) { if (t.key === currentTab) found = true; });
     if (!found) currentTab = list[0].key;
-    /* 휴대폰 두 줄 배치: 한 줄에 ceil(탭수/2)칸 → 6개는 3×2, 7개는 4+3.
-       12칸 그리드에서 첫 줄은 12/칸수, 마지막 줄은 남는 탭끼리 폭을 나눠 꽉 차게 됩니다. */
-    var cols = Math.min(4, Math.max(1, Math.ceil(list.length / 2)));
-    var rem = list.length % cols;
-    tabsBar.innerHTML = "";
-    list.forEach(function (t, idx) {
-      var lastRow = rem > 0 && idx >= list.length - rem;
-      var span = Math.round(12 / (lastRow ? rem : cols));
+    /* 📁 접수 폴더: 종목 탭(3인조·스카치·혼성·새 종목)은 메인에 늘어놓지 않고
+       ‘접수’ 폴더 안에 넣습니다. 폴더를 누르면 아래에 종목이 나오고, 종목을 누르면 그 화면이 열립니다. */
+    var REG_KINDS = { trio12: 1, trio3: 1, mixed: 1, scotch: 1, "custom-team": 1, "custom-pair": 1, "custom-avg": 1 };
+    var regList = list.filter(function (t) { return !!REG_KINDS[t.kind]; });
+    var topList = [], folderPut = false;
+    list.forEach(function (t) {
+      if (REG_KINDS[t.kind]) {
+        if (!folderPut) { topList.push({ folder: true }); folderPut = true; }
+        return;
+      }
+      topList.push(t);
+    });
+    var curIsReg = regList.some(function (t) { return t.key === currentTab; });
+    function tabButton(t) {
       /* 🔒 조별 잠긴 종목은 탭에도 표시해 모두에게 보이게 합니다 */
       var lockMark = rosterLockOn(t.kind) ? " 🔒" : ((t.adminOnly && isAdmin() && t.kind === "scoreboard") ? " 🔒" : "");
       var b = el("button", "tab-btn" + (t.key === currentTab ? " active" : ""), t.label + lockMark);
       b.type = "button";
-      try { b.style.setProperty("--tab-span", String(span)); } catch (e) {}
       b.setAttribute("role", "tab");
       b.setAttribute("aria-selected", t.key === currentTab ? "true" : "false");
       b.setAttribute("data-tab", t.key);
       if (t.adminOnly && isAdmin() && t.kind === "scoreboard") b.title = "관리자만 보이는 메뉴입니다 (⚙️ 대회설정에서 공개로 바꿀 수 있어요)";
       b.addEventListener("click", function () {
-        /* 검색어는 탭을 바꿔도 그대로 둡니다 — 같은 선수를 다른 종목 탭에서 이어 찾을 수 있게.
-           새 탭에 맞는 사람이 없으면 빈 화면 대신 ‘검색어 지우기’ 버튼을 보여 줍니다. */
+        /* 검색어는 탭을 바꿔도 그대로 둡니다 — 같은 선수를 다른 종목 탭에서 이어 찾을 수 있게. */
         currentTab = t.key;
+        if (!REG_KINDS[t.kind]) regFolderOpen = false;
         renderTabs();
         render();
         scrollToTabTop();
       });
+      return b;
+    }
+    /* 휴대폰 두 줄 배치: 12칸 그리드에서 첫 줄은 12/칸수, 마지막 줄은 남는 탭끼리 폭을 나눠 꽉 차게 됩니다. */
+    var cols = Math.min(4, Math.max(1, Math.ceil(topList.length / 2)));
+    var rem = topList.length % cols;
+    tabsBar.innerHTML = "";
+    topList.forEach(function (t, idx) {
+      var lastRow = rem > 0 && idx >= topList.length - rem;
+      var span = Math.round(12 / (lastRow ? rem : cols));
+      var b;
+      if (t.folder) {
+        b = el("button", "tab-btn folder-btn" + (curIsReg ? " active" : ""), "📁 접수 " + (regFolderOpen ? "▴" : "▾"));
+        b.type = "button";
+        b.setAttribute("aria-expanded", regFolderOpen ? "true" : "false");
+        b.setAttribute("data-tab", "reg-folder");
+        b.title = "누르면 종목(3인조·스카치·혼성)이 나옵니다";
+        b.addEventListener("click", function () {
+          regFolderOpen = !regFolderOpen;
+          renderTabs();
+        });
+      } else {
+        b = tabButton(t);
+      }
+      try { b.style.setProperty("--tab-span", String(span)); } catch (e) {}
       tabsBar.appendChild(b);
     });
+    if (regFolderOpen && regList.length) {
+      var sub = el("div", "tabs-sub");
+      sub.setAttribute("role", "tablist");
+      sub.setAttribute("aria-label", "접수 종목");
+      regList.forEach(function (t) { sub.appendChild(tabButton(t)); });
+      tabsBar.appendChild(sub);
+    }
     /* 좁은 화면에서 탭을 가로로 밀어 볼 때, 지금 보고 있는 탭이 보이게 맞춥니다 */
     var act = tabsBar.querySelector(".tab-btn.active");
     if (act && tabsBar.scrollWidth > tabsBar.clientWidth) {
@@ -14862,7 +14905,7 @@
     if (kind === "scoreboard") {
       var sc = cfgDraft.scoreboard || {};
       function gx(v) { return Number(v) === 3 ? 3 : 2; }
-      chips.push("실시간 순위");
+      chips.push("점수");
       chips.push("3인조 " + gx(sc.games) + "G");
       chips.push("스카치 " + gx(sc.scotchGames) + "G");
       chips.push("혼성 " + gx(sc.mixedGames) + "G");
@@ -16253,6 +16296,7 @@
     var key = tabKeyByKind(kind);
     if (!key) return;
     currentTab = key;
+    if (kind === "trio12" || kind === "trio3" || kind === "mixed" || kind === "scotch") regFolderOpen = true;
     renderTabs();
     render();
     try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
@@ -18840,7 +18884,7 @@
 
     var rankCard = el("section", "print-card");
     var rHead = el("div", "print-head");
-    rHead.appendChild(el("div", "print-title", "🏆 실시간 순위"));
+    rHead.appendChild(el("div", "print-title", "🏆 점수"));
     rHead.appendChild(el("div", "print-sub", PRINT_FMT === "png" ? "그림(PNG) 저장" : "A4 PDF 저장"));
     rankCard.appendChild(rHead);
 
