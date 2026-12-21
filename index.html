@@ -3949,6 +3949,46 @@
   .season-btn:hover{color:var(--text);background:var(--surface-2)}
   .season-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-color:transparent}
   html.display-mode .season-bar{display:none !important}
+
+  /* 🍱 벤토 그리드 메인 (v128) — 메인 메뉴만 큰 타일로, 종목 화면은 그대로.
+     접수 타일이 제일 크고, 점수·경기요강·게시판·출력이 옆·아래 타일로 붙습니다.
+     무거운 애니메이션·블러 없이 색과 크기만으로 구분합니다. */
+  header.hero{border-radius:24px}
+  .stats{gap:8px}
+  .stat-chip{border-radius:16px;padding:10px 6px}
+  .stat-chip .sc-val{font-size:17px}
+  .season-bar{background:transparent;border:0;box-shadow:none;padding:0;gap:10px;margin-bottom:10px}
+  .season-btn{background:var(--surface);border:1px solid var(--ts-line);border-radius:18px;min-height:58px;font-size:16.5px;box-shadow:0 1px 2px rgba(17,24,39,.05)}
+  .season-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 10px 20px -14px rgba(49,130,246,.9)}
+  .tabs{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:dense;gap:10px;padding:0;background:transparent;box-shadow:none;border-radius:0;margin-bottom:10px}
+  .tabs>.tab-btn{grid-column:span 2!important;min-height:84px;border-radius:20px;border:1px solid var(--ts-line);background:var(--surface);color:var(--ts-ink);font-size:18px!important;font-weight:800;flex-direction:column;gap:5px;padding:14px 10px!important;box-shadow:0 1px 2px rgba(17,24,39,.05);transition:none}
+  .tabs>.tab-btn::after{font-size:12.5px;font-weight:700;color:var(--ts-sub);letter-spacing:-.01em}
+  .tabs>.tab-btn[data-kind="folder"]{grid-row:span 2;min-height:178px;background:var(--ts-blue-weak);border-color:#c9e0fd;color:var(--ts-blue-deep);font-size:21px!important}
+  .tabs>.tab-btn[data-kind="folder"]::after{content:"종목 고르기 · 3인조 · 스카치 · 혼성";color:#4a7fc4}
+  .tabs>.tab-btn[data-kind="scoreboard"]{background:#fff6e8;border-color:#f3dfba}
+  .tabs>.tab-btn[data-kind="scoreboard"]::after{content:"실시간 순위 보기"}
+  .tabs>.tab-btn[data-kind="guide"]{background:#eef6ff;border-color:#d3e6fd}
+  .tabs>.tab-btn[data-kind="guide"]::after{content:"대회 안내 · 일정"}
+  .tabs>.tab-btn[data-kind="photos"]::after{content:"공지 · 글 보기"}
+  .tabs>.tab-btn[data-kind="print"]{background:#f4f0ff;border-color:#e0d4fb}
+  .tabs>.tab-btn[data-kind="print"]::after{content:"PDF · 그림 출력"}
+  .tabs[data-count="4"]:has(>.tab-btn[data-kind="scoreboard"])>.tab-btn[data-kind="photos"]{grid-column:span 4!important;min-height:72px}
+  .tabs>.tab-btn.active{background:var(--ts-blue)!important;border-color:var(--ts-blue)!important;color:#fff!important;box-shadow:0 10px 20px -14px rgba(49,130,246,.9)}
+  .tabs>.tab-btn.active::after{color:rgba(255,255,255,.85)}
+  .tabs-sub{border-radius:20px;gap:10px;padding:12px;top:calc(100% + 10px)}
+  .tabs-sub .tab-btn{min-height:68px;border-radius:16px;font-size:17px!important;font-weight:800}
+  @media(max-width:640px){
+    .tabs{gap:8px}
+    .tabs>.tab-btn{min-height:78px;border-radius:18px;font-size:16.5px!important;padding:12px 8px!important}
+    .tabs>.tab-btn[data-kind="folder"]{min-height:164px;font-size:19px!important}
+    .tabs>.tab-btn::after{font-size:11.5px}
+    .season-btn{min-height:54px;font-size:15.5px;border-radius:16px}
+    .stat-chip .sc-val{font-size:15px}
+  }
+  @media(min-width:641px){
+    .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .tabs>.tab-btn{font-size:19px!important}
+  }
 </style>
 <script>
   (function () {
@@ -10203,6 +10243,7 @@
       /* 🔒 조별 잠긴 종목은 탭에도 표시해 모두에게 보이게 합니다 */
       var lockMark = rosterLockOn(t.kind) ? " 🔒" : ((t.adminOnly && isAdmin() && t.kind === "scoreboard") ? " 🔒" : "");
       var b = el("button", "tab-btn" + (t.key === currentTab ? " active" : ""), t.label + lockMark);
+      b.setAttribute("data-kind", t.kind || t.key || "");
       b.type = "button";
       b.setAttribute("role", "tab");
       b.setAttribute("aria-selected", t.key === currentTab ? "true" : "false");
@@ -10222,6 +10263,7 @@
     var cols = Math.min(4, Math.max(1, Math.ceil(topList.length / 2)));
     var rem = topList.length % cols;
     tabsBar.innerHTML = "";
+    tabsBar.setAttribute("data-count", String(topList.length));
     topList.forEach(function (t, idx) {
       var lastRow = rem > 0 && idx >= topList.length - rem;
       var span = Math.round(12 / (lastRow ? rem : cols));
@@ -10231,6 +10273,7 @@
         b.type = "button";
         b.setAttribute("aria-expanded", regFolderOpen ? "true" : "false");
         b.setAttribute("data-tab", "reg-folder");
+        b.setAttribute("data-kind", "folder");
         b.title = "누르면 종목(3인조·스카치·혼성)이 나옵니다";
         b.addEventListener("click", function () {
           regFolderOpen = !regFolderOpen;
