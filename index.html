@@ -3943,11 +3943,14 @@
   #teamAddModal .primary{min-height:58px;font-size:18px}
   #teamAddModal .te-input{min-height:56px;font-size:18px}
 
-  /* 📅 분기 선택 — 메인 맨 위 두 버튼만 (2027 3월 / 2026 4분기 기록) */
-  .season-bar{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface);border:1px solid var(--border);padding:6px;border-radius:14px;box-shadow:var(--shadow);margin-bottom:8px}
-  .season-btn{border:1px solid var(--border);background:transparent;color:var(--text-muted);font-family:inherit;font-size:15.5px;font-weight:800;letter-spacing:-.01em;padding:13px 6px;border-radius:10px;cursor:pointer;white-space:nowrap;text-align:center;line-height:1.2;min-height:48px}
+  /* 📅 분기 선택 — 새 시즌(2027 3월)이 기본이라 크게, 지난 시즌 기록은 작고 옅게 */
+  .season-bar{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);padding:6px;border-radius:14px;box-shadow:var(--shadow);margin-bottom:8px}
+  .season-btn{flex:1;border:1px solid var(--border);background:transparent;color:var(--text-muted);font-family:inherit;font-size:15.5px;font-weight:800;letter-spacing:-.01em;padding:13px 6px;border-radius:10px;cursor:pointer;white-space:nowrap;text-align:center;line-height:1.2;min-height:48px}
   .season-btn:hover{color:var(--text);background:var(--surface-2)}
   .season-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-color:transparent}
+  .season-btn[data-season="2026q4"]{flex:0 0 auto;font-size:11.5px;font-weight:600;padding:5px 8px;min-height:28px;opacity:.55;border-color:transparent}
+  .season-btn[data-season="2026q4"]:hover{opacity:.85}
+  .season-btn[data-season="2026q4"].active{opacity:1}
   html.display-mode .season-bar{display:none !important}
 </style>
 <script>
@@ -6074,8 +6077,13 @@
     if (!name) { toast("클럽명을 넣어 주세요"); if (input) input.focus(); return; }
     var cap = captainClub();
     if (cap && name.indexOf(cap) !== 0) name = cap + " " + name;
-    var dup = TRIO.some(function (c) { return String((c && c.club) || "").trim() === name; });
-    if (dup) { toast("같은 이름의 팀이 이미 있어 보여요 — 다른 이름을 넣어 주세요", 3200); return; }
+    /* 새 시즌 빈 클럽 칸(미접수)은 이미 접수한 팀이 아닙니다.
+       같은 이름 칸이 있어도 그 조가 비어 있으면 중복으로 막지 않고 그 칸에 바로 접수합니다. */
+    var exist = null;
+    TRIO.forEach(function (c) { if (!exist && String((c && c.club) || "").trim() === name) exist = c; });
+    if (exist && isTeamAttending(exist[d.key])) {
+      toast("‘" + name + "’은(는) 이 조에 이미 접수돼 있어요 — 명단 카드의 ‘고치기’로 수정하세요", 3600); return;
+    }
     var counts = teamCountsLive(TRIO);
     if ((counts[d.key] || 0) >= capOf(d.key)) {
       toast("그 조는 자리가 없어요. 다른 조를 골라 주세요.", 3200);
@@ -6087,16 +6095,26 @@
     teamAddDraft = null;
     openEditor(null);
     editTab = "trio";
-    editFocus = null;
     editScope = key;
     var gs = newTeamGroupSet(key);
-    draft.trio.push({ club: name, g1: gs.g1, g2: gs.g2, g3: gs.g3 });
+    var reuseAt = -1;
+    draft.trio.forEach(function (c, i) {
+      if (reuseAt < 0 && String((c && c.club) || "").trim() === name && !isTeamAttending(c[key])) reuseAt = i;
+    });
+    if (reuseAt >= 0) {
+      /* 빈 칸 재사용 — 같은 클럽 행을 또 만들지 않습니다 */
+      draft.trio[reuseAt][key] = gs[key];
+      editFocus = { tab: "trio", index: reuseAt };
+    } else {
+      editFocus = null;
+      draft.trio.push({ club: name, g1: gs.g1, g2: gs.g2, g3: gs.g3 });
+    }
     editFilter = "";
     if (editSearchInput) editSearchInput.value = "";
     editorChrome();
     renderEditor();
     markNeedsSave();
-    var n = draft.trio.length - 1;
+    var n = reuseAt >= 0 ? reuseAt : draft.trio.length - 1;
     setTimeout(function () {
       var box = editBody.querySelector('.edit-club[data-ci="' + n + '"]');
       if (!box) return;
@@ -11143,15 +11161,27 @@
     var cap = captainClub();
     var groupSet = newTeamGroupSet(opts.scope || editScope);
     if (cap) {
-      /* 클럽장은 자기 클럽 이름으로 팀을 하나 더 만듭니다 (예: 임팩트 2팀) */
-      var used = {};
-      draft.trio.forEach(function (x) { used[x.club] = true; });
-      var teamName = cap, n = 2;
-      while (used[teamName]) { teamName = cap + " " + n + "팀"; n++; }
-      /* 팀 이름은 ‘예: 임팩트 2팀’으로 바로 만들고, 카드 위 이름칸에서 고칠 수 있어요.
-         (window.prompt 는 앱 웹뷰에서 뜨지 않아 ‘＋ 팀 추가’가 멈춰 보였습니다) */
-      draft.trio.push({ club: teamName, g1: groupSet.g1, g2: groupSet.g2, g3: groupSet.g3 });
-      toast("‘" + teamName + "’ 팀을 넣었어요. 카드 위 이름칸에서 이름을 고칠 수 있습니다.", 3600);
+      /* 새 시즌 빈 칸(미접수)이면 ‘2팀’을 또 만들지 않고 그 칸에 바로 접수합니다.
+         이미 그 조에 접수한 팀이 있을 때만 자기 클럽 이름으로 팀을 하나 더 만듭니다 (예: 임팩트 2팀) */
+      var scopeKeys = ["g1", "g2", "g3"].filter(function (k) { return isTeamAttending(groupSet[k]); });
+      var reuse = null;
+      draft.trio.forEach(function (x) {
+        if (!reuse && String((x && x.club) || "").trim() === cap &&
+            scopeKeys.every(function (k) { return !isTeamAttending(x[k]); })) reuse = x;
+      });
+      if (reuse) {
+        scopeKeys.forEach(function (k) { reuse[k] = groupSet[k]; });
+        toast("‘" + cap + "’ 팀을 넣었어요. 선수 이름을 넣고 ‘저장’을 누르세요.", 3600);
+      } else {
+        var used = {};
+        draft.trio.forEach(function (x) { used[x.club] = true; });
+        var teamName = cap, n = 2;
+        while (used[teamName]) { teamName = cap + " " + n + "팀"; n++; }
+        /* 팀 이름은 ‘예: 임팩트 2팀’으로 바로 만들고, 카드 위 이름칸에서 고칠 수 있어요.
+           (window.prompt 는 앱 웹뷰에서 뜨지 않아 ‘＋ 팀 추가’가 멈춰 보였습니다) */
+        draft.trio.push({ club: teamName, g1: groupSet.g1, g2: groupSet.g2, g3: groupSet.g3 });
+        toast("‘" + teamName + "’ 팀을 넣었어요. 카드 위 이름칸에서 이름을 고칠 수 있습니다.", 3600);
+      }
     } else {
       /* 이미 있는 이름과 겹치면 ‘새 클럽 2’, ‘새 클럽 3’ … 으로 붙입니다 (같은 이름은 DB 행이 겹쳐 저장 오류가 납니다) */
       var usedAll = {};
@@ -11167,7 +11197,9 @@
     var n = draft.trio.length - 1;
     /* 편집창을 여는 쪽의 ‘맨 위로’ 정리(20ms)보다 늦게 움직여야 새 팀 카드가 화면에 보임 */
     setTimeout(function () {
-      scrollToBox('.edit-club[data-ci="' + n + '"]', ".club-input");
+      var at = n;
+      if (cap) draft.trio.forEach(function (x, i) { if (String((x && x.club) || "").trim() === cap) at = i; });
+      scrollToBox('.edit-club[data-ci="' + at + '"]', ".club-input");
     }, 90);
   }
 
