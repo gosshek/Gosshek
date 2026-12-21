@@ -13715,6 +13715,7 @@
     payload = restoreLockedTrioGroups(payload);
     saveErrorEl.classList.remove("show");
     var saveTab = editTab;
+    var rosterRenamePairs = sbRosterRenamePairs(payload, saveTab);
     setSaving(true);
     ensureFresh().then(function (s) {
       if (!s) throw new Error("로그인이 만료됐어요. 다시 로그인해 주세요.");
@@ -13789,6 +13790,18 @@
         : "저장 완료! 모든 사람 화면에 1초 안에 반영돼요.") +
         (removedN ? " 지운 클럽 " + removedN + "개도 DB에서 삭제했어요." : ""))), 4600);
       loadOverrides(true).then(markDbState);
+      /* 이름·클럽을 바꿨으면 점수 기록·조편성·다른 명단까지 한 번에 연동합니다 */
+      if (rosterRenamePairs.length) {
+        sbPropagateRenames({ key: "", event: "roster" }, rosterRenamePairs)
+          .then(function (n) {
+            if (n) toast("이름·클럽 변경 " + n + "곳 연동 완료", 3200);
+            return loadOverrides(true);
+          })
+          .then(function () { if (typeof loadScores === "function") return loadScores(true); })
+          .catch(function (err) {
+            toast("명단은 저장됐지만 이름 연동은 실패했어요: " + (err && err.message ? err.message : ""), 4600);
+          });
+      }
     }).catch(function (err) {
       setSaving(false);
       if (typeof mixedQuickPending !== "undefined" && mixedQuickPending) {
@@ -17492,9 +17505,18 @@
     var n = Math.max(1, Number(team.size) || 1);
     if (team.event === "trio") n = Math.max(3, n);
     var out = [];
+    /* 이름 연동: 접수 명단 이름이 기준입니다. 저장된 점수 이름이 명단에 없고
+       같은 자리 명단 이름도 저장본에 없으면(자리 이름 수정) 명단 이름을 씁니다.
+       순서만 바꾼 경우(명단 이름이 저장본 다른 자리에 있음)는 저장본 순서를 지킵니다. */
+    var rosterClean = (team.rosterNames || []).map(sbCleanName);
+    var savedClean = saved.map(function (x) { return sbCleanName(x && x.name); });
     for (var i = 0; i < n; i++) {
       var p = saved[i] || {};
       var pname = String(p.name || "").trim() || team.rosterNames[i] || "";
+      if (pname && team.rosterNames[i] && sbCleanName(pname) !== rosterClean[i] &&
+          rosterClean.indexOf(sbCleanName(pname)) < 0 && savedClean.indexOf(rosterClean[i]) < 0) {
+        pname = team.rosterNames[i];
+      }
       var isTrio3 = team.event === "trio" && Number(team.group) === 3;
       out.push({
         name: pname,
@@ -20189,6 +20211,27 @@
     if (!t || t === "소속없음") return "";
     return t.replace(/\s*\d+팀$/i, "").replace(/[A-Za-z0-9]+$/, "").trim() || t;
   }
+  function sbInferClub(name) {
+    var clubs = {};
+    (MIXED || []).forEach(function (g) {
+      (g.players || []).forEach(function (pl) {
+        if (sbCleanName(pl.name) === sbCleanName(name) && sbBaseClub(pl.club)) clubs[sbBaseClub(pl.club)] = pl.club;
+      });
+    });
+    (TRIO || []).forEach(function (c) {
+      ["g1", "g2", "g3"].forEach(function (k) {
+        ((c[k] && c[k].members) || []).forEach(function (m) {
+          if (sbCleanName(m) === sbCleanName(name)) clubs[sbBaseClub(c.club)] = c.club;
+        });
+      });
+    });
+    ((SCOTCH && SCOTCH.teams) || []).forEach(function (t) {
+      if (sbCleanName(t.p1) === sbCleanName(name) && sbBaseClub(t.c1)) clubs[sbBaseClub(t.c1)] = t.c1;
+      if (sbCleanName(t.p2) === sbCleanName(name) && sbBaseClub(t.c2)) clubs[sbBaseClub(t.c2)] = t.c2;
+    });
+    var keys = Object.keys(clubs);
+    return keys.length === 1 ? clubs[keys[0]] : "";
+  }
   function sbRenamePairs(team, players) {
     var saved = (SCORES[team.key] && Array.isArray(SCORES[team.key].players)) ? SCORES[team.key].players : [];
     var scotchTeam = null;
@@ -20202,7 +20245,8 @@
       if (!from || !to || from === to) return;
       var club = team.club || "";
       if (scotchTeam) club = (i === 0 ? scotchTeam.c1 : scotchTeam.c2) || club;
-      pairs.push({ from: from, to: to, club: sbBaseClub(club) });
+      if (!sbBaseClub(club)) club = sbInferClub(from);
+      pairs.push({ from: from, to: to, club: sbBaseClub(club), idx: i });
     });
     return pairs;
   }
@@ -20212,116 +20256,266 @@
     var suffix = v.indexOf("(") >= 0 ? v.slice(v.indexOf("(")) : "";
     return pair.to + suffix;
   }
+  /* 명단 저장 전/후 비교로 이름·클럽 변경 쌍을 찾습니다 (접수→점수 방향 연동용).
+     자리(클럽·팀번호·순서)가 같은 칸에서 이름만 바뀐 경우만 잡아 동명이인을 보호합니다. */
+  function sbRosterRenamePairs(payload, saveTab) {
+    var pairs = [];
+    function add(from, to, club, clubTo) {
+      from = String(from || "").trim(); to = String(to || "").trim();
+      if (!from || !to) return;
+      if (from === to && !clubTo) return;
+      var c = sbBaseClub(club);
+      if (!c) c = sbBaseClub(sbInferClub(from));
+      pairs.push({ from: from, to: to, club: c, clubTo: clubTo || "" });
+    }
+    try {
+      if (saveTab === "trio") {
+        (payload.trio || []).forEach(function (c) {
+          var orig = null;
+          (TRIO || []).forEach(function (x) { if (x.club === c.club) orig = x; });
+          if (!orig) return;
+          ["g1", "g2", "g3"].forEach(function (k) {
+            var a = (orig[k] && orig[k].members) || [], b = (c[k] && c[k].members) || [];
+            if (a.length !== b.length) return;
+            a.forEach(function (m, i) { if (sbCleanName(m) !== sbCleanName(b[i])) add(m, b[i], c.club); });
+          });
+        });
+      } else if (saveTab === "scotch" && payload.scotch) {
+        (payload.scotch.teams || []).forEach(function (t) {
+          var orig = null;
+          ((SCOTCH && SCOTCH.teams) || []).forEach(function (x) { if (Number(x.no) === Number(t.no)) orig = x; });
+          if (!orig) return;
+          [["p1", "c1"], ["p2", "c2"]].forEach(function (pc) {
+            if (sbCleanName(orig[pc[0]]) !== sbCleanName(t[pc[0]])) add(orig[pc[0]], t[pc[0]], orig[pc[1]] || t[pc[1]]);
+            else if (t[pc[0]] && sbBaseClub(orig[pc[1]]) && sbBaseClub(t[pc[1]]) &&
+                     sbBaseClub(orig[pc[1]]) !== sbBaseClub(t[pc[1]])) {
+              add(t[pc[0]], t[pc[0]], orig[pc[1]], t[pc[1]]);
+            }
+          });
+        });
+      } else if (saveTab === "mixed") {
+        var before = {}, after = {};
+        (MIXED || []).forEach(function (g) {
+          (g.players || []).forEach(function (pl) {
+            var k = String(g.avg || "") + "|" + sbCleanName(pl.name) + "|" + sbBaseClub(pl.club);
+            before[k] = { avg: String(g.avg || ""), name: pl.name, club: pl.club || "" };
+          });
+        });
+        (payload.mixed || []).forEach(function (g) {
+          (g.players || []).forEach(function (pl) {
+            var k = String(g.avg || "") + "|" + sbCleanName(pl.name) + "|" + sbBaseClub(pl.club);
+            after[k] = { avg: String(g.avg || ""), name: pl.name, club: pl.club || "" };
+          });
+        });
+        var removed = Object.keys(before).filter(function (k) { return !after[k]; }).map(function (k) { return before[k]; });
+        var added = Object.keys(after).filter(function (k) { return !before[k]; }).map(function (k) { return after[k]; });
+        /* 클럽만 바뀐 경우: 같은 에버·같은 이름이 1:1 */
+        removed.slice().forEach(function (r) {
+          var hit = added.filter(function (a) { return a.avg === r.avg && sbCleanName(a.name) === sbCleanName(r.name); });
+          if (hit.length === 1 && sbBaseClub(r.club) && sbBaseClub(hit[0].club)) {
+            add(r.name, r.name, r.club, hit[0].club);
+            removed.splice(removed.indexOf(r), 1);
+            added.splice(added.indexOf(hit[0]), 1);
+          }
+        });
+        /* 이름만 바뀐 경우: 같은 에버·같은 클럽에서 빠진 1명과 들어온 1명 */
+        var byKey = {};
+        removed.forEach(function (r) { var k = r.avg + "|" + sbBaseClub(r.club); (byKey[k] = byKey[k] || { r: [], a: [] }).r.push(r); });
+        added.forEach(function (a) { var k = a.avg + "|" + sbBaseClub(a.club); (byKey[k] = byKey[k] || { r: [], a: [] }).a.push(a); });
+        Object.keys(byKey).forEach(function (k) {
+          var g = byKey[k];
+          if (g.r.length === 1 && g.a.length === 1) add(g.r[0].name, g.a[0].name, g.r[0].club || g.a[0].club);
+        });
+      }
+    } catch (e) {}
+    return pairs;
+  }
   function sbPropagateRenames(team, pairs) {
     if (!pairs.length) return Promise.resolve(0);
-    var changed = 0;
-    function clubOk(club, pair) {
-      var b = sbBaseClub(club);
-      return !!pair.club && !!b && b === pair.club;
-    }
     return Promise.all([
       supaFetch("/rest/v1/roster_data?select=id,data", { auth: false }),
       supaFetch("/rest/v1/score_entries?select=team_key,group_no,team_name,players", { auth: false })
     ]).then(function (res) {
       var rows = res[0] || [], scores = res[1] || [];
-      var rosterPosts = [], scorePosts = [];
       var scotchData = null;
       rows.forEach(function (r) { if (r.id === "scotch") scotchData = r.data; });
-      rows.forEach(function (r) {
-        if (!r || !r.id || !r.data) return;
-        var before = JSON.stringify(r.data);
-        var d = JSON.parse(before);
-        pairs.forEach(function (pair) {
+      var changed = 0;
+      var rosterParsed = rows.map(function (r) {
+        return { id: r.id, before: JSON.stringify(r.data), data: r.data ? JSON.parse(JSON.stringify(r.data)) : null };
+      });
+      var scoreParsed = scores.map(function (e) {
+        return { key: String(e.team_key || ""), group_no: e.group_no || 1, team_name: e.team_name || "",
+                 before: JSON.stringify(e.players), players: JSON.parse(JSON.stringify(e.players || [])),
+                 migrateTo: "" };
+      });
+      pairs.forEach(function (pair) {
+        var ops = []; /* {club, exact, apply} */
+        function nameOp(club, exact, get, set) {
+          if (pair.from === pair.to) return;
+          if (sbCleanName(get()) !== sbCleanName(pair.from)) return;
+          ops.push({ club: sbBaseClub(club), exact: !!exact, apply: function () {
+            var nv = sbRenameInName(get(), pair);
+            if (nv !== null) { set(nv); changed++; }
+          } });
+        }
+        function clubOp(club, exact, getName, getClub, setClub) {
+          if (!pair.clubTo) return;
+          if (sbCleanName(getName()) !== sbCleanName(pair.from)) return;
+          if (sbBaseClub(getClub()) !== pair.club) return;
+          ops.push({ club: pair.club, exact: !!exact, apply: function () { setClub(pair.clubTo); changed++; } });
+        }
+        rosterParsed.forEach(function (r) {
+          var d = r.data;
+          if (!d) return;
           if (r.id.indexOf("club:") === 0) {
-            if (!clubOk(d.club || r.id.slice(5), pair)) return;
             ["g1", "g2", "g3"].forEach(function (k) {
               if (d[k] && Array.isArray(d[k].members)) {
-                d[k].members = d[k].members.map(function (m) {
-                  var nv = sbRenameInName(m, pair);
-                  if (nv !== null) changed++;
-                  return nv === null ? m : nv;
+                d[k].members.forEach(function (m, mi) {
+                  nameOp(d.club || r.id.slice(5), false,
+                    function () { return d[k].members[mi]; },
+                    function (v) { d[k].members[mi] = v; });
                 });
               }
             });
           } else if (r.id === "scotch" && Array.isArray(d.teams)) {
             d.teams.forEach(function (t) {
-              [["p1", "c1"], ["p2", "c2"]].forEach(function (pc) {
-                var sourceHere = team.event === "scotch" && Number(t.no) === Number(team.sortNo);
-                if (!sourceHere && !clubOk(t[pc[1]], pair)) return;
-                var nv = sbRenameInName(t[pc[0]], pair);
-                if (nv !== null) { t[pc[0]] = nv; changed++; }
+              [["p1", "c1", 0], ["p2", "c2", 1]].forEach(function (pc) {
+                var exact = team && team.event === "scotch" && Number(t.no) === Number(team.sortNo) &&
+                            (pair.idx === undefined || pair.idx === pc[2]);
+                nameOp(t[pc[1]], exact, function () { return t[pc[0]]; }, function (v) { t[pc[0]] = v; });
+                clubOp(t[pc[1]], exact, function () { return t[pc[0]]; },
+                  function () { return t[pc[1]]; }, function (v) { t[pc[1]] = v; });
               });
             });
           } else if (r.id === "mixed" && Array.isArray(d.groups)) {
             d.groups.forEach(function (g) {
               (g.players || []).forEach(function (pl) {
-                if (!clubOk(pl.club, pair)) return;
-                var nv = sbRenameInName(pl.name, pair);
-                if (nv !== null) { pl.name = nv; changed++; }
+                nameOp(pl.club, false, function () { return pl.name; }, function (v) { pl.name = v; });
+                clubOp(pl.club, false, function () { return pl.name; },
+                  function () { return pl.club; }, function (v) { pl.club = v; });
               });
             });
           } else if (r.id === "mixed_groups" && Array.isArray(d.teams)) {
             d.teams.forEach(function (t) {
               (t.players || []).forEach(function (pl) {
-                if (typeof pl !== "object" || !clubOk(pl.club, pair)) return;
-                var nv = sbRenameInName(pl.name, pair);
-                if (nv !== null) { pl.name = nv; changed++; }
+                if (typeof pl !== "object") return;
+                nameOp(pl.club, false, function () { return pl.name; }, function (v) { pl.name = v; });
+                clubOp(pl.club, false, function () { return pl.name; },
+                  function () { return pl.club; }, function (v) { pl.club = v; });
               });
-              if (t.leader && clubOk(t.leaderClub, pair)) {
-                var lv = sbRenameInName(t.leader, pair);
-                if (lv !== null) { t.leader = lv; changed++; }
+              if (t.leader) {
+                nameOp(t.leaderClub, false, function () { return t.leader; }, function (v) { t.leader = v; });
+                clubOp(t.leaderClub, false, function () { return t.leader; },
+                  function () { return t.leaderClub; }, function (v) { t.leaderClub = v; });
               }
             });
-            if (changed) d.savedAt = new Date().toISOString();
           }
         });
-        if (JSON.stringify(d) !== before) {
-          rosterPosts.push({ id: r.id, data: d, updated_by: currentUserId() || null,
+        scoreParsed.forEach(function (e) {
+          var key = e.key;
+          function keyClub(idx) {
+            if (key.indexOf("trio:") === 0) return key.split(":").slice(2).join(":");
+            if (key.indexOf("mixed:") === 0) return key.split(":").slice(-1)[0];
+            if (key.indexOf("scotch:") === 0 && scotchData && Array.isArray(scotchData.teams)) {
+              var no = Number(key.slice(7)), c = "";
+              scotchData.teams.forEach(function (t) { if (Number(t.no) === no) c = idx === 0 ? t.c1 : t.c2; });
+              return c || "";
+            }
+            return "";
+          }
+          e.players.forEach(function (pl, idx) {
+            var exact = team && key === team.key && (pair.idx === undefined || pair.idx === idx);
+            nameOp(keyClub(idx), exact, function () { return pl.name; }, function (v) { pl.name = v; });
+          });
+          /* 혼성 개인 점수 키에는 이름·클럽이 들어 있어, 바꾸면 키도 같이 옮깁니다 */
+          if (key.indexOf("mixed:") === 0) {
+            var seg = key.split(":");
+            if (seg.length >= 4 && sbCleanName(seg[2]) === sbCleanName(pair.from)) {
+              ops.push({ club: sbBaseClub(seg.slice(3).join(":")), exact: false, apply: function () {
+                var ns = seg.slice();
+                if (pair.from !== pair.to) ns[2] = pair.to;
+                if (pair.clubTo) { ns = ns.slice(0, 3); ns.push(pair.clubTo); }
+                e.migrateTo = ns.join(":");
+                if (e.team_name && sbCleanName(e.team_name) === sbCleanName(pair.from)) e.team_name = pair.to;
+                changed++;
+              } });
+            }
+          }
+          if (e.team_name && pair.from !== pair.to && key.indexOf("scotch:") === 0) {
+            var tn = e.team_name;
+            if (tn.split(" · ").map(sbCleanName).indexOf(sbCleanName(pair.from)) >= 0) {
+              ops.push({ club: pair.club, exact: !!(team && key === team.key), apply: function () {
+                e.team_name = tn.split(" · ").map(function (x) {
+                  return sbCleanName(x) === sbCleanName(pair.from) ? pair.to : x;
+                }).join(" · ");
+              } });
+            }
+          }
+        });
+        /* 동명이인 보호: 후보들의 클럽이 여러 개면, 기준 클럽과 같은 것만 바꿉니다.
+           기준 클럽을 모르면 후보 클럽이 하나뿐일 때만 바꿉니다. */
+        var distinct = {};
+        ops.forEach(function (o) { if (!o.exact && o.club) distinct[o.club] = true; });
+        var distinctKeys = Object.keys(distinct);
+        ops.forEach(function (o) {
+          var ok = o.exact;
+          if (!ok && pair.club) ok = o.club === pair.club ||
+            (!o.club && distinctKeys.every(function (c) { return c === pair.club; }));
+          if (!ok && !pair.club) ok = distinctKeys.length <= 1;
+          if (ok) o.apply();
+        });
+      });
+      var rosterPosts = [], scorePosts = [], scoreDeletes = [];
+      var existingKeys = {};
+      scoreParsed.forEach(function (e) { existingKeys[e.key] = true; });
+      rosterParsed.forEach(function (r) {
+        if (r.data && JSON.stringify(r.data) !== r.before) {
+          if (r.id === "mixed_groups") r.data.savedAt = new Date().toISOString();
+          rosterPosts.push({ id: r.id, data: r.data, updated_by: currentUserId() || null,
             author_name: (profile && profile.display_name) || "" });
         }
       });
-      scores.forEach(function (e) {
-        if (!e || !Array.isArray(e.players)) return;
-        var before = JSON.stringify(e.players);
-        var pls = JSON.parse(before);
-        pairs.forEach(function (pair) {
-          pls.forEach(function (pl, idx) {
-            var key = String(e.team_key || "");
-            var ok = false;
-            if (key === team.key) ok = true;
-            else if (key.indexOf("trio:") === 0) ok = clubOk(key.split(":").slice(2).join(":"), pair);
-            else if (key.indexOf("mixed:") === 0) ok = clubOk(key.split(":").slice(-1)[0], pair);
-            else if (key.indexOf("mixedteam:") === 0) ok = !!pair.club;
-            else if (key.indexOf("scotch:") === 0 && scotchData && Array.isArray(scotchData.teams)) {
-              var no = Number(key.slice(7));
-              scotchData.teams.forEach(function (t) {
-                if (Number(t.no) === no) ok = clubOk(idx === 0 ? t.c1 : t.c2, pair);
-              });
-            }
-            if (!ok) return;
-            var nv = sbRenameInName(pl.name, pair);
-            if (nv !== null) { pl.name = nv; changed++; }
-          });
-        });
-        if (JSON.stringify(pls) !== before) {
-          scorePosts.push({ team_key: e.team_key, group_no: e.group_no || 1,
-            team_name: e.team_name || "", players: pls,
+      scoreParsed.forEach(function (e) {
+        var targetKey = e.key;
+        if (e.migrateTo && e.migrateTo !== e.key && !existingKeys[e.migrateTo]) {
+          targetKey = e.migrateTo;
+          scoreDeletes.push(e.key);
+        }
+        if (targetKey !== e.key || JSON.stringify(e.players) !== e.before) {
+          scorePosts.push({ team_key: targetKey, group_no: e.group_no,
+            team_name: e.team_name, players: e.players,
             updated_by: currentUserId() || null,
             author_name: (profile && profile.display_name) || "" });
         }
       });
-      var jobs = [];
-      if (rosterPosts.length) jobs.push(supaFetch("/rest/v1/roster_data", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" },
-        body: JSON.stringify(rosterPosts)
-      }));
-      if (scorePosts.length) jobs.push(supaFetch("/rest/v1/score_entries?on_conflict=team_key", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" },
-        body: JSON.stringify(scorePosts)
-      }));
-      return Promise.all(jobs).then(function () { return changed; });
+      /* 행마다 따로 보냅니다 — 권한 없는 행 하나 때문에 나머지 연동까지 막히지 않게 */
+      var jobs = [], jobErr = null;
+      function job(promise) {
+        jobs.push(promise.catch(function (err) { if (!jobErr) jobErr = err; }));
+      }
+      rosterPosts.forEach(function (r) {
+        job(supaFetch("/rest/v1/roster_data", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify([r])
+        }));
+      });
+      scorePosts.forEach(function (r) {
+        job(supaFetch("/rest/v1/score_entries?on_conflict=team_key", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify([r])
+        }));
+      });
+      return Promise.all(jobs).then(function () {
+        if (jobErr) throw jobErr;
+        /* 새 키로 옮긴 뒤에만 옛 키를 지웁니다 (점수 유실 방지) */
+        return scoreDeletes.reduce(function (p, k) {
+          return p.then(function () {
+            return supaFetch("/rest/v1/score_entries?team_key=eq." + encodeURIComponent(k), { method: "DELETE" });
+          });
+        }, Promise.resolve());
+      }).then(function () { return changed; });
     });
   }
 
