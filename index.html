@@ -2937,14 +2937,28 @@
   @media(max-width:380px){
     .tab-btn{font-size:12.5px!important;padding:8px 4px!important}
   }
-  /* 📁 접수 폴더 — 종목은 명단을 밀어내지 않고 메뉴 아래 겹쳐 크게 나옵니다.
-     폴더를 열어도 명단 창이 작아지지 않아 팀 찾기가 쉽습니다. */
-  .tabs{position:relative}
-  .tabs-sub{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border-radius:16px;background:var(--surface);border:1px solid var(--ts-line);box-shadow:0 18px 40px -18px rgba(17,24,39,.45)}
-  .tabs-sub .tab-btn{min-height:56px;font-size:16px!important;background:var(--surface-2);grid-column:auto!important}
+  /* 🧩 메인 큰 타일 그리드 — 폴더 없이 누르면 바로 들어갑니다.
+     접수 종목·점수 칸을 크게, 나머지는 그 아래 작게. 명단 볼 때는
+     타일이 화면을 차지하지 않게 고정(sticky)을 풀고 검색창만 붙여 둡니다. */
+  .controls{position:static;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;margin-bottom:10px}
+  .search-box{position:sticky;top:8px;z-index:30}
+  .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0;background:transparent;border:0;box-shadow:none}
+  .tabs .tab-btn{grid-column:auto!important;min-height:72px;font-size:17px!important;font-weight:800;border-radius:16px;padding:14px 8px!important;flex-direction:column;gap:3px;background:var(--surface)}
+  .tabs .tab-btn .tile-sub{font-size:12px;font-weight:700;opacity:.65;line-height:1}
+  .tabs .tab-btn.tile-score{grid-column:span 2!important;min-height:76px;font-size:20px!important}
+  .tabs .tab-btn.tile-etc{min-height:56px;font-size:15px!important}
+  @media(min-width:641px){
+    .tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+    .tabs .tab-btn{min-height:88px;font-size:18px!important}
+    .tabs .tab-btn.tile-score{grid-column:span 2!important;font-size:22px!important}
+    .tabs .tab-btn.tile-etc{min-height:88px;font-size:16px!important}
+  }
+  @media(max-width:380px){
+    .tabs .tab-btn{font-size:15.5px!important;min-height:68px}
+    .tabs .tab-btn.tile-score{font-size:19px!important}
+  }
   /* 실시간 연결 표시는 메인에서 숨깁니다 (연동 자체는 그대로 동작) */
   #syncBtn{display:none!important}
-  .tab-btn.folder-btn{font-weight:700}
 
   /* ------------------------------------------------------------------
      5) 📢 최신 공지 1줄 + 📅 대회 일시·장소 스트립
@@ -10174,13 +10188,12 @@
      (아래로 스크롤한 상태에서만 움직입니다 — 맨 위에 있을 때는 그대로)
      스티키 탭 바는 offsetTop 이 스크롤에 따라 변하므로, 고정되지 않는 #content 위치를 기준으로 잡습니다. */
   function scrollToTabTop() {
-    var bar = document.querySelector(".controls") || tabsBar;
     var anchor = document.getElementById("content");
-    if (!bar || !anchor) return;
+    if (!anchor) return;
     var now = window.scrollY || window.pageYOffset || 0;
     var contentTop = anchor.getBoundingClientRect().top + now;
-    var barH = bar.offsetHeight || 0;
-    var y = Math.max(0, contentTop - barH - 8);
+    /* 타일 그리드는 고정하지 않고 검색창만 붙어 있어, 검색창 높이만큼만 비웁니다 */
+    var y = Math.max(0, contentTop - 72);
     if (now <= y + 2) return;   /* 이미 새 탭 제목이 화면 위쪽에 보이면 그대로 */
     try { window.scrollTo({ top: y, behavior: "auto" }); }
     catch (e) { window.scrollTo(0, y); }
@@ -10203,70 +10216,36 @@
     var found = false;
     list.forEach(function (t) { if (t.key === currentTab) found = true; });
     if (!found) currentTab = list[0].key;
-    /* 📁 접수 폴더: 종목 탭(3인조·스카치·혼성·새 종목)은 메인에 늘어놓지 않고
-       ‘접수’ 폴더 안에 넣습니다. 폴더를 누르면 아래에 종목이 나오고, 종목을 누르면 그 화면이 열립니다. */
+    /* 🧩 메인 큰 타일 그리드: 폴더 없이 접수 종목·점수를 크게 늘어놓고
+       누르면 바로 그 화면으로 들어갑니다. 순서는 접수 종목 → 점수 → 나머지. */
     var REG_KINDS = { trio12: 1, trio3: 1, mixed: 1, scotch: 1, "custom-team": 1, "custom-pair": 1, "custom-avg": 1 };
-    var regList = list.filter(function (t) { return !!REG_KINDS[t.kind]; });
-    var topList = [], folderPut = false;
-    list.forEach(function (t) {
-      if (REG_KINDS[t.kind]) {
-        if (!folderPut) { topList.push({ folder: true }); folderPut = true; }
-        return;
-      }
-      topList.push(t);
-    });
-    var curReg = regList.filter(function (t) { return t.key === currentTab; })[0] || null;
-    var curIsReg = !!curReg;
+    var ordered = list.filter(function (t) { return !!REG_KINDS[t.kind]; })
+      .concat(list.filter(function (t) { return t.kind === "scoreboard"; }))
+      .concat(list.filter(function (t) { return !REG_KINDS[t.kind] && t.kind !== "scoreboard"; }));
     function tabButton(t) {
       /* 🔒 조별 잠긴 종목은 탭에도 표시해 모두에게 보이게 합니다 */
       var lockMark = rosterLockOn(t.kind) ? " 🔒" : ((t.adminOnly && isAdmin() && t.kind === "scoreboard") ? " 🔒" : "");
-      var b = el("button", "tab-btn" + (t.key === currentTab ? " active" : ""), t.label + lockMark);
+      var tileCls = REG_KINDS[t.kind] ? " tile-reg" : (t.kind === "scoreboard" ? " tile-score" : " tile-etc");
+      var b = el("button", "tab-btn" + tileCls + (t.key === currentTab ? " active" : ""));
       b.type = "button";
       b.setAttribute("role", "tab");
       b.setAttribute("aria-selected", t.key === currentTab ? "true" : "false");
       b.setAttribute("data-tab", t.key);
+      b.appendChild(el("span", "tile-label", t.label + lockMark));
+      var sub = REG_KINDS[t.kind] ? "접수" : (t.kind === "scoreboard" ? "순위 보기" : "");
+      if (sub) b.appendChild(el("span", "tile-sub", sub));
       if (t.adminOnly && isAdmin() && t.kind === "scoreboard") b.title = "관리자만 보이는 메뉴입니다 (⚙️ 대회설정에서 공개로 바꿀 수 있어요)";
       b.addEventListener("click", function () {
         /* 검색어는 탭을 바꿔도 그대로 둡니다 — 같은 선수를 다른 종목 탭에서 이어 찾을 수 있게. */
         currentTab = t.key;
-        regFolderOpen = false;   /* 종목을 고르면 폴더를 닫아 명단을 크게 봅니다 */
         renderTabs();
         render();
         scrollToTabTop();
       });
       return b;
     }
-    /* 휴대폰 두 줄 배치: 12칸 그리드에서 첫 줄은 12/칸수, 마지막 줄은 남는 탭끼리 폭을 나눠 꽉 차게 됩니다. */
-    var cols = Math.min(4, Math.max(1, Math.ceil(topList.length / 2)));
-    var rem = topList.length % cols;
     tabsBar.innerHTML = "";
-    topList.forEach(function (t, idx) {
-      var lastRow = rem > 0 && idx >= topList.length - rem;
-      var span = Math.round(12 / (lastRow ? rem : cols));
-      var b;
-      if (t.folder) {
-        b = el("button", "tab-btn folder-btn" + (curIsReg ? " active" : ""), "📁 " + (curReg ? curReg.label : "접수") + " " + (regFolderOpen ? "▴" : "▾"));
-        b.type = "button";
-        b.setAttribute("aria-expanded", regFolderOpen ? "true" : "false");
-        b.setAttribute("data-tab", "reg-folder");
-        b.title = "누르면 종목(3인조·스카치·혼성)이 나옵니다";
-        b.addEventListener("click", function () {
-          regFolderOpen = !regFolderOpen;
-          renderTabs();
-        });
-      } else {
-        b = tabButton(t);
-      }
-      try { b.style.setProperty("--tab-span", String(span)); } catch (e) {}
-      tabsBar.appendChild(b);
-    });
-    if (regFolderOpen && regList.length) {
-      var sub = el("div", "tabs-sub");
-      sub.setAttribute("role", "tablist");
-      sub.setAttribute("aria-label", "접수 종목");
-      regList.forEach(function (t) { sub.appendChild(tabButton(t)); });
-      tabsBar.appendChild(sub);
-    }
+    ordered.forEach(function (t) { tabsBar.appendChild(tabButton(t)); });
     /* 좁은 화면에서 탭을 가로로 밀어 볼 때, 지금 보고 있는 탭이 보이게 맞춥니다 */
     var act = tabsBar.querySelector(".tab-btn.active");
     if (act && tabsBar.scrollWidth > tabsBar.clientWidth) {
@@ -16527,7 +16506,6 @@
     var key = tabKeyByKind(kind);
     if (!key) return;
     currentTab = key;
-    if (kind === "trio12" || kind === "trio3" || kind === "mixed" || kind === "scotch") regFolderOpen = true;
     renderTabs();
     render();
     try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
@@ -16540,9 +16518,7 @@
       try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
       return;
     }
-    var bar = document.querySelector(".controls");
-    var barH = bar ? (bar.getBoundingClientRect().height || 0) : 0;
-    var y = target.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - barH - 10;
+    var y = target.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - 72;
     y = Math.max(0, Math.round(y));
     try { window.scrollTo({ top: y, behavior: "smooth" }); } catch (e) { window.scrollTo(0, y); }
   }
